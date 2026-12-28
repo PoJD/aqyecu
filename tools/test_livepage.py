@@ -797,6 +797,33 @@ class TheFirstStand(unittest.TestCase):
         self.assertAlmostEqual(a["test_min"], (b["test"]["at"] - b["trip"][0]) / 60, delta=0.05)
         self.assertEqual(a["driven_s"], round(b["driven"]))
 
+    def test_the_ecus_tests_left_are_beside_it(self):
+        """Readiness in words (`readiness.py`; F10 and F23): the tests left
+        since the last write or clearing, in the page's state and header."""
+        st = livepage.State()
+        self.assertIsNone(st.snapshot(0.0)["tests"])
+        for n, ready in enumerate((0x6D, 0x09, 0x00)):
+            st.feed(canlog.Frame(1000 * n, m59bus.REST, m59bus.encode(
+                m59bus.REST, n, dict(page=3, ready=ready))), float(n))
+            got = st.snapshot(float(n))["tests"]
+            self.assertEqual((got["byte"], got["of"]), (ready, 5))
+        self.assertEqual((got["done"], got["left"]), (5, []))
+        st.feed(canlog.Frame(9000, m59bus.REST, m59bus.encode(
+            m59bus.REST, 9, dict(page=3, ready=0x09))), 9.0)
+        got = st.snapshot(9.0)["tests"]
+        self.assertEqual((got["done"], got["cs"], got["en"]),
+                         (3, ["kat", "sek. vzduch"], ["converter", "sec. air"]))
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for piece in ('<span id="tests"></span>', 'html("tests", testsText(s.tests));',
+                      "const testsText = ts =>", "ts[LANG].join"):
+            self.assertIn(piece, page)
+        self.assertLess(page.index('id="stand"'), page.index('id="tests"'))
+        words = page[page.index("const T = {"):page.index("}[LANG];")]
+        for text in words.split("\n  en: "):
+            for word in ("tsl:", "tsleft:", "tstip:"):
+                self.assertIn(word, text)
+
     def test_the_page_has_the_line_the_bar_and_each_word_in_both_languages(self):
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
             page = fh.read()

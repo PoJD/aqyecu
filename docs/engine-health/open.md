@@ -107,7 +107,9 @@ the capture's end.
   rear probe begins to follow the front six to thirteen minutes in — in November, on
   the factory calibration, within three — and the converter stays out for minutes of
   driving after; hot, it works.** So most likely a test met on a converter not yet lit
-  again (*reasoned*; the test's figure is on no frame). P0422 back after a test run
+  again (*reasoned*; the test's figure is on no frame). **The converter's figures are a
+  series with every capture now** (`changecheck.py`'s `cat_...`): over the thirty
+  captures since 19/12 none moves toward a converter going. P0422 back after a test run
   hot is the converter. **The stand had been begun 12 minutes after the start, the
   oil at 87 °C, the test 52 s into its two minutes; from now on a drive's first stand
   waits for the oil's 90 °C, band 1 and the test** (*the owner*, 28/12; `plan.md`,

@@ -128,7 +128,7 @@ simulated. The text and what is done: `../proposals.md` F15, `lab/README.md`.
 *The owner*, 28/12/2026: may run at the same time as step 1, in another session. All
 but F2 (step 3's) and F15 (step 1); the converter waits. In this order, one commit each,
 the text of each in Part 2:
-**F23** with **F10**, **F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
+**F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
 **This session leaves `lab/` alone, step 1's leaves `tools/` and `ecu/` alone**; each
 pulls `main` before it pushes.
 
@@ -884,52 +884,7 @@ that goes to `raw-captures` until the owner says so.
 ## The tools — why, and what each is
 
 Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood. **F16's
-script is on the laptop alone**: written anew from its text. **F23's line for the first stand is done**; its desk part and F10's three
-places are left.
-
-### F23. The converter's test on the live page and in every capture's reading
-
-*New 28/12*, from P0422 after release 15's first drive (`evidence.md`,
-*Other*). **Its protocol part is taken** (*the owner*, 28/12: after a write or a
-clearing a long idle waits for the converter's test — and a drive's first stand for
-the oil's 90 °C and band 1 with it; `plan.md`, *The first stand of a
-drive*, *The converter's test before a long idle*), with `tools/standready.py` and
-the live page's header for the session at the car: one line of the three. What is
-left:
-
-- **At the desk**: `aftercapture.py` running `catscan.py` with every capture — when
-  the test reported, the seconds in its window, the rear probe's swing at the idle and
-  at a part load, how long the converter stayed out behind each long idle; its figures
-  a series in `changecheck.py`, so that a converter going is seen as a trend before
-  the ECU says so.
-- **At the car**: on the live page, after a write or a clearing, which of the other
-  readiness tests are still open (F10 in words). **The line that the first stand
-  should wait is on the page** (*the owner*, 28/12: in its header beside Learn — the
-  oil, band 1, the converter's test —, and **not in the converter**: without a
-  capture he drives twenty minutes).
-- **Against**: one fault in ten first drives; the page's line already holds the
-  stand back.
-- **Cost**: an afternoon for the tools; the protocol a word.
-
-### F10. Readiness in words
-
-*New 22/12 night, from what every reader sold shows (ScanGauge lists the
-tests not yet run by name).* The ECU's frames carry VCDS 100's cells since
-`-tel3` (0x6B1; 0x6B6's pages 3 and 5 since release 10; `C51D`, `CD2A`, `C128`; `ecu/README.md`, *A second frame*) and
-`ecuframe.py --vcds` holds them to a log bit by bit, but no tool says
-which of the ECU's own tests have run since the last clearing. A
-clearing — by VCDS, over CAN or by the pedal — puts them back with 032
-(`ecu/README.md`, *How the fault memory is cleared*: `C51D` to `6D`),
-and an emissions test reads them (*general*; *not checked*: what the
-Czech test does with an incomplete set on a car of this year). **A line
-in `ecuframe.py --faults`, in `ecuclear.py`'s listening and on the live
-page**: the tests complete and the tests left. **Read since** (24/12,
-`94`–`146`): a write opens them all (`6D`) and its first drive completes every one
-but, on most, bit 3, **the secondary air's** — closed on `136`, `143` and `146` by a
-test at a first idle (`evidence.md`, *Other*) — and, on `146`, the
-converter's, which then filed P0422. **`catscan.py`'s first line names what closed
-when and what is open, for a capture** (28/12); the three places above still have no
-such line. *Not read*: the other bits against the label's digits.
+script is on the laptop alone**: written anew from its text.
 
 ### F9. The whole range in one tool — `enginemap.py`
 

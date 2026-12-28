@@ -54,6 +54,10 @@ far. **A long idle waits for it** (`docs/engine-health/plan.md`, *The
 converter's test before a long idle*); at the car `standready.py` says the
 same with the oil and band 1, the three a drive's first stand waits for.
 
+`series()` is the same as a row of figures for `changecheck.py` (its
+`cat_...` keys; `aftercapture.py` runs this tool and `changecheck.py add`
+with every capture, 28/12/2026).
+
 Nothing here is the ECU's verdict: the tool says when the converter in the
 car lets the mixture's swing through, and whether the test was taking its
 samples then. The converter's modelled temperature, which the test also
@@ -70,6 +74,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import ecuframe  # noqa: E402
+import readiness as tests  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
 
 WINDOW_S = 4.0
@@ -94,9 +99,7 @@ TRIP_GAP_S, TRIP_LEAST_S = 5.0, 120.0
 RUNNING_RPM = 400
 SAMPLE_GAP_S = 1.5                      # a hole in the load's samples ends a stretch
 
-BITS = ("the converter's", "the heated converter's", "the tank's venting's",
-        "the secondary air's", "the A/C's", "the probes'",
-        "the probes' heaters'", "the exhaust recirculation's")
+BITS = tuple(t[0] for t in tests.TESTS)   # each test by its bit (readiness.py)
 
 Window = collections.namedtuple(
     "Window", "t rpm_lo rpm_hi a6_lo a6_hi loop a6_top rear rear_swing front_swing")
@@ -229,13 +232,9 @@ def back(ws, t1, until):
 
 
 def readiness(second):
-    """[(t, byte)] at the first frame that carries it and at each change."""
-    out = []
-    for r in second:
-        v = r.fields.get("ready")
-        if v is not None and (not out or out[-1][1] != v):
-            out.append((r.t, v))
-    return out
+    """[(t, byte)] at the first frame that carries it and at each change
+    (`readiness.changes()`)."""
+    return tests.changes(second)
 
 
 def _curve(values, rpm):
@@ -354,6 +353,81 @@ def the_test(rows, second, bursts, idles):
     return out
 
 
+#: The first minutes of a long idle `series()` reads for the rear probe's
+#: following: a fixed stretch, so that a longer idle does not read worse.
+IDLE_FIRST_S = 600.0
+
+
+def series(rows, bursts, second):
+    """What a capture gives `changecheck.py`'s rows (`cat_...`), so that a
+    converter going is a trend before the ECU says so; a key left out where
+    the capture cannot give it.
+
+    * `load_v`, `load_of`: the rear probe's swing at a part load, V, and
+      over the front's (`figures()`);
+    * `idle10`: of the first `IDLE_FIRST_S` of every idle of `STOP_S` and
+      more, the share of the windows in which the rear probe follows the
+      front, per cent; `out_min`: the minutes into such an idle at which it
+      began to, the earliest of the capture's (none where it never did).
+      **Only an idle the capture's own driving came to is in them** -- one
+      with a window at a part load before it: a stand begun before the
+      capture (`112` to `114`, half an hour into one), a start in the
+      middle of an evening's idling (`108`) or a cold start's idle (`96`:
+      the rear probe not yet answering) says nothing of how long a lit
+      converter holds;
+    * `back_s`: driven off such an idle that ended so, the seconds until
+      the rear probe stood quiet again, the longest of those the drive let
+      be seen;
+    * `test_min`, `test_s`: the ECU's own test as it reported, in the first
+      trip in which it did -- the minutes into the trip, and the seconds
+      the engine had had in the test's window by then;
+    * `test_v`, `test_follow`: the rear probe inside that window, to the
+      report or the trip's end, every trip's pieces of `WINDOW_S` together:
+      its swing's median, V, and the share of the pieces with `FOLLOWS_V`
+      and more, per cent."""
+    out = {}
+    ws = windows(rows, bursts)
+    if not ws:
+        return out
+    f = figures(ws, "load")
+    if f is not None:
+        out["load_v"] = f[1]
+        if f[3] is not None:
+            out["load_of"] = f[3]
+    found = stops(ws)
+    driven = min((w.t for w in ws if kind(w) == "load"), default=None)
+    whole = [s for s in found if driven is not None and driven < s[0]]
+    first = [w for t0, t1, _, _ in whole for w in ws
+             if t0 <= w.t < min(t1, t0 + IDLE_FIRST_S) and kind(w) == "idle"]
+    if first:
+        out["idle10"] = 100.0 * sum(map(follows, first)) / len(first)
+    went = [(at - t0) / 60.0 for t0, _, at, _ in whole if at is not None]
+    if went:
+        out["out_min"] = min(went)
+    quiet = []
+    for i, (t0, t1, at, _) in enumerate(found):
+        last = [w for w in ws if t1 - RUN * WINDOW_S <= w.t < t1 and kind(w) == "idle"]
+        if (found[i] not in whole or at is None or not last
+                or sum(map(follows, last)) * 2 < len(last)):
+            continue
+        seconds, _ = back(ws, t1, found[i + 1][0] if i + 1 < len(found) else float("inf"))
+        if seconds is not None:
+            quiet.append(seconds)
+    if quiet:
+        out["back_s"] = max(quiet)
+    tested = the_test(rows, second, bursts, found)
+    done = next((e for e in tested if e["state"] == "done"), None)
+    if done is not None:
+        out["test_min"] = (done["at"] - done["trip"][0]) / 60.0
+        out["test_s"] = done["seconds"]
+    swing = [r for e in tested if e["state"] != "before"
+             for _, _, got in e["parts"] for _, r, _ in got]
+    if len(swing) >= 5:
+        out["test_v"] = _q(swing, 0.5)
+        out["test_follow"] = 100.0 * sum(r >= FOLLOWS_V for r in swing) / len(swing)
+    return out
+
+
 def _test_line(e):
     t0, t1 = e["trip"]
     if e["state"] == "before":
@@ -385,9 +459,8 @@ def report(path, out=sys.stdout):
     if not ready:
         print(f"{name}: readiness not carried", file=out)
     else:
-        closed = [f"{BITS[b]} at {t:.0f} s" for (t, v), (_, w) in zip(ready[1:], ready)
-                  for b in range(8) if w >> b & 1 and not v >> b & 1]
-        still = [BITS[b] for b in range(8) if ready[-1][1] >> b & 1]
+        closed = [f"{BITS[b]} at {t:.0f} s" for t, b, shut in tests.closings(ready) if shut]
+        still = [BITS[b] for b in tests.left(ready[-1][1])]
         print(f"{name}: readiness {ready[0][1]:02X} at the start; closed: "
               f"{', '.join(closed) or 'none'}; open at the end: "
               f"{', '.join(still) or 'none'}", file=out)

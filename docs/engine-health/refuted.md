@@ -6498,7 +6498,8 @@ engine's running that is worth going through or mending; the drives of
   it until 28/12 (*not explained*: the starts after the earlier writes did not ask for
   it). **The pump runs for some four seconds at the idle and the ECU ramps the lambda
   controller rich off the loop meanwhile, to +18 to +30 %**: its own test, not a
-  mixture fault. `plan.md`, *The tools*, F10.
+  mixture fault. **Which tests are left is said in words** (`tools/readiness.py`, 28/12:
+  on the fault page, in `ecuclear.py`'s listening and in the live page's header).
 
 **The stroke's scatter by load** (the same script; the four cylinders'
 standard deviation of an evaluation, the median of the drives): 0.9 at

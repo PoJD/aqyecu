@@ -137,6 +137,7 @@
   <span id="guard" class="not-tune"></span>
   <span id="learn"></span>
   <span id="stand"></span>
+  <span id="tests"></span>
   <span id="faults"></span>
   <span id="damage"></span>
   <span id="catch" class="dim"></span>
@@ -263,6 +264,7 @@ const T = {
         air:"vzduch", plate:"klapka", spark:"předstih", fuel:"spotřeba", table:"minutová tabulka", newfault:"Nová chyba motoru",
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", silent:"SBĚRNICE MLČÍ", unread:"nepřečtené řádky", dead:"ČTENÍ ZÁZNAMU SPADLO – údaje stojí, stránku je třeba spustit znovu", learnl:["band1","vzduch volnoběhu","trim válců","zákon posledního zubu"], learnno:["band1 nenaučen","vzduch nenaučen","trim vypnut","zub vypnut"], learnnone:"nečte se", learnair:"zatím neposouzen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
+        tsl:"testy", tsleft:"zbývá", tstip:"Vlastní testy jednotky od posledního zápisu nebo smazání paměti (připravenost, VCDS 100.1): po nich začínají všechny znovu; sekundární vzduch jen při dost studeném startu, katalyzátor po asi dvou minutách ve svém okně",
         stl:"1. stání", stword:{GO:"MŮŽEŠ", WAIT:"ČEKAT", "NOT ENOUGH":"–"}, sttest:"test kat.", stoil:"olej", stdone:"doběhl", stbefore:"doběhl před záznamem",
         sttip:"První stání jízdy čeká na tři věci: olej od 90 °C, band 1 naučen, test katalyzátoru doběhl. Doběhnutí je stavový bit ECU; sekundy jsou čas motoru v okně testu (1 720–3 200 ot/min, střední zátěž, lambda regulace), chce jich asi 130–220", stdriven:"ujeto",
         goalert:"První stání může začít – olej, band 1 i test katalyzátoru",
@@ -282,6 +284,7 @@ const T = {
         air:"air", plate:"plate", spark:"spark", fuel:"consumption", table:"minute table", newfault:"New engine fault",
         idle:"STOP", drive:"DRIVE", off:"engine stopped", silent:"THE BUS IS SILENT", unread:"lines not read", dead:"THE READER BROKE OFF – the figures stand still, start the page again", learnl:["band 1","the idle's air","the cylinders' trim","the last tooth's law"], learnno:["band 1 not learnt","air not learnt","trim off","tooth off"], learnnone:"not heard", learnair:"not judged yet",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
+        tsl:"tests", tsleft:"left", tstip:"The ECU's own tests since the last write or clearing of the memory (readiness, VCDS 100.1): each of those opens them all again; the secondary air's wants a start cool enough, the converter's some two minutes in its window",
         stl:"first stand", stword:{GO:"GO", WAIT:"WAIT", "NOT ENOUGH":"–"}, sttest:"cat. test", stoil:"oil", stdone:"reported", stbefore:"reported before the capture",
         sttip:"A drive's first stand waits for three: the oil at 90 °C, band 1 learnt, the converter's test reported. The report is the ECU's own status bit; the seconds are the engine's time in the test's window (1,720–3,200 rpm, a middle load, on the loop), some 130–220 of them wanted", stdriven:"driven",
         goalert:"The first stand may begin – the oil, band 1 and the converter's test",
@@ -320,6 +323,12 @@ const standText = st => {
     .filter(([, k, v]) => v == null || wait(k)).map(([h]) => h);
   return `<span title="${tip}">${T.stl} <b class="${cls}">${T.stword[st.word]}</b>${shown.map(h => " · " + h).join("")}</span>`;
 };
+
+// the ECU's own tests since the last write or clearing (readiness.py;
+// F10 and F23, 28/12/2026): how many of its five have run and the ones
+// left by name, amber, while any is left; nothing once all have run
+const testsText = ts => !ts || !ts.left.length ? ""
+  : `<span class="warn" title="${T.tstip} · 100.1 = ${ts.byte.toString(16).toUpperCase().padStart(2, "0")}">${T.tsl} ${ts.done}/${ts.of} · ${T.tsleft} ${ts[LANG].join(", ")}</span>`;
 
 // everything learnt and running in one number, the display's Learn (the
 // owner, 27/12/2026: the banner had a state for each in its own words):
@@ -679,6 +688,7 @@ function render(s) {
   text("age", s.age == null ? "" : `${num(s.age, 1)} s`); $("age").title = T.ago;
   html("learn", learnText(s.learn, s.four && s.four.why || []));
   html("stand", standText(s.stand));
+  html("tests", testsText(s.tests));
   // the status's age beside its four, and its loss ahead of them, in red:
   // the engine running with no whole status heard (the audit's A017.2)
   if (s.four) html("four", (s.four.lost ? `<span class="bad">${T.stlost} ${num(s.four.ran, 0)} s</span> · ` : "")

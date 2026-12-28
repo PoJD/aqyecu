@@ -72,6 +72,14 @@ does not print itself. The steps, in CLAUDE.md's order:
                `tipinscan.py`, and `closedflag.py` -- the closed
                throttle's flag while moving: its flips and chatter, and
                on a capture with 0x6B1 the spark each side of a flip
+    converter  `catscan.py`, on a capture with the ECU's own frame (both
+               probes are on it): readiness as each test closed, the
+               rear probe against the front at an idle and at a part
+               load, every idle of three minutes and more with the
+               minute the converter goes out, and the ECU's own test
+               trip by trip -- when it reported, the seconds in its
+               window, the rear probe there (28/12/2026, P0422 behind
+               `146`); its figures are `changecheck.py`'s `cat_...`
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
     change     `changecheck.py add` (--write only; `--until`, the
@@ -111,7 +119,7 @@ ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "test", "fixtures")
 VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "wheel", "cylinders",
-         "knock", "share", "change")
+         "knock", "converter", "share", "change")
 ECU_FRAME = ("t6B0", "t6B4")           # the second: a recipe ending in -tel9
 #: The second frame, of a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8 (`ecuframe.py`, *The
 #: second frame*): 003, 004, 055 ... and the fault memory.
@@ -352,6 +360,15 @@ def step_knock(path, a, out):
                  if has_frame(path) else ""), file=out)
     run("the reopenings after a lift", [tool("tipinscan.py"), path], out)
     run("the closed throttle's flag while moving", [tool("closedflag.py"), path], out)
+
+
+def step_converter(path, a, out):
+    if not has_frame(path):
+        print("\n=== converter: no 0x6B0 -- the two probes are read off the "
+              "ECU's own frame", file=out)
+        return
+    run("the converter: the rear probe against the front, and the ECU's own test",
+        [tool("catscan.py"), path], out)
 
 
 def step_share(path, a, out):

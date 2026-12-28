@@ -19,6 +19,7 @@ import io
 import os
 import sys
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE), "ecu")]
@@ -195,6 +196,57 @@ class TheTest(unittest.TestCase):
         self.assertEqual((got["state"], got["seconds"]), ("open", 0))
 
 
+class ARowOfFigures(unittest.TestCase):
+    """`series()`: what `changecheck.py` keeps of a capture (F23)."""
+
+    def made(self):
+        swing = lambda t: 0.5 + (0.3 if int(t * 2) % 2 else -0.3)  # noqa: E731
+        parts = [drive(0, 300, state=lambda t: 0xEF if t >= 200 else 0x6F),
+                 drive(300, 900, rpm=800, a6=30, state=0xEF,
+                       rear=lambda t: swing(t) if t >= 660 else 0.5),
+                 drive(1200, 120, state=0xEF, rear=lambda t: swing(t) if t < 1240 else 0.6)]
+        return [r for p in parts for r in p[0]], [b for p in parts for b in p[1]]
+
+    def test_the_figures_of_a_drive_an_idle_and_the_drive_off(self):
+        rows, bursts = self.made()
+        with Volts():
+            got = catscan.series(rows, bursts, ())
+        self.assertEqual(sorted(got), ["back_s", "idle10", "load_of", "load_v", "out_min",
+                                       "test_follow", "test_min", "test_s", "test_v"])
+        self.assertAlmostEqual(got["load_v"], 0.0)                  # quiet at a part load
+        self.assertAlmostEqual(got["load_of"], 0.0)
+        self.assertAlmostEqual(got["out_min"], 6.0, delta=0.1)      # 360 s into the idle
+        self.assertAlmostEqual(got["idle10"], 40.0, delta=1.5)      # 240 s of its first 600
+        self.assertAlmostEqual(got["back_s"], 40.0, delta=4.1)      # quiet 40 s after driving off
+        self.assertAlmostEqual(got["test_min"], 200 / 60, delta=0.05)
+        self.assertAlmostEqual(got["test_s"], 200.0, delta=1.5)
+        self.assertAlmostEqual(got["test_v"], 0.0)
+        self.assertEqual(got["test_follow"], 0.0)
+
+    def test_only_an_idle_the_capture_drove_to_is_counted_in_minutes(self):
+        """`112` to `114` (begun half an hour into a stand), `108` (a start
+        in the middle of an evening's idling): the rear probe follows from
+        the first window, and that is no converter that went out at once."""
+        swing = lambda t: 0.5 + (0.3 if int(t * 2) % 2 else -0.3)  # noqa: E731
+        rows, bursts = drive(0, 600, rpm=800, a6=30, state=0xEF, rear=swing)
+        with Volts():
+            self.assertEqual(catscan.series(rows, bursts, ()), {})
+            # the same behind a start that is in the capture: still not driven to
+            still = [Row(-5.0 + i / 20, {}) for i in range(20)]
+            self.assertEqual(catscan.series(still + rows, [(-5.0, 0.0)] + bursts, ()), {})
+            # and behind a minute's driving: counted
+            before = drive(-60, 60, state=0xEF)
+            got = catscan.series(before[0] + rows, before[1] + bursts, ())
+        self.assertEqual((got["idle10"], got["out_min"]), (100.0, 0.0))
+
+    def test_what_a_capture_cannot_give_is_left_out(self):
+        with Volts():
+            self.assertEqual(catscan.series([], [], ()), {})
+            rows, bursts = drive(0, 60, state=0x6F)                 # a minute: no trip, no idle
+            got = catscan.series(rows, bursts, ())
+        self.assertEqual(sorted(got), ["load_of", "load_v"])
+
+
 class Capture(unittest.TestCase):
 
     def test_123_the_test_reported_four_minutes_in(self):
@@ -224,7 +276,14 @@ class Capture(unittest.TestCase):
 
     def test_130_the_rear_probe_follows_in_a_long_idle(self):
         out = io.StringIO()
-        catscan.report(os.path.join(FIXTURES, "130_tel9r10spark4_z1.txt"), out)
+        read = catscan.ecuframe.read_both(os.path.join(FIXTURES, "130_tel9r10spark4_z1.txt"))
+        with mock.patch.object(catscan.ecuframe, "read_both", return_value=read):
+            catscan.report("130_tel9r10spark4_z1.txt", out)
+        # the same as a row of figures: no trip of the test's in it, and the
+        # idle is the capture's first minutes, not one its driving came to
+        got = catscan.series(*read)
+        self.assertEqual(sorted(got), ["load_of", "load_v"])
+        self.assertAlmostEqual(got["load_v"], 0.04, delta=0.005)
         text = out.getvalue()
         self.assertIn("open at the end: the secondary air's", text)
         line = next(x for x in text.splitlines() if "follows the front" in x)

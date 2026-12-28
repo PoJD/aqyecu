@@ -291,9 +291,9 @@ turned out to be.
 S1, *Release 15's stops*, *Other*, S32). The target met and all eight
 figures of the warm stops as predicted; the counts not yet a verdict (two stops of
 three). **Three things the drive brought that nobody had asked of it**: **P0422 on the
-display after it**, the converter's test run behind half an hour of idling (**C70**,
-**F23**; no symptom, the next drives waited for, and **a long idle waits for the test
-after a write or a clearing** — *the owner*, 28/12, F23's protocol part taken into
+display after it**, the converter's test run behind half an hour of idling (**C70**;
+F23, done the same day; no symptom, the next drives waited for, and **a long idle waits
+for the test after a write or a clearing** — *the owner*, 28/12, in
 `engine-health/plan.md`); **a hesitation at a shift from 4th to 5th**, the lambda
 controller carried lean into the pull (**S32 reopened for it** at his word; **C71**,
 what the ECU could do about it, written at his asking; `tipinscan.py` reads it now);
@@ -319,8 +319,8 @@ second map chosen from the seat, readiness in words. Each is an item
 below, but for the warning, declined by the owner since —
 **E6** (the drive's trip set and the times), **E8** (the oil pressure),
 **D2** (the logger, by name), the spark and the fuel tuned over CAN (C32,
-since in `plan.md`),
-**F10** (readiness). **Read and not proposed**: launch control, a
+since in `plan.md`), and the readiness in words (done 28/12/2026:
+`tools/readiness.py`). **Read and not proposed**: launch control, a
 flat-shift limiter, a valet or anti-theft program and its PIN — nothing
 for a cable throttle and 85 kW, and the car has its immobiliser; the
 engine lamp as a knock or shift lamp — the display shows the retard,
@@ -645,7 +645,7 @@ neither on a capture nor at the car.
 - **Against**: an image for a fault seen once; if the next drive's test passes with
   the converter hot, the question is answered without it.
 - **Never**: the test switched off, its threshold moved or its fault masked — an
-  emissions monitor stays as built (F10, and the same rule for the secondary air's).
+  emissions monitor stays as built (the tests in words: `tools/readiness.py`; the same rule for the secondary air's).
 - **Cost**: a page's bytes in the code version after 5; with an image made for
   something else.
 
@@ -856,7 +856,10 @@ numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16
 F20, F21 and F23 as a step of their own (*The tools*). C68, C69 and C71 went there too,
 as release 16. **F15 is the plan's step 1** (*The network off the idle*); its text stays
 here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
-fan's seconds*), and left **F24** behind it.
+fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
+`aftercapture.py` runs `catscan.py`, its figures a series in `changecheck.py`'s rows,
+`cat_...`; the ECU's tests in words, `tools/readiness.py`, on the fault page, in
+`ecuclear.py`'s listening and in the live page's header).
 
 ### F24. The fan in `abtest.py` by both rules together
 

@@ -54,6 +54,10 @@ The commands
     it did on 24/12/2026 (its 7.5: the settled idle alone, without the car's
     arriving and leaving). A row whose minutes of idle do not come out as they
     stand in it is left as it is, and said.
+``converter [CAPTURE...]``
+    The converter's figures (`CATS`, `catscan.series()`) read again the same
+    way, and nothing else of the rows: they became a series on 28/12/2026,
+    after P0422 behind `146`, and the captures before were given theirs so.
 ``render [--lang cs] [--out FILE]``
     The figure (docs/engine-health/captures.svg): the figures that read a
     change best, capture by capture, the events under the axis.
@@ -124,6 +128,17 @@ about twice as readily in the low one (S3). The drive's median is
 weighted by seconds, so it is printed pull by pull as well (`wot_pulls`,
 10/12): `66`'s median read low while its last eleven pulls were high.
 
+**The converter** (`cat_part`, `catscan.series()`; a capture with both
+probes on the ECU's frames, `89` on): the rear probe's swing at a part load
+and its share of the front's; in the first ten minutes of every idle of
+three minutes and more that the capture's own driving came to, the share of
+the time the rear probe follows the front -- the converter gone out --, the
+minute it begins to and the seconds of driving until it is quiet again (on
+no capture to `146`: the pulls follow the stop); the ECU's own test, when it reported
+and the seconds it had had in its window; and the rear probe inside that
+window, the samples the test was taking. No verdict of the ECU's is among
+them: a converter going shows as a trend in these before P0422 says so.
+
 **Temperatures at the warm stop**: the coolant's highest and lowest (the
 radiator fan's cycle) and the oil's highest.
 
@@ -150,6 +165,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import canlog  # noqa: E402
+import catscan  # noqa: E402
 import cutscan  # noqa: E402
 import cylscan  # noqa: E402
 import drivescan  # noqa: E402
@@ -474,6 +490,16 @@ METRICS = (
     ("pull_ratio", "torque the pulls need over b7's", "moment potřebný na tah proti b7", "", 0, 2),
     ("wot_mg", "air a stroke at full throttle, 3,000-4,500 rpm", "vzduch na zdvih na plný plyn, 3 000–4 500 ot.", "mg", 1, 0),
     ("wot_b7", "b7 at full throttle, at 4,500 rpm (the meter's state)", "b7 na plný plyn, při 4 500 ot. (stav měřáku)", "", 0, 0),
+    ("--", "The converter, from the two probes on the ECU's frames (catscan.py)", "Katalyzátor, ze dvou sond v rámcích ECU (catscan.py)"),
+    ("cat_load_v", "the rear probe's swing at a part load", "kmit zadní sondy při částečné zátěži", "V", -1, 3),
+    ("cat_load_of", "its share of the front probe's", "jeho podíl z kmitu přední", "", -1, 2),
+    ("cat_idle10", "the rear probe following the front, first 10 min of the long idles", "zadní sonda sleduje přední, prvních 10 min dlouhých stání", "%", -1, 0),
+    ("cat_out_min", "minutes into a long idle before it does, the earliest", "minut dlouhého stání, než začne, nejdřív", "min", 1, 1),
+    ("cat_back_s", "driven off such an idle, s until the rear probe is quiet", "po odjezdu z něj s, než se zadní sonda uklidní", "s", -1, 0),
+    ("cat_test_min", "the ECU's test reported, minutes into the trip", "test ECU ohlášen, minut od startu", "min", 0, 1),
+    ("cat_test_s", "s in the test's window by then", "s v okně testu do té doby", "s", 0, 0),
+    ("cat_test_v", "the rear probe's swing inside the test's window", "kmit zadní sondy v okně testu", "V", -1, 2),
+    ("cat_test_follow", "pieces of the window with 0.30 V and more", "úseky okna s 0,30 V a víc", "%", -1, 0),
     ("--", "Temperatures at the warm stop", "Teploty na teplém stání"),
     ("cool_max", "coolant, highest", "chladicí kapalina, nejvýš", "C", 0, 1),
     ("cool_min", "coolant, lowest", "chladicí kapalina, nejníž", "C", 0, 1),
@@ -513,6 +539,10 @@ RISES = tuple(f"rises014_{c}" for c in (1, 3, 4, 2))
 #: takes in (canfuel's `idledips.IdleTrack`): `regrade` reads them alone.
 GRADES = ("grade", "floor_grade", "swell_grade", "calmest", "grade_e",
           "grade_l", "health606")
+#: The converter's figures (`cat_part`, `catscan.series()`): `converter`
+#: reads them alone, for the captures the file had before they were a
+#: series (28/12/2026) and for the day `catscan.py`'s rules change.
+CATS = tuple(m[0] for m in METRICS if m[0].startswith("cat_"))
 FIELDS = (("cap", "date") + KEYS + RISES
           + ("wot_pulls", "src", "until", "event_en", "event_cs"))
 #: What of a row is text, not a figure.
@@ -1188,6 +1218,33 @@ def held_to_vcds(wcap, logs, second, bursts, tel4=True, given=None,
     return out
 
 
+def cat_part(rows, bursts, second):
+    """The converter's figures (`CATS`) from the two probes on the ECU's
+    frames, as `catscan.series()` reads them; {} on a capture without both
+    probes there."""
+    if not rows:
+        return {}
+    return {f"cat_{k}": v for k, v in catscan.series(rows, bursts, second).items()}
+
+
+def cats(path, until=None):
+    """A row's `CATS` alone, None where the capture has none."""
+    rows, bursts, second = ecuframe.read_both(path, frames_until(path, until))
+    got = cat_part(rows, bursts, second)
+    return {k: _num(got.get(k)) for k in CATS}
+
+
+def with_cats(row, new):
+    """What `converter` says of a row, whose `CATS` it replaces by `new`'s."""
+    said = []
+    for k in CATS:
+        v = _fmt(k, new[k])
+        if (row.get(k) or "") != v:
+            said.append(f"{k} {row.get(k) or '-'} -> {v or '-'}")
+            row[k] = v
+    return ", ".join(said) or "as it was"
+
+
 def with_frame(row, got, fills=FRAME_FILLS):
     """`row` with the frame's figures `got`: `fills` only where the row
     has none -- named then in the row's `src` -- the rest over whatever
@@ -1386,6 +1443,7 @@ def measure(path, vcds_dir=VCDS_DIR, logs=None, until=None, date=None):
     with_frame(row, frame_part(wcap, path, frames, rows))
     with_frame(row, second_part(wcap, second, bursts, ecuframe.spark_as_vcds(path),
                                 at_idle), SECOND_FILLS)
+    row.update(cat_part(rows, bursts, second))
     if name in WHEEL_UNLEARNT:
         row.pop("misf014", None)
     if row.get("a032_idle_before") is not None:
@@ -2111,6 +2169,9 @@ def main(argv=None):
     g = sub.add_parser("regrade", help="the figures resting on the converter's "
                        "rule of a settled idle, read again; nothing else of a row")
     g.add_argument("captures", nargs="*", help="their numbers; every one by default")
+    k = sub.add_parser("converter", help="the converter's figures (catscan.py's), "
+                       "read again; nothing else of a row")
+    k.add_argument("captures", nargs="*", help="their numbers; every one by default")
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -2156,6 +2217,19 @@ def main(argv=None):
             print(f"{row['cap']}: "
                   + regraded(row, grades(path, kept_until(rows, row["cap"]))),
                   flush=True)
+            save(rows)
+        return 0
+    if args.cmd == "converter":
+        rows = load()
+        for row in rows:
+            if args.captures and row["cap"] not in args.captures:
+                continue
+            path = fixture_of(row["cap"])
+            if path is None:
+                print(f"{row['cap']}: no capture here, left as it is")
+                continue
+            print(f"{row['cap']}: "
+                  + with_cats(row, cats(path, kept_until(rows, row["cap"]))), flush=True)
             save(rows)
         return 0
     if args.cmd == "score":

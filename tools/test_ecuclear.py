@@ -94,6 +94,8 @@ class Session(unittest.TestCase):
         self.assertEqual((code, port.sent), (0, []))
         self.assertIn("before: 1 record: P0327 (VCDS 16711)", text)
         self.assertIn("032 -4.7 % / +2.3 %, readiness 00; 0 /min", text)
+        # the byte in words, on a line of its own (readiness.py)
+        self.assertIn("\n        readiness 00: all 5 of the ECU's tests have run\n", text)
         self.assertIn("nothing sent (no --confirm)", text)
         self.assertEqual(port.records, 1)
 
@@ -105,6 +107,8 @@ class Session(unittest.TestCase):
         self.assertIn("the adapter: took it", text)
         self.assertIn("after:  the memory empty, 1 cleared over CAN since the "
                       "ignition came on; 032 +0.0 % / +0.0 %, readiness 6D", text)
+        self.assertIn("\n        readiness 6D: none of the ECU's 5 tests has run yet (as a write "
+                      "or a clearing leaves it); left: the converter's", text)
         self.assertIn("CLEARED: 1 record before, the memory empty now, the count at 1", text)
         # what it heard is a capture the reader reads: the record, then the count
         self.assertEqual([c.count for c in ecuframe.clear_log(second)], [1])

@@ -5430,6 +5430,23 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   8.2 and 7.5, `132` 8.3, `130` 5.7, `120` 8.7, `115` 8.5, `101` 12.2, `98` 10.7, `94`
   9.9 — and stays so, 94 to 100 % of the windows after it, the rear probe's swing 0.60
   V for the front's 0.58. No trend by date.
+- **The same as a series, drive by drive** (28/12; `changecheck.py`'s `cat_...` in
+  `captures.csv`, read by `catscan.series()` on the thirty captures of `90` to `146`
+  with both probes on the frames, and from now on with every capture:
+  `aftercapture.py` runs `catscan.py`). **Nothing in it moves toward a converter
+  going.** At a part load the rear probe's swing has *fallen* with the captures (rank
+  correlation with their order −0.6 over thirty: 0.055 to 0.375 V on 19–21/12, 0.04 to
+  0.11 V from 24/12; *not explained* — the early drives were short and much of their
+  part load stood just behind an idle, *reasoned*, not read). In an idle the capture's
+  own driving came to, the minute the rear probe begins to follow is 6.4 to 12.9 over
+  fifteen captures (−0.3: `146` the earliest, `140` the latest two days before it) and
+  the share of the idle's first ten minutes it follows 0 to 35 % over twenty-three
+  (0.0). The test's seconds in its window as it reported, 132 to 224 over fifteen
+  (−0.2). **An idle the capture did not drive to is in none of these** (`96`, a cold
+  start's; `108`, a start in the middle of an evening's idling; `112` to `114` and
+  `130`, begun with the engine turning). *Not seen on any capture*: the seconds until
+  the rear probe is quiet again after driving off (`cat_back_s`) — the pulls follow
+  the stop on every one.
 - **It is older than every image.** VCDS 036 beside an engine speed, the factory
   calibration, November: the rear probe swinging 0.4 to 0.66 V from the first to the
   third minute of a standing idle on 9/11, 12/11 (three logs), 15/11, 26/11 and, on

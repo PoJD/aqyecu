@@ -21,7 +21,9 @@ adapter is opened listen-only and nothing is sent. With it the tool
    a record at a time -- it listens on for them, to `LONGEST_S`; one still
    unread and nothing is sent without --unread); it prints the records,
    the count of clearings the empty page carries, 032 and the readiness
-   byte, each "not heard" where it was not;
+   byte, each "not heard" where it was not -- and the byte in words on a
+   line of its own, the ECU's tests that have run and those left
+   (`readiness.py`: a clearing opens all five again);
 2. sends the frame;
 3. listens again (--wait seconds) and says which it was: **cleared** (the
    memory empty and the count one more, or empty where records stood),
@@ -49,6 +51,7 @@ sys.path.insert(0, HERE)
 
 import busframes  # noqa: E402
 import ecuframe  # noqa: E402
+import readiness  # noqa: E402
 import usbtin_capture  # noqa: E402
 from ecuframe import m59tel  # noqa: E402
 
@@ -211,6 +214,8 @@ def session(ser, confirm, path, listen_s=LISTEN_S, wait_s=LISTEN_S, out=sys.stdo
         listen_s += MORE_S
         before = state(*read_lines(lines, path))
     print(f"before: {words(before)}", file=out)
+    if before["ready"] is not None:
+        print(f"        {readiness.words(before['ready'])}", file=out)
     why = refusal(before, unread_too)
     if why is not None:
         print(f"NOT SENT: {why}", file=out)
@@ -238,6 +243,8 @@ def session(ser, confirm, path, listen_s=LISTEN_S, wait_s=LISTEN_S, out=sys.stdo
         wait_s += MORE_S
         after = since()
     print(f"after:  {words(after)}", file=out)
+    if after["ready"] is not None:
+        print(f"        {readiness.words(after['ready'])}", file=out)
     word, what = verdict(before, after)
     print(f"{word.upper()}: {what}", file=out)
     return 0 if word == "cleared" else 1

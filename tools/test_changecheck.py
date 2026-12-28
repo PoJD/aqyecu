@@ -356,6 +356,51 @@ class RealCaptureTest(unittest.TestCase):
         self.assertEqual(row, kept)
 
 
+class ConverterTest(unittest.TestCase):
+    """The converter's figures as a series (`cat_part`, `catscan.series()`;
+    F23, 28/12/2026, P0422 behind `146`)."""
+
+    def test_the_figures_are_catscans_under_their_keys(self):
+        self.assertEqual(cc.CATS, ("cat_load_v", "cat_load_of", "cat_idle10", "cat_out_min",
+                                   "cat_back_s", "cat_test_min", "cat_test_s", "cat_test_v",
+                                   "cat_test_follow"))
+        self.assertLessEqual(set(cc.CATS), set(cc.KEYS))
+        with mock.patch.object(cc.catscan, "series",
+                               return_value={"load_v": 0.04, "test_s": 190.0}) as series:
+            self.assertEqual(cc.cat_part(["rows"], ["bursts"], ["second"]),
+                             {"cat_load_v": 0.04, "cat_test_s": 190.0})
+            series.assert_called_once_with(["rows"], ["bursts"], ["second"])
+            self.assertEqual(cc.cat_part([], [], []), {})          # no frame of the ECU's
+        self.assertEqual({"cat_" + k for k in ("load_v", "load_of", "idle10", "out_min", "back_s",
+                                               "test_min", "test_s", "test_v", "test_follow")},
+                         set(cc.CATS))
+
+    def test_a_rows_converter_figures_alone_are_replaced(self):
+        row = {"cap": "9", "grade": "30.0", "cat_load_v": "0.0400", "cat_out_min": "8.30"}
+        new = dict.fromkeys(cc.CATS)
+        new.update(cat_load_v=0.05, cat_test_s=190.0)
+        self.assertEqual(cc.with_cats(row, new), "cat_load_v 0.0400 -> 0.0500, "
+                                                 "cat_out_min 8.30 -> -, cat_test_s - -> 190.0")
+        self.assertEqual((row["grade"], row["cat_load_v"], row["cat_out_min"], row["cat_test_s"]),
+                         ("30.0", "0.0500", "", "190.0"))
+        self.assertEqual(cc.with_cats(row, new), "as it was")
+
+    def test_the_file_has_them_from_the_first_capture_with_both_probes(self):
+        """In the trips in which the ECU's test reported it had had 130 to
+        230 s in its window (`catscan.py`'s docstring, `evidence.md`,
+        *Other*); `146`, P0422 behind it, has no report and the rear probe
+        following from 6.4 minutes into its stop."""
+        rows = {r["cap"]: r for r in cc.load()}
+        had = [float(r["cat_test_s"]) for r in rows.values() if r.get("cat_test_s")]
+        self.assertGreaterEqual(len(had), 12)
+        self.assertTrue(all(130 <= s <= 230 for s in had), had)
+        self.assertFalse(any(r.get(k) for r in rows.values() if int(r["cap"]) < 89 for k in cc.CATS))
+        last = rows["146"]
+        self.assertEqual((last["cat_test_s"], last["cat_test_min"]), ("", ""))
+        self.assertAlmostEqual(float(last["cat_out_min"]), 6.4, delta=0.05)
+        self.assertAlmostEqual(float(rows["140"]["cat_test_s"]), 191, delta=1)
+
+
 class TheCutKeptTest(unittest.TestCase):
     """A capture read only to a second (`--until`) says so in its row, and
     is read to it again by whatever reads it again."""

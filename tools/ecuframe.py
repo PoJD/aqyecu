@@ -315,6 +315,7 @@ import busframes  # noqa: E402
 import canlog  # noqa: E402
 import faultwords  # noqa: E402
 import m59tel  # noqa: E402
+import readiness  # noqa: E402
 import vcdslabels  # noqa: E402
 
 CAN_ID = m59tel.CAN_ID
@@ -3288,6 +3289,12 @@ def report_faults(name, second, out=sys.stdout, bursts=(), image=None, release=N
         print("  at the end: empty", file=out)
     for line in clear_lines(second):
         print(line, file=out)
+    ready = readiness.lines(second)
+    if ready:
+        print("  the ECU's own tests since the last clearing or write (readiness, VCDS 100.1; "
+              "readiness.py):", file=out)
+        for line in ready:
+            print(f"    {line}", file=out)
     codes = [c.record.code for c in log if c.record is not None]
     if codes:
         print("  the codes in words (faultwords.py: this project's own, kept "

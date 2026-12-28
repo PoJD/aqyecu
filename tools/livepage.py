@@ -55,6 +55,10 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   window --, each green or amber, the word WAIT or GO, and a green bar for
   five minutes when it turns to GO. Beside Learn and no digit of it: the
   converter does not carry it;
+- **beside it, while any is left, which of the ECU's own tests have not run
+  since the last write or clearing** (readiness, VCDS 100.1; `readiness.py`;
+  `docs/proposals.md`'s F10 and F23, 28/12/2026): "tests 3/5", the ones left
+  by name, amber; nothing once all five have run;
 - **while the engine's fault memory holds a record, a tile of it in the
   temperatures' place**, in every view (*the owner*, 27/12/2026): the
   code, its words, the record's line and **the ECU's own freeze frame of
@@ -115,6 +119,7 @@ import m59bus  # noqa: E402
 import m59tel  # noqa: E402
 import m59try  # noqa: E402
 import m59tune  # noqa: E402
+import readiness  # noqa: E402
 import replay  # noqa: E402
 import standready  # noqa: E402
 import tunestep  # noqa: E402
@@ -1248,6 +1253,9 @@ class State:
             # that sends neither 0x6B6 nor 0x6B1
             "idleair": None if self.air.at is None else self.air.state(),
             "law": self.law(now), "learn": self.learn(now), "stand": self.stand(now),
+            # the ECU's own tests since the last clearing or write (100.1's
+            # byte, readiness.py): how many have run and which are left
+            "tests": readiness.state(self.f1.get("ready")),
             "trial": self.trial.read(self.grade.track),
             "minutes": self.minutes.read(now, self.grade.track),
             "table": self.table,
