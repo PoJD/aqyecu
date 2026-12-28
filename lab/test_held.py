@@ -16,6 +16,7 @@ import airnet  # noqa: E402
 import burn  # noqa: E402
 import engine  # noqa: E402
 import held  # noqa: E402
+import pull  # noqa: E402
 import tables  # noqa: E402
 
 
@@ -212,6 +213,65 @@ class TheScore(unittest.TestCase):
         self.assertEqual(late["rival"], airnet.MapLines.name)
         self.assertNotIn(airnet.MapLines.name, self.kept["air"]["pooled"]["all"])
         self.assertNotIn(airnet.MapLines.name, json.dumps(self.kept["air"]["rules"]))
+
+
+class Drive(unittest.TestCase):
+    """Step 7's rules, on figures made up."""
+
+    def test_the_kept_weights_are_the_frozen_ones(self):
+        self.assertEqual(held.weights_drive(), held.FROZEN_DRIVE)
+        self.assertEqual(held.DRIVE, pull.HELD)
+        self.assertFalse(set(held.DRIVE) & set(pull.TAUGHT))
+
+    def test_another_weight_and_nothing_is_scored(self):
+        was = dict(held.FROZEN_DRIVE)
+        held.FROZEN_DRIVE["knock"] = "0" * 64
+        try:
+            with self.assertRaises(SystemExit):
+                held.frozen_drive(["knock"])
+            held.frozen_drive(["pull"])
+        finally:
+            held.FROZEN_DRIVE.update(was)
+
+    def test_p1_two_thirds_of_the_captures_and_no_worse_a_tail(self):
+        a = {c: np.array([4.0, 5.0, 6.0]) for c in (1, 2, 3)}
+        b = {c: np.array([8.0, 9.0, 10.0]) for c in (1, 2, 3)}
+        self.assertEqual(held.pull_gains({"a": a, "b": b}, "a", "b"), ("gains", 3, 3))
+        self.assertEqual(held.pull_gains({"a": a, "b": b}, "b", "a"), ("loses", 0, 3))
+        wild = dict(a)
+        wild[3] = np.array([4.0, 5.0, 40.0, 40.0])           # the lower median still, and a tail far over
+        self.assertEqual(held.pull_gains({"a": wild, "b": b}, "a", "b")[0], "nothing shown")
+        two = {"a": {1: a[1], 2: a[2]}, "b": {1: b[1], 2: b[2]}}
+        self.assertEqual(held.pull_gains(two, "a", "b")[0], "too few captures")
+
+    def test_p2_the_top(self):
+        self.assertEqual(held.top_rule([1.0, -2.0, 3.0, -1.0, 0.5, -0.5])[0], "holds the top")
+        self.assertEqual(held.top_rule([12.0, 14.0, 11.0, 13.0, 15.0])[0], "misses the top")
+        self.assertEqual(held.top_rule([30.0, -12.0, 25.0, -8.0, 20.0])[0], "nothing shown")      # 11 Nm off, and as unsure
+        self.assertEqual(held.top_rule([1.0, 2.0])[0], "too few pulls")
+
+    def test_p3_a_pull_let_go(self):
+        self.assertEqual(held.go_rule([0.05, -0.08, 0.02] * 4)[0], "foretells a pull")
+        self.assertEqual(held.go_rule([0.15, -0.18, 0.12] * 4)[0], "does not")
+        self.assertEqual(held.go_rule([0.01] * 9)[0], "too few pulls")
+
+    def test_k1_over_all_and_on_two_thirds(self):
+        self.assertEqual(held.knock_gains(1.0, {1: 0.5, 2: 0.2, 3: -0.1}), ("holds", 2, 3))
+        self.assertEqual(held.knock_gains(-0.1, {1: 0.5, 2: 0.2, 3: -3.0})[0], "does not hold")
+        self.assertEqual(held.knock_gains(1.0, {1: 0.5, 2: -0.2, 3: -0.1})[0], "does not hold")
+        self.assertEqual(held.knock_gains(1.0, {1: 0.5, 2: 0.2})[0], "too few captures")
+
+    def test_k3_inside_nine_tenths_of_what_was_foretold(self):
+        fits = np.full(50, 10.0)
+        self.assertTrue(held.count_inside(10, fits)[0])
+        self.assertTrue(held.count_inside(6, fits)[0])       # so few or fewer one time in eight
+        self.assertFalse(held.count_inside(3, fits)[0])
+        self.assertFalse(held.count_inside(20, fits)[0])
+        wide = np.concatenate([np.full(25, 4.0), np.full(25, 25.0)])              # the fits themselves apart
+        self.assertTrue(held.count_inside(20, wide)[0])
+        self.assertTrue(held.count_inside(0, np.full(5, 0.5))[0])
+        few, many = held.count_inside(10, fits)[1:]
+        self.assertAlmostEqual(few + many - 1.0, float(np.exp(-10.0) * 10.0 ** 10 / 3628800), places=9)
 
 
 if __name__ == "__main__":
