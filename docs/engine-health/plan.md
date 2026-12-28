@@ -142,7 +142,8 @@ pulls `main` before it pushes.
    **Put to him first, with step 1's answer: the fuel to cylinders 2 and 3, as he
    proposed, or to 3 and 4, the rough ones of their pairs by the measurement** (Part
    2). He wants it weighed thoroughly; no recipe is stored before his word on the
-   cylinders and the values. Then then the desk's tests, `preflash.py`, the changelog and `--expect`.
+   cylinders and the values. Then the desk's tests, `preflash.py`,
+   the changelog and `--expect`.
 2. **The write**: as every write (*After every write*; release 15's SHA-256 above is
    the way back). `firstlook.py --release 16` on its own capture, to GO.
 3. **F2 straight after it**, the ignition on, **the engine not started**, nothing
