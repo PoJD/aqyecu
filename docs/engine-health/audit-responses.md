@@ -107,7 +107,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A021.2 | accepted | 27/12/2026 | `ecu/m59tel.py` (`display_unclipped`, `display_four`, `display_fours`' words), `tools/ecufuel.py`, `ecu/test_m59tel.py`, `ecu/README.md` |
 | A021.3 | accepted, as the maintainer's decision the review records | 27/12/2026 | `open.md` (written anew, today's state alone), `evidence.md` (new: everything it held); every reference to it in the documents, the tools and `CLAUDE.md` |
 | A021.4 | accepted | 27/12/2026 | the K03.2 response, below |
-| A022.1 | accepted; **on release 13's hot stops the supply's rule finds half the fan, and why — added here**; which rule the order is read on is the owner's (F19: **`loadstep.py`'s from 28/12/2026**, the supply's beside it) | 27/12/2026 | `tools/abtest.py` (`fan_by_steps`, `together`, `orders_read`, `second_lines` — `beside_lines` and `FAN_RULE` from 28/12 —, `astride`), `tools/test_abtest.py`; `plan.md` Part 2 *The earlier injection in cool air*, Part 1 and 2 *The ribbed belt's tensioner*; `evidence.md` S1 *The injection's end closed*, *The probe's threshold tried*; `docs/proposals.md` F19 |
+| A022.1 | accepted; **on release 13's hot stops the supply's rule finds half the fan, and why — added here**; which rule the order is read on is the owner's (F19 and F24: **a second either rule finds, from 28/12/2026**, the supply's beside it) | 27/12/2026 | `tools/abtest.py` (`fan_by_steps`, `together`, `orders_read`, `second_lines` — `beside_lines` and `FAN_RULE` from 28/12 —, `astride`), `tools/test_abtest.py`; `plan.md` Part 2 *The earlier injection in cool air*, Part 1 and 2 *The ribbed belt's tensioner*; `evidence.md` S1 *The injection's end closed*, *The probe's threshold tried*; `docs/proposals.md` F19 |
 | A022.2 | accepted; the request and the capture stay two programs | 27/12/2026 | `tools/ecutry.py` (`--kept`), `tools/test_ecutry.py`; `tools/abtest.py` (`first_block`, `first_lines`); `plan.md` Part 1 *Next*, Part 2 |
 | A022.3 | accepted; **the centre moved in release 14** (129 / 127 / 138 / 130, cylinder 3 two steps from 140; the owner, 27/12) | 27/12/2026 | `tools/livepage.py` (`trim_room`, `trim_held`), `livepage.html`, `tools/test_livepage.py`; `ecu/tune_recipes.json`, `ecu/README.md` *Release 14*, `plan.md` *Release 14* |
 | A022.4 | accepted as read and run; **built into release 14** (the owner, 27/12): the window dropped where the setting really changes | 27/12/2026 | `ecu/m59try.py` (`build_order`, `_order_checks`), `ecu/tel9_code.json` version 5, `ecu/README.md` *Release 14* |
@@ -3758,8 +3758,9 @@ the supply's rule as written, the two rules alike there; **from then on the figu
 and the verdict are made on `loadstep.py`'s rule, the supply's printed beside and
 deciding nothing** (`abtest.FAN_RULE`; `tools/test_abtest.py`, `TheFansTwoRules`). Read
 on all six orders with that change, `loadstep.py`'s rule misses 7 of the fan's 18 runs
-on `137`; a second either rule finds is as exact as the better one on each
-(`docs/proposals.md`, F24, the owner's to take).
+on `137`; a second either rule finds is as exact as the better one on each — **and is
+the rule in force since later the same day** (*the owner*; was `docs/proposals.md`
+F24): the six orders' verdicts are the same by it, and no further order was run between.
 
 *The tensioner's film* (the review's note): each switching is said aloud from now on
 (`plan.md`, Part 1 and Part 2), a mark that is not the engine's own answer. "Look for

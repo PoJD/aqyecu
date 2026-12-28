@@ -373,7 +373,7 @@ class ByTheIntakeAir(unittest.TestCase):
 class TheFansTwoRules(unittest.TestCase):
     """The audit's A022.1 and A022.2, and the owner's word of 28/12/2026
     (F19): which strokes ran with the fan on is an estimate, read by
-    `loadstep.py`'s rule with the supply's beside it; and the order's first
+    a second either of two rules finds with the supply's alone beside it; and the order's first
     block is mostly not in the capture."""
 
     def test_the_two_rules_seconds_and_what_only_one_has(self):
@@ -382,8 +382,8 @@ class TheFansTwoRules(unittest.TestCase):
         self.assertEqual(abtest.together([], two, 0.0, 200.0), (0.0, 55.0, 0.0, 0, 3))
         self.assertEqual(abtest.together(one, one, 15.0, 105.0), (20.0, 20.0, 20.0, 0, 0))
 
-    def test_the_figures_are_read_on_loadsteps_rule(self):
-        self.assertEqual(abtest.FAN_RULE, "steps")
+    def test_the_figures_are_read_on_a_second_either_rule_finds(self):
+        self.assertEqual(abtest.FAN_RULE, "both")
         self.assertEqual(sorted(abtest.RULES), ["both", "steps", "supply"])
         self.assertEqual(sorted(abtest.BESIDE), sorted(abtest.RULES))
         self.assertTrue(all(k != v and v in abtest.RULES for k, v in abtest.BESIDE.items()))
@@ -401,7 +401,7 @@ class TheFansTwoRules(unittest.TestCase):
         """`137`, release 12's `early10`: there it is `loadstep.py`'s rule
         that misses 7 of the fan's 18 runs, the supply's that has them all;
         a second either finds reads the order as well as the better one."""
-        read = abtest.orders_read(os.path.join(FIXTURES, "137_tel9r12early10_z1.txt"), rule="both")
+        read = abtest.orders_read(os.path.join(FIXTURES, "137_tel9r12early10_z1.txt"))
         self.assertEqual((read["rule"], len(read["pairs"])), ("both", 31))
         (span, one, two), = read["fans"]
         on = abtest.together(one, two, *span)
@@ -519,7 +519,7 @@ class TheFansTwoRules(unittest.TestCase):
         with nothing else changed; both are "alike"."""
         path = os.path.join(FIXTURES, "142_tel9r13rich550_z1.txt")
         frames = abtest.canlog.parse_file(path)
-        read = abtest.orders_read(path, frames=frames)
+        read = abtest.orders_read(path, frames=frames, rule="steps")
         self.assertEqual((read["rule"], len(read["pairs"])), ("steps", 32))
         (span, one, two), = read["fans"]
         on = abtest.together(one, two, *span)
@@ -647,7 +647,7 @@ class TheLivePagesReading(unittest.TestCase):
         self.assertEqual([r["key"] for r in got["rows"]], list(abtest.BRIEF))
         health = got["rows"][1]
         self.assertEqual((health["name"], health["a"], health["b"], health["d"], health["reach"],
-                          health["digits"]), ("IdleHealth", 24.1, 22.8, -1.3, 1.4, 1))
+                          health["digits"]), ("IdleHealth", 23.9, 22.9, -1.1, 1.3, 1))
         self.assertTrue(got["last"].startswith("ŽÁDNÝ ROZDÍL"), got["last"])
 
     def test_no_order_is_null_as_json(self):

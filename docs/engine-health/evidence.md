@@ -1756,11 +1756,11 @@ own, `tooth48+early30`, 64 blocks, 32 pairs, **the trim holding the four level a
   for −0.6 ± 4.6 % — "alike" both ways. On `138` the two rules agree on the fan (414
   and 348 s) and on the figures (the band at 30 to 45 °C −3.7 ± 3.0 for −3.7 ± 2.8).
   The tool prints both since. **From 28/12 its figures and its verdict are made on
-  `loadstep.py`'s rule and the supply's is the one printed beside, deciding nothing**
-  (*the owner*; was `docs/proposals.md` F19), before any further order was run; no
-  reading above is made again for it. Neither rule finds every cycle: on `137` it is
-  `loadstep.py`'s that misses 7 of the fan's 18 runs (`docs/proposals.md`, F24: the two
-  together).
+  a second either rule finds and the supply's is the one printed beside, deciding
+  nothing** (*the owner*; was `docs/proposals.md` F19, then F24), before any further
+  order was run; no reading above is made again for it, and the six orders' verdicts
+  are the same. Neither rule finds every cycle: on `137` it is `loadstep.py`'s that
+  misses 7 of the fan's 18 runs.
 - **What follows**: nothing is shown for it and nothing against it; it is the image's
   own setting and stays (*the owner* asked whether it is worth keeping: on the data it
   earns nothing, and costs the loop a tenth of a second and the trim's centre two

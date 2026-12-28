@@ -289,8 +289,8 @@ the same day — **and closed by him on that answer: the fuel is not changed**;
 answer, found in the ECU's own code the same day; **in release 16 at his word, with
 its tuning over CAN**, and with it the common spark a step earlier at full load at
 4,000 and 4,600 rpm: `engine-health/plan.md`, *Release 16*),
-F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **F24** (the fan in `abtest.py` by both
-rules together: new 28/12, found with F19 done); **E12** corrected by what a pull's roughness
+F22 (the target's replay as a tool: done 28/12, `lab/target.py`); F24 (the fan in `abtest.py` by both
+rules together: done 28/12); **E12** corrected by what a pull's roughness
 turned out to be.
 
 **Read on release 15's first drive, 28/12 night** (`146`; `engine-health/evidence.md`
@@ -875,7 +875,8 @@ F20, F21 and F23 as a step of their own, **done the same day**. C68, C69 and C71
 as release 16 — **C69 closed the same day, C72 there in its place**. **F15 was the plan's step 1 and that step is done** (28/12: the engine in
 a pull and the knock as a rate, below); its text stays
 here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
-fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
+fan's seconds*), and **F24 behind it** (the same day: a second either rule finds is the
+fan's; the six orders' verdicts the same). **F23 and F10 are done** (28/12:
 `aftercapture.py` runs `catscan.py`, its figures a series in `changecheck.py`'s rows,
 `cat_...`; the ECU's tests in words, `tools/readiness.py`, on the fault page, in
 `ecuclear.py`'s listening and in the live page's header). **F9 is done** (28/12:
@@ -899,38 +900,6 @@ the recordings carry it warm and standing** (28/12: `tools/twinbeyond.py`,
 `ecu/README.md`, *The engine past the warm idle* — the engine through a dab at the pedal
 to 2,000 rpm, 104 → 56 rpm on a drive held out, three releases' programs back to their
 idle 12 rpm over the car's lowest, −49 to +72), and left **F28**: the start and the cold.
-
-### F24. The fan in `abtest.py` by both rules together
-
-*New 28/12*, found while F19 was done. F19 put an order's figures on `loadstep.py`'s
-rule for the fan's seconds, because the supply's rule misses half the fan on release
-13's hot stops (`141`, `142`). **Read on all six orders with the change, neither rule
-finds every cycle**: on `137` (release 12, `early10`) it is `loadstep.py`'s that misses
-7 of the fan's 18 runs — each in its place in the rhythm of 83 s, the supply down 0.8 to
-1.6 units and the speed dipping 12 to 17 rpm, but the torque asked for and the injection
-not stepping, and those two weigh most in that rule — and the same 31 pairs then know
-`IdleHealth`'s difference to ± 2.0 points for the supply's ± 1.2.
-
-| the order | `loadstep.py`'s rule (F19) | the supply's | a second either finds |
-|---|---|---|---|
-| `135` `tooth48` | −9.9 ± 2.1 | −10.1 ± 1.8 | −9.9 ± 2.0 |
-| `137` `early10` | +0.6 ± 2.0 | +0.7 ± 1.2 | +0.7 ± 1.2 |
-| `138` `early30` | −2.4 ± 2.2 | −2.6 ± 2.2 | −2.8 ± 2.2 |
-| `141` `early30` | +0.1 ± 1.9 | −0.1 ± 2.5 | −0.1 ± 1.9 |
-| `142` `rich550` | −1.3 ± 1.4 | +0.2 ± 1.9 | −1.1 ± 1.3 |
-| `145` `early30`, cool | −0.2 ± 2.1 | −0.1 ± 2.1 | −0.2 ± 2.0 |
-
-(B less A of `IdleHealth`, ± 95 %, the whole order.)
-
-- **What it would be**: `abtest.FAN_RULE` set to `"both"` — a second is the fan's where
-  either rule finds it (`joined()`), the supply's rule still printed beside. It is
-  within 0.2 points of the better of the two on every one of the six and changes no
-  verdict, the bands' included.
-- **Against**: it is a third rule, chosen after looking at six orders' errors (not at
-  their signs: the errors alone); and where both rules miss a cycle it misses it too.
-- **Cost**: the constant, a line of its tests and of the tool's text; it is built and
-  tested (`orders_read(rule="both")`). **Before the next order is run is the time**, as
-  it was for F19.
 
 ### F25. The two lambda cells read as what the engine needs
 

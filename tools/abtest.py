@@ -108,8 +108,9 @@ the radiator fan on. **`loadstep.py`'s** (`fan_by_steps()`): the torque
 asked for, the injection, the fuel, the supply and the speed's dip weighed
 together, a cycle kept where the coolant bears it out. **The supply's fall
 alone** (`fan()`): the rule every order to `145` was read on. **The figures
-and the verdict are made on `loadstep.py`'s from 28/12/2026** -- the two
-changed places before the next order was run, and no reading made before
+and the verdict are made on a second either of them finds, from 28/12/2026**
+(`FAN_RULE` "both", `joined()`; for some hours that day on `loadstep.py`'s
+alone) -- changed before the next order was run, and no reading made before
 it is read again: on release 13's stops the supply falls less with the fan
 than it did (0.6 to 1.9 units for 2 to 3) and `fan()` finds some half of
 the cycles (181 s of `142`'s order for 364, 8 of its 17 cycles not at all;
@@ -127,11 +128,12 @@ that misses 7 of the fan's 18 runs, each in its place in the rhythm of 83 s
 -- the torque asked for and the injection did not step there, the supply
 and the speed's dip did -- and the same 31 pairs know the difference to
 +-2.0 points by it for the supply's +-1.2. **A second either rule finds**
-(`FAN_RULE` "both", `joined()`) is within 0.2 points of the better of the
-two on each of the six orders of `135`-`145` (+-2.0, 1.2, 2.2, 1.9, 1.3,
+is within 0.2 points of the better of the two on each of the six orders of `135`-`145` (+-2.0, 1.2, 2.2, 1.9, 1.3,
 2.0 for `loadstep.py`'s 2.1, 2.0, 2.2, 1.9, 1.4, 2.1 and the supply's 1.8,
-1.2, 2.2, 2.5, 1.9, 2.1) and changes no verdict; whether it becomes the
-rule is the owner's (`docs/proposals.md`, F24). Neither rule is a switch on
+1.2, 2.2, 2.5, 1.9, 2.1) and changes no verdict (the owner's word,
+28/12/2026; was `docs/proposals.md`'s F24): a third rule, chosen on those
+six orders' errors and not on their signs, and a cycle both miss it misses
+too. Neither rule is a switch on
 the fan, and `loadstep.py`'s looks at the speed an order is to explain
 (`--pairs`: every span with the rule that found it). It reads a warm
 standing idle alone -- the oil and the coolant at `loadstep.WARM_C` and
@@ -174,12 +176,12 @@ DEADBAND = 3.0                          # rpm, IdleHealth's own (canfuel's idled
 SWING = (0.5, 1.2)                      # Hz
 WINDOW_S, RATE = 12.0, 20.0             # the swing's windows, half over each other, and its samples
 #: The rule the fan's seconds are found by for the figures and the verdict
-#: (the owner, 28/12/2026; was `docs/proposals.md`'s F19): "steps",
+#: (the owner, 28/12/2026; was `docs/proposals.md`'s F19 and F24): "steps",
 #: `fan_by_steps()`, loadstep.py's -- "supply", `fan()`, the one every order
 #: to `145` was read on -- or "both", a second either of them finds
-#: (`joined()`; `docs/proposals.md`, F24). The rule in `BESIDE` is set beside
+#: (`joined()`), the one in force. The rule in `BESIDE` is set beside
 #: it and decides nothing.
-FAN_RULE = "steps"
+FAN_RULE = "both"
 #: A rule in the report's words: (English, Czech; its short name in each).
 RULES = {"steps": ("loadstep.py's rule: torque, injection, fuel, supply and the speed's dip",
                    "pravidlo z loadstep.py: moment, vstřik, palivo, napětí a propad otáček",
