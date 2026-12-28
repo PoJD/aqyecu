@@ -302,7 +302,8 @@ F23, done the same day; no symptom, the next drives waited for, and **a long idl
 for the test after a write or a clearing** — *the owner*, 28/12, in
 `engine-health/plan.md`); **a hesitation at a shift from 4th to 5th**, the lambda
 controller carried lean into the pull (**S32 reopened for it** at his word; **C71**,
-what the ECU could do about it, written at his asking; `tipinscan.py` reads it now);
+what the ECU could do about it, written at his asking; `tipinscan.py` reads it now; read at the desk
+the same day, F27, and **C73** left of it: the loop barred through a lift by one byte);
 and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 
 **Read at the desk, 28/12** (*the owner*: do the closed throttle's states in ordinary
@@ -644,6 +645,25 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
+### C73. The lambda loop barred through a lift by the calibration
+
+*New 28/12*, from F27's reading (`../ecu/README.md`, *Who closes the loop, and when*,
+*The ECU at the desk driven by a recording*). With the pedal released the ECU bars the
+loop only once the load is under 22 (`0x71F7`), and a lift from a pull closes it in the
+tenths of a second before that. C71 B, in release 16, takes the harm out in the pull;
+this would take the closing out.
+
+- **What it would be**: that byte raised — to 255 the loop closed at none of sixteen
+  moments of `146`'s felt lift at the desk, in the lift or in the pull. One byte of a
+  recipe, no code.
+- **Not read**: what else a released pedal above 1,160 rpm with a load of 22 and over
+  is — rolling in gear with the A/C on, the seconds before the overrun's cut — and
+  what the mixture does there with the loop open; a smaller figure than 255 (the
+  load 0.01 s behind the switch was 52).
+- **Against**: release 16's B may leave nothing for it to do; then it is declined.
+- **Cost**: the reading on the captures (`enginemap.py`'s cells with the flag set), a
+  recipe key, with an image made for something else.
+
 ### C70. The converter's test on a frame
 
 *New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
@@ -895,7 +915,9 @@ and left **F26** behind it. **F11 is done** (28/12: `ecu/m59replay.py`, a stretc
 `ecu/README.md`, *The ECU at the desk driven by a recording* — on `146` with release 15
 the load to 0.3 and the cap to the count at part load, the spark to 1.6°, the lambda
 controller to 1.4 %; the car's own lift not caught by the meter's diagnosis at any of 23
-moments), and left **F27**: the one thing the desk does not do with it. **F14 is done as far as
+moments), and left **F27**, **done the same day**: the controller carried lean through a lift is the desk's too, at some
+moments of the ECU's slow loop and not at most — `m59replay.py --slow N` runs a lift at N of them, and release 16's
+C71 B is held to `146`'s own before the gate (`ecu/README.md`, *Who closes the loop, and when*). **F14 is done as far as
 the recordings carry it warm and standing** (28/12: `tools/twinbeyond.py`,
 `ecu/README.md`, *The engine past the warm idle* — the engine through a dab at the pedal
 to 2,000 rpm, 104 → 56 rpm on a drive held out, three releases' programs back to their
@@ -965,30 +987,6 @@ puts the model's load in the meter's place for 2.3 s, the original's as often.
 - **Cost**: the desk's alone, the check some four minutes of four processors longer.
   **Of use with the next image that touches one of those**, or with the gate's next
   format for another reason; not for release 16's maps.
-
-
-### F27. The lambda controller in a lift, at the desk
-
-*New 28/12*, from F11 (`ecu/README.md`, *The ECU at the desk driven by a recording*).
-The desk driven by `146`'s felt upshift answers as the car in the load, the cap and
-the spark, and **not in the lambda controller**: the car's runs lean at 25 % a second
-from 0.08 s behind the idle switch and is carried 1.1 s into the pull (S32); the
-desk's loop closes as fast and its controller stands at nought until the plate opens.
-
-- **What it would be**: the routine that moves the controller's word (`C802`) with
-  the released pedal's flag set read in the listing — which state takes the fixed
-  ramp of `0x71B4` (`C911`, *not read*; at nought on the desk throughout) and what
-  the desk's ECU lacks for it: the tank's venting open, the readiness run, or a time
-  on the loop behind the start (the car's `C126` is `7F` for the desk's `6E`). Then
-  that state given to the desk in `m59replay.py`'s settling, and the same stretch
-  again.
-- **What it would bring**: release 16's C71 B run through the very upshift he felt
-  before it is written — the controller carried on the image before, not carried on
-  the new one — and the overrun's cut read with it (the fixed ramp is what brings the
-  mixture back behind a cut). It is also the first of the two readings C71 names
-  before either variant.
-- **Cost**: an evening of the listing and the desk; no car. **Of use before release
-  16's gate**; without it B is tried on the gate's drawn upshift and on the car.
 
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings

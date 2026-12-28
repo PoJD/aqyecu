@@ -77,6 +77,37 @@ class BesideEachOther(unittest.TestCase):
         self.assertIn("no pairs", text)
 
 
+class TheLoopThroughALift(unittest.TestCase):
+    BOARD = [{"t": 10.0 + 0.1 * k, "closed": 3 <= k < 9, "plate": 190 if k < 3 or k >= 10 else 40} for k in range(20)]
+
+    def test_the_lift_is_the_switch_closing_and_the_plate_wide_again(self):
+        shut, wide = r.lift_of(self.BOARD)
+        self.assertAlmostEqual(shut, 10.3)
+        self.assertAlmostEqual(wide, 11.0)
+        self.assertIsNone(r.lift_of(self.BOARD, 10.5))        # none begins behind that second
+        self.assertIsNone(r.lift_of(self.BOARD[:8]))          # the plate never wide again
+
+    def test_a_loop_closed_in_the_lift_is_carried_into_the_pull(self):
+        seen = [(10.0 + 0.05 * k, 7 <= k < 34, -1.25 * max(0, min(k, 27) - 7) if 7 <= k < 34 else 0.0) for k in range(60)]
+        closes, opens, plate, low = r.carry(seen, 10.3, 11.0)
+        self.assertAlmostEqual(closes, 0.05)                  # 10.35 behind the switch's 10.3
+        self.assertAlmostEqual(opens, 0.70)                   # open at 11.7
+        self.assertAlmostEqual(plate, -16.25)                 # at 11.0, 13 updates in
+        self.assertAlmostEqual(low, -25.0)
+        self.assertIn("0.70 s behind it", r.said((closes, opens, plate, low)))
+
+    def test_a_loop_left_open_says_so(self):
+        got = r.carry([(10.0 + 0.05 * k, False, 0.0) for k in range(60)], 10.3, 11.0)
+        self.assertEqual(got, (None, None, 0.0, 0.0))
+        self.assertIn("not closed", r.said(got))
+
+    def test_a_loop_open_before_the_plate(self):
+        seen = [(10.0 + 0.05 * k, 7 <= k < 15, -1.0 if 7 <= k < 15 else 0.0) for k in range(60)]
+        closes, opens, plate, low = r.carry(seen, 10.3, 11.0)
+        self.assertEqual((plate, low), (0.0, 0.0))            # open again at 10.75
+        self.assertIn("before it", r.said((closes, opens, plate, low)))
+
+
 @unittest.skipUnless(IMAGE and os.path.exists(IMAGE) and r.m59ecu.extras(beside=IMAGE),
                      "the owner's build and side file are not here")
 class OnTheDesk(unittest.TestCase):

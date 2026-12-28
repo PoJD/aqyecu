@@ -1485,13 +1485,51 @@ routine below resolves consistently under it.
   as 10; 6 on the images with `swing6`). *Measured* on `146` at 2,758 s, the controller
   on every frame: **in a lift from 5,640 to 4,670 rpm, the load 13 to
   18, it ran at 25.2 to 25.8 % a second throughout** — not the map's 27
-  falling to 23, but **the fixed 84 of `0x71B4`, 25.6 %**, so a state of
-  `C911` holds in a lift (which, *not read*) —, **and in the pull that
+  falling to 23: **the ramp's cell (`C81C`) is looked up in the slow
+  loop, and through a lift it stands at what the pull left in it**, 84
+  to 90 counts on the desk driven by that stretch (*The ECU at the desk
+  driven by a recording*; `C911` stands at nought there throughout, so
+  no state of it is in this — it was first read as the fixed 84 of
+  `0x71B4`) —, **and in the pull that
   followed, the load 144 at 4,570 rpm, at 22.4 %** — the map's last
   column there, 72 counts, 22.0 %. Its lean limit is −25 %. So a loop
   that closes in a lift of 0.7 s on a probe still rich has the
   controller at −19 % when the plate opens, and at the limit 0.3 s
   later (`docs/engine-health/plan.md`, *Release 16*, C71).
+- **Who closes the loop, and when** (28/12/2026, `docs/proposals.md`'s
+  F27; the original's code, as every image's). **The verdict is the slow
+  loop's, not the 10 ms pass's**: `0x128B4`–`0x12B18` works it out into
+  `D33D` and `D33E` once a turn, and the pass only copies it
+  (`0x24E6E`: `D33E` bit 4 into `C804`'s bits 2, closed, and 4, the
+  controller alive, with the probe ready; `0x4C11` holds the
+  controller's word `C802` at nought while bit 4 is clear). `D33E` bit 4
+  wants, of `D33D`, bit 0 set (the coolant) and bits 2, 3 and 7 clear,
+  `D33E`'s bit 1 set (the times behind the start run out), bit 2 set and
+  bit 0 clear, `88` bit 2 and `D335` bit 6 clear. Two of them are the
+  pedal's:
+  - **`D33D` bit 3, full load**: set while the full-load flag (`88`
+    bit 0) stands with the engine speed `A4` over 15 (`0x71EA`, 600
+    rpm), and for a time behind a load that rose or fell fast (`D3C3`
+    bits 0 and 1, the timers `CED8` and `CEDA`).
+  - **`D33E` bit 0, the overrun**: with the idle switch closed (`88`
+    bit 1) it bars the loop **only with the load `A6` under 22**
+    (`0x71F7`) and the engine speed at 29 and over (`0x71F8`, 1,160
+    rpm) — and whatever the switch, while `D0B4` or `CD3A` is not
+    nought, `94` bit 1 is clear, `8E` bit 4 is set or the timer `CED4`
+    runs.
+  **A turn of the slow loop is 0.08 s at the idle and 0.7 to 1.2 s at
+  full throttle from 4,500 rpm** (the desk at the car's pace; *The car's
+  pace*). **So in a lift from a pull** the loop closes where a turn's
+  verdict falls in the first tenths of a second behind the switch,
+  while the manifold still holds a load of 22 and over (128, then 52 on
+  the desk 0.01 s behind it; under 22 the overrun bars it), or in the
+  moment the pedal goes down again before the full-load flag is up —
+  **and it then stays closed until the first verdict behind the
+  full-load flag, up to a whole turn into the pull**, the controller
+  running lean on a probe the enrichment left rich. A verdict that
+  falls in neither leaves the loop open through the lift. **Which it is
+  is where the slow loop stands when the pedal comes up**: *The ECU at
+  the desk driven by a recording* has the same lift at forty moments.
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
   (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
   byte for byte the same; first row 123 123 123 129 …) **plus `C539`
@@ -8690,7 +8728,7 @@ for 0.79 s at the most).
 put on the board, and the ECU's answer held to what the car's sent at that moment.
 
 ```
-python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [--each] [--csv OUT]
+python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [--slow N] [--each] [--csv OUT]
 ```
 
 - **What is put on the board**, from a `-tel9` capture's own frames, every 10 ms the
@@ -8721,21 +8759,40 @@ python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [
   | **the load the maps read** | **+0.07, 0.32** | **+0.8, 2.3** of 145 |
   | **the cap on it** | **0.00, 0.01** | 150.1 and 172.6, the car's two values to the count, turned some 0.1 s apart |
   | **the spark** of 0x6B4, earlier | **−0.1°, 1.6°** | **−0.2°, 1.0°** |
-  | **the lambda controller** | **−0.3 %, 1.4 %** | not the car's: below |
+  | **the lambda controller** | **−0.3 %, 1.4 %** | one moment of the slow loop's among many: below |
 
-- **What the desk does not do: the controller carried lean through a lift** (S32,
-  `docs/engine-health/evidence.md`; C71 of the plan). At `146`'s felt upshift the
-  car's idle switch closes at 2,757.97 s, its loop 0.08 s later, the controller runs
-  at 25 % a second to −25 % and the loop stays closed 1.1 s into the pull. **The desk
-  closes the loop as fast** (`C804` bit 2, 0.03 s behind the switch) **and the
-  controller's word then stands at nought**; the loop opens 0.2 s behind the plate.
-  With the switch left open the desk closes the loop 0.7 s into the lift and ramps at
-  24 to 25 % a second, to −21 %, the loop open again 1.0 s into the pull — the car's
-  rule, at another moment. *Left*: the state that runs the controller in a lift
-  (`C911` stands at nought on the desk throughout; the car's tank venting was open and
-  its tests run, `C126` `7F` for the desk's `6E`, the readiness `01` for `6D`) —
-  `docs/proposals.md`, F27. **Until it is found, a change to that rule is not tried
-  on a recording.**
+- **The controller carried lean through a lift, at forty moments of the slow loop**
+  (`--slow 40`; S32, `docs/engine-health/evidence.md`; C71 of the plan;
+  `docs/proposals.md`'s F27, 28/12/2026). At `146`'s felt upshift the car's idle switch
+  closes at 2,757.98 s and the plate is wide open again 0.65 s later; its loop closes
+  0.06 s behind the switch, the controller stands at −17.5 % as the plate opens, goes
+  to −25 % and the loop opens 1.19 s into the pull. **The desk does the same — at some
+  moments, and nothing at most**: whether the loop is closed is the slow loop's
+  verdict, a turn of it 0.7 to 1.2 s there (*The lambda controller*, *Who closes the
+  loop, and when*), so the same lift begun at forty moments 31 ms apart gives:
+
+  | image | the loop not closed in the lift | closed, and not carried | **carried into the pull** (0.3 s and more, −10 % and under) | the loop's opening behind the plate, at the most | the controller's lowest |
+  |---|---|---|---|---|---|
+  | the original | 34 of 40 | 0 | **6** | 1.17 s | −25.0 % |
+  | release 9 | 32 | 2 | **6** | 1.05 s | −25.0 % |
+  | release 15 | 29 | 7 | **4** | 0.83 s | −25.0 % |
+
+  **The car: 5 of its 68 reopenings in 3rd and up** on the `-tel9` captures
+  (`tipinscan.py`) — the desk's order, and the original's as much as ours. The first
+  replay stood at one of the 29, which was read as "the controller stands at nought";
+  with the idle switch left open the turn fell elsewhere. No state of the ECU is
+  missing on the desk (`C911` at nought throughout).
+- **What undoes it, tried on that lift** (release 15 at sixteen moments, the cells
+  written from outside the program, no image built): as it is, **7 of 16** run lean in
+  the pull, to −25 %, for up to 0.70 s at −5 % and under. **The controller put to
+  nought once as the full-load flag comes up: 3 of the 7 run lean again**, to −13,
+  −17 and −19 % for 0.3 to 0.6 s — the loop is still closed and the probe still rich.
+  **The controller held at nought while the full-load flag stands: none of the 16**,
+  not for 10 ms. **The overrun's bar taken whatever the load** (`0x71F7` 22 → 255, one
+  byte of the calibration): the loop closed at none of the 16, in the lift or the
+  pull — what else a released pedal above 1,160 rpm then loses of the loop is *not
+  read* (`docs/proposals.md`, C73). **So C71 B wants the hold, not one reset**; the
+  build is held to this lift with `--slow`.
 - **The car's own lift and the meter's diagnosis**: the same upshift begun at 23
   moments of the diagnosis's 115 ms (`--phases 23`): the model's load in the meter's
   place at none, release 15 and the original alike. (With the plate and the air put

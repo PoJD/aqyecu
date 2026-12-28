@@ -5,7 +5,7 @@ ECU sent at that moment (`docs/proposals.md`'s F11, 28/12/2026; README, *The
 ECU at the desk driven by a recording*).
 
     python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3]
-            [--phases N] [--each] [--csv OUT]
+            [--phases N] [--slow N --jobs 4] [--each] [--csv OUT]
 
 Read-only, the desk's alone. IMAGE is the owner's build (the image that
 drove the capture, to see how true the desk is; another, to run a new image
@@ -53,16 +53,29 @@ the answers behind it are a faulted ECU's.
 **What it does not say**: what the engine would have done with another
 image's answer -- the recording's air and speed are the old image's. The
 car's knock control is not the desk's: the spark is the desk's without a
-retard, the car's with its own (said beside it). **And the lambda
-controller in a lift from full throttle is not the car's yet**: the desk's
-loop closes as the car's does and its controller stands still where the
-car's runs lean (README; `docs/proposals.md`, F27).
+retard, the car's with its own (said beside it).
+
+`--slow N`: **a lift in the stretch at N moments of the ECU's slow loop**
+(`docs/proposals.md`'s F27, 28/12/2026). Whether the front lambda loop is
+closed is the slow loop's verdict, and a turn of it is 0.7 to 1.2 s at
+full throttle from 4,500 rpm: a loop closed in a lift stays so a whole
+turn, and the controller runs lean on a probe still rich from the
+enrichment (S32; README, *The lambda controller*, *Who closes the loop*).
+So one replay says one moment's answer. The stretch is run N times, each
+begun another part of `SLOW_S` later, and for each: how long behind the
+idle switch the loop closed, the controller as the plate opens wide again,
+how long behind the plate the loop opened and the controller's lowest
+value in between -- the car's own first, then the desk's range and at how
+many moments the carry reached the pull (0.3 s and more, -10 % and under,
+`tipinscan.py`'s LEAN). The loop is read from the cells, so the original
+image answers too. `--jobs` runs at once.
 
 How true it is on `146`, at part load and through an upshift: README."""
 from __future__ import annotations
 
 import argparse
 import bisect
+import multiprocessing
 import os
 import statistics
 import sys
@@ -89,6 +102,9 @@ CRANK_S = 0.002                         # the crank's speed, the plate and the a
 SETTLE_S = 12.0                         # behind the desk's start, before the recording's first moment
 PLATE_LEAST = 38                        # the plate's reading: under some 35 the desk's sensor is out of its range
 FAULTS = (0xC0F4, 0x48)                 # the bare board's two (P1579, P1565), held off
+LOOP = 0xC804                           # the front loop's states: bit 2 closed
+WIDE = 150                              # the plate's count from which a pull is said to have begun again
+SLOW_S = 1.25                           # the slow loop's longest turn at the desk (README, *The car's pace*), s
 DIAGNOSIS_S = 0.115                     # the air mass meter's diagnosis, a pass
 #: The cells set beside each other: (name, the car's field, the unit a count, what it is, an answer or an input).
 CELLS = (("air", "maf", 1.0, "the meter's air, CD6E", False),
@@ -267,6 +283,77 @@ def replay(e, reads, meter, board, lead_s, wait=0.0):
     return since, took, why
 
 
+def loop_of(e, every=0.005):
+    """The front lambda loop from now on, polled from the cells (an image
+    without our frames has it as well): a list that fills with (the desk's
+    time, closed, the controller in per cent)."""
+    out = []
+
+    def look():
+        ctl = e.m[p.LAMBDA] | e.m[p.LAMBDA + 1] << 8
+        out.append((e.time, bool(e.m[LOOP] & 4), ctl * 100 / 32768 - 100))
+        e.later(int(every * 1e6), look)
+    look()
+    return out
+
+
+def lift_of(board, t0=float("-inf")):
+    """(the second the idle switch closes, the second the plate is wide open
+    again) of the first lift behind `t0`, None where the stretch has none."""
+    shut = next((b["t"] for a, b in zip(board, board[1:]) if b["t"] >= t0 and b["closed"] and not a["closed"]), None)
+    if shut is None:
+        return None
+    wide = next((s["t"] for s in board if s["t"] > shut and s["plate"] >= WIDE), None)
+    return None if wide is None else (shut, wide)
+
+
+def carry(seen, shut, wide):
+    """What the lift did to the loop, of `seen` [(t, closed, the controller
+    %)] on the recording's clock: (seconds from the switch to the loop's
+    closing, seconds from the plate to its opening, the controller at the
+    plate, its lowest behind it), None for what did not come."""
+    closes = next((t for t, c, _ in seen if t >= shut and c), None)
+    if closes is None:
+        return None, None, 0.0, 0.0
+    end = next((t for t, c, _ in seen if t >= max(wide, closes) and not c), None)
+    at = [v for t, _, v in seen if closes <= t <= wide]
+    behind = [v for t, c, v in seen if t >= wide and c and (end is None or t < end)]
+    return (closes - shut, None if end is None else end - wide, at[-1] if at else 0.0, min(behind, default=0.0))
+
+
+def said(got):
+    closes, opens, plate, low = got
+    if closes is None:
+        return "the loop not closed in the lift"
+    return (f"the loop closed {closes:.2f} s behind the switch, the controller {plate:+.1f} % as the plate opens, open again "
+            + ("not within the stretch" if opens is None else f"{opens:.2f} s behind it" if opens > 0 else "before it")
+            + f", the lowest in the pull {low:+.1f} %")
+
+
+_RUN = {}
+
+
+def _slow_run(wait):
+    """One run of the stretch, `wait` seconds of the slow loop later."""
+    r = _RUN
+    e = r["e"]
+    e.back(r["was"])
+    seen = loop_of(e)
+    since, _, _ = replay(e, r["reads"], r["meter"], r["board"], r["lead"], wait)
+    return wait, [(t - since + r["t0"], c, v) for t, c, v in seen]
+
+
+def slow_phases(e, reads, meter, was, board, lead, t0, moments, jobs=4):
+    """The stretch at `moments` moments of the slow loop's longest turn:
+    [(the wait, `loop_of()` on the recording's clock)]."""
+    _RUN.update(e=e, reads=reads, meter=meter, was=was, board=board, lead=lead, t0=t0)
+    waits = [SLOW_S * k / moments for k in range(moments)]
+    if jobs <= 1:
+        return [_slow_run(w) for w in waits]
+    with multiprocessing.get_context("fork").Pool(jobs) as pool:
+        return pool.map(_slow_run, waits, chunksize=1)
+
+
 def memory(e):
     """{the test's number: its record's place} of everything in the desk's
     fault memory, the bare board's own too."""
@@ -342,6 +429,10 @@ def main(argv=None):
     ap.add_argument("--phases", type=int, default=1, metavar="N",
                     help="the stretch N times, each begun a different part of 115 ms later")
     ap.add_argument("--each", action="store_true", help="with --phases: every run in a line")
+    ap.add_argument("--slow", type=int, default=0, metavar="N",
+                    help="a stretch with a lift in it at N moments of the slow loop's longest turn: when the lambda loop "
+                         "closes and opens, and where the controller goes")
+    ap.add_argument("--jobs", type=int, default=4, metavar="N", help="with --slow: runs at once (default %(default)s)")
     ap.add_argument("--csv", metavar="OUT", help="the load, the spark and the controller of both, by time")
     a = ap.parse_args(argv)
     if not m59ecu.extras(beside=a.image):
@@ -359,6 +450,28 @@ def main(argv=None):
     print(f"{os.path.basename(a.capture)}, {a.t0:.1f} to {a.t1:.1f} s on {os.path.basename(a.image)}: "
           f"{len(board)} moments of the board, {board[0]['rpm']:.0f} to {max(s['rpm'] for s in board):.0f} rpm, "
           f"the altitude factor {learnt.get('altitude', '?')}")
+    if a.slow:
+        lift = lift_of(board, a.t0)
+        if lift is None:
+            raise SystemExit("no lift in the stretch: the idle switch closing and the plate wide open again behind it")
+        theirs = [(t, bool(v)) for t, v in car.get("loop", [])]
+        lam = dict(car.get("lambda", []))
+        got = carry([(t, c, lam.get(t, 32768) * 100 / 32768 - 100) for t, c in theirs], *lift)
+        print(f"the lift: the switch closed at {lift[0]:.2f} s, the plate wide open at {lift[1]:.2f}")
+        print(f"  the car: {said(got)}")
+        mine = [carry(seen, *lift) for _, seen in slow_phases(e, reads, meter, was, board, a.lead, a.t0, a.slow, a.jobs)]
+        for k, g in enumerate(mine):
+            if a.each:
+                print(f"  begun {SLOW_S * k / a.slow:.2f} s later: {said(g)}")
+        for name, i, unit in (("the loop's closing behind the switch", 0, "s"), ("its opening behind the plate", 1, "s"),
+                              ("the controller as the plate opens", 2, "%"), ("its lowest in the pull", 3, "%")):
+            v = sorted(g[i] for g in mine if g[i] is not None)
+            print(f"  the desk, {name}: " + (f"{v[0]:+.2f} to {v[-1]:+.2f} {unit}, the middle {statistics.median(v):+.2f}"
+                                             if v else "never"))
+        lean = [g for g in mine if g[1] is not None and g[1] >= 0.3 and g[3] <= -10]
+        print(f"  carried into the pull (closed 0.3 s and more behind the plate, -10 % and under): {len(lean)} of "
+              f"{len(mine)} moments; the loop not closed in the lift: {sum(g[0] is None for g in mine)}")
+        return 0
     taken, known = [], set(memory(e))
     for k in range(a.phases):
         e.back(was)

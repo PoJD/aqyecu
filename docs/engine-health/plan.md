@@ -857,12 +857,19 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
 **Yes, something can, and the smaller way is two figures of the calibration.**
 
 - **What carries it, measured** (`146`, 2,758 s): **in the lift the controller runs at
-  25.2 to 25.8 % a second whatever the engine speed** — the fixed ramp of 84 counts an
-  update (`0x71B4`) that a state of the controller puts in the map's place —, nought
+  25.2 to 25.8 % a second whatever the engine speed** — the ramp map's cell as the
+  pull left it, 84 to 90 counts an update: it is looked up in the ECU's slow loop,
+  which does not come round in the lift —, nought
   to −19 % by the time the plate opens; **in the pull at 22.4 % a second**, the ramp
   map's cell at full load there (`0xA57F`, the last column, `A6` 115: 71 to 98 counts
   from 4,000 to 6,000 rpm), to the limit of −25 % in another 0.3 s, held until the
   full-load enrichment opens the loop 1.1 s after the plate.
+- **Why only some lifts** (read 28/12, `../../ecu/README.md`, *Who closes the loop, and
+  when*): **the loop's closing and opening are the slow loop's verdict**, a turn of
+  it 0.7 to 1.2 s at full throttle from 4,500 rpm. It closes where a verdict falls in
+  the first tenths of a second of the lift (a released pedal bars the loop only with
+  the load under 22) or as the pedal goes down again, and opens at the first verdict
+  behind the full-load flag.
 - **A, the calibration, no code**: both ramps turned down to some 20 counts (6 % a
   second; the idle runs on 6 counts) — the fixed one, and the map's last column in
   its rows from 4,000 rpm, where only the second before the enrichment stands. **By
@@ -872,21 +879,19 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
 - **B, in code**: the controller put back to nought as the plate opens wide after a
   lift — the whole carry gone, a few instructions in the 10 ms update; or the loop's
   closing held off for a second after the enrichment ends.
-- **Before either**: **which state takes the fixed ramp, and where else it holds**
-  (`C911`'s states, *not read*: a fixed, fast ramp is what brings the controller back
-  after the overrun's cut, and slowing it there would leave the mixture off for longer
-  after every cut); the delay before the enrichment at a reopening (*not read*: if it
-  is a figure of its own, shortening it at high revs is a third way); then the desk's
-  upshift (`m59ecu.py`, F21) with a rich probe through a lift of 0.8 s, to see the
-  controller do it and the change undo it. **The desk does not do it yet** (28/12,
-  `146`'s own lift put on the board by `ecu/m59replay.py`; `../../ecu/README.md`, *The
-  ECU at the desk driven by a recording*): with the idle switch closed as the car's
-  was, the loop closes 0.03 s behind it and the controller's word stands at nought
-  until the plate opens; with the switch left open the loop closes 0.7 s into the lift
-  and the controller then runs lean at 24 to 25 % a second into the pull. **The state
-  that runs it in the lift is the first of the two readings above** (`C911` is at
-  nought on the desk throughout), and the desk's check of B waits for it
-  (`../proposals.md`, F27).
+- **At the desk, before the build** (28/12, `ecu/m59replay.py --slow`: `146`'s own
+  lift put on the board at forty moments of the slow loop; `../../ecu/README.md`, *The
+  ECU at the desk driven by a recording*): release 15 carries the controller into the
+  pull at 4 of forty, the original at 6. **B's two forms, tried on release 15 at
+  sixteen moments with the cells written from outside**: as it is 7 of 16 run lean in
+  the pull, to −25 %, up to 0.70 s; **put to nought once as the full-load flag comes
+  up, 3 of those 7 run lean again** (−13 to −19 %, 0.3 to 0.6 s: the loop is still
+  closed, the probe still rich); **held at nought while the full-load flag stands,
+  none of 16**. No state of `C911` is in it, and no fixed ramp: nothing of the
+  overrun's cut is touched by either form. **The image's B is held to this lift the
+  same way before the gate**: `m59replay.py IMAGE test/fixtures/146_tel9r15drive_z1.txt
+  --from 2756 --to 2760.2 --lead 1 --slow 40`, "carried into the pull" at 0 of 40 for
+  release 15's 4. *Not read*: the delay before the enrichment at a reopening.
 - **What it does not touch**: the converter's test (its window ends at 3,200 rpm) and
   the loop anywhere a pedal is held steady — the map's columns from `A6` 35 to 92 stay
   as they are.
@@ -896,8 +901,11 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
 - **Cost**: the reading (an evening), a recipe key and a desk test, an image —
   release 16, with whatever else it carries — and its drive.
 
-**Variant B is his choice.** The two readings named above come first; of B's two
-forms the controller put back to nought is the plan, the loop held off the other way.
+**Variant B is his choice.** Of the two readings first asked for, the state behind the
+ramp is read (there is none) and the enrichment's delay is not; of B's two
+forms the controller put back to nought is the plan, the loop held off the other way
+— **and by the desk it has to be held there while the full-load flag stands, not put
+back once** (above).
 
 **What is predicted** (*reasoned*; the `--expect` is written with the built image):
 `tipinscan.py` finds no reopening LEAN; the idle's figures as release 15's, no step of more than one

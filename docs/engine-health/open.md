@@ -293,12 +293,15 @@ controller is carried lean from the lift into the pull** (*measured*, `146`): th
 closes in a lift of some 0.6 to 0.9 s with the probe still rich, the controller runs
 at 25 % a second to its limit of −25 %, and the pull begins a quarter short of fuel
 until the full-load enrichment opens the loop — 1.1 s that time, the road speed
-standing still for 1.6 s. Seldom: five of the 68 reopenings in 3rd and up on file,
-one felt. The engine's own rule, on every image; nothing of the idle's.
+standing still for 1.6 s. **Seldom, and by the moment**: the loop's closing is decided
+in the ECU's slow loop, a turn of it about a second at high revs, so the same lift
+carries or not by where that loop stands — five of the 68 reopenings in 3rd and up on
+file, one felt; at the desk 4 of 40 moments of this very lift on release 15, 6 of 40
+on the original. The engine's own rule, on every image; nothing of the idle's.
 **Now**: read on every captured drive (`tipinscan.py`: LEAN); release 16 is to mend it, not built yet.
-**What would mend it**: the controller's two ramps turned down where only a lift from
-a pull and the first second of a reopening stand, or the controller put back as the
-plate opens — `plan.md`, *Release 16*, C71 B, taken up 28/12.
+**What would mend it**: the controller held at nought while the full-load flag stands
+(at the desk none of 16 moments run lean; put back once, 3 of 7 do again) —
+`plan.md`, *Release 16*, C71 B, taken up 28/12.
 **Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
 
 ---

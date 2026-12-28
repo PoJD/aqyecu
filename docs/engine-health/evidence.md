@@ -5598,11 +5598,13 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   this very lift, its plate and air put on the desk's board at 23 moments of the
   diagnosis's period, is caught at none (`ecu/m59replay.py`; `../../ecu/README.md`,
   *The ECU at the desk driven by a recording*).
-- **The desk does not yet show the carry** (28/12, the same replay): driven by this
-  stretch it gives the car's load, cap and spark, but its controller stands at nought
-  through the lift where the car's runs at 25 % a second — a state of the ECU the desk
-  lacks (`../proposals.md`, F27). At part load on the loop, 18 s before, the desk's
-  controller follows the car's to 1.4 %.
+- **The desk shows the carry, and that it is a matter of the moment** (28/12, the same
+  replay at forty moments of the ECU's slow loop, `m59replay.py --slow 40`;
+  `../../ecu/README.md`, *The ECU at the desk driven by a recording*): on release 15
+  the loop does not close in this lift at 29 of the forty, closes and does no harm at
+  7, and **is carried into the pull at 4**, to −25 %, the loop open up to 0.83 s
+  behind the plate; **the original at 6 of forty**, release 9 at 6. At part load on
+  the loop, 18 s before, the desk's controller follows the car's to 1.4 %.
 - **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
   closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
   from the full-load enrichment, and the controller ran lean **from nought to −19.4 %
@@ -5615,8 +5617,9 @@ hesitation again, for about a second, not as strong, then it went normally". `14
 - **How fast it runs there** (*measured*, the same frames; the maps read in the
   original, `../../ecu/README.md`, *The lambda controller*): **25.2 to 25.8 % a second
   through the whole lift**, the engine speed falling from 5,640 to 4,670 rpm with the
-  load at 13 to 18 — the fixed ramp of 84 counts an update (`0x71B4`, 25.6 % a
-  second), which a state of the controller puts in the map's place; **22.4 % a
+  load at 13 to 18 — the ramp's cell is looked up in the ECU's slow loop and stands
+  through the lift at what the pull left in it, 84 to 90 counts an update (the desk;
+  no state of the controller's own is in it, as was first read); **22.4 % a
   second in the pull** at 4,570 rpm — the ramp map's own cell there (72 counts, the
   last column, 22.0 %). The idle's ramp is 6 counts on this image, 1.8 % a second.
 - **It is not release 15's**, nor new: the trim's target does not act off the idle, and
@@ -5628,17 +5631,26 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   the limit for a whole second. The captures before 0x6B4 do not carry the loop's
   flag, so what share of the hesitations before release 10 was this and not the cap
   is *not known*.
-- **Why it is seldom** (*reasoned*): it wants the lift short enough for the plate to
-  open before the controller has come back, and long enough for the loop to close in
-  it — some 0.6 to 0.9 s from high revs — and the probe still rich at that moment.
-  A lift of half a second leaves the loop open; one of several seconds ends in the
-  overrun's cut, which resets the controller.
+- **Why it is seldom** (*read in the code and run at the desk*, 28/12;
+  `../../ecu/README.md`, *Who closes the loop, and when*): **whether the loop is closed
+  is decided in the ECU's slow loop, one turn of which takes 0.7 to 1.2 s at full
+  throttle from 4,500 rpm**, and the 10 ms pass copies the last verdict. A released
+  pedal bars the loop only once the load is under 22: a verdict that falls in the
+  first tenths of a second of the lift, the manifold still emptying, or in the moment
+  the pedal goes down again, closes it — and it stays closed until the first verdict
+  behind the full-load flag, up to a whole turn into the pull. Any other moment leaves
+  it open through the lift. So the same lift hesitates or not by where the slow loop
+  stands as the pedal comes up: one in seven to ten at the desk, five of 68 on the
+  car. A lift of several seconds ends in the overrun's cut, which resets the
+  controller.
 - **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
   closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
   and more with −10 % or under; one in 3rd to 5th is told him with the drive.
-- **What the ECU could do about it** is `plan.md`, *Release 16*, C71: the two ramps the
-  carry runs on, turned down where only a lift from a pull and the first second of a
-  reopening stand — variant B is in release 16 (*the owner*, 28/12).
+- **What the ECU could do about it** is `plan.md`, *Release 16*, C71: variant B, the
+  controller at nought in the pull, is in release 16 (*the owner*, 28/12). **At the
+  desk, on this lift**: put to nought once as the full-load flag comes up it runs
+  lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
+  16**.
 
 ## How the symptoms relate — what is measured
 
