@@ -1217,7 +1217,13 @@ stepped cylinder's own spark in the rows is the common one and its cell.
    5,300 rpm in air of 5 to 15 °C and on it from 5,300; **but a drive
    moves the limit by three degrees**, the charge and what it stands for.
    *Held*: who and how often. *Not held*: where the limit stands to a
-   step, at any speed; the top at all.
+   step, at any speed; the top at all. **Set beside the search of 23/12
+   afterwards, the room at 3,800 to 4,800 rpm is one step in cold air, not
+   the two to three the line has in mild**: the seconds without a knock
+   are mostly where the intake-air map holds the spark back, and four
+   steps over 23/12's maps knocked three times in 30 s
+   (`docs/engine-health/refuted.md` D21, *The room at 3,800 to 4,800
+   rpm*). One step of the common spark is in release 16.
 3. **What would free torque is a spark by cylinder, not a fuel by
    cylinder** (*reasoned*): 1 and 4 run 3° and more under their own limits
    on the map 2 sets. By the ECU's own curve four steps earlier are 0.4 to

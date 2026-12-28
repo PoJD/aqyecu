@@ -131,9 +131,11 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
    arrival, **and a spark of each cylinder's own at full throttle, found over CAN**
    — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the
    ECU's own code has a term for each (`plan.md`, *Release 16*, C72; `refuted.md`
-   D21, *The knock as a rate, by cylinder*). **The fuel at full throttle is not
+   D21, *The knock as a rate, by cylinder*) —, **and the common spark a step earlier
+   at full load at 4,000 and 4,600 rpm** (one step, not the two first put to him:
+   D21, *The room at 3,800 to 4,800 rpm*). **The fuel at full throttle is not
    changed** (C69 closed 28/12). Its write, the adapter's filter tried, the pulls,
-   then the search for cylinders 4 and 1.
+   then the search over CAN: the common spark's second step, cylinders 4 and 1.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet

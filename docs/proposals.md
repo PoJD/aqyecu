@@ -287,7 +287,8 @@ cylinder and the spark through the whole pull, which F15's step off the idle ans
 the same day — **and closed by him on that answer: the fuel is not changed**;
 *Declined, settled or tried*), **C72** (a spark of each cylinder's own, new of that
 answer, found in the ECU's own code the same day; **in release 16 at his word, with
-its tuning over CAN**: `engine-health/plan.md`, *Release 16*),
+its tuning over CAN**, and with it the common spark a step earlier at full load at
+4,000 and 4,600 rpm: `engine-health/plan.md`, *Release 16*),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **F24** (the fan in `abtest.py` by both
 rules together: new 28/12, found with F19 done); **E12** corrected by what a pull's roughness
 turned out to be.

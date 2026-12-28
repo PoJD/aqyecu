@@ -126,12 +126,15 @@ the text of each in Part 2:
 *The owner*, 28/12/2026. Not built yet. **The fuel at full throttle is not changed**
 (C69, closed by him 28/12 on the network's answer: `../proposals.md`, *Declined,
 settled or tried*). **C72 is in the image in its place: a spark of each cylinder's
-own, tuned over CAN.**
+own, tuned over CAN — and the common spark a step earlier at full load at 4,000 and
+4,600 rpm.**
 1. **In the cloud**: the image on release 15 with **C71 B** (the lambda controller put
    back to nought as the plate opens wide after a lift), **C68** (the trim waiting out
    an arrival) and **C72** (the ECU's own term for each cylinder's spark switched on,
    a cell of the tuning for each cylinder, all four at nought in the image; Part 2).
-   The maps are release 15's. Then the desk's tests, `preflash.py`, the changelog and
+   **In the main spark map one step earlier at full load at the rows of 4,000 and
+   4,600 rpm** (`m59tune.py recipe … --fold "full 4000=1, full 4600=1"`; Part 2); the
+   rest of the maps release 15's. Then the desk's tests, `preflash.py`, the changelog and
    `--expect`; with it `ecutune.py`, `tunestep.py`, `firstlook.py`, the live page and
    the readers of a cylinder's spark taught the four cells (Part 2).
 2. **The write**: as every write (*After every write*; release 15's SHA-256 above is
@@ -153,14 +156,20 @@ own, tuned over CAN.**
 6. **The warm stop of 25 minutes** only if release 15's third is still owed: the idle
    is release 15's but for the trim's first window. C68 is read on every stop of the
    drive: the four in the first two minutes after the car stands. The pulls are
-   C71's and C72's: with the four cells at nought the spark is release 15's.
-7. **Each cylinder's spark, found over CAN** — once that drive is read, an evening or
-   two of pulls, the capture running, the oil at 90 °C. **One step earlier on one
-   cylinder a request** (`ecutune.py`, each on his word, the car standing at the
-   idle), then full throttle in 4th and 5th through 4,300 to 5,900 rpm, and
-   `tunestep.py` on the capture as it is written after every step: GO ON, GO BACK,
-   DONE or STOP. **Cylinder 4 first, then 1**; 2 and 3 stay the map's. What is found
-   is kept in the ECU (KEEP) and goes into the next image's own.
+   C71's, C72's and the common spark's step: with the four cells at nought the spark
+   is release 15's but at full load between 3,000 and 5,000 rpm, up to a step earlier
+   there.
+7. **The spark found over CAN** — once that drive is read, an evening or two of
+   pulls, the capture running, the oil at 90 °C; `tunestep.py` on the capture as it is
+   written after every step: GO ON, GO BACK, DONE or STOP; one step a request
+   (`ecutune.py`, each on his word, the car standing at the idle), then full throttle
+   in 4th and 5th.
+   - **First the common spark's second step**, in cold air: `full 4000`, then `full
+     4600`, through 3,800 to 4,800 rpm.
+   - **Then each cylinder's own**, through 4,300 to 5,900 rpm: **cylinder 4 first,
+     then 1**; 2 and 3 stay the map's.
+
+   What is found is kept in the ECU (KEEP) and goes into the next image's own.
 
 ## After the clearing of 28/12 — the converter's test
 
@@ -688,8 +697,8 @@ before a warm stop has always brought it first (`94` to `144`).
 
 ## Release 16 — why, and what is read first
 
-*The owner*, 28/12/2026: C68 and C71 B into the next image, and **C72 with its tuning
-over CAN**. **C69 — fuel for two cylinders at full throttle — was taken with them and
+*The owner*, 28/12/2026: C68 and C71 B into the next image, **C72 with its tuning
+over CAN**, and **the common spark's step at 4,000 and 4,600 rpm**. **C69 — fuel for two cylinders at full throttle — was taken with them and
 closed by him the same day on the network's answer: the fuel is not changed**
 (`../proposals.md`, *Declined, settled or tried*; the readings: `refuted.md` D21, *The
 roughness by cylinder in a pull is the crank wheel's*, *The knock as a rate, by
@@ -791,17 +800,56 @@ of it is driven; the `--expect` with the built image):
 - **the model's own test**: its gaps between the cylinders are held to what the search
   finds — the first time on file that one cylinder's spark moves alone.
 
-**The common spark stays release 15's.** Two changes of it were put to him with the
-answer and not taken: the full-load cells at 4,000 to 4,600 rpm two steps earlier (no
-knock in 90 s there on the maps in the car), and the rows at 6,200 and 6,520 rpm a
-step back (62 s over 5,900 rpm on file, none knocking: nothing holds it). The
-tuning's cells for it are in the image as before.
+**On release 15's common spark**: the figures above are on it. The step of the common
+spark below acts at 3,800 to 5,000 rpm, the low end of the stretch the cylinders are
+searched in, and is found first.
 
 **Against, and what stays watched**: under one per cent, through a term nobody has
 driven; cylinder 1's gap is wide (2.8 to 11°) and 4's a bound. **A knock on 1 or 4**
 stays what is told him at once on any drive with its cell at nought, and is the
 search's own answer on a stepped cylinder. Whether the tester's commands can reach the
 cells from outside is not known; our code writes them every pass.
+
+### The common spark at full load, 4,000 and 4,600 rpm — one step in the image, the second over CAN
+
+*Put to him with the network's answer, 28/12, as two steps — the one stretch in which
+the pulls on the maps in the car show no knock (none in 90 s at 3,800 to 4,800 rpm on
+`140`, `144`, `146`) — and taken by him the same day, as proposed.* **Held to the
+search of 23–24/12 before it was written here, the recordings hold one step, not two**
+(`refuted.md` D21, *The room at 3,800 to 4,800 rpm*):
+- **the seconds without a knock are mostly in mild air**, where the intake-air map
+  holds one to four steps back; in air under 12 °C the map stands 1.3° earlier
+  already (21.65° at 4,300 to 4,800 rpm, none in 53 s);
+- **two steps more are 23.15° there — where `129`, four steps over the maps of
+  23/12, knocked three times in 30 s at 22.97°, all on cylinder 2**; one step is
+  22.4°, between what ran clean and what did not;
+- at the row of 4,000 rpm two steps more are 21° in cold air, past the most ever
+  driven there (20.6°, 28 s, clean).
+
+**What is built**: **one step earlier in the main spark map at the rows of 4,000 and
+4,600 rpm at full load** — the columns from a load of 140 whole, 120 and 130 by the
+tuning's own fade, as a correction found by driving is put into the maps (`m59tune.py
+recipe … --fold "full 4000=1, full 4600=1"`), the rows of 3,600 and 3,800 rpm
+getting their share by the tuning's own line between its cells, as release 11's fold
+gave it them; the row of 5,000 rpm, the intake-air map and everything else as
+release 15's. **The second step is found over
+CAN** (Part 1, step 7), by the tuning's cells and `tunestep.py`'s rule as they stand
+since 23/12, in cold air; what stands clean goes into the next image.
+
+**What is predicted** (*reasoned*, the kept line of `lab/knock.py`; the `--expect`
+with the built image): at 3,800 to 4,800 rpm the four's knocks from none in 90 s —
+0.11 a 10 s by the line — to **0.15 a 10 s, within his 0.3**: a knock in a minute of
+full throttle there, on cylinder 2; over it on a night like `136`'s, the largest
+charge on file. The stretch from 4,800 rpm, 0.07 a 10 s in mild air, gets half a step
+at its low end; the row of 5,000 rpm nothing. **The torque**, by the ECU's own curve
+(`sparkmap.py best`): 0.1 to 0.3 % there in cold air, 0.3 to 0.6 % in warm.
+
+**The top stays as it is**, the rows of 6,200 and 6,520 rpm on 68 (a step back
+towards the original was put to him beside it; nothing holds it): 18 s over 6,100 rpm
+on every capture together, none knocking at 30°, and 16 knocks in 90 s at the
+original's four to five steps above — by any slope between, one step stands at his
+limit or over it, and a knock there would be seen late. A step of it stays one
+request over CAN (`full 6200`).
 
 ### C71. The lambda controller not carried lean into a pull
 
