@@ -38,33 +38,39 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ---
 
-## Where it stands — 28 December 2026
+## Where it stands — 29 December 2026
 
-**The car.** **Release 15 is in the ECU since 28/12, about 01:10**,
-`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`
-(`14a6bda0…1395`; what is in it and in those before it: `../../ecu/changelog.md`):
-release 14 with the trim's target by the ECU's own counts — cylinder 1 at −0.4 of a
-unit, 2 at −0.2, 3 at −0.1, 4 at nought — and nothing else. Read on its first drive.
-At the idle: its own four 129 / 127 / 138 / 130 on cylinders 1 / 2 / 3 / 4, **the
-ECU's trim running** from them, six steps either way, and the idle's setting
-`tooth48+early30`; **nothing kept over CAN**. The converter is on 9.1.
-**The fault memory was cleared by the owner the night of 28/12, after P0422** (below):
-032 and the readiness start from nought again, 032 having stood at −3.1 / +4.7 % at
-the capture's end.
+**The car.** **Release 16 is in the ECU since 28/12, 20:53**,
+`cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`
+(`133934aa…4428`; what is in it and in those before it: `../../ecu/changelog.md`):
+release 15 with the lambda controller held at nought at full load, a spark of each
+cylinder's own there, the common spark a step earlier at 4,000 and 4,600 rpm, and the
+converter's test on a page. The idle is release 15's: its own four 129 / 127 / 138 /
+130 on cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either
+way, its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
+**Kept in it over CAN since 29/12, 00:05, the spark found by driving that night**:
+the common one a further step earlier at 4,000 and 5,000 rpm, **cylinders 1 / 2 / 3 /
+4 at +3 / −2 / −1 / +2 steps of 0.75°** at full load (below). The converter is on 9.1.
+The fault memory is empty; 032 relearns from the write's nought, −5.5 / +4.7 % at the
+night's end.
 
 **The idle.**
-- **Release 15's two warm stops read 23** (22 and 23 by their parts), in intake air of
-  30 to 40 °C and of 16 to 37 °C: inside what a drive shows of release 14's 27, as
-  predicted, and level with release 13's evening of 23, 21 and 21, the calmest on
-  file. The first began with the oil just at 90 °C (the car stood at 87 °C), which
-  shows in nothing of it.
-- **The new target is met**: the four rest at −0.2 / 0 / +0.1 / +0.15 of a unit, in
-  both stops. Cylinder 2 is off the range's floor (3 % of one stop on 124, for two
-  thirds of release 14's). **Whether it brings fewer misfire counts is not shown yet**:
-  1.26 a minute for release 14's 1.6, 2's down and 4's up — 26 of cylinder 4's 33 in
-  the warm first stop, where the level asked for had it a step or two under its own
-  byte —, and the replay has the old target no worse on these two stops. The verdict
-  is the third stop's (S1, *Release 15's stops*).
+- **Release 15's idle has its three warm stops, and reads 23 and 24**: the third, on
+  release 16's first drive, had every predicted figure inside. Level with release
+  13's evening of 23, 21 and 21, the calmest on file.
+- **The target of release 15 is met and is not shown to bring fewer misfire counts**:
+  the four rest at −0.2 / 0 / +0.1 / +0.15 of a unit in all three stops, and cylinder
+  2 is off the range's floor. **The counts: 1.22 a minute over 90 minutes for 1.24 on
+  releases 13 and 14** — 2's down by more than half, 1's by a third, **3's and 4's
+  up**, 4 the most counted now. The replay has release 14's target 6 % under it on
+  these stops, as it had release 15's 15 % under release 14's on those: each time the
+  target not driven reads better, so neither is shown the better one. **Nothing is
+  lost by it that a stop shows; whether it stays is the owner's** (S3, *The trim's
+  target by the counts*).
+- **The display's two daylight drives on release 15 read worse than the captured
+  stops**: DrvMisfIdle 4.9 over a warm idle of five minutes and 2.4 over two, DrvHealth
+  38 and 36, the weakest cylinder 4 by 0.22 and 0.28 — short idles straight off the
+  road, where the trim has not come to rest; watched (S3).
 - **In cool air the trim's rest is not the image's centre**: cylinder 4 reads close
   to a unit rougher against 2 under 22 °C of intake than over 40 °C at the same
   bytes, on three images. The trim follows it: as the car stops in cool air its first
@@ -90,65 +96,52 @@ the capture's end.
   took some three steps of its fuel, for cylinder 2. Its cause is not found.
 
 **Off the idle.**
-- **S32, the hesitation after an upshift at full throttle, is open again** (*the
-  owner*, 28/12: felt for about a second at 4th to 5th) — **and not for the load's cap,
-  which release 10 took out of the way.** The lambda controller, carried to its lean
-  limit in the lift, held a quarter of the fuel off for 1.1 s into the pull. Not
-  release 15's: the same carry, shorter, on three earlier drives, five of 68
-  reopenings in 3rd and up. **Release 16, built and not yet written, holds the
-  controller at nought while the full-load flag stands** (`plan.md`, *Release 16*,
-  C71).
-- **P0422, the converter's efficiency, on the display after the drive** — the first on
-  this car, cleared by him; **not a symptom: the next drives are waited for** (*the
-  owner*, 28/12). The ECU's test takes some two minutes of evaluations at a steady
-  middle pedal, once a trip; on fifteen earlier trips it reported 4 to 22 minutes in
-  and passed. **On this drive it took most of them behind half an hour of idling**
-  — 74 of the 126 s it had by the capture's end, the rear probe swinging like the
-  front there, and the rest behind the second stop. **In every long idle on file the
-  rear probe begins to follow the front six to thirteen minutes in — in November, on
-  the factory calibration, within three — and the converter stays out for minutes of
-  driving after; hot, it works.** So most likely a test met on a converter not yet lit
-  again (*reasoned*; the test's figure is on no frame). **The converter's figures are a
-  series with every capture now** (`changecheck.py`'s `cat_...`): over the thirty
-  captures since 19/12 none moves toward a converter going. P0422 back after a test run
-  hot is the converter. **The stand had been begun 12 minutes after the start, the
-  oil at 87 °C, the test 52 s into its two minutes; from now on a drive's first stand
-  waits for the oil's 90 °C, band 1 and the test** (*the owner*, 28/12; `plan.md`,
-  *The first stand of a drive*; *Other* in `evidence.md`). **Release 16 sends the
-  test's own figure, count and modelled temperature** (0x6B6's page 10; `plan.md`,
-  *Release 16*, C70).
+- **S32, the hesitation after an upshift at full throttle: release 16 holds the
+  controller, and no reopening was carried lean on its first evening** — 41 in 3rd and
+  up on eight captures, where five of 68 carried some of it before. Open until he says
+  how the shift feels (*the owner* reopened it 28/12).
+- **The spark at full throttle is tuned by cylinder now** (`refuted.md` D21, *The
+  spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
+  later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
+  their first knocks** (1 at +5 and +4 steps, 4 at +4 and +3), with the common spark
+  a step up at 4,000 and 5,000 rpm besides. **The kept four have not been driven
+  together**, and 1's step stands on 65 s of full throttle. No step of it shows in
+  the torque the road weighs, as foretold (under half a per cent).
+- **The converter's test passed on the first drive after the write** (16 minutes in,
+  170 s in its window), **and its own figure is on the bus now: 0.02 at the report
+  and 0.14 at the trip's end against the limit's 0.45.** **P0422 has not come back**:
+  Fault 0 after both drives of 28/12 on the display and through eight captures. So
+  the P0422 of 28/12 night stands as read — a test met on a converter not yet lit
+  again behind half an hour of idling (*reasoned*; *Other* in `evidence.md`) —, **not
+  a symptom** (*the owner*, 28/12). A drive's first stand waits for the oil's 90 °C,
+  band 1 and the test (`plan.md`, *The first stand of a drive*). In a long idle the
+  rear probe still begins to follow the front six to eight minutes in.
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
-`refuted.md` D21); release 15's first drive had three events, all on cylinder 2 — one
-each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2nd.
+`refuted.md` D21). Release 16's first drive, its cells at nought, had five at full
+throttle — four on cylinder 2, one on 3, none on 1 or 4. **Cylinder 2 also knocks
+about once a drive at part throttle, at 1,400 to 3,000 rpm and a middling load, on
+every image since release 10 — on `147` and `154` at a standing touch of the
+accelerator**; no map differs there between the images, and it is watched.
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **Next** (`plan.md` Part 1):
-1. **Release 15's third warm stop**, with the next captured drive: its target is
-   judged on three stops, and two are in.
-2. **Release 16's write** (*the owner*, 28/12; **built 28/12, anew the same evening on
-   the audit's A027, and through the gate**, SHA-256 `133934aa…4428`): the lambda controller held at nought at full load (S32),
-   **a spark of each cylinder's own at full throttle, at nought until found over CAN**
-   — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the
-   ECU's own code has a term for each (`plan.md`, *Release 16*, C72; `refuted.md`
-   D21, *The knock as a rate, by cylinder*) —, **the common spark a step earlier
-   at full load at 4,000 and 4,600 rpm** (one step, not the two first put to him:
-   D21, *The room at 3,800 to 4,800 rpm*), and the converter's test on a page. **The
-   fuel at full throttle is not changed** (C69 closed 28/12), nor the trim's first
-   window (C68 closed 28/12). The write, the adapter's filter tried, the pulls and
-   quick shifts from 4th to 5th, then the search over CAN: the common spark's second
-   step, cylinders 4 and 1.
+1. **Release 17** (*the owner*, 29/12: the values of the spark hardwired; **not built
+   yet**): release 16 with the found spark its own — the common steps in the main
+   spark map, the cylinders' four the image's default, the guard read before the
+   common step is added. The write, then pulls: the first of the four together.
+2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
+   recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
-below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not, **and
-Fault on page 7 after each of the next drives, for P0422**.
+below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not.
 
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
 (D4), S10 (D5), S11 (D23), S12 (D6, D18, D19), S13 (D7), S15 (D8), S16 (D15), S18 (D10),
@@ -176,7 +169,8 @@ quarter of a second; the larger dips are felt and heard (*owner*). It is graded 
 alone; lower is calmer; `tools/idledips.py --roughness` reads it from a capture.
 
 **Now.** Grades of 21 to 23 at warm stops on release 13's one captured evening, 35 on
-the drive after it by the display, 27 on release 14's first, 23 on release 15's two;
+the drive after it by the display, 27 on release 14's first, 23 and 24 on release 15's
+three (36 and 38 by the display on its two daylight drives);
 about 61 through the autumn's repairs on the factory's fuel. Two things lie on top of each other:
 - **the part common to all four**, moved by no repair, a little by the spark, and by a
   third of its variance by any electrical load, within two seconds;
@@ -184,14 +178,14 @@ about 61 through the autumn's repairs on the factory's fuel. Two things lie on t
   12 points of a stroke less than 2, **at a mixture no leaner**. Fuel makes up for it.
   Its swells have not come back on any warm stop since the fuel maps.
 
-What is left on releases 13 to 15 falls at random and goes with nothing the ECU does.
+What is left on releases 13 to 16 falls at random and goes with nothing the ECU does.
 
 **Closes** with S3, the same day (*the owner*, 26/11); short of that he may close it as
 acceptable, cause known.
 
 **Evidence**: [S1](evidence.md#s1-unsettled-idle--engine-speed-fluctuates) — above all
-*Release 15's stops*, *Release 14's stops*, *What made release 13's stops calmer*, *The
-electrical load*,
+*Release 16's stop*, *Release 15's stops*, *Release 14's stops*, *What made release 13's
+stops calmer*, *The electrical load*,
 *The last tooth read on the car*, *The mixture by cylinder, from the front probe*, *From the beginning*.
 
 ### S2. An occasional puff from the exhaust
@@ -212,9 +206,11 @@ what is counted is 1's and 2's, a note and no symptom of its own (*the owner*, 2
 Release 14's first warm stop: 1.58 a minute, 9 / 21 / 3 / 8, cylinder 2 at the least fuel
 the trim may give it. **Over releases 13 and 14, 148 minutes, 59 / 64 / 10 / 51**:
 cylinder 3 carried a fifth of any other's, 2 the most, and release 15's target moves
-fuel from 3 to 2 for it. **Release 15's two warm stops, 57 minutes: 1.26 a minute, 17 /
-9 / 13 / 33** — 2's down, 4's up, the sum inside a stop's scatter; the target is judged
-on a third stop (*The trim's target by the counts*).
+fuel from 3 to 2 for it. **Release 15's three warm stops, 90 minutes: 1.22 a minute, 24
+/ 16 / 27 / 44** — 2's down by more than half, 3's and 4's up, the sum where it was: the
+target is met and brings no fewer counts (*The trim's target by the counts*). The
+display's two daylight drives on it read 4.9 and 2.4 a minute over warm idles of five
+and two minutes, the highest since the count is the ECU's: short idles, watched.
 Under the last tooth's law a deep stroke is read over the ECU's line about twice as
 readily, so **the counts on either side of release 12 are not one yardstick**. Nothing
 found in the ECU would take what is left without touching the detection, which is no
@@ -303,12 +299,13 @@ in the ECU's slow loop, a turn of it about a second at high revs, so the same li
 carries or not by where that loop stands — five of the 68 reopenings in 3rd and up on
 file, one felt; at the desk 3 of 40 moments of this very lift on release 15, 6 of 40
 on the original. The engine's own rule, on every image; nothing of the idle's.
-**Now**: read on every captured drive (`tipinscan.py`: LEAN); release 16, built and
-not written, is to mend it.
-**What is to mend it**: the controller held at nought while the full-load flag stands
-— the built image carries it into the pull at none of 40 moments of this lift on the
-desk, release 15 at 3. The flag rises at once only from 4,200 rpm; every carry on file
-was above it. `plan.md`, *Release 16*, C71 B.
+**Now**: release 16, in the ECU since 28/12 evening, holds the controller at nought
+while the full-load flag stands. **Its first evening: 41 reopenings in 3rd and up,
+eighteen of them from 4,200 rpm, none LEAN** (`147` to `154`; `tipinscan.py`), the
+loop open into the pull in nearly all and the controller at nought where it was not.
+The flag rises at once only from 4,200 rpm; every carry on file was above it. **Read
+on every captured drive; closed when he says the shift is as it should be.**
+`plan.md`, *Release 16*, C71.
 **Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
 
 ---

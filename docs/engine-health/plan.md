@@ -806,8 +806,9 @@ in it:**
   smallest side effect). **Not taken**: one byte, and the same lift cured at the desk
   — but it takes the loop from every released pedal above 1,160 rpm at any load, the
   light held pedal's turns of the idle switch with it, where the hold of C71 B acts
-  only with the plate wide open from 4,200 rpm. It stays in `../proposals.md`, read
-  again once release 16's reopenings are on file.
+  only with the plate wide open from 4,200 rpm. **Declined
+  29/12**: none of the 41 reopenings on `147` to `154` was carried lean
+  (`../proposals.md`, *Declined, settled or tried*).
 
 **What is read first, and the `--expect`** (written with the built image, before any
 of it is driven): `--before 146 --expect grade= common_all= rpm= fuel_lh= air= advance=
@@ -986,9 +987,10 @@ own fade (at 120 it rounds to nothing), as a correction found by driving is put 
 the maps (`m59tune.py recipe … --fold "full 4000=1, full 4600=1"`), the rows of 3,600
 and 3,800 rpm getting their share by the tuning's own line between its cells, as
 release 11's fold gave it them: **19 cells, each one step**; the row of 5,000 rpm, the
-intake-air map and everything else as release 15's. **The second step is found over
-CAN** (Part 1, step 6), by the tuning's cells and `tunestep.py`'s rule as they stand
-since 23/12, in cold air; what stands clean goes into the next image.
+intake-air map and everything else as release 15's. **The second step was looked for over
+CAN** the same night, by the tuning's cells: at 4,000 rpm it stands, at 4,600 it was
+taken back, and the row of 5,000 rpm took its first (`refuted.md` D21, *The spark by
+cylinder, found over CAN*); what stood goes into *Release 17*.
 
 **What is predicted** (*reasoned*, the kept line of `lab/knock.py`; the `--expect`
 with the built image): at 3,800 to 4,800 rpm the four's knocks from none in 90 s —
@@ -1301,7 +1303,10 @@ seven pulls between them, at his wish; `evidence.md` S1, *Release 15's stops*):
   evaluations (−12 to +1 %), the four level 8 % fewer — no verdict on 74 counts.
 - **the eight figures**: all inside, the grade 23 for 27. **The weak strokes** 0.5 to
   0.6 in a thousand. **032** relearning from the write's nought, −3.1 / +4.7 at the end.
-- **Left**: the third warm stop (*Next*), then the replay on the three.
+- **The third warm stop** (`147`, 28/12 evening, on release 16) **and the verdict on the
+  three**: 1.22 counts a minute over 90 minutes for the 1.24 of releases 13 and 14 — the
+  target met, no gain by it shown and none lost (`evidence.md` S3, *The trim's target by
+  the counts*). It stays in release 17 unless *the owner* says otherwise.
 
 ## Release 14 — why, and how it is read
 

@@ -5019,3 +5019,33 @@ of driving after a write, a clearing or a reset
 (`tools/standready.py`; `plan.md`, *The first stand of a drive*). The engine was not
 switched off between the capture's end and home. The target's verdict waits for a
 third warm stop (`evidence.md` S1, *Release 15's stops*).
+
+## 28 December 2026, evening — release 16 written; its first drive; the spark found over CAN by cylinder
+
+**Repairs**: release 16 written over release 15 (20:36–20:53; `ecu/changelog.md`): the
+lambda controller held at nought at full load, a spark of each cylinder's own there, the
+common spark a step earlier at 4,000 and 4,600 rpm. The spark found that night kept in
+the ECU at 00:05: `full 4000` and `full 5000` at +1, cylinders 1 / 2 / 3 / 4 at +3 / −2 /
+−1 / +2 steps of 0.75°.
+
+**Tests**: the adapter with a filter set, the engine stopped; the first drive with the
+stand after the write, nine pulls and a warm stop of 26 minutes (`147`); seven more
+captures of pulls in 4th and 5th, one step of spark or two changed between them
+(`148`–`154`); nine touches of the accelerator and three slow sweeps at a stand
+(`154`); a phone's GPS and barometer beside `148` to `154`, the coast-downs not driven
+for the wind.
+
+**Changes after**:
+- *measured*: the warm stop 24 (23 on release 15), every predicted figure inside; the
+  ECU's misfires 1.0 a minute; no reopening of 41 carried lean; the converter's test
+  passed before the stand, its figure 0.02 against a limit of 0.45, the fault memory
+  empty all night; cylinder 1 knocks from +4 steps, 4 from +3, 2 and 3 where they stood;
+- *felt*: nothing said;
+- *not known*: how the four kept steps knock together — they have not been driven so;
+  any of it in warm air (12 to 19 °C that night).
+
+On release 15, the same day by daylight, two drives on the display (12:05, 13:13): Fault
+0 after both, DrvMisfIdle 4.9 and 2.4 over warm idles of five minutes and two. Release
+15's target for the trim, read on its third stop: met, and no fewer counts by it
+(`evidence.md` S3). The spark: `refuted.md` D21, *The spark by cylinder, found over CAN*.
+**His word the same night**: the values into the image, release 17 (`plan.md`).

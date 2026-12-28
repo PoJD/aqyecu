@@ -6544,6 +6544,78 @@ owner* on the pulls of `140`, `144` and `146`, none knocking there in 90 s;
   original's rows, four to five steps earlier at the pulls' load, no step back
   towards them is held.
 
+**The spark by cylinder, found over CAN** (28–29/12 night, release 16, *the owner* at the
+car; `147` its first drive with every cell at nought, `148`–`153` the rounds, `154` the
+drive with the four kept; `tools/tunestep.py --spark --release 16`, `ecuframe.py
+--knocks`, `lab/knock.py weigh`; the intake air 12 to 19 °C for the most of it;
+cylinders 1 / 2 / 3 / 4, a step 0.75 °CA; *measured*).
+
+*Release 16's pulls with the cells at nought* (`147`, the common spark a step earlier in
+its maps at 4,000 and 4,600 rpm): **five knocks at
+full throttle, 0 / 4 / 1 / 0**, three of 4.5° and two of 3°; at 4,300 to 4,800 rpm, the
+stretch the map moved, one in 39 s of 4th and 5th, on 3; cylinder 2's four just over
+4,800 and at 5,400 rpm, 52 s at 4,800 to 5,900 rpm for them (0.77 a 10 s at 12 to 20 °C;
+`140` had two in 96 s) — few seconds, and the round that began the search.
+
+*What the rounds gave*, 4,300 to 5,900 rpm in 4th and 5th, the seconds each cylinder
+stood on a step and its own knocks there:
+
+| cylinder | the steps driven: seconds, knocks | kept |
+|---|---|---|
+| 1 | nought 110 s, 0; +2 59 s, 0; +3 65 s, 0; **+4 114 s, 3; +5 101 s, 5** | **+3** |
+| 2 | nought (`147`) 86 s, 4; −1 170 s, 3; −2 281 s, 3 | **−2** |
+| 3 | nought 110 s, 2; −1 340 s, 1 | **−1** |
+| 4 | nought 110 s, 0; +2 100 s, 0; **+3 175 s, 2; +4 65 s, 3** | **+2** |
+
+*And the common spark on top*, by its stretch of engine speed:
+
+| | nought | +1 | kept |
+|---|---|---|---|
+| 3,000–4,300 rpm (`full 4000`) | — | 154 s, 1 / 2 / 0 / 0, 0.20 a 10 s | **+1** |
+| 4,300–4,800 rpm (`full 4600`) | 170 s, 5 / 3 / 2 / 4, 0.82 | 47 s, 0 / 1 / 2 / 0 | **0** |
+| 4,800–5,300 rpm (`full 5000`) | 62 s, 0 / 1 / 0 / 0 | 195 s, 2 / 2 / 0 / 1, 0.26 | **+1** |
+| 5,300–5,900 rpm (`full 5000`) | 16 s, none | 85 s, 0 / 1 / 1 / 0, 0.24 | |
+
+- **The order foretold holds, the distance does not.** Cylinder 2 knocks first and 3
+  next, as `lab/knock.py`'s limits had it; **but 4, given "none within the seven steps
+  there are", knocked at +4 and at +3**, and 1 at +5 and +4, inside the +2 to +5
+  written for it. In all the seconds from 3,800 rpm the four counted 8 / 13 / 5 / 5 for
+  the 1.2 / 7.7 / 4.0 / 0.3 foretold: **the model learnt on recordings in which 1 and 4
+  hardly ever knocked, and could not know where they begin.** It is not taught on these
+  captures before `held.py`'s rules for the next round say so.
+- **The rate over the whole night was over his 0.3 a 10 s** — 31 knocks in 766 s from
+  3,800 rpm, 0.40 —, because a search goes past the limit to find it; most of it at
+  4,300 to 4,800 rpm (18 in 252 s, 0.72), on steps since taken back. On the kept four's
+  own seconds in that stretch, pieced from the rounds: 1 at +3 none in 23 s, 2 at −2
+  none in 112 s, 3 at −1 one in 128 s, 4 at +2 none in 34 s.
+- **The kept four have not been driven together**: `154` ran 1 at +4 for the drive and
+  was put to +3 behind it. Release 17's first pulls are the first of them (`plan.md`,
+  *Release 17*).
+- **The guard never fell**, the largest retard 4.5°; no knock at the idle; **none of 41
+  reopenings LEAN** (S32).
+- **Not to be had from that night**: warm air. 35 s at 20 °C and over at 3,000 to 4,300
+  rpm with one knock, 4 s at 4,800 to 5,300.
+- **The torque**: no step of it shows on the road, the slope and the wind taken out
+  (`lab/README.md`, *The road's slope from a phone*) — under half a per cent, as
+  foretold.
+
+**Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
+release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
+`147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2
+at −2 besides; `ecuframe.py --knocks`, *measured*).
+- **It is as old as the frames**: `120` two (2,896 rpm at `A6` 49 in 3rd, 1,398 at 60 in
+  1st), `132` none, `136` one (2,576 at 68, 2nd), `140` one (2,314 at 71, 2nd), `144` one
+  (3,001 at 52, 2nd), `146` one (2,364 at 127, 2nd), `147` one — **always cylinder 2,
+  always one event, 1,400 to 3,000 rpm as the pedal goes down**, on releases 10 to 16.
+  New is only that the car stood; the touches of the stand after a write and of the
+  twin's list are why there were any.
+- **No image moved the spark there**: release 16's rows are 4,000 and 4,600 rpm at full
+  load, release 14's earlier spark ends at a load of 40, and the cylinders' own cells act
+  from 4,000 rpm and a load of 138 — cylinder 2's −2 was not in force at the second.
+- *Not known*: whether it is the burn or the sensor's window catching a valve or the
+  rods as the load turns over. One step of 3°, put back in seconds; watched with the
+  rest, no step of the plan.
+
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,
 long ones in 5th nearly to the limiter; the first two wholly without a knock, then

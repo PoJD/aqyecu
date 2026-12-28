@@ -8080,8 +8080,8 @@ force, none kept; `tools/ecufuel.py`, `ecutune.py` and `ecutry.py` take `--relea
 ### Release 16 — the controller held at full load, a spark of each cylinder's own, the converter's test on a page; built and written 28/12/2026
 
 *The owner*, 28/12/2026 (`docs/engine-health/plan.md`, *Release 16*: why each, and what
-is predicted): release 15 and four things, **built at the desk and through the gate, not
-written** — release 15 is the image in the ECU.
+is predicted): release 15 and four things, **built at the desk, through the gate and
+written the same day**.
 **`cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`**,
 **release 16**, SHA-256
 `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428`; 3,048 bytes from
@@ -8129,7 +8129,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
   (`m59tune.CYL_FALLS`) has `step` seal the guard in the same pass where a step earlier
   was wanted, its own or the common one last given. **The common step's own hook still
   adds before `step` reads** — one computation of the spark, in every image since
-  release 10; the next image's (`docs/engine-health/plan.md`, *The next image*). **The cells** are `cyl 1` to `cyl 4`, numbers 11, 14,
+  release 10; release 17's to mend (`docs/engine-health/plan.md`, *Release 17*). **The cells** are `cyl 1` to `cyl 4`, numbers 11, 14,
   17 and 20 of the record (`m59tune.CYL_FROM` 16), −8 to +7, asked for with
   `tools/ecutune.py --cell "cyl 4=1"` like any other, kept by a KEEP. **As written the
   four are nought and the image fires as its maps say.** The knock control goes on over
@@ -8160,7 +8160,8 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
   (and a write empties the kept RAM).
 - **Not in it**: C73 (the overrun's bar of the loop whatever the load, one byte: the
   same lift cured, but a released pedal above 1,160 rpm loses its loop at every load —
-  the hold does the pull's part alone; `docs/proposals.md`) and C68 (the trim waiting
+  the hold does the pull's part alone; declined 29/12 once none of 41 reopenings was
+  carried lean, `docs/proposals.md`) and C68 (the trim waiting
   out an arrival: replayed at the desk it brought nothing; declined there).
 - **At the desk**: `m59tune.py --image`, `m59try.py --image`, `m59bus.py --image` and
   `m59tune.py image ORIG --recipe NAME` whole; the gate's three checks for it (*The gate

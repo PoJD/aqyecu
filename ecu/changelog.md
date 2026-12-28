@@ -86,9 +86,9 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 16 is built and not written**: release 15 is the image in the car. Until
-release 16 is in the car whatever comes next joins it, built anew under the same
-number.
+**Release 16 is the image in the car** since 28/12/2026, 20:53. **Release 17 is planned
+and not built**: release 16 with the spark found over CAN its own
+(`docs/engine-health/plan.md`, *Release 17*).
 
 ---
 
