@@ -55,7 +55,7 @@ python lab/calm.py --write                  # a calmer idle looked for: the twin
 python lab/calm.py --probe                  # the front probe as the stops hold it
 python lab/lm.py idle [score]               # a small language model on the idle's half turns: the likelihood, and what it idles by itself
 python lab/lm.py idle draw 146 --at 3200    # the car's next 64 half turns and the model's
-python lab/lm.py text [--say "The idle "]   # the same on the repository's text, beside the counted rivals
+python lab/lm.py text [--say "The idle " --seed 2 --warmth 0.8 --length 300]   # the same on the repository's text, beside the counted rivals; --say goes on from the words given
 python lab/teach.py --lm idle --write       # its teaching, six minutes, and its score, ten; --lm text: the text's
 python lab/road.py                          # the engine's torque in gear off the car's own acceleration
 python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not

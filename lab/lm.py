@@ -702,17 +702,24 @@ def main(argv=None):
     p.add_argument("--tables")
     p = sub.add_parser("text")
     p.add_argument("--say", help="go on from these words (the text's weights, where teach.py left them: LAB_TABLES)")
+    p.add_argument("--seed", type=int, default=1, help="another seed, another going on from the same words")
+    p.add_argument("--warmth", type=float, default=0.8, help="low keeps to the likeliest letters, 1 draws as taught, over it wanders")
+    p.add_argument("--length", type=int, default=300, help="characters to go on for")
     a = ap.parse_args(argv)
     with open(KEPT, encoding="utf-8") as fh:
         kept = json.load(fh)
     if a.part == "text":
-        for name, bits in kept["text"]["bits"].items():
+        if a.warmth <= 0:
+            raise SystemExit("--warmth is over nought: 0.2 is already close to the likeliest letter each time")
+        for name, bits in kept.get("text", {"bits": {}})["bits"].items():
             print(f"  {name:34s}{bits:6.3f} bits a character")
         if a.say:
+            if hasattr(sys.stdout, "reconfigure"):          # a Windows console has not every letter it may draw
+                sys.stdout.reconfigure(errors="replace")
             path = os.path.join(tables.directory(None), "text-lm.json")
             if not os.path.isfile(path):
                 raise SystemExit(f"the text's weights are not kept in the repository: `teach.py --lm text` leaves them at {path}")
-            print(say(Gpt.kept(path), a.say))
+            print(say(Gpt.kept(path), a.say, a.length, a.seed, a.warmth))
         return 0
     if a.what == "draw":
         model = Gpt.from_json(kept["net"])

@@ -233,6 +233,14 @@ class TheText(unittest.TestCase):
         self.assertAlmostEqual(lm.text_bits(g, b"any text at all, forty characters or so!"), 8.0, places=6)
 
 
+    def test_what_it_says_goes_by_the_seed_and_the_warmth(self):
+        g = random_gpt(tokens=256, context=16, extras=())
+        self.assertEqual(lm.say(g, "The ", 20, seed=1), lm.say(g, "The ", 20, seed=1))
+        self.assertNotEqual(lm.say(g, "The ", 20, seed=1), lm.say(g, "The ", 20, seed=2))
+        self.assertEqual(lm.say(g, "The ", 20, seed=1, warmth=1e-4), lm.say(g, "The ", 20, seed=2, warmth=1e-4))
+        self.assertTrue(lm.say(g, "The ", 5).startswith("The "))
+
+
 class TheKeptModel(unittest.TestCase):
     """`lab/idle-lm.json`: the model as kept, and its verdicts the rules on
     its own figures."""
