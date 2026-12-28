@@ -6411,7 +6411,71 @@ scratch scripts; cylinders 1 / 2 / 3 / 4; *measured*, the reading *reasoned*).
   torque (*reasoned*); a test over CAN (`ecutune.py --cell "fuel 2 high=N"`) wants 370
   to 740 s of full throttle an arm. **Not worth an image by this reading**, and the
   idle's twin cannot answer a pull. He took it up all the same, 28/12: `plan.md`, *Release 16*
-  (C69), E12 says what the page's four rows can and cannot say in a pull.
+  (C69), E12 says what the page's four rows can and cannot say in a pull; the pulls
+  asked as a model the same day are the next paragraph.
+
+**The knock as a rate, by cylinder — every pull on file asked at once** (28/12, *the
+owner*: what is watched in a pull is the knock control's retard by cylinder, seen
+mostly on 2 and 3; whether a cylinder's own fuel would bring the four to their limit
+together and let the spark forward; `lab/pulls.py`, `lab/knock.py`, `lab/held.py
+drive`, `lab/README.md`, *Step 7*; cylinders 1 / 2 / 3 / 4; *measured*, the readings
+*reasoned*). Every capture from `90` as rows of half a second in gear: **2,635 s of
+pulls at full throttle in 23 captures**, 2,335 s of them from 3,800 rpm, under which
+none knocks.
+- **Who knocks**: 3 / 36 / 21 / 0 over the captures with the spark and the intake air
+  on the bus (2,078 s). By a line fitted to the knocks' counts (the logarithm of the
+  rate by engine speed, spark and intake air, a level a cylinder; `91` to `134`, 35
+  knocks; the doubt by the captures drawn anew): **3's limit lies 1.6° of spark behind
+  2's (0.5 to 6.2 in nine of ten fits), 1's 4.6° (2.8 to 11), 4 never knocked.** The
+  ECU's own thresholds do not make that order (from 5,120 rpm 1's is the lowest, 4's
+  the highest, a fifth apart).
+- **The retard that is**: cylinder 2's mean 0.05 / 0.23 / 0.38 / 0.33 / 0.12° at
+  3,800–4,300 / –4,800 / –5,300 / –5,900 / over, with any retard in 1 / 7 / 16 / 15 /
+  4 % of the time; 3's 0 / 0 / 0.17 / 0.28 / 0.15°; 1's and 4's nought.
+- **The slopes**: a degree of spark × 1.49 knocks (1.15 to 1.65); 10 °C of intake air
+  × 2.42 (1.22 to 2.92), what 2.2° of spark are; the engine speed's own part not told
+  (× 0.21 to × 1.37 a 1,000 rpm).
+- **Held to `136`, `137`, `140`, `144` and `146`**, on rules written before their
+  score was read: the line counts right (25 knocks for 13.6 foretold, 7.9 to 29.6 by
+  the fits; 0 / 15 / 10 / 0 for 1.3 / 7.9 / 4.1 / 0.3) and **its conditions foretell
+  a new drive no better than one rate a cylinder** — `136` had 18 knocks where 5.1
+  were foretold, on `140`'s spark and in its air, which had 4 for 3.3. **A drive moves
+  the limit by a factor of three, some three degrees of spark.**
+- **What `136` had, as a slope** (read after that score): the charge. With the load
+  `A6` beside the three, 5 of it — 3.5 % of charge — are × 2.8 knocks, what 1.8° of
+  spark are (0.8 to 2.7), and `136` is 18 for 9.6. At the top, where the load falls
+  with the engine's breath, that line under-reads the logs of before 17/12 (0.2 to 0.5
+  a 10 s for the original's 1.8); the plain line has 1.2 to 1.4. Neither is held there.
+- **The fuel's one step** (1 and 2 from 128 to 132 at full throttle with release 9;
+  1,016 s before, 494 s after): knocks 2 → 1, 20 → 8, 13 → 3, 0 → 0, the rate × 1.24
+  (0.23 to 6.8), **× 0.85 (0.44 to 1.67) on 2**, × 0.53 (0.20 to 1.43) on 3, which got
+  none. **The knocks do not hold a part of the fuel.**
+- **The knock sensor's level by cylinder** (026 on the frames; the burns' own noise):
+  7.0 / 11.2 / 8.3 / 7.8 at 4,800–5,300 rpm, **2's the highest of the four at every
+  speed to 5,900 rpm**; it rises 3.4 / 3.4 / 4.5 / 3.1 % a degree of spark within a
+  capture and 300 rpm, and not with the intake air. After the fuel's step, against 3
+  and 4's, each capture one voice: **1 by −3.9 ± 1.9 %, 2 by −1.8 ± 2.6 %**, what 1.2
+  ± 0.6° and 0.5 ± 0.7° of spark later would do. *Reasoned*: at its face the fuel
+  cell's reach of 5.5 % is one to two steps of spark on its cylinder.
+- **The retard on the crank** (the ECU's roughness by the retard, within a capture and
+  300 rpm, all four at once): a degree on 2 has 2 read +0.10 ± 0.02 of a unit weaker,
+  1, which fires after it, −0.13 ± 0.02; a degree on 3 +0.08 ± 0.06 on 3 and −0.12 ±
+  0.04 on 2. **Some 0.1 % of a cylinder's torque a degree: flat**, flatter than the
+  ECU's own curve (0.3 % a step there). The 3 to 5 units between the cylinders of a
+  pair are thirty times a knock's retard and none of the control's.
+- **On the maps in the car** (`140`, `144`, `146`; 394 s): no knock in 90 s at 3,800
+  to 4,800 rpm, 1 in 146 s at 4,800 to 5,300 (0.07 a 10 s), 5 in 145 s at 5,300 to
+  5,900 (0.34), none in 12 s above.
+- **The torque at full throttle off the road** (`lab/pull.py`), on the same held
+  drives: a network of the engine speed and the intake air +0.6 Nm in the captures'
+  mean and 4.0 apart, step 4's law +0.4 and 4.6, the ECU's own figure +21.0; from
+  5,000–5,600 rpm to over 6,000 inside one pull the road has the torque fall 33.5 Nm,
+  the learnt models with it, **the ECU's figure and the law 11 to 15 Nm short of that
+  fall**.
+- **So**: the four cannot be levelled by fuel within the cell's reach — 2 to 3 at the
+  most; the spark stands on his limit from 4,800 rpm and two to three steps under it
+  at 3,800 to 4,800; what the gaps would be worth is a spark of 1's and 4's own
+  (`../proposals.md`, C72). `plan.md`, *Release 16*, C69, puts it to him.
 
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,

@@ -147,6 +147,15 @@ needs the owner's image.
     python lab/held.py all [--write]            # every part on its new captures; --write: lab/held.json
     python lab/held.py speed --developed        # the same reading of the four the models were developed on
 
+`lab/held-drive.json` keeps what `drive --write` found: step 7's score of
+28/12/2026, read once the rules above and the two frozen files were on
+`main` (`058115b`), and found again figure for figure by a second run.
+**Read after that score, and no part of K1 to K3** (`knock_after()`): the
+line with the load `A6` beside its three conditions -- `136` knocked three
+times what the kept line foretold, on the largest charge on file. It is
+the rival of the next round, written in `lab/README.md`, *Step 7*, before
+release 16's pulls are read.
+
 `lab/held.json` keeps what `all --write` found: the score of 27/12/2026,
 read once the rules above were on `main` (`ecc1819`), and found again
 figure for figure by a second run. `lab/README.md`, *The score*, reads it;
@@ -791,9 +800,35 @@ def knock(captures=DRIVE, tables_dir=None, out=sys.stdout):
     return found
 
 
+def knock_after(captures=DRIVE, tables_dir=None, out=sys.stdout):
+    """Read after the score, and no part of K1 to K3: the line with the
+    load `A6` beside its three conditions (`knock.LOAD_USE`), fitted to the
+    rows the kept line learnt from -- thought of when the score was in,
+    and the rival of the next round's rule."""
+    taught = knocklib.rows(knocklib.TAUGHT, tables_dir)
+    r = knocklib.rows(captures, tables_dir)
+    base, line = knocklib.Rate().fit(taught), knocklib.Line(use=knocklib.LOAD_USE).fit(taught)
+    d = 1000.0 * (knocklib.likelihood(r, line.predict(r)) - knocklib.likelihood(r, base.predict(r)))
+    voices = {int(c): float(d[r["capture"] == c].mean()) for c in np.unique(r["capture"])
+              if (r["capture"] == c).sum() / 4 * r["s"] >= knocklib.VOICE_S}
+    told = line.predict(r) * r["s"]
+    found = {"what": "read after the score, no part of rules K1 to K3: the line with the load A6 too, fitted to the taught rows",
+             "use": list(knocklib.LOAD_USE), "slopes": [round(float(math.exp(v)), 3) for v in line.w[4:]],
+             "gain": round(float(d.mean()), 3), "captures": {str(c): round(v, 3) for c, v in voices.items()},
+             "as_k1_would_read": list(knock_gains(float(d.mean()), voices)),
+             "foretold": {str(int(c)): round(float(told[r["capture"] == c].sum()), 2) for c in np.unique(r["capture"])},
+             "counted": {str(int(c)): int(r["k"][r["capture"] == c].sum()) for c in np.unique(r["capture"])}}
+    print(f"  read after the score (no part of K1 to K3): the line with the load too -- x {' / '.join(f'{v:.2f}' for v in found['slopes'])} "
+          f"a 1,000 rpm / a degree / 10 degC / 5 of A6 -- {d.mean():+.3f} thousandths of a nat a row over one rate a cylinder, over "
+          f"nought on {found['as_k1_would_read'][1]} of {found['as_k1_would_read'][2]} captures; counted (foretold): "
+          + ", ".join(f"`{c}` {found['counted'][c]} ({found['foretold'][c]:.1f})" for c in found["counted"]), file=out)
+    return found
+
+
 def drive(tables_dir=None, write=False, out=sys.stdout):
     found = {"what": "step 7's kept models on the captures held from their teaching, by rules written first (lab/held.py)",
              "frozen": dict(FROZEN_DRIVE), "pull": pull(DRIVE, tables_dir, out), "knock": knock(DRIVE, tables_dir, out)}
+    found["knock"]["after_the_score"] = knock_after(DRIVE, tables_dir, out)
     if write:
         with open(KEPT_DRIVE, "w", encoding="utf-8") as fh:
             json.dump(found, fh, indent=1)

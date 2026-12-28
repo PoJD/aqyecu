@@ -11,7 +11,7 @@ a rate"), taken up 28/12/2026 for C69 as the owner widened it that day:
 it has stood mostly on 2 and 3, the spark of all four was set by it -- so
 find the fuel, a cylinder's own if need be, that brings the four to their
 limit together, and the spark over the whole of a pull that then stands
-on it (docs/engine-health/plan.md, *The network off the idle*, C69).
+on it (docs/engine-health/plan.md, *Release 16*, C69).
 
 **A row is half a second of a pull and one cylinder** (`pulls.py`'s rows at
 full throttle from `LOWEST` rpm, a second and more into the pull): how
@@ -96,10 +96,11 @@ CYLINDERS = pulls.CYLINDERS
 LOWEST = 3800.0
 #: The stretches the table reads (`knockbus.GEAR_BANDS`' from `LOWEST`).
 BANDS = (3800.0, 4300.0, 4800.0, 5300.0, 5900.0, 7000.0)
-#: Where the line's inputs are nought: 5,000 rpm, 22 degrees, 15 degC, 3.1 % (132).
-CENTRE = (5000.0, 22.0, 15.0, 3.125)
-SCALE = (1000.0, 1.0, 10.0, 1.0)
-INPUTS = ("rpm, a 1,000", "spark, a degree", "intake air, a 10 degC", "fuel, a per cent")
+#: Where the line's inputs are nought: 5,000 rpm, 22 degrees, 15 degC, 3.1 %
+#: (132), a load `A6` of 140.
+CENTRE = (5000.0, 22.0, 15.0, 3.125, 140.0)
+SCALE = (1000.0, 1.0, 10.0, 1.0, 5.0)
+INPUTS = ("rpm, a 1,000", "spark, a degree", "intake air, a 10 degC", "fuel, a per cent", "the load A6, a 5")
 #: How hard the line's slopes and levels are held to nought and to the mean
 #: level (a cylinder that never knocked has no level of its own without it).
 RIDGE = 0.5
@@ -108,6 +109,11 @@ RIDGE = 0.5
 #: foretold the captures it was not fitted to worse than one without
 #: (`teach()`), and what the fuel's one step on file says is `fuel_step()`'s.
 USE = (0, 1, 2)
+#: The line with the load `A6` beside them: thought of once the held
+#: captures' score was in (`136` knocked three times what the kept line
+#: foretold), better than the kept one on the taught captures with one left
+#: out in turn, and the rival of the next round (`held.knock_after()`).
+LOAD_USE = (0, 1, 2, 4)
 #: The owner's limit, knocks a 10 s (docs/engine-health/refuted.md D21).
 LIMIT = 0.3
 #: The stretches of engine speed `limit()` answers by and the kept file says
@@ -135,15 +141,18 @@ TOP_ON_FILE = (("the original's rows", 31.5, 90.0, 16, "5-10"), ("the rows 1.5 d
 
 
 def rows(captures, kept=None):
-    """{x: (n, 4) the conditions less `CENTRE` over `SCALE`, cyl: (n,) 0
-    to 3, k: (n,) the knocks, capture, pull, s: the seconds a row}: a row
-    a cylinder and half a second, where every condition is known."""
+    """{x: (n, 5) the conditions less `CENTRE` over `SCALE` -- the engine
+    speed, the spark, the intake air, the cylinder's fuel, the load --,
+    cyl: (n,) 0 to 3, k: (n,) the knocks, capture, pull, s: the seconds a
+    row}: a row a cylinder and half a second, where the first four are
+    known (a load not heard stands at the centre)."""
     t = pull.rows(captures, kept)
     fed = (pulls.fuel(t) / 128.0 - 1.0) * 100.0
     ok = (t["rpm"] >= LOWEST) & ~np.isnan(t["spark_all"]) & ~np.isnan(t["intake"]) & ~np.isnan(fed).any(axis=1)
+    load = np.nan_to_num(t["load"], nan=CENTRE[4])
     x, cyl, k, cap, pl = [], [], [], [], []
     for i, c in enumerate(CYLINDERS):
-        cond = np.stack([t["rpm"][ok], t["spark_all"][ok], t["intake"][ok], fed[ok, i]], axis=1)
+        cond = np.stack([t["rpm"][ok], t["spark_all"][ok], t["intake"][ok], fed[ok, i], load[ok]], axis=1)
         x.append((cond - CENTRE) / SCALE)
         cyl.append(np.full(ok.sum(), i))
         k.append(t[f"knock{c}"][ok])
@@ -277,7 +286,7 @@ class Network(Rate):
 
     def _inputs(self, r):
         z = np.zeros((len(r["k"]), 8))
-        z[:, :4] = r["x"]
+        z[:, :4] = r["x"][:, :4]
         z[np.arange(len(z)), 4 + r["cyl"]] = 1.0
         return z
 
@@ -339,10 +348,10 @@ def doubt(r, make, draws=200, seed=0):
     return np.array(out)
 
 
-def condition(rpm, spark, intake, fuel=(CENTRE[3],) * 4):
+def condition(rpm, spark, intake, fuel=(CENTRE[3],) * 4, load=CENTRE[4]):
     """`rows()`' shape for one condition asked of all four cylinders."""
     x = np.array([[(rpm - CENTRE[0]) / SCALE[0], (spark - CENTRE[1]) / SCALE[1], (intake - CENTRE[2]) / SCALE[2],
-                   (f - CENTRE[3]) / SCALE[3]] for f in fuel])
+                   (f - CENTRE[3]) / SCALE[3], (load - CENTRE[4]) / SCALE[4]] for f in fuel])
     return {"x": x, "cyl": np.arange(4), "k": np.zeros(4), "s": pulls.ROW_S}
 
 
@@ -450,6 +459,7 @@ def teach(write=False, out=sys.stdout, draws=DRAWS):
     found = {}
     makes = (("table", Table), ("line", Line), ("line, the fuel too", lambda: Line(use=(0, 1, 2, 3))),
              ("line, a cylinder's own slope by the engine speed", lambda: Line(own=(0,))),
+             ("line, the load too", lambda: Line(use=LOAD_USE)),
              ("line, the engine speed alone", lambda: Line(use=(0,))), ("network", Network))
     for name, make in makes:
         rate, base = left_out(r, make)

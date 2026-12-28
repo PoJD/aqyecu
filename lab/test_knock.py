@@ -33,7 +33,7 @@ def _rows(seconds=40000, captures=10, seed=0):
     spark = 22.0 + (rpm - 5000.0) / 400.0 + rng.normal(0, 1.5, n)
     intake = rng.uniform(5, 30, n)
     cap = rng.integers(0, captures, n).astype(np.float64)
-    x = (np.stack([rpm, spark, intake, np.full(n, knock.CENTRE[3])], axis=1) - knock.CENTRE) / knock.SCALE
+    x = (np.stack([rpm, spark, intake, np.full(n, knock.CENTRE[3]), np.full(n, knock.CENTRE[4])], axis=1) - knock.CENTRE) / knock.SCALE
     parts = {"x": [], "cyl": [], "k": [], "capture": [], "pull": []}
     for i in range(4):
         rate = LEVEL[i] * BY[0] ** x[:, 0] * BY[1] ** x[:, 1] * BY[2] ** x[:, 2]

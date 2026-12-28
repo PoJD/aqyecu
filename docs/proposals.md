@@ -282,7 +282,10 @@ CAN and an alternating idle, asked for beside it, withdrawn by him the same nigh
 (*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival;
 in release 16, 28/12),
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it;
-in release 16 at his word, 28/12),
+in release 16 at his word, 28/12, **and widened by him that day to the knock's limit
+by cylinder and the spark through the whole pull — which F15's step off the idle
+answered the same day**: `engine-health/plan.md`, *Release 16*, C69; **C72** is new of
+it),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **F24** (the fan in `abtest.py` by both
 rules together: new 28/12, found with F19 done); **E12** corrected by what a pull's roughness
 turned out to be.
@@ -649,6 +652,37 @@ neither on a capture nor at the car.
 - **Cost**: a page's bytes in the code version after 5; with an image made for
   something else.
 
+### C72. A spark of each cylinder's own at full throttle
+
+*New 28/12*, from the knock read as a rate by cylinder (`../lab/README.md`, *Step 7*;
+`engine-health/refuted.md` D21, *The knock as a rate, by cylinder*; C69 as the owner
+widened it: the four brought to their limit together). The one spark map is set by
+cylinder 2, which knocks first; **3's limit lies one to two degrees behind it, 1's
+three to six, and 4 has never knocked** in 2,335 s of pulls. The knock control only
+takes spark away, from the cylinder that knocked: 1 and 4 run the whole pull that far
+under what they could carry.
+
+- **What it would be**: a standing figure for each cylinder beside the knock control's
+  own retard, at full throttle from some 4,000 rpm — 2 and 3 as today, 1 two steps
+  earlier and 4 three or four to begin with, the knock control over each as now. Four
+  bytes and the few instructions that add them where a slot's retard is taken off;
+  *not looked for in the listing yet*.
+- **What it would bring** (*reasoned*, by the ECU's own curve, `sparkmap.py best`): four
+  steps on a cylinder are 0.4 to 1.2 % of its torque in cool air at 4,000 to 5,400
+  rpm and some 2 % in warm, so half of that for the engine with two cylinders moved:
+  **a quarter to a half of a per cent, one in warm air**. By the crank's own reading
+  of a retard (0.1 % a degree) less than that.
+- **Against**: it cannot be weighed on the road (a drive parts from the next by 4 to
+  9 Nm); cylinder 1's gap has 2.8 to 11° in nine of ten fits and 4's is a bound, not a
+  measurement — the first knock on 1 or 4 would be the news (`refuted.md` D21: a knock
+  on 1 or 4 is told him at once); code in the spark's own path for under a per cent.
+- **Fuel does not do it**: the cell's reach of 5.5 % is one to two steps of spark on
+  its cylinder at the kindest reading of the one step on file (`plan.md`, *Release
+  16*, C69).
+- **Cost**: the listing read for where the slots' retard meets the spark, an evening;
+  the desk's check of each cylinder's spark at full throttle; with an image made for
+  something else.
+
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
@@ -854,7 +888,8 @@ at the standing idle, where the parking brake is used every day.
 **Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
 numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
 F20, F21 and F23 as a step of their own (*The tools*). C68, C69 and C71 went there too,
-as release 16. **F15 is the plan's step 1** (*The network off the idle*); its text stays
+as release 16. **F15 was the plan's step 1 and that step is done** (28/12: the engine in
+a pull and the knock as a rate, below); its text stays
 here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
 fan's seconds*), and left **F24** behind it.
 
@@ -947,6 +982,26 @@ uphill, and no frame carries the slope. Nor can a degree of spark be weighed: no
 the spark as it happens to stand, and not by alternation either (half a newton metre
 against 0.1 m/s² of road). What follows is what is left.
 
+**The engine in a pull and the knock as a rate are done** (28/12, *the owner*: the
+network off the idle, so that C69 can be asked of it — and C69 widened by him the same
+day to the knock control's retard by cylinder; `lab/README.md`, *Step 7*; `lab/pulls.py`,
+`pull.py`, `knock.py`): every capture from `90` as rows of half a second in gear, 2,635 s
+of pulls at full throttle. **The torque learnt on the road** (25 weights, the engine
+speed and the intake air) is no better than step 4's written law or a curve between
+nine points — the captures part by 4 to 9 Nm, the road's slope — but for the top, where
+the law and the ECU's own figure miss a fall of 33 Nm inside one pull by 11 to 15; a
+pull let go on it gains the car's speed within 8 % in 4 s on drives it never saw. **The
+knock as a rate** (a line of seven numbers on 35 knocks, its doubt by the captures drawn
+anew): cylinder 2 first, 3 one to two degrees of spark behind, 1 three to six, 4 never;
+a degree × 1.5; 10 °C of intake air what 2° of spark are. **Held to `136` to `146` by
+rules written first** (`lab/held-drive.json`): it counts right, by cylinder too, and
+its conditions foretell a new drive no better than one rate a cylinder — a drive moves
+the limit by three degrees, the charge among what does (read after the score). **The
+fuel is not in the recordings**: one step, +3.1 % on 1 and 2, that left 2's knocks
+where they were within a factor of two and its knock sensor's level 1.8 ± 2.6 % lower.
+What it answers of C69, and what is his to decide: `engine-health/plan.md`, *Release
+16*.
+
 **Held to captures none of them saw, by rules written first** (27/12, the independent
 audit's A019; `lab/README.md`, *Held to captures they never saw*; `lab/held.py`): the four
 captures of the scores above were held out of every teaching and are what every choice
@@ -1037,12 +1092,12 @@ F11 and F14 by another way.
      as well — a phone on the seat logging its barometer and GPS beside a capture, or
      one coast-down out of gear from 120 to 40 km/h each way on one road, which would
      give the road's own drag too (today known to some ten Nm at the crank);
-   - *the knock's frontier as a model* (26/12; the owner: the spark's maps and its
-     retard by the intake air found, not tried): the ECU's own knocks by the engine
-     speed, the spark and the intake air, every capture from `90` on, as a rate a
-     cell and a degree — beside `sparkmap.py best` what says how near each cell of
-     the map and of the air's retard may stand. The torque's side of it cannot be
-     measured on the road.
+   - *the knock's rate, the next round* (28/12; the model itself is done, above):
+     release 16's pulls scored by the rules already written (`lab/README.md`, *Step
+     7*) — the kept line as it is, and the line with the charge beside it, refitted
+     and frozen before the drive; **a pull with one cylinder's fuel moved** (C69's
+     measurement over CAN), the one thing that would put the fuel into the rows; and
+     seconds over 6,000 rpm, of which every capture together holds a minute.
 5. *A small language model*, a transformer that foretells the next token: first on
    this repository's own text (2.6 MB), then the same code on a drive cut into
    tokens. It gives a distribution and draws from it, which a network trained on the

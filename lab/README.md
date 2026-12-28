@@ -55,6 +55,15 @@ python lab/calm.py --write                  # a calmer idle looked for: the twin
 python lab/calm.py --probe                  # the front probe as the stops hold it
 python lab/road.py                          # the engine's torque in gear off the car's own acceleration
 python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not
+python lab/pulls.py [CAPTURE...] [--fuel]   # the drive in half seconds from `90` on: its pulls, what each cylinder was fed at full throttle
+python lab/pull.py teach | curve | weigh CAPTURE... | go CAPTURE   # the torque at full throttle learnt on the road, a pull let go on it
+python lab/knock.py rows | teach             # the knock at full throttle as a rate: the seconds and knocks there are, the models
+python lab/knock.py limit [--intake C...]   # the spark at his limit through a pull, each cylinder's own limit beside it
+python lab/knock.py ask --rpm 5000 --spark 22 --intake 15   # the knocks a 10 s there and the retard they are, and whether the rows hold it
+python lab/knock.py weigh 146               # a drive's pulls beside the line: counted, foretold, the steps to the limit
+python lab/knock.py fuel                    # the fuel's one step at full throttle on file, on the knocks and on the knock sensor's level
+python lab/knock.py rough                   # the ECU's roughness by the knock control's retard
+python lab/held.py drive [--write]          # step 7's two models on the captures held from them, by rules written first (lab/held-drive.json)
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
@@ -941,9 +950,8 @@ road — and there, on 313 s that no step was taught on:
   be measured on the road with what the car carries; what can is **the knock's
   frontier** — the ECU's own knocks by the engine speed, the spark and the
   intake air (`ecuframe.py --knocks`, `knockscan.py --cells`), which every pull
-  adds to — beside the ECU's own best spark (`sparkmap.py best`). A model of
-  the knocks by those three is the step that would say where each cell may
-  stand; it is not built.
+  adds to — beside the ECU's own best spark (`sparkmap.py best`). The model of
+  the knocks by those three is *Step 7*'s, below.
 - *The fuel at a light pedal*: `probedrive.py` reads it from the probe's ripple,
   cylinder by cylinder; a network has nothing to add to three minutes a step.
 - *The injection's end*: off the idle it was never moved on the car, and
@@ -960,3 +968,266 @@ coast-down out of gear from 120 to 40 km/h each way on one road
 (`docs/proposals.md`, F15).
 
 `test_road.py` holds the rows and the torque to a drive made up.
+
+## Step 7 — the engine in a pull, and the knock as a rate (`pulls.py`, `pull.py`, `knock.py`)
+
+*The owner*, 28/12/2026: the learnt engine taken off the idle, so that
+questions like C69's can be asked of it (`docs/engine-health/plan.md`,
+*Release 16*) — and, the same day, what C69 is to ask: **the knock
+control's retard by cylinder is what is watched in a pull**; it has stood
+mostly on 2 and 3 and the spark of all four was set by it; find the fuel, a
+cylinder's own if need be, that brings the four to their limit together,
+and the spark over the whole of a pull that then stands on it. Part
+throttle is no part of it.
+
+**The table** (`pulls.py`): steps 1 to 6 read the `…-tel9` captures alone.
+A pull is a few seconds and the question is by cylinder, so this one goes
+back to `90`, the first capture with the ECU's own frame and the engine
+running, and reads the older frames as the tools do: **a row is half a
+second in one gear**, with the road's and the engine's acceleration, the
+air, the load, the spark before any cylinder's own retard, the intake air,
+and for each cylinder the roughness, the retard, the knocks counted, the
+knock sensor's level and the fuel factor — on the bus from `117`, the
+image's own maps before (`pulls.FED`). 57 captures, **2,635 s of pulls at
+full throttle in 23 of them**; over 6,100 rpm none holds more than 6 s.
+*A lesson of the table*: `road.py`'s gears, 1.5 % each way, lose the pulls
+in 2nd and 3rd — the road speed on the bus trails the car by some 0.2 s
+and reads 3 to 4 % slow there; the clutch is taken as closed from 2 %
+under to 4.5 % over.
+
+### The torque at full throttle, learnt on the road (`pull.py`)
+
+Step 6 found the car a fair scale for its engine at full throttle. This is
+the model that scale teaches: **the torque by the engine speed and the
+intake air on 25 weights**, taught on every half second of the pulls of
+`91` to `134` (1,514 s in 17 captures), beside the ECU's own figure, step
+4's written law, and a curve by the engine speed read between its points —
+the map a calibrator would draw.
+
+| each capture by the model taught without it | the captures' mean miss, Nm | the captures apart | a pull, rms |
+|---|---|---|---|
+| the ECU's own figure | +19.8 | 6.9 | 22.3 |
+| step 4's law (taught out of gear, never over 2,700 rpm) | +2.0 | 7.2 | 12.6 |
+| a curve by the engine speed, nine points | +0.8 | 8.1 | 13.0 |
+| **the network, 2-6-1** | +1.3 | 9.2 | 13.2 |
+| a network 2-12-12-1 | +1.1 | 9.9 | 14.0 |
+
+- **A network learns no more here than a line between points, and a
+  larger one less.** The captures part by 7 to 9 Nm whatever the model:
+  that is the road's slope, which no frame carries (a per cent of gradient
+  is 5 to 12 Nm at the crank, 2nd to 5th).
+- **Inside one pull the slope leaves**: over the twelve taught pulls that
+  hold both 5,000 to 5,600 rpm and a second over 6,000, the road has the
+  torque fall 33.5 Nm; the learnt curve 35.1, **step 4's law 18.9 and the
+  ECU's own figure 22.1** — neither knows how fast this engine runs out of
+  breath.
+- **A pull let go** (`let_go()`: the start given, then the model's torque,
+  the car as written and Newton's law): the speed gained after 4 s within
+  7.4 % for half the taught pulls.
+- **What it cannot weigh** stays step 6's: a degree of spark is a few
+  tenths of a per cent of torque (`sparkmap.py best`), a twentieth of what
+  two drives part by.
+
+### The knock as a rate (`knock.py`)
+
+**A row is half a second of a pull and one cylinder** from 3,800 rpm (under
+it no pull on file knocks): the knocks the ECU's own control counted, the
+engine speed, the spark before any cylinder's retard, the intake air.
+**The retard needs no model of its own**: a knock is 3.0 °CA on its
+cylinder (4.5 between 2,520 and 5,000 rpm) given back 0.75 every 2.3 s, so
+a rate is a mean retard (`retard_area()`). The taught captures, 1,254 s:
+
+| rpm | s | knocks, cylinders 1 / 2 / 3 / 4 | a 10 s | the spark |
+|---|---|---|---|---|
+| 3,800–4,300 | 168 | 0 / 2 / 0 / 0 | 0.12 | 19.6° |
+| 4,300–4,800 | 330 | 1 / 3 / 0 / 0 | 0.12 | 21.2° |
+| 4,800–5,300 | 445 | 1 / 10 / 3 / 0 | 0.31 | 21.9° |
+| 5,300–5,900 | 263 | 1 / 6 / 8 / 0 | 0.57 | 25.0° |
+| 5,900 and over | 48 | none | 0 | 29.0° |
+
+**Thirty-five knocks**, so every number has a doubt — the same model
+fitted to the captures drawn anew, 200 times, and each answer given with
+where nine of ten fits put it. The models, each capture by the one fitted
+without it, the gain in the counts' likelihood over one rate a cylinder
+(thousandths of a nat a row):
+
+| | gain | better on, of 11 captures with 40 s |
+|---|---|---|
+| a table by the engine speed (`knockbus.py`'s stretches) | −0.83 | 4 |
+| **the line: engine speed, spark, intake air** (kept, 7 numbers) | **+2.02** | 8 |
+| the line with the cylinder's fuel too | +1.63 | 8 |
+| the line, a cylinder's own slope by the engine speed | +2.03 | 8 |
+| the line, the engine speed alone | +0.04 | 8 |
+| a network, 8-4-1 | +0.75 | 9 |
+| *the line with the load `A6` too (thought of after the held score, below)* | *+2.98* | *11* |
+
+**What the kept line says** (`knock-line.json`; nine of ten fits):
+
+- **Who knocks first**: cylinder 2; **3 follows 1.6° of spark later** (0.5
+  to 6.2), **1 4.6° later** (2.8 to 11), **4 never knocked** — 8° at the
+  least, a figure the line's own prior sets. The ECU's thresholds do not
+  make that order: from 5,120 rpm cylinder 1's is the lowest of the four
+  and 4's the highest, a fifth apart (`ecu/README.md`, *Knock control*).
+- **A degree of spark is half as many knocks again**: × 1.49 (1.15 to
+  1.65). **10 °C of intake air is what 2.2° of spark are**: × 2.42 (1.22
+  to 2.92). The map of the spark by the intake air (`sparkmap.py air`)
+  takes 3.75° between 10 and 20 °C from 5,000 rpm, 2.25° at 4,000, and
+  2.25° more from 20 to 40 °C: in mild air more than the knock asks, in
+  warm air less — where the rows are few (8 to 38 °C is what they span).
+- **The engine speed's part is not held**: × 0.42 a 1,000 rpm, and × 0.21
+  to × 1.37 by the fits. A cylinder's own slope by it gains nothing, though
+  3 has more of the knocks from 5,300 rpm than under it.
+- **What the control costs**: the mean retard over all 2,335 s from 3,800
+  rpm on file is 0.05 to 0.38° on cylinder 2 by the stretch of engine
+  speed, 0 to 0.28° on 3, nothing on 1 and 4. **Levelling the four would
+  give 2 and 3 a third of a degree; what it would free is 1 and 4.**
+
+**The fuel** (`knock.py fuel`). It moved once at full throttle on file:
+cylinders 1 and 2 from 128 to 132, +3.1 %, with release 9; 3 and 4 stood.
+1,016 s before, 494 s after, on the taught captures:
+
+| cylinder | knocks before, after | the rate, after over before |
+|---|---|---|
+| 1 (+3.1 %) | 2, 1 | × 1.24 (0.23 to 6.8) |
+| 2 (+3.1 %) | 20, 8 | × 0.85 (0.44 to 1.67) |
+| 3 (no change) | 13, 3 | × 0.53 (0.20 to 1.43) |
+| 4 (no change) | 0, 0 | — |
+
+- **The knocks do not hold the fuel's part**: cylinder 2 with more fuel
+  knocked as before within a factor of two either way, and 3, which got
+  none, fell by more. The line with the fuel in it gives × 1.16 a per cent
+  (0.82 to 1.55, the sign open) and foretells unseen captures worse than
+  the line without.
+- **The knock sensor's level** (026, by cylinder: the noise of its own
+  burns, every half second where a knock comes once a minute). It rises
+  3.1 to 4.5 % a degree of spark within a capture and 300 rpm, on every
+  cylinder; cylinder 2's is the highest of the four at every speed to
+  5,900 rpm (11.1 for 7.0 to 8.3 at 4,800–5,300). After the step,
+  against 3 and 4's and each capture one voice: **cylinder 1 −3.9 ± 1.9 %,
+  cylinder 2 −1.8 ± 2.6 %** — what 1.2 ± 0.6° and 0.5 ± 0.7° of spark
+  later would do to it. *Reasoned*: the level is the burn's noise, not the
+  knock; at its face a per cent of fuel is 0.2 to 0.4° of spark on the
+  cylinder that gets it, the size engine knowledge gives enrichment.
+- **So** the fuel cell's whole reach over CAN, 5.5 %, is worth one to two
+  steps of spark on its cylinder at the most — as much as 2 stands before
+  3, and a quarter of what 1 has in hand. **The recordings hold no more of
+  it than that; a pull with one cylinder's cell moved, read on that
+  cylinder's sensor level against the others', is what would.**
+
+**The retard and the roughness** (`knock.py rough`; the owner: maybe the two
+go together). Within a capture and 300 rpm, all four retards at once, units
+of the ECU's roughness a degree (+: reads weaker; a row the cylinder
+retarded, a column the cylinder read, 1 / 2 / 3 / 4):
+
+| a degree on | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 2 (174 s with any) | −0.13 ± 0.02 | **+0.10 ± 0.02** | −0.05 ± 0.02 | +0.07 ± 0.02 |
+| 3 (66 s) | +0.09 ± 0.06 | −0.12 ± 0.04 | **+0.08 ± 0.06** | −0.06 ± 0.06 |
+| 1 (8 s) | +0.20 ± 0.10 | −0.03 ± 0.02 | −0.17 ± 0.09 | −0.08 ± 0.07 |
+
+**They do go together, and it is small**: a degree taken from a cylinder
+has it read a tenth of a unit weaker and the cylinder that fires after it
+(1 after 2, 2 after 3) as much stronger — the formula sets a stroke against
+its neighbours. A unit is some 1.6 Nm of one stroke's mean torque, so a
+degree costs the cylinder some 0.2 Nm of 190, a tenth of a per cent: **the
+torque is flat in the spark where the pulls stand**, flatter than the
+ECU's own curve has it (0.3 % a step at 4,000 to 5,400 rpm in cool air).
+The steady 3 to 5 units between the cylinders of a pair in a pull
+(`refuted.md` D21) are thirty times a knock's retard: not the knock
+control's.
+
+### Held to `136`, `137`, `140`, `144` and `146` (`held.py drive`)
+
+Both models were taught on `91` to `134` and frozen (`held.FROZEN_DRIVE`);
+the rules P1 to P3 and K1 to K3 (`held.py`'s own text) reached `main`
+with the weights (`058115b`) before a score of the five was read. **Not
+blind to the project**: each was read by the tools the day it was driven,
+`136`'s "17 knocks in 175 s in cold air" stood in the documents, and the
+roughness's contrasts had been tabulated over them. No weight, input or
+constant here was chosen on them. `lab/held-drive.json`, 860 s of pulls:
+
+| the torque | the captures' mean miss, Nm | apart | a pull, rms |
+|---|---|---|---|
+| the ECU's own figure | +21.0 | 5.4 | 25.5 |
+| step 4's law | +0.4 | 4.6 | 13.7 |
+| the curve | −1.9 | 6.3 | 13.9 |
+| the network | +0.6 | 4.0 | 14.8 |
+
+- **P1**: the network gains on the ECU's own figure (all five captures)
+  and **on neither the curve nor step 4's law** (nothing shown, 2 and 3 of
+  5); the law gains on the curve. **A torque learnt on the road is worth
+  no more than the law written from the idle** — except at the top:
+- **P2**: on the five pulls that reach over 6,000 rpm the network's fall
+  is the road's (+1.7 ± 9.8 Nm) and the curve's (−4.2 ± 6.4): both hold
+  the top. The law (+15.5 ± 8.7) and the ECU's figure (+10.6 ± 8.3) are as
+  far off as on the taught pulls, and five pulls do not show it.
+- **P3**: a pull let go on the network: half of 38 pulls within 8.1 % of
+  the speed the car gained in 4 s. It foretells a pull.
+
+823 s from 3,800 rpm, knocks 0 / 15 / 10 / 0:
+
+- **K3 holds: the line counts right** — 25 counted for 13.6 foretold (7.9
+  to 29.6 by the fits), and by cylinder 0 / 15 / 10 / 0 for 1.3 / 7.9 /
+  4.1 / 0.3: who knocks, and about how often.
+- **K1 and K2 do not: its conditions foretell a new drive no better than
+  one rate a cylinder** (−0.98 thousandths of a nat a row; over nought on
+  3 of the 4 captures with a voice, and `136` undoes it: 18 knocks where
+  5.1 were foretold, on the spark and in the air of `140`, which had 4 for
+  3.3). **Two drives in the same air on the same spark part by a factor of
+  three — some three degrees of spark** — and no line of these three
+  conditions says which a night will be.
+- **Read after the score, and no part of the rules** (`knock_after()`):
+  what `136` was said to have had on the night — the largest charge on
+  file (`refuted.md` D21, *Release 12's drive*). A line with the load `A6`
+  beside the three, fitted to the same taught rows, beats the kept one
+  there with a capture left out in turn (+2.98, on all 11) and on the held
+  five has +0.45 over one rate a cylinder, `136` 18 for 9.6 foretold.
+  **5 of `A6`, some 3.5 % of charge, are what 1.8° of spark are** (0.8 to
+  2.7); with it the engine speed's slope goes (× 1.09). It under-reads the
+  top as the logs of before 17/12 have it (0.2 to 0.5 a 10 s where the
+  original's rows counted 1.8), where the load falls because the engine
+  runs out of breath, not because the air is thin; the kept line has 1.2
+  to 1.4 there. **Neither is held at the top.**
+
+**The next round, written before release 16's pulls are read**: K1 to K3
+on them for the kept line as it is; and the line with the load, refitted to
+every capture to `146` and frozen before the drive, *knows the charge* if
+it passes K1 there where the kept line does not. P2 again with every pull
+over 6,000 rpm since `136`. The first drive that moves one cylinder's fuel
+at full throttle is scored on nothing: it is the measurement.
+
+### What it answers of C69, and what it cannot
+
+1. **The four cannot be brought to one limit by fuel.** 2 knocks first, 3
+   a degree or two behind it, 1 three to six behind, 4 further. What the
+   recordings hold of the fuel is one step, and at its kindest reading the
+   cell's whole reach moves a cylinder's limit by one to two steps of
+   spark. *Held*: the order and the size of the gaps (the fits; the held
+   five). *Not held*: the fuel's slope — a guess beside one hint.
+2. **The spark through a pull stands on the limit now, as near as it can
+   be told.** On the maps in the car (`140`, `144`, `146`; 394 s): no
+   knock in 90 s at 3,800 to 4,800 rpm, 0.07 a 10 s at 4,800 to 5,300,
+   0.34 at 5,300 to 5,900, none in 12 s above. The line's own limit
+   (`knock.py limit`) lies 1 to 3° over the spark carried from 4,100 to
+   5,300 rpm in air of 5 to 15 °C and on it from 5,300; **but a drive
+   moves the limit by three degrees**, the charge and what it stands for.
+   *Held*: who and how often. *Not held*: where the limit stands to a
+   step, at any speed; the top at all.
+3. **What would free torque is a spark by cylinder, not a fuel by
+   cylinder** (*reasoned*): 1 and 4 run 3° and more under their own limits
+   on the map 2 sets. By the ECU's own curve four steps earlier are 0.4 to
+   1.2 % on a cylinder in cool air and 2 % in warm; by the crank's own
+   reading of a retard, less.
+4. **4 and 3 rough by the burn or by the crank's twist** — not answered.
+   The contrasts inside the pairs are nought on the fuel cut at every
+   speed and grow with the load from 2,000 rpm and with the speed (1 less
+   4 −2.2 units at 2,000–2,500 rpm, −4.8 at 5,000–6,000; 3 less 2 +2.1 and
+   +3.3); with 3.1 % more fuel 1 and 2 read 0.2 to 0.5 of a unit stronger
+   against their mates, a step in time again. A burn and a twist under
+   load look the same to one wheel at one end of the crank.
+
+`test_pulls.py` holds the rows to a made-up table and to `130`;
+`test_pull.py` the road's torque, the rivals and a pull let go to a car
+made up; `test_knock.py` the line, its limit, the fuel's step and the
+retard to counts made up, and the kept files to what is said of them here;
+`test_held.py` the rules to figures made up and the score to the rules.

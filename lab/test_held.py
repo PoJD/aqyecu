@@ -16,6 +16,7 @@ import airnet  # noqa: E402
 import burn  # noqa: E402
 import engine  # noqa: E402
 import held  # noqa: E402
+import knock  # noqa: E402
 import pull  # noqa: E402
 import tables  # noqa: E402
 
@@ -272,6 +273,50 @@ class Drive(unittest.TestCase):
         self.assertTrue(held.count_inside(0, np.full(5, 0.5))[0])
         few, many = held.count_inside(10, fits)[1:]
         self.assertAlmostEqual(few + many - 1.0, float(np.exp(-10.0) * 10.0 ** 10 / 3628800), places=9)
+
+
+class DriveScore(unittest.TestCase):
+    """`lab/held-drive.json`: step 7's score, as the rules read its figures."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(held.KEPT_DRIVE, encoding="utf-8") as fh:
+            cls.kept = json.load(fh)
+
+    def test_it_is_the_frozen_weights_score_on_the_captures_named(self):
+        k = self.kept
+        self.assertEqual(k["frozen"], held.FROZEN_DRIVE)
+        self.assertEqual(k["frozen"], held.weights_drive())
+        self.assertEqual(tuple(k["pull"]["captures"]), held.DRIVE)
+        self.assertEqual(tuple(k["knock"]["captures"]), held.DRIVE)
+
+    def test_the_knocks_verdicts_are_the_rules_on_its_figures(self):
+        k = self.kept["knock"]
+        for rule, rival in (("k1", "rate"), ("k2", "table")):
+            voices = {int(c): v for c, v in k["gain"][rival]["captures"].items()}
+            self.assertEqual(list(held.knock_gains(k["gain"][rival]["all"], voices)), k[rule])
+        self.assertEqual(sum(k["knocks"]), k["k3"]["the four"]["counted"])
+        for name, cell in k["k3"].items():
+            edge = (1.0 - held.INSIDE) / 2.0
+            self.assertEqual(cell["inside"], cell["few"] >= edge and cell["many"] >= edge, name)
+            self.assertLessEqual(cell["low"], cell["high"])
+
+    def test_the_pulls_verdicts(self):
+        p = self.kept["pull"]
+        self.assertEqual(set(p["models"]), {"the ECU's own figure", "step 4's law", "the curve", "the network"})
+        for name, (verdict, mean, err, n) in p["p2"].items():
+            if n >= held.TOP_PULLS:
+                want = "misses the top" if abs(mean) > 2 * err else "holds the top" if abs(mean) <= held.TOP_NM else "nothing shown"
+                self.assertEqual(verdict, want, name)
+        verdict, median, n = p["p3"]
+        self.assertEqual(verdict, "foretells a pull" if median <= held.GO_SHARE else "does not")
+        self.assertGreaterEqual(n, held.GO_PULLS)
+
+    def test_what_was_read_after_the_score_says_so_and_decides_nothing(self):
+        late = self.kept["knock"]["after_the_score"]
+        self.assertIn("no part of rules K1 to K3", late["what"])
+        self.assertEqual(tuple(late["use"]), knock.LOAD_USE)
+        self.assertNotEqual(tuple(late["use"]), knock.USE)
 
 
 if __name__ == "__main__":

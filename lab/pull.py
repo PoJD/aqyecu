@@ -4,7 +4,7 @@ a pull let go on it.
 
 Step 7 of docs/proposals.md's F15 (*the owner*, 28/12/2026: the learnt
 engine for the drive, the load, a gear and the road, full throttle first --
-docs/engine-health/plan.md, *The network off the idle*). Step 6 found where
+docs/engine-health/plan.md, *Release 16*, C69). Step 6 found where
 the car is a fair scale for its engine: at full throttle, where the foot
 gives all whatever the road (`road.py`). This is the model that scale
 teaches, and the pull it then foretells with nothing but the start given.

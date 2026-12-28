@@ -124,11 +124,13 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
 **Next** (`plan.md` Part 1):
 1. **Release 15's third warm stop**, with the next captured drive: its target is
    judged on three stops, and two are in.
-2. **In the cloud, side by side**: the learnt engine taken off the idle (F15), and the
-   tools' list. **Then release 16** (*the owner*, 28/12; not built yet): fuel for two
-   cylinders at full throttle with the spark back at the top — 2 and 3 or 3 and 4, his
-   to say —, the controller put back as a pull opens (S32), the trim waiting out an
-   arrival; its write, the adapter's filter tried, the pulls.
+2. **In the cloud**: the tools' list. **Then release 16** (*the owner*, 28/12; not
+   built yet): the controller put back as a pull opens (S32), the trim waiting out an
+   arrival, **and of the pulls' fuel and spark what he decides on the network's answer
+   of 28/12** — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind;
+   no fuel within reach levels them; the spark stands on his limit from 4,800 rpm
+   (`plan.md`, *Release 16*, C69; `refuted.md` D21, *The knock as a rate, by
+   cylinder*); its write, the adapter's filter tried, the pulls.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet

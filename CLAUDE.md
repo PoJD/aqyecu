@@ -311,12 +311,23 @@ lab/              neural networks on the recordings (*the maintainer*,
                   acceleration; `lab/target.py` asks another target of the
                   trim of the warm stops already driven (28/12: how
                   release 15's was chosen, and how it is held to its own
-                  stops once three are in); **`lab/held.py` holds the kept models to
+                  stops once three are in); **`lab/knock.py` reads the
+                  knock at full throttle as a rate by cylinder** (*the
+                  maintainer*, 28/12/2026: the knock control's retard by
+                  cylinder is what is watched in a pull; F15's step off
+                  the idle, for C69) over `lab/pulls.py`'s rows of every
+                  capture from `90` — `limit` the spark at his limit
+                  through a pull and each cylinder's own, `weigh NN` a
+                  drive's pulls beside it, `fuel` the fuel's one step on
+                  file, `rough` the roughness by the retard —, and
+                  `lab/pull.py` the torque there by the road;
+                  **`lab/held.py` holds the kept models to
                   captures recorded after their weights, by rules written
                   before the score is read** (the audit's A019, 27/12/2026:
                   a model taught again wants new captures of its own, and
                   `held.FROZEN` refuses any other; the score in
-                  `lab/held.json`); `lab/README.md`
+                  `lab/held.json`; step 7's two by `held.py drive`,
+                  `held.FROZEN_DRIVE`, `lab/held-drive.json`); `lab/README.md`
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,
