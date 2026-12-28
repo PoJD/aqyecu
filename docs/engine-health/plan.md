@@ -159,15 +159,19 @@ own, tuned over CAN — and the common spark a step earlier at full load at 4,00
    C71's, C72's and the common spark's step: with the four cells at nought the spark
    is release 15's but at full load between 3,000 and 5,000 rpm, up to a step earlier
    there.
-7. **The spark found over CAN** — once that drive is read, an evening or two of
-   pulls, the capture running, the oil at 90 °C; `tunestep.py` on the capture as it is
-   written after every step: GO ON, GO BACK, DONE or STOP; one step a request
-   (`ecutune.py`, each on his word, the car standing at the idle), then full throttle
-   in 4th and 5th.
+7. **The spark found over CAN, the common one and each cylinder's on this one image**
+   (*the owner*, 28/12: both searched on release 16, the next image with both in it)
+   — once that drive is read, the capture running, the oil at 90 °C; `tunestep.py` on
+   the capture as it is written after every step: GO ON, GO BACK, DONE or STOP; one
+   step a request (`ecutune.py`, each on his word, the car standing at the idle), then
+   full throttle in 4th and 5th. **In one drive where its seconds allow**: the two
+   together want some 700 s of full throttle, and the most on file is `136`'s 396 —
+   so one long evening or two, a KEEP at the end of the first and the second goes on
+   from it.
    - **First the common spark's second step**, in cold air: `full 4000`, then `full
-     4600`, through 3,800 to 4,800 rpm.
-   - **Then each cylinder's own**, through 4,300 to 5,900 rpm: **cylinder 4 first,
-     then 1**; 2 and 3 stay the map's.
+     4600`, through 3,800 to 4,800 rpm. What stands is left standing.
+   - **Then, on top of it, each cylinder's own**, through 4,300 to 5,900 rpm:
+     **cylinder 4 first, then 1**; 2 and 3 stay the map's.
 
    What is found is kept in the ECU (KEEP) and goes into the next image's own.
 
@@ -844,8 +848,9 @@ charge on file. The stretch from 4,800 rpm, 0.07 a 10 s in mild air, gets half a
 at its low end; the row of 5,000 rpm nothing. **The torque**, by the ECU's own curve
 (`sparkmap.py best`): 0.1 to 0.3 % there in cold air, 0.3 to 0.6 % in warm.
 
-**The top stays as it is**, the rows of 6,200 and 6,520 rpm on 68 (a step back
-towards the original was put to him beside it; nothing holds it): 18 s over 6,100 rpm
+**The top stays as it is** (*the owner*, 28/12: left), the rows of 6,200 and 6,520
+rpm on 68 — a step back towards the original was put to him beside the rest, and
+nothing holds it: 18 s over 6,100 rpm
 on every capture together, none knocking at 30°, and 16 knocks in 90 s at the
 original's four to five steps above — by any slope between, one step stands at his
 limit or over it, and a knock there would be seen late. A step of it stays one
