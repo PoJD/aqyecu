@@ -1489,7 +1489,7 @@ routine below resolves consistently under it.
   column there, 72 counts, 22.0 %. Its lean limit is −25 %. So a loop
   that closes in a lift of 0.7 s on a probe still rich has the
   controller at −19 % when the plate opens, and at the limit 0.3 s
-  later (`docs/proposals.md`, C71).
+  later (`docs/engine-health/plan.md`, *Release 16*, C71).
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
   (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
   byte for byte the same; first row 123 123 123 129 …) **plus `C539`
@@ -3173,7 +3173,7 @@ passes at an idle stand 10.00 ms apart and none in 55,762 is missing; by
   times in 8,882. **So 0x480 has a period, 10 ms, and what the captures
   show of it is the adapter's choice** (canfuel's `can-decoding.md`,
   question 1, corrected 23/12/2026; whether a filter helps:
-  `docs/proposals.md`, F2).
+  `docs/engine-health/plan.md`, F2).
 - **Any frame near the burst is lost alike.** 0x1A0, the brake unit's,
   counts its frames in b7: **46.5 % are missing of those due in the
   millisecond of a 0x280, 41.0 % a millisecond after it, 5.4 % at 2 ms,
@@ -7684,7 +7684,7 @@ question, `display_unclipped()`, which `tools/ecufuel.py` asks before it sends o
 
 *The owner*, 27/12/2026, on the open proposals for the ECU read one by one: C47, C49,
 C60, C62, C63 and C64 of `docs/proposals.md` into one image, at once; C52, C53, C57,
-C58 and C66 not, C65 not yet (`docs/engine-health/plan.md`, *Release 14*: why each, and
+C58 and C66 not, C65 not yet, closed since (`docs/engine-health/plan.md`, *Release 14*: why each, and
 what is predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`**,
 **release 14**, SHA-256
 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`, stands on
@@ -8393,7 +8393,7 @@ an image.
   the lift on the model's load, 122 for the meter's 148 — the desk's meter and its
   throttle model stand a fifth apart at full throttle, which the car's altitude factor
   learns away; the check's four moments do not fall on it, and it is not followed
-  further (`docs/proposals.md`, F21).
+  further (`docs/engine-health/plan.md`, F21).
 - **The interrupts' check finds the RESTORE in the image itself** (`restore_at()`: its
   first instructions' bytes, once in bank 9's part). It took the address from the
   present code's labels, which was right while the newest image was the only one with
@@ -8419,7 +8419,7 @@ cap, four of the row at 6,520 rpm, over the limiter); the other tables a recipe 
 (the released pedal's spark by speed and load, the idle's, the cap, the lambda gains,
 the throttle model), which the 40 points and the upshift stand on, not cell by cell —
 the released pedal's curve on the intake air is stood on at eight temperatures since
-format 9; the upshift at any moment but its four (`docs/proposals.md`, F21); the lambda loop
+format 9; the upshift at any moment but its four (`docs/engine-health/plan.md`, F21); the lambda loop
 at work, but for the probe's threshold on the desk's engine; a cold engine; the air's
 pulsing; and what the engine makes of it.
 

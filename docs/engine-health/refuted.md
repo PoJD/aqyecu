@@ -6410,8 +6410,8 @@ scratch scripts; cylinders 1 / 2 / 3 / 4; *measured*, the reading *reasoned*).
   reach over CAN, 7 steps or 5.5 %, is worth about one step of spark, 0.1 to 0.3 % of
   torque (*reasoned*); a test over CAN (`ecutune.py --cell "fuel 2 high=N"`) wants 370
   to 740 s of full throttle an arm. **Not worth an image by this reading**, and the
-  idle's twin cannot answer a pull. He has not declined it: `../proposals.md` C69
-  keeps it, E12 says what the page's four rows can and cannot say in a pull.
+  idle's twin cannot answer a pull. He took it up all the same, 28/12: `plan.md`, *Release 16*
+  (C69), E12 says what the page's four rows can and cannot say in a pull.
 
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,
@@ -6498,7 +6498,7 @@ engine's running that is worth going through or mending; the drives of
   it until 28/12 (*not explained*: the starts after the earlier writes did not ask for
   it). **The pump runs for some four seconds at the idle and the ECU ramps the lambda
   controller rich off the loop meanwhile, to +18 to +30 %**: its own test, not a
-  mixture fault. `../proposals.md` F10.
+  mixture fault. `plan.md`, *The tools*, F10.
 
 **The stroke's scatter by load** (the same script; the four cylinders'
 standard deviation of an evaluation, the median of the drives): 0.9 at

@@ -118,7 +118,8 @@ crank wheel's pair in the ECU's roughness (was C25);
 the spark with the pedal released (taken into `plan.md` 22/12 night as
 release 7; what it left was C30, closed 24/12). **What they do not carry**: a
 misfire under load — there is none — and a fuel cell that would give 4
-or 3 its two to four per cent back. F9 keeps the reading as a tool.
+or 3 its two to four per cent back. F9 (in `engine-health/plan.md`, *The tools*) keeps
+the reading as a tool.
 
 **C23, C25, C26 and C29 read together, the data and the code first**
 (*the owner*, 22/12 evening: all four, the gate at which 014 counts
@@ -264,7 +265,7 @@ the image's first drive), **C62** and **C63**
 (the trim's sums held to a check, its half-made window dropped where the idle's setting
 changes), **C64** (the ECU's freeze frames on the fault page; an injector unplugged on
 the first idle after the write files one). **Not taken** (*Declined*, below): C52, C53, C57, C58, C66.
-**C65 not yet**: it gives a captured drive nothing a capture has not. **Built the same
+**C65 not yet** (closed 28/12): it gives a captured drive nothing a capture has not. **Built the same
 day and passed by the gate** (`../ecu/changelog.md`, *Release 14*), which gained a
 check and had two put right on the way; **F21** came of that.
 
@@ -279,7 +280,8 @@ intake air. **The earlier injection in cool air: alike** (C60's question (b), cl
 `engine-health/plan.md`, *Release 15*, and gone from this list; the targets moved over
 CAN and an alternating idle, asked for beside it, withdrawn by him the same night
 (*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival),
-**C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it),
+**C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it;
+in release 16 at his word, 28/12),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **E12** corrected by what a pull's roughness
 turned out to be.
 
@@ -614,40 +616,6 @@ estimate**, read off its odds (*The review of 10/12*).
 
 ## C. The engine ECU — its code and its images
 
-### C65. The conditions at each counted misfire, kept by the ECU
-
-*New 27/12*, from the audit's A022 (its rank 4, "retain event windows") and *the
-owner's* question the same day, where the saving at a misfire had gone. The audit has a
-recorder outside the ECU; **on a drive without the laptop there is none**, and such a
-drive leaves the display's counts alone (*What holds the work up*, 2). The ECU's own
-freeze frame (C64) is one record, for a fault confirmed.
-
-- **What**: where the ECU counts a misfire, a short record into the kept RAM — the
-  cylinder, the engine speed, the load, the coolant, the intake air, the lambda
-  controller, the supply, the cylinder's fuel byte, the ECU's running time — the last
-  few of them (four of eight bytes are 32 of the window's 57 free), and a page of 0x6B6
-  that shows them. They outlive the ignition, so **the next capture reads the drives
-  between**, whenever it is; `ecuframe.py` the reader.
-- **What it would say**: where the counts of an everyday drive fall — at the idle or
-  at a light held pedal (cylinder 4's price for its fuel there, `refuted.md` D21), cold
-  or warm, at what supply. At the warm idle little is expected of it: what release 13
-  counts there comes at random and goes with nothing the ECU does but the electrical
-  load (`evidence.md` S3, *What is left at the idle on release 13*).
-- **What it is not**: the strokes before the event. Three seconds of them are some
-  eighty values and there is no RAM of ours for a ring of that size; that stays a
-  capture's (`weakcontext.py`) or D2's.
-- **Cost**: room in bank 9; at speed a test where the count is made and nothing else,
-  which the gate would weigh (C57: a pass above 4,500 rpm is the budget near its
-  limit). Not designed: where the count is made was not looked for again.
-- **Asked by the owner, 27/12, as release 14 was ordered, and answered**: *a record is
-  one count of the ECU's own misfire counter* — what 014, 015 and 016 count and 0x6B4
-  carries by cylinder, an evaluation of the roughness over the threshold; *four records
-  of eight bytes are 32 of the 57 free bytes, seven at the most*; and **on a captured
-  drive it gives nothing a capture has not** — the capture has every count with its
-  second and every cell beside it. Its one gain is the drives without the laptop.
-- **Not yet** (*the owner*, 27/12: "if it gives nothing over a capture, then not yet"):
-  not in release 14. Open for the day the counts of uncaptured drives are wanted.
-
 **What no image can do**: for a seat, a guide or a ring the software
 only moves the margin — the fuel, the spark, the swing, the detection
 gate already have. **A higher idle and a richer mean were tried or
@@ -658,45 +626,34 @@ like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
 ### C68. The trim waiting out an arrival
 
-*New 27/12 night*, from `144` (`engine-health/evidence.md` S1, *Release 14's stops*).
-Twice the trim's first window of a standing idle took three steps at once on a reading
-that was gone twenty seconds later: in the stand after the write, the idle still at
-905 to 914 rpm (cylinder 4 at +2.2 units, 2 at −1.5 to −2.2), and as the car stopped
-at the drive's end (2 at +0.9 to +1.0, 4 at −0.5 to −0.8) — the second the wrong way,
-and an order then held the four there for 24 minutes, which read ten points rougher
-than the stop before.
+*New 27/12 night, described at length 28/12 at the owner's asking.*
 
-- **What it would be**: the trim's first window after the car comes to a stand thrown
-  away, or its step held to one — a count of evaluations before the sums begin, in the
-  trim's own code; a recipe's byte.
-- **What it would bring**: no three-step lurch at each arrival; the four as the last
-  long stop left them when an order or a short stop begins. On a long stop nothing: the
-  trim has it right within a minute either way.
-- **Against**: 64 evaluations are 13 s at the idle; a stop of half a minute would get
-  one window less of a trim that is right more often than not (the first of the two
-  steps above was the right way). Two cases on one drive.
-- **Before it**: `cylfuel.py trim` replayed over `134`–`145` with the first window
-  skipped, the stops' first two minutes set against today's.
-- **Cost**: an image; with one made for something else.
-
-### C69. Fuel for cylinders 2 and 3 at full throttle, the spark given back for it
-
-*The owner's idea, 27/12 night*, off the live page in a pull: 2, and maybe 3, read
-some +3 units of roughness there — the pulls have been answered by the spark alone;
-would their own fuel let the spark come back, above 5,500 rpm to the original's at
-least. **Read the same night, and the reading is against it**
-(`engine-health/refuted.md` D21, *The roughness by cylinder in a pull is the crank
-wheel's*): the +3 is the wheel's correction, not the burn; no misfire is counted at
-full throttle on any capture; the four stand on 132 from 4,000 rpm since release 9 and
-who knocks did not change with it; the spark is at or over the original's to about
-5,900 rpm, and the fuel cell's whole reach over CAN is worth about a step of it.
-
-- **What would test it all the same, with no image**: `ecutune.py --cell "fuel 2
-  high=N"` and `"fuel 3 high=N"` on his word, the knocks a 10 s at 5,300 to 5,900 rpm
-  with and without — 370 to 740 s of full throttle an arm for a difference of a half
-  to show, in like air.
-- **Cost**: an evening of long pulls in 5th; fuel. Not proposed for its return; kept
-  because it is his and he has not declined it.
+- **What happens today**: the trim adds up the ECU's roughness of each cylinder over
+  64 evaluations, some 13 s at the idle, then moves fuel from the smoothest cylinder
+  to the roughest: one step (0.78 %), two from 0.9 units apart, three from 1.3. The
+  first such window starts as soon as the car stands, while the idle is still settling
+  from the drive (on `144` at 905 to 914 rpm). What it reads there is partly the
+  arrival's, not the cylinders', and it answers with its largest step.
+- **Seen three times** (`engine-health/evidence.md` S1, *Release 14's stops*,
+  *Release 15's stops*): on `144` in the stand after the write (cylinder 4 at +2.2, 2
+  at −1.5 to −2.2; the right way for the stop that followed); on `144` at the drive's
+  end (2 at +0.9 to +1.0, 4 at −0.5 to −0.8: three steps the wrong way, and an order
+  then held the four there for 24 minutes, ten points rougher than the stop before);
+  on `146` at 3,184 s (seven steps off cylinder 2 in half a minute, 2 on 124 for 50 s,
+  back on 126 a minute later).
+- **What it would be**: the first window after the car comes to a stand thrown away,
+  or its step held to one. A few instructions in the trim's own code and one byte of
+  the recipe.
+- **What he would notice**: on a long stop nothing, the trim puts itself right within
+  a minute or two. On a short one, at lights, the four would stay as the last long
+  stop left them and not be moved by the arrival.
+- **Against**: a stop of half a minute would get one window less, and one of the three
+  first steps was the right way. The intake air cools on the road and the four's rest
+  goes with it, so some of the step is real.
+- **Before it**: `cylfuel.py trim` replayed over `134`–`146` with the first window left
+  out (an option it has not yet), the stops' first two minutes set against today's.
+- **Cost**: an image, with one made for something else. **Not in release 16** unless
+  the owner says so.
 
 ### C70. The converter's test on a frame
 
@@ -720,47 +677,6 @@ neither on a capture nor at the car.
   emissions monitor stays as built (F10, and the same rule for the secondary air's).
 - **Cost**: a page's bytes in the code version after 5; with an image made for
   something else.
-
-### C71. The lambda controller not carried lean into a pull
-
-*New 28/12*, **written at the owner's asking** (S32 reopened that day: whether
-anything can be done about it in the ECU itself; `engine-health/evidence.md` S32):
-in a lift of some 0.8 s from a pull the loop closes on a probe still rich, the
-controller runs to −25 %, and the pull begins on it for up to 1.1 s. Five of 68
-reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
-**Yes, something can, and the smaller way is two figures of the calibration.**
-
-- **What carries it, measured** (`146`, 2,758 s): **in the lift the controller runs at
-  25.2 to 25.8 % a second whatever the engine speed** — the fixed ramp of 84 counts an
-  update (`0x71B4`) that a state of the controller puts in the map's place —, nought
-  to −19 % by the time the plate opens; **in the pull at 22.4 % a second**, the ramp
-  map's cell at full load there (`0xA57F`, the last column, `A6` 115: 71 to 98 counts
-  from 4,000 to 6,000 rpm), to the limit of −25 % in another 0.3 s, held until the
-  full-load enrichment opens the loop 1.1 s after the plate.
-- **A, the calibration, no code**: both ramps turned down to some 20 counts (6 % a
-  second; the idle runs on 6 counts) — the fixed one, and the map's last column in
-  its rows from 4,000 rpm, where only the second before the enrichment stands. **By
-  the arithmetic of `146`'s reopening**: −4 % at the plate's opening for −19 %, −11 %
-  at the loop's opening for −25 %, the first second of the pull some 7 % short of
-  fuel for 24 %. A recipe's cells, as `swing` is for the idle's two.
-- **B, in code**: the controller put back to nought as the plate opens wide after a
-  lift — the whole carry gone, a few instructions in the 10 ms update; or the loop's
-  closing held off for a second after the enrichment ends.
-- **Before either**: **which state takes the fixed ramp, and where else it holds**
-  (`C911`'s states, *not read*: a fixed, fast ramp is what brings the controller back
-  after the overrun's cut, and slowing it there would leave the mixture off for longer
-  after every cut); the delay before the enrichment at a reopening (*not read*: if it
-  is a figure of its own, shortening it at high revs is a third way); then the desk's
-  upshift (`m59ecu.py`, F21) with a rich probe through a lift of 0.8 s, to see the
-  controller do it and the change undo it.
-- **What it does not touch**: the converter's test (its window ends at 3,200 rpm) and
-  the loop anywhere a pedal is held steady — the map's columns from `A6` 35 to 92 stay
-  as they are.
-- **Against**: felt once in a week of pulls, and only at a shift made in under a
-  second at high revs; a change in the lambda loop wants the gate's whole round and a
-  drive with pulls and with overrun cuts read for the mixture after them.
-- **Cost**: the reading (an evening), a recipe key and a desk test, an image —
-  release 16, with whatever else it carries — and its drive.
 
 ## D. A record of every drive
 
@@ -964,140 +880,10 @@ at the standing idle, where the parking brake is used every day.
 
 ## F. The tools
 
-### F2. The adapter with a filter set — does it lose less of the ECU's burst?
-
-*New 18/12; the documents and the tools done 23/12, this one recording
-left. **Optional** (the owner, 23/12): beside the next recording, never a
-drive for itself.*
-
-**What is known.** The ECU sends 0x280, 0x288, 0x480 and 0x488 back to
-back every 10 ms, and an unfiltered capture holds 94, 79, 22 and 69 % of
-them, and 92 % of 0x1A0 (canfuel's
-[`can-decoding.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/can-decoding.md),
-question 1). The ECU leaves none out: by any one of the four its passes
-stand 10.00 ms apart at an idle with none missing (`ecu/README.md`, *What
-the bus shows of it*). *Reasoned, not measured*: the USBtin loses them, its
-MCP2515 having two receive buffers. By its datasheet (DS20001801J §4.1.1)
-a frame the filter refuses takes no buffer.
-
-**The recording**, warm, standing, one idle, the A/C and the loads left
-alone; three minutes each, straight after one another:
-
-```
-python tools/usbtin_capture.py --seconds 180 --out f2-none_z1.txt
-python tools/usbtin_capture.py --seconds 180 --out f2-kept_z1.txt --filter kept
-python tools/usbtin_capture.py --seconds 180 --out f2-split_z1.txt --filter split
-python ../canfuel/tools/busload.py --catch f2-none_z1.txt f2-kept_z1.txt f2-split_z1.txt
-```
-
-`kept` gives both buffers to most of the traffic, `split` parts the burst
-between them; both refuse the car's other seven identifiers, about 450
-frames a second (`FILTERS` in canfuel's `usbtin_capture.py`).
-
-- **0x480 well over its 22 %, with 0x280 and 0x1A0 no lower**: the loss is
-  the adapter's, settled, and the better filter is worth using.
-- **No change**: the buffers are not what it runs out of; the filter goes.
-- **`The filter did not take`, or no frames**: nothing is lost but the
-  minute; run without it. The tool clears it at the next run, and
-  unplugging the adapter does too.
-
-The tool prints the adapter's firmware as it opens: by the maker's change
-log the second buffer is used only from 1.7 and the queue behind it is
-doubled in 1.8, so an older one is a cause of its own, and an update the
-first cure. **A filtered capture never stands in for the unfiltered one**
-that goes to `raw-captures` until the owner says so.
-
-### F9. The whole range in one tool — `enginemap.py`
-
-*New 22/12.* The reading of 22/12 (`engine-health/refuted.md` D21, *The whole
-range on the frame*; S3; S5; `lambda-adaptation.md`) was made with scratch
-scripts on `ecuframe.read_both()`, `misfthreshold.rises()` and
-`tipinscan.read()`. Kept as one tool and run by `aftercapture.py`, every
-captured drive would be read over the whole range and not at its warm
-stop alone: by engine speed and `A6`, warm — **the roughness of the four
-with the fuel cut (the wheel's pair) and under load, 1 less 4 and 3 less
-2, a stroke's scatter; every count with the car moving and what the
-pedal, the fuel and the gear were doing; the lambda controller's mean
-and the loop's state, the front probe at full throttle against where
-032 began; the knock sensor's four levels; the spark by the pedal; the
-seconds spent in each cell** — and `changecheck.py` a figure or two from
-it (the two contrasts at `A6` 40–90, the lift's counts a drive). About
-200 lines on what the tools already read, and its test on `109`. It is
-what C30 would have been read on (closed 24/12; the fuel by cylinder has
-`tools/probedrive.py`).
-
-### F10. Readiness in words
-
-*New 22/12 night, from what every reader sold shows (ScanGauge lists the
-tests not yet run by name).* The ECU's frames carry VCDS 100's cells since
-`-tel3` (0x6B1; 0x6B6's pages 3 and 5 since release 10; `C51D`, `CD2A`, `C128`; `ecu/README.md`, *A second frame*) and
-`ecuframe.py --vcds` holds them to a log bit by bit, but no tool says
-which of the ECU's own tests have run since the last clearing. A
-clearing — by VCDS, over CAN or by the pedal — puts them back with 032
-(`ecu/README.md`, *How the fault memory is cleared*: `C51D` to `6D`),
-and an emissions test reads them (*general*; *not checked*: what the
-Czech test does with an incomplete set on a car of this year). **A line
-in `ecuframe.py --faults`, in `ecuclear.py`'s listening and on the live
-page**: the tests complete and the tests left. **Read since** (24/12,
-`94`–`146`): a write opens them all (`6D`) and its first drive completes every one
-but, on most, bit 3, **the secondary air's** — closed on `136`, `143` and `146` by a
-test at a first idle (`engine-health/evidence.md`, *Other*) — and, on `146`, the
-converter's, which then filed P0422. **`catscan.py`'s first line names what closed
-when and what is open, for a capture** (28/12); the three places above still have no
-such line. *Not read*: the other bits against the label's digits.
-
-### F11. The ECU at the desk driven by a recording
-
-*New 23/12 (the owner: an emulator of the ECU); its first two steps, the
-processor and the board, and the gate every image passes before a write are
-done the same day: `ecu/README.md`, *The whole ECU at the desk*, *The gate
-before a write*.* What is left is the third.
-
-**What there is**: an image runs from its reset, the crank at any steady
-speed, the sensors at what they are given; two images are held beside each
-other at the coils and the injectors.
-
-**What it would be**: a capture as the input — the engine speed, the air,
-the plate, the coolant and the front probe from the ECU's own frames
-(`116` has them every 10 ms), and the ECU's answer held to what the car's
-sent at that moment: the load, the spark, the lambda controller, the frames.
-- **It would say how true the desk is**, which nothing does yet but the
-  steady points and the known differences between releases.
-- **A new image would be run through an old drive** before it is written: an
-  upshift with the cap raised, a pedal held at the switch, with the ECU's own
-  timing between its slow loop and the crank.
-- **It would not say what the engine does with it**: the recording's air and
-  speed are the old image's. For the idle and the knock the car stays.
-
-**Three parts of it are there since 24/12**, in `ecu/m59loop.py` (`ecu/README.md`,
-*An engine on its crank*): the air mass meter's voltage from its grams a second, by
-the image's own table; the crank's speed inside a turn and the wheel's own error;
-the start from the right kept RAM — and the desk goes at the car's pace. *Left*: the
-recording as the input, its speed, air and plate put on the board and the answer
-read beside the car's. An upshift drawn by hand is one of the gate's checks already.
-A few hours of a session for the first drive, no work on the car. **Of use when an
-image changes something that depends on time** — the cap, the cut, the trim —, less
-for a cell of a map.
-
-### F14. The idle's twin taken past the warm idle
-
-*The twin itself is built* (24/12, the owner: something to ask how his car would
-answer a change of the ECU): `tools/idletwin.py` and `ecu/m59loop.py` — what it is,
-how far it was off on every image already driven, what it may be asked and what it
-has answered: `ecu/README.md`, *An engine on its crank*. It speaks for a warm idle,
-standing, the A/C off, and for nothing else.
-
-- **What is left**: its engine off that idle. The program already goes through an
-  arrival, a start and a dab at the pedal on it, but there the engine is reasoned.
-  The recordings have what to fit it to (86 warm arrivals, 44 starts by 18/12): the
-  friction and the burn by the coolant, the air by the plate's angle.
-- **What it would give**: an answer to what the warm idle cannot be asked — the stand
-  after a write (`engine-health/plan.md`; was C45), C53, the regulator's bytes
-  over the target — before the car is.
-- **What no fit gives**: what a valve does, knock, the drive's play.
-
-*Reasoned*: a day of a session. **Of use when one of those is taken up**, not before.
-F11 is its other half: the ECU driven by a recording.
+**Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
+numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
+F20, F21 and F23 as a step of their own (*The tools*). C69 and C71 went there too, as
+release 16. F15 stays here: a session of its own.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 
@@ -1269,106 +1055,6 @@ the two part on a drive left out.
 training outside the repository; only code, small weights and scores committed.
 *Reasoned*: a day or two for what is left of 4 (F11 and F14 in it), one or two sessions for 5. Nothing waits for it; the one thing it would ask of the car is the minute of touches named above.
 
-### F16. The live page kept as it was on the night of the orders
-
-*New 25/12 (**the owner**: he liked it and wants it kept).* Two things a scratch script put
-on `tools/livepage.py`'s page that night, into the tool itself:
-- **a message that counts by itself**: minutes down to the end of a stretch, the pulls up
-  as they are made, off the capture, with nothing typed by the session;
-- **during an order, a table of its pairs in the spark tile's place**: `IdleHealth`, the
-  steps and the falls of A and B, and `abtest.py`'s last line.
-
-The script is on the laptop alone, so the next session there would bring it (`git add` of
-a copy) or it is written anew from this. No reading depends on it.
-
-### F19. The fan in `abtest.py` found by `loadstep.py`'s rule
-
-*New 27/12*, from the audit's A022.1 (`engine-health/audit-responses.md`). `abtest.py`
-takes the radiator fan's seconds out of an order by the supply's fall alone. **On
-release 13's stops that rule finds half the fan**: 181 s of `142`'s order where
-`loadstep.py`'s rule — the torque asked for, the injection, the fuel, the supply and
-the speed's dip together, the coolant bearing each cycle out — finds 364, 91 for 247
-on `141` (seven and six whole cycles not at all); on `138`, release 12, the two agree
-(414 and 348 s). The supply falls 0.6 to 1.9 units with the fan there for 2 to 3 on
-`138`, against a threshold of 1.3. **And an idle with the fan on is the calmer one**
-(`IdleHealth` 15 for 24 over the 45 cycles of `140`–`142`, the audit's count by
-`loadstep.py`; `evidence.md` S1, *The electrical load*), so the strokes left
-in by mistake make the pairs noisier: with the second rule the same 32 pairs know the
-difference to ± 1.4 for ± 1.9 on `142`, ± 1.9 for ± 2.5 on `141`.
-
-- **What it would be**: the second rule made the one the figures are read on, the
-  supply's printed beside it — the two changing places. `abtest.py` prints both since
-  27/12, the second deciding nothing.
-- **Why it was not simply done**: the rule the cool-air order was read by was written on
-  the supply's (`engine-health/plan.md` at `6ff702b`, *The earlier injection in cool
-  air*; read 27/12 night, `145`, both rules alike), and a rule is not changed between
-  two readings; and the second one looks at the engine
-  speed's dip, which is part of what an order measures (the audit: neither is a switch
-  on the fan). **Before that order is run is the time to choose**, on the precision
-  alone: ten cool pairs know the difference to about ± 3.7 points by the supply's rule
-  and ± 2.8 by the second at `142`'s scatter, ± 4.9 and ± 3.8 at `141`'s — where the
-  supply's is at the rule's own limit of ± 5.
-- **Cost**: a constant and two lines in `abtest.py`, its tests, the plan's rule saying
-  which.
-
-### F20. The trim's four from drive to drive, as a trend
-
-*New 27/12*, the audit's (A022, its rank 8). The trim levels the four cylinders'
-roughness, so **a cylinder that gets worse shows first in what the trim has to give
-it**, and the idle's own figures stay level for a while. The four at the end of every
-warm stop are in the captures (0x6B2) and on the display's page (`CylConfig`, with its
-limits — `m59tel.display_four`).
-
-- **What it would be**: a table and a figure beside `cylinders-share.svg`, one row a
-  drive — the four at the stop's end, how long each stood on a limit (`livepage.py`'s
-  `trim_room`), the weak strokes left — apart by image and by the idle's setting, since
-  each moves the centre (`early30` alone moves 1 and 2 by two to four steps, C60).
-- **What it cannot do yet**: release 13 has one captured drive and two orders.
-- **Cost**: a small tool on `ecuframe.fuel_status()` and `displaylog.py`'s rows; no
-  image.
-
-### F21. The desk's upshift at every moment, and its throttle model against its meter
-
-*New 27/12*, from release 14's gate (`ecu/README.md`, *The gate before a write*, format
-9). The gate's upshift stands at four moments of a second. Run at fifty, with the bare
-board's throttle body faults held off, releases 13 and 14 alike end one of them (0.38 s)
-on the throttle model's load, 122 for the meter's 148: the ECU's guard for a collapsing
-meter (`D0CC` bit 1) took the model's load at the lift and kept it, the desk's model and
-meter standing a fifth apart at full throttle. The original did not at those fifty.
-
-- **What it would be**: the desk's meter and throttle model brought together at full
-  throttle as the car's altitude factor brings them (`altfactor.py --fit` has the
-  car's), then the check over every 10 ms of a second, the original beside.
-- **What it would say**: whether an image changes when the guard takes the model's load
-  at a lift and how long it keeps it — which no capture has shown the car to do (the
-  load on 0x6B5 follows through every lift read so far), and S32 was the cap to 24/12
-  and is the lambda controller since.
-- **Cost**: the desk's alone; some hours. No image.
-
-### F23. The converter's test on the live page and in every capture's reading
-
-*New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
-*Other*). **Its protocol part is taken** (*the owner*, 28/12: after a write or a
-clearing a long idle waits for the converter's test — and a drive's first stand for
-the oil's 90 °C and band 1 with it; `engine-health/plan.md`, *The first stand of a
-drive*, *The converter's test before a long idle*), with `tools/standready.py` and
-the live page's header for the session at the car: one line of the three. What is
-left:
-
-- **At the desk**: `aftercapture.py` running `catscan.py` with every capture — when
-  the test reported, the seconds in its window, the rear probe's swing at the idle and
-  at a part load, how long the converter stayed out behind each long idle; its figures
-  a series in `changecheck.py`, so that a converter going is seen as a trend before
-  the ECU says so.
-- **At the car**: on the live page, after a write or a clearing, which of the other
-  readiness tests are still open (F10 in words). **The line that the first stand
-  should wait is on the page** (*the owner*, 28/12: in its header beside Learn — the
-  oil, band 1, the converter's test —, and **not in the converter**: without a
-  capture he drives twenty minutes).
-- **Against**: one fault in ten first drives; the page's line already holds the
-  stand back.
-- **Cost**: an afternoon for the tools; the protocol a word.
-
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
@@ -1402,6 +1088,13 @@ is ever made for another reason**, by what it would give:
 ---
 
 ## Declined, settled or tried — not to be proposed again
+
+**Closed by the owner, 28/12/2026**:
+
+- **The conditions at each counted misfire, kept by the ECU** (was C65, new 27/12): four
+  to seven records of eight bytes in the kept RAM, read by the next capture. On a
+  captured drive it gives nothing the capture has not; its one gain was the drives
+  without the laptop. "Not yet" on 27/12, closed 28/12.
 
 **Withdrawn by the owner, 27/12/2026 night**, asked for beside release 15 and dropped
 the same night:

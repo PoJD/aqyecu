@@ -1755,7 +1755,7 @@ own, `tooth48+early30`, 64 blocks, 32 pairs, **the trim holding the four level a
   nothing else changed: `IdleHealth` +0.1 ± 1.9 for −0.1 ± 2.5, the steps −0.1 ± 3.7 %
   for −0.6 ± 4.6 % — "alike" both ways. On `138` the two rules agree on the fan (414
   and 348 s) and on the figures (the band at 30 to 45 °C −3.7 ± 3.0 for −3.7 ± 2.8).
-  The tool prints both since; the second decides nothing (`../proposals.md`, F19).
+  The tool prints both since; the second decides nothing (`plan.md`, *The tools*, F19).
 - **What follows**: nothing is shown for it and nothing against it; it is the image's
   own setting and stays (*the owner* asked whether it is worth keeping: on the data it
   earns nothing, and costs the loop a tenth of a second and the trim's centre two
@@ -5572,9 +5572,9 @@ hesitation again, for about a second, not as strong, then it went normally". `14
 - **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
   closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
   and more with −10 % or under; one in 3rd to 5th is told him with the drive.
-- **What the ECU could do about it** is `../proposals.md`, C71: the two ramps the
+- **What the ECU could do about it** is `plan.md`, *Release 16*, C71: the two ramps the
   carry runs on, turned down where only a lift from a pull and the first second of a
-  reopening stand — a proposal, no step.
+  reopening stand — variant B is in release 16 (*the owner*, 28/12).
 
 ## How the symptoms relate — what is measured
 

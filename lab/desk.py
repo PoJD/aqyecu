@@ -46,7 +46,7 @@ at once; `--quick` runs the program at the desk's pace and not at the
 car's.
 
 **What this is not yet**: a drive. A gear and a road are F15's step 4
-still (F11, F14)."""
+still (`docs/engine-health/plan.md`, *The tools*: F11, F14)."""
 import argparse
 import math
 import os

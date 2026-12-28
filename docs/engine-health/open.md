@@ -95,8 +95,8 @@ the capture's end.
   which release 10 took out of the way.** The lambda controller, carried to its lean
   limit in the lift, held a quarter of the fuel off for 1.1 s into the pull. Not
   release 15's: the same carry, shorter, on three earlier drives, five of 68
-  reopenings in 3rd and up. What the ECU could do about it is a proposal
-  (`../proposals.md` C71).
+  reopenings in 3rd and up. What the ECU can do about it is in the next image
+  (`plan.md`, *Release 16*, C71).
 - **P0422, the converter's efficiency, on the display after the drive** — the first on
   this car, cleared by him; **not a symptom: the next drives are waited for** (*the
   owner*, 28/12). The ECU's test takes some two minutes of evaluations at a steady
@@ -124,9 +124,13 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
 **Next** (`plan.md` Part 1):
 1. **Release 15's third warm stop**, with the next captured drive: its target is
    judged on three stops, and two are in.
-2. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
+2. **Release 16** (*the owner*, 28/12; not built yet): fuel for 2 and 3 at full throttle
+   with the spark back at the top, and the controller put back as a pull opens (S32);
+   its write, the adapter's filter tried, the pulls. The tools' step beside it is the
+   cloud's alone.
+3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
-3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
+4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
@@ -281,10 +285,10 @@ at 25 % a second to its limit of −25 %, and the pull begins a quarter short of
 until the full-load enrichment opens the loop — 1.1 s that time, the road speed
 standing still for 1.6 s. Seldom: five of the 68 reopenings in 3rd and up on file,
 one felt. The engine's own rule, on every image; nothing of the idle's.
-**Now**: read on every captured drive (`tipinscan.py`: LEAN); no step of the plan.
+**Now**: read on every captured drive (`tipinscan.py`: LEAN); release 16 is to mend it, not built yet.
 **What would mend it**: the controller's two ramps turned down where only a lift from
 a pull and the first second of a reopening stand, or the controller put back as the
-plate opens — `../proposals.md` C71, his to take up.
+plate opens — `plan.md`, *Release 16*, C71 B, taken up 28/12.
 **Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
 
 ---
