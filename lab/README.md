@@ -1011,8 +1011,31 @@ own spread.
 - **`144`–`146` are what it was developed on**, no blind figure: the blind score is the
   captures after `146`, by these rules and the weights as committed.
 
-**On the repository's own text**, a byte a token: its teaching was still running when this
-was written (28/12/2026), and it has no score here.
+**On the repository's own text**, a byte a token (6.84 million characters to learn
+from, one file in ten left out by its name and scored, 1.06 million; the auditor's
+directory in neither): 875,520 numbers, 128 characters looked back over, 2,000
+steps.
+
+| bits a character | |
+|---|---|
+| counted, the 0 before | 5.005 |
+| counted, the 1 before | 3.870 |
+| counted, the 2 before | 2.874 |
+| counted, the 3 before | 2.262 |
+| counted, the 4 before | 2.035 |
+| counted, the 5 before | 1.989 |
+| **the transformer** | **1.901** |
+
+**It writes the repository's shape and none of its sense.** 0.09 bits a character under
+counting five characters back, some 4 % fewer; asked to go on from "The idle", it
+answers with "fuel cut (before the engine it; the ECU round on the same stack, and
+whether the driver is clamp one logs into a standing": whole words, a document's
+references and its line breaks, Python's indents after `def`, and no statement in it to
+be believed. It was taught for 2,000 steps on four processors, and its loss was still
+falling (1.284 to 1.251 nats over the last 500). Its weights are outside the repository
+(`text-lm.json`, 2.3 MB, in `LAB_TABLES`); its score and three of its passages are in
+`idle-lm.json`. `lm.py text --say "The idle " --seed 2` plays with it, some fifth of a
+second a character.
 
 **On the idle** (483,018 half turns of 20 captures, `120` to `142`, to learn from; 34,209
 numbers, 4,000 steps, some six minutes of four processors). `144`–`146`, 167,906 half

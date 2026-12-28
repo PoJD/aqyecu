@@ -1113,10 +1113,10 @@ F11 and F14 by another way.
      (C72), the first pulls in which one cylinder's spark moves alone, which the
      line's gaps between the cylinders are held to; and seconds over 6,000 rpm, of
      which every capture together holds a minute.
-5. *A small language model* — **done on the idle** (28/12, `lab/lm.py`; `lab/README.md`, *A small
+5. *A small language model* — **done** (28/12, `lab/lm.py`; `lab/README.md`, *A small
    language model*): a transformer that foretells the next token, on this repository's
-   own text (its score still to come) and
-   on the warm idle, a half turn of the crank a token. It gives a distribution and
+   own text (1.90 bits a character on the files left out, for 1.99 by counting five
+   characters back) and on the warm idle, a half turn of the crank a token. It gives a distribution and
    draws from it, which a network trained on the mean error does not. **It foretells the
    next half turn better than anything counted or a line does** (0.11 nats a half turn
    over the nearest, on all of `144`–`146`), **and left to idle it idles rough, but not as

@@ -525,5 +525,27 @@
     3
    ]
   }
+ },
+ "text": {
+  "what": "the same transformer on the repository's own .md and .py, a byte a token; scored on the files left out, one in ten by name (lm.held_file)",
+  "taught_characters": 6838259,
+  "scored_characters": 1063718,
+  "numbers": 875520,
+  "context": 128,
+  "steps": 2000,
+  "bits": {
+   "counted, the 0 before": 5.005,
+   "counted, the 1 before": 3.87,
+   "counted, the 2 before": 2.874,
+   "counted, the 3 before": 2.262,
+   "counted, the 4 before": 2.035,
+   "counted, the 5 before": 1.989,
+   "the transformer": 1.901
+  },
+  "said": {
+   "The idle ": "The idle fuel cut (before the engine it; the ECU round on the same stack, and whether the driver is clamp one logs into a standing, before the status is\nit state of `61` \u2014 and with the valves fuel the ECU's own step.\n\nThe oil names second its prob",
+   "Cylinder 3 ": "Cylinder 3 every steady step and nought with the idle at holds as and on\n(`refuted.md` D26, *The same brake not known*); 003 mV by the image at the two means of the coil through this on the drive\ncylinder, and its probe's valve as by the captures' twe",
+   "def ": "def turn its `plan.md` H21); no cylinder\n    the lister's engine (`plan.md`'s of the code the park, `plan.md` S1; **and S10** phleck and the two\n    the curve pages with the release the crank stopped and the steps at the\n    the reading written"
+  }
  }
 }
