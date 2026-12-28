@@ -987,13 +987,14 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   the probe rich and the ECU itself leaves the loop closed; every reopening carried
   lean on file was above it (4,531, 4,854, 4,781 and 5,380 rpm).
 - **The built image on `146`'s lift** (the command below): **carried into the pull at 0
-  of 40 moments, release 15 at 4**; at −5 % and under behind the plate for 0.04 s at
+  of 40 moments, release 15 at 3**; at −5 % and under behind the plate for 0.04 s at
   the most, release 15 for up to 0.70 s. The gate holds it besides: the plate opened
   on a controller driven off nought, at nought within 12.5 ms of the flag.
 - **At the desk, before the build** (28/12, `ecu/m59replay.py --slow`: `146`'s own
   lift put on the board at forty moments of the slow loop; `../../ecu/README.md`, *The
   ECU at the desk driven by a recording*): release 15 carries the controller into the
-  pull at 4 of forty, the original at 6. **B's two forms, tried on release 15 at
+  pull at 3 of forty, the original at 6 (the controller's own seconds at −10 % and
+  under, 0.3 s and more; the audit's A027.5). **B's two forms, tried on release 15 at
   sixteen moments with the cells written from outside**: as it is 7 of 16 run lean in
   the pull, to −25 %, up to 0.70 s; **put to nought once as the full-load flag comes
   up, 3 of those 7 run lean again** (−13 to −19 %, 0.3 to 0.6 s: the loop is still
@@ -1002,7 +1003,7 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   overrun's cut is touched by either form. **The image's B is held to this lift the
   same way before the gate**: `m59replay.py IMAGE test/fixtures/146_tel9r15drive_z1.txt
   --from 2756 --to 2760.2 --lead 1 --slow 40`, "carried into the pull" at 0 of 40 for
-  release 15's 4. *Not read*: the delay before the enrichment at a reopening.
+  release 15's 3. *Not read*: the delay before the enrichment at a reopening.
 - **What it does not touch**: the converter's test (its window ends at 3,200 rpm) and
   the loop anywhere a pedal is held steady — the map's columns from `A6` 35 to 92 stay
   as they are.

@@ -8957,12 +8957,23 @@ python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [
   verdict, a turn of it 0.7 to 1.2 s there (*The lambda controller*, *Who closes the
   loop, and when*), so the same lift begun at forty moments 31 ms apart gives:
 
-  | image | the loop not closed in the lift | closed, and not carried | **carried into the pull** (0.3 s and more, −10 % and under) | the loop's opening behind the plate, at the most | the controller's lowest |
-  |---|---|---|---|---|---|
-  | the original | 34 of 40 | 0 | **6** | 1.17 s | −25.0 % |
-  | release 9 | 32 | 2 | **6** | 1.05 s | −25.0 % |
-  | release 15 | 29 | 7 | **4** | 0.83 s | −25.0 % |
-  | **release 16** (as built anew, on the clock and the measure of the audit's A027.5) | 30 | 10 | **0** | 0.75 s | −16.6 %, back at nought within 0.04 s of the plate |
+  | image | the loop not closed in the lift | closed, and not carried | **carried into the pull**: the controller at −10 % and under for 0.3 s and more behind the plate (the longest) | the loop's opening behind the plate, at the most | the controller's lowest | at −5 % and under behind the plate |
+  |---|---|---|---|---|---|---|
+  | the original | 34 of 40 | 0 | **6** (0.79 s) | 1.19 s | −25.0 % | up to 0.99 s, at 6 |
+  | release 9 | 32 | 2 | **6** (0.68 s) | 1.07 s | −25.0 % | up to 0.89 s, at 8 |
+  | release 15 | 29 | 8 | **3** (0.53 s) | 0.85 s | −25.0 % | up to 0.70 s, at 11 |
+  | **release 16** (as built anew) | 30 | 10 | **0** (0.04 s) | 0.75 s | −16.6 %, back at nought within 0.04 s of the plate | up to 0.04 s, at 7 |
+
+  **The measure is the controller's own seconds, on the stretch's own clock** (the
+  audit's A027.5, 28/12 evening; all four run again). Until then "carried" was a loop
+  called closed 0.3 s and more behind the plate with the controller at −10 % or under
+  at any moment of it — 6, 6, 4 and, on the corrected clock, **1 for release 16**: one
+  moment whose loop is still called closed 0.32 s into the pull with the controller
+  at −15.7 % as the plate opens and at nought 0.04 s later. The hold leaves the loop's
+  name alone and takes the controller, so the name is no measure of an image that has
+  it; `--slow` prints that count beside the new one. The clock moved each time by
+  0.02 s (the first frame caught in the stretch stood 20 ms behind the second asked
+  for) and no other count.
 
   **The car: 5 of its 68 reopenings in 3rd and up** on the `-tel9` captures
   (`tipinscan.py`) — the desk's order, and the original's as much as ours. The first

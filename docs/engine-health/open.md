@@ -301,13 +301,13 @@ until the full-load enrichment opens the loop — 1.1 s that time, the road spee
 standing still for 1.6 s. **Seldom, and by the moment**: the loop's closing is decided
 in the ECU's slow loop, a turn of it about a second at high revs, so the same lift
 carries or not by where that loop stands — five of the 68 reopenings in 3rd and up on
-file, one felt; at the desk 4 of 40 moments of this very lift on release 15, 6 of 40
+file, one felt; at the desk 3 of 40 moments of this very lift on release 15, 6 of 40
 on the original. The engine's own rule, on every image; nothing of the idle's.
 **Now**: read on every captured drive (`tipinscan.py`: LEAN); release 16, built and
 not written, is to mend it.
 **What is to mend it**: the controller held at nought while the full-load flag stands
 — the built image carries it into the pull at none of 40 moments of this lift on the
-desk, release 15 at 4. The flag rises at once only from 4,200 rpm; every carry on file
+desk, release 15 at 3. The flag rises at once only from 4,200 rpm; every carry on file
 was above it. `plan.md`, *Release 16*, C71 B.
 **Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
 

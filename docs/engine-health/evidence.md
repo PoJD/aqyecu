@@ -5611,8 +5611,12 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   replay at forty moments of the ECU's slow loop, `m59replay.py --slow 40`;
   `../../ecu/README.md`, *The ECU at the desk driven by a recording*): on release 15
   the loop does not close in this lift at 29 of the forty, closes and does no harm at
-  7, and **is carried into the pull at 4**, to −25 %, the loop open up to 0.83 s
-  behind the plate; **the original at 6 of forty**, release 9 at 6. At part load on
+  8, and **is carried into the pull at 3** — the controller at −10 % and under for
+  0.3 s and more behind the plate, up to 0.53 s, to −25 %, the loop open up to 0.85 s
+  behind it —; **the original at 6 of forty**, release 9 at 6. (Counted by the
+  controller's own seconds and on the stretch's own clock since the audit's A027.5,
+  28/12 evening; by a loop called closed 0.3 s with the controller that low at any
+  moment of it, the count until then, release 15 has 4.) At part load on
   the loop, 18 s before, the desk's controller follows the car's to 1.4 %.
 - **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
   closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
@@ -5660,7 +5664,7 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   desk, on this lift**: put to nought once as the full-load flag comes up it runs
   lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
   16**. **Release 16 as built (28/12, not written)**: the lift at forty moments of
-  the slow loop, carried into the pull at none (release 15: 4), the controller at
+  the slow loop, carried into the pull at none (release 15: 3), the controller at
   −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
   **The full-load flag rises at once only from 4,200 rpm** (under it after ten
   seconds of an open plate, where the ECU leaves the loop closed and nothing is

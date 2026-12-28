@@ -126,7 +126,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A027.2 | accepted; the real runs moment by moment give the stored counts | 28/12/2026 | `ecu/m59shift.py` (`kept_model`, `low_end`), `ecu/preflash.py` (`upshift`), their tests |
 | A027.3 | accepted | 28/12/2026 | `tools/tunestep.py` (`fresh`), `tools/test_tunestep.py` |
 | A027.4 | accepted; one last line for the whole record | 28/12/2026 | `tools/tunestep.py` (`judge_cyls`, `keep`), `tools/test_tunestep.py` |
-| A027.5 | accepted; the counts stand; **"carried" and LEAN are the controller's own seconds now — added here** | 28/12/2026 | `ecu/m59replay.py` (`replay`, `CARRY_S`), `tools/tipinscan.py` (`low_for`), their tests; `ecu/README.md` *The ECU at the desk driven by a recording* |
+| A027.5 | accepted; the clock moves no count; **"carried" and LEAN are the controller's own seconds now — added here** (release 15 at 3 of 40 by it, release 16 at 0) | 28/12/2026 | `ecu/m59replay.py` (`replay`, `CARRY_S`), `tools/tipinscan.py` (`low_for`), their tests; `ecu/README.md` *The ECU at the desk driven by a recording* |
 | A027.6 | accepted | 28/12/2026 | `tools/knockbus.py`, `tools/test_knockbus.py` |
 
 ---
@@ -4208,32 +4208,34 @@ not while a cylinder's search is unfinished or its step unread, and only then wh
 common spark's seconds say (`test_a_fallen_guard_asks_for_no_cylinder_s_step`,
 `test_one_line_on_keeping_for_the_whole_record`). The tool sends nothing, as before.
 
-### A027.5 — The replay's clock 20 ms early on `146`: **accepted; the counts stand, and the measure behind "carried" is the controller's own seconds now**
+### A027.5 — The replay's clock 20 ms early on `146`: **accepted; the clock moves no count, and the measure behind "carried" is the controller's own seconds now**
 
 *Checked*: the arithmetic is the review's — the desk's seconds were laid on the
 recording's by the first frame caught in the stretch, which on `146` at 2,755 s is
 20 ms behind the second asked for. *Applied*: `m59replay.replay()` lays them by the
 stretch's own start (`start`;
 `test_the_stretch_s_start_is_the_recording_s_own_second`). **The forty moments run
-again on both images**: release 15 as it was said — carried into the pull at 4 of 40,
-the controller at −5 % and under behind the plate for up to 0.70 s at 11 —, each time
-0.02 s later; **release 16: at −5 % and under for 0.04 s at the most** (was 0.02), at 7
-of 40. **One figure did change, and it was the measure's fault**: "carried" counted a
-loop called closed 0.3 s and more behind the plate with the controller at −10 % or
-under *at any moment of it*, and one moment of release 16's has its loop called closed
-for 0.32 s (0.30 before the correction) with the controller at −15.7 % as the plate
-opens and at nought 0.04 s later — the hold at work, and nothing carried. So the
-measure is **the controller's own seconds at −10 % and under**, in `m59replay.py`
-(`CARRY_S`, `CARRY_PCT`; the old count printed beside it) and in `tools/tipinscan.py`'s
-LEAN (`low_for()`), which would have told him of a lean reopening on release 16's
-drives for the same reason. On every image before release 16 the two are the same
-seconds: the five LEAN reopenings on file (`130`, `134`, `140`, `146` twice) are the
-same five by either. **Release 16 by it: carried at 0 of 40** (its time at −5 % and
-under is 0.04 s at the most). The original's, release 9's and release 15's counts by
-the same measure are being run as this is committed and go into
-`ecu/README.md`'s table with the next commit.
-The gate's "within 7.5 ms of the flag" is its own check on its own clock, as the review
-says.
+again**: every time 0.02 s later and, on release 15, no count changed — carried into
+the pull at 4 of 40 as it was counted then, the controller at −5 % and under behind
+the plate for up to 0.70 s at 11. **Release 16: at −5 % and under for 0.04 s at the
+most** (was 0.02), at 7 of 40. **One count did change, and it was the measure's
+fault**: "carried" was a loop called closed 0.3 s and more behind the plate with the
+controller at −10 % or under *at any moment of it*, and one moment of release 16's
+has its loop called closed for 0.32 s (0.30 before the correction) with the controller
+at −15.7 % as the plate opens and at nought 0.04 s later — the hold at work, and
+nothing carried. So the measure is **the controller's own seconds at −10 % and
+under**, in `m59replay.py` (`CARRY_S`, `CARRY_PCT`; the old count printed beside it)
+and in `tools/tipinscan.py`'s LEAN (`low_for()`), which would otherwise have told him
+of a lean reopening on release 16's drives for the same reason. On the car the two
+are the same on the drives on file: the five LEAN reopenings (`130`, `134`, `140`,
+`146` twice) are the same five by either. **The four images run again on the
+corrected clock and measure** (`ecu/README.md`, *The ECU at the desk driven by a
+recording*, the table): carried at 6 of 40 on the original (0.79 s at the most), 6 on
+release 9 (0.68 s), **3 on release 15** (0.53 s; 4 by the loop's name — one of its
+moments has the controller that low for under 0.3 s of a loop closed longer) and **0
+on release 16** (0.04 s). Release 15's "4" is "3" wherever it stood as today's figure
+(`open.md`, `evidence.md` S32, `plan.md`, the changelog). The gate's "within 7.5 ms of
+the flag" is its own check on its own clock, as the review says.
 
 ### A027.6 — `knockbus.py --gears` did not say that a cylinder's own spark stood: **accepted**
 

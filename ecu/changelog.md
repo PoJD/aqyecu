@@ -113,7 +113,7 @@ it is: nothing of the converter's reads a byte this image moves (below).
   the common area and three of the factory's code at `0x04BF7`: the 10 ms update's own
   test of "the controller alive" now sends it to its rest at nought while the full-load
   flag (`88` bit 0) is up. **`146`'s own lift on the desk at forty moments of the slow
-  loop: carried into the pull at none, release 15 at four; the controller at −5 % and
+  loop: carried into the pull at none, release 15 at three; the controller at −5 % and
   under behind the plate for 0.04 s at the most, release 15 for up to 0.70 s.** The flag
   rises at once from 4,200 rpm, under it only after ten seconds of an open plate: every
   lean reopening on file was above it (4,531 to 5,380 rpm). Nothing of the overrun's cut,

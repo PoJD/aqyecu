@@ -667,7 +667,7 @@ this would take the closing out.
 - **Weighed against C71 B at release 16's build, and not taken** (28/12; *the owner*
   left the choice to the session: no fall after a lift in a pull, the smallest side
   effect). **The built image carries the controller into the pull at none of forty
-  moments of that lift without it** (release 15 at four; at −5 % and under behind the
+  moments of that lift without it** (release 15 at three; at −5 % and under behind the
   plate for 0.04 s at the most). The hold acts with the plate wide open from 4,200
   rpm and nowhere else; this byte acts on every released pedal above 1,160 rpm at any
   load — the light held pedal at which the idle switch turns (S12's ground), a roll
