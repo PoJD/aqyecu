@@ -53,6 +53,10 @@ python lab/burn.py ask --mixture 0.3        # the same half turns, a condition o
 python lab/teach.py --burn --write          # its teaching, 35 networks, eighteen minutes
 python lab/calm.py --write                  # a calmer idle looked for: the twin with the burn's scatter by a line in the controller (--network: by the network, as to 28/12)
 python lab/calm.py --probe                  # the front probe as the stops hold it
+python lab/lm.py idle [score]               # a small language model on the idle's half turns: the likelihood, and what it idles by itself
+python lab/lm.py idle draw 146 --at 3200    # the car's next 64 half turns and the model's
+python lab/lm.py text [--say "The idle "]   # the same on the repository's text, beside the counted rivals
+python lab/teach.py --lm idle --write       # its teaching, six minutes, and its score, ten; --lm text: the text's
 python lab/road.py                          # the engine's torque in gear off the car's own acceleration
 python lab/road.py --spark                  # what a degree of spark would seem to be worth there, and why it is not
 python lab/pulls.py [CAPTURE...] [--fuel]   # the drive in half seconds from `90` on: its pulls, what each cylinder was fed at full throttle
@@ -283,7 +287,7 @@ score`):
 - **At a calm idle nobody beats "nothing changes"** (0.8 % against the cell's
   0.9): what moves the speed there is the scatter of one burn and the next,
   which nothing given to the model foretells. A model of the mean idles
-  smooth (F15's step 5).
+  smooth (F15's step 5; *A small language model*, below).
 - **The air gains next to nothing from a memory.** Step 2's 41 weights with
   the measured speed are 2.5 % off on the move; the cell is 2.5 % taught
   running free and 2.2 % taught one pass ahead. At a hundredth of a second,
@@ -978,6 +982,88 @@ network leaves `calm.py`'s rows for the line** (below).
 have a voice in the lively cells — two have. S3's "inside" as fixed above, with the
 idle air's learnt word not at its reset value added to it now, before `147` is read.
 
+## A small language model (`lm.py`)
+
+*The owner's*, 25/12/2026: a small language model of his own, for the learning of
+it — first on this repository's text, then the same code on the idle. Steps 2 to 4
+learnt a mean and step 5's first network how the scatter goes with its conditions; a
+language model **answers with a distribution over what comes next, and a sequence is
+drawn from it**, a token at a time. The idle's grade is scatter, and a model of the
+mean idles smooth. **Asked: does a model of the next token, taught on nothing but the
+half turns' own order, idle as rough as the car?**
+
+**The rules, written before a score was read** (28/12/2026; `lm.gains()`,
+`lm.draw_rules()`). A half turn of the crank is a token, its speed less the one
+before in halves of an rpm; beside it the speed against the 96 before and the
+cylinder that comes next; nothing said of the mixture, the spark or the setting. The
+rivals, on the same half turns: each cylinder's histogram over the captures taught on;
+the stop's own histogram, no order; a line in the twelve steps before with the stop's
+own spread.
+
+- **L1, the likelihood** of the half turn that came: the model *gains* on a rival
+  where its likelihood is the higher on two thirds of the captures with 5,000 half
+  turns, three at least, and over all of them.
+- **L2, the draw**: every 1,600 half turns it is shown the 96 before and left to idle
+  for 1,600, twice. *The grade is the car's* where its `IdleHealth` is within a tenth
+  of the car's own next minute on two thirds of the captures, three at least; *the
+  falls are the car's* where its falls over 10 rpm are within a half of the car's and
+  nearer them than the line's draw, on two thirds.
+- **`144`–`146` are what it was developed on**, no blind figure: the blind score is the
+  captures after `146`, by these rules and the weights as committed.
+
+**On the repository's own text**, a byte a token: its teaching was still running when this
+was written (28/12/2026), and it has no score here.
+
+**On the idle** (483,018 half turns of 20 captures, `120` to `142`, to learn from; 34,209
+numbers, 4,000 steps, some six minutes of four processors). `144`–`146`, 167,906 half
+turns, each asked with its 96 before:
+
+| nats a half turn | `144` | `145` | `146` | all |
+|---|---|---|---|---|
+| **the transformer** | −2.742 | −2.766 | −2.704 | **−2.729** |
+| a table by the cylinder and the line's mean | −2.848 | −2.887 | −2.816 | −2.841 |
+| the line, the stop's own spread | −2.872 | −2.910 | −2.832 | −2.862 |
+| each cylinder's histogram, the taught captures' | −2.905 | −2.936 | −2.886 | −2.903 |
+| the stop's own histogram, no order | −2.992 | −3.016 | −2.945 | −2.974 |
+
+The car's next minute and each model's own, from the same 99 prompts (`IdleHealth`; the
+steps' scatter, rpm; falls over 10 rpm and weak strokes a thousand half turns; the slow
+swing, rpm):
+
+| | `144` | `145` | `146` |
+|---|---|---|---|
+| the car | 23.7 · 2.51 · 1.6 · 2.8 · 3.3 | 24.8 · 2.55 · 1.5 · 3.1 · 2.9 | 21.5 · 2.39 · 1.2 · 1.9 · 3.1 |
+| the car, the minute before | 24.0 · 2.52 · 1.7 · 3.0 · 3.3 | 25.0 · 2.57 · 1.5 · 3.2 · 2.9 | 21.6 · 2.40 · 1.3 · 2.0 · 3.1 |
+| **the transformer** | 26.4 · 2.65 · 2.2 · 3.5 · 3.1 | 27.2 · 2.68 · 2.4 · 3.5 · 3.1 | 26.5 · 2.64 · 2.3 · 3.8 · 3.2 |
+| the line and a bell | 29.0 · 2.90 · 0.7 · 1.7 · 3.1 | 29.6 · 2.95 · 0.8 · 1.9 · 3.1 | 25.8 · 2.74 · 0.6 · 1.3 · 2.9 |
+| the stop's own histogram | 29.5 · 3.20 · 2.8 · 7.5 · 4.2 | 29.1 · 3.05 · 2.6 · 6.3 · 4.0 | 26.2 · 3.03 · 2.4 · 4.8 · 4.0 |
+
+- **L1: it gains on all four**, on every capture: 0.11 nats a half turn over the
+  nearest, the half turn that came 1.12 times as likely. The order of the half turns
+  holds more than twelve steps on a line say.
+- **The fourth rival and the third's edges came after the first score was read**, and
+  are no part of the rule as written. The bus gives the speed in quarters of an rpm, so
+  an even token holds three of the quarters and an odd one a single one; the line's
+  smooth bell did not know it and stood at −2.99, *under* the plain histogram: half
+  of what the transformer first seemed to gain on it was that comb. The table was added
+  because the three were weak. The gain stands against both.
+- **L2: neither the grade nor the falls are the car's** by the rule (one capture of
+  three each: `IdleHealth` 11, 10 and 23 % over the car's, the falls 1.3 to 2.0 times).
+  **It does idle rough, and with the falls a bell does not have** — the line's draw
+  has half the car's —, its slow swing within a tenth of the car's.
+- **What it idles is the mean of the stops it was taught, not the stop it was shown**:
+  26.4, 27.2 and 26.5 whichever of the three it goes on from, 2.2 to 2.4 falls a
+  thousand, where the taught stops have 26.9 and 2.6 by the same measure (one minute in
+  four; 36 on release 10's, 21 on release 13's). *Reasoned*: 96 half turns, 3.6 s,
+  hold too few falls to tell a calm stop from a rough one — and "the last minute again",
+  which knows nothing but the level, is within 2 % on every capture. A longer look back,
+  or the stop's level given beside the tokens, is what it would want next.
+- **So**: a second engine for the twin it is not. As a reading of what the half turns'
+  order holds beyond a line it says there is something, 0.11 nats, and not what.
+
+`lab/idle-lm.json` (123 kB) keeps the weights as 16-bit floats, the rivals and the
+score; the text's weights stay outside the repository.
+
 ## The trim's target, asked of the stops (`target.py`)
 
 No network: the ECU's own evaluations of the warm stops, moved by what each
@@ -1077,8 +1163,8 @@ road — and there, on 313 s that no step was taught on:
   nothing learns what was never varied. At the idle `abtest.py` has it.
 - *The twin replaced by a network*: the ECU's side is its code and stays code;
   the engine's side is learnt wherever a recording holds an experiment — step
-  4's work of a burn, step 5's scatter — and the twin now asks the network at
-  every burn. Where there is no experiment the network learns the regulator
+  4's work of a burn, step 5's scatter — and the twin asked the network at
+  every burn (a line of three numbers since 28/12). Where there is no experiment the network learns the regulator
   (step 3) or the day (step 5), and the twin's reasoned figure is the better.
 
 **What would make the road a scale under full throttle too**: the slope. A

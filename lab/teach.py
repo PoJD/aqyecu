@@ -44,6 +44,8 @@ import burn  # noqa: E402
 import crank  # noqa: E402
 import engine  # noqa: E402
 import gru  # noqa: E402
+import lm  # noqa: E402
+import tables  # noqa: E402
 import net as netlib  # noqa: E402
 
 #: (passes in a window, the stride, times through the windows, windows a
@@ -516,8 +518,189 @@ def burn_main(args):
     return 0
 
 
+# --- step 5, the language model (lab/lm.py) --------------------------------------------------
+
+#: (steps, rows a step, the step's length) of the idle's model and the text's.
+LM_IDLE, LM_TEXT = (4000, 64, 3e-3), (2000, 64, 1e-3)
+
+
+class Block(torch.nn.Module):
+    """One block of `lm.Gpt`, named as its weights are kept."""
+
+    def __init__(self, width, heads):
+        super().__init__()
+        self.heads = heads
+        self.ln1, self.ln2 = torch.nn.LayerNorm(width), torch.nn.LayerNorm(width)
+        self.qkv, self.proj = torch.nn.Linear(width, 3 * width), torch.nn.Linear(width, width)
+        self.fc, self.out = torch.nn.Linear(width, 4 * width), torch.nn.Linear(4 * width, width)
+
+    def forward(self, x, mask):
+        rows, places, width = x.shape
+        q, k, v = (a.reshape(rows, places, self.heads, -1).transpose(1, 2) for a in self.qkv(self.ln1(x)).chunk(3, -1))
+        att = torch.softmax(q @ k.transpose(-1, -2) / math.sqrt(k.shape[-1]) + mask, -1)
+        x = x + self.proj((att @ v).transpose(1, 2).reshape(rows, places, width))
+        return x + self.out(torch.nn.functional.gelu(self.fc(self.ln2(x)), approximate="tanh"))
+
+
+class GptT(torch.nn.Module):
+    """`lm.Gpt` as PyTorch teaches it."""
+
+    def __init__(self, tokens, context, width, layers, heads, extras=()):
+        super().__init__()
+        self.tok, self.pos = torch.nn.Embedding(tokens, width), torch.nn.Embedding(context, width)
+        self.extras = torch.nn.ModuleList(torch.nn.Embedding(n, width) for n in extras)
+        self.blocks = torch.nn.ModuleList(Block(width, heads) for _ in range(layers))
+        self.ln, self.head, self.heads = torch.nn.LayerNorm(width), torch.nn.Linear(width, tokens), heads
+        for m in self.modules():
+            if isinstance(m, torch.nn.Embedding):
+                torch.nn.init.normal_(m.weight, std=0.02)
+
+    def forward(self, tokens, extras=()):
+        places = tokens.shape[1]
+        x = self.tok(tokens) + self.pos.weight[:places]
+        for table, e in zip(self.extras, extras):
+            x = x + table(e)
+        mask = torch.triu(torch.full((places, places), -1e9), 1)
+        for b in self.blocks:
+            x = b(x, mask)
+        return self.head(self.ln(x))
+
+    def export(self):
+        """`lm.Gpt`'s weights: a Linear's as (in, out)."""
+        g = lambda t: t.detach().double().numpy()                                    # noqa: E731
+        w = {"tok": g(self.tok.weight), "pos": g(self.pos.weight), "ln.g": g(self.ln.weight), "ln.b": g(self.ln.bias),
+             "head.w": g(self.head.weight).T, "head.b": g(self.head.bias)}
+        for k, table in enumerate(self.extras):
+            w[f"extra{k}"] = g(table.weight)
+        for i, b in enumerate(self.blocks):
+            for name in ("ln1", "ln2"):
+                w[f"b{i}.{name}.g"], w[f"b{i}.{name}.b"] = g(getattr(b, name).weight), g(getattr(b, name).bias)
+            for name in ("qkv", "proj", "fc", "out"):
+                w[f"b{i}.{name}.w"], w[f"b{i}.{name}.b"] = g(getattr(b, name).weight).T, g(getattr(b, name).bias)
+        return lm.Gpt(w, self.heads)
+
+
+def teach_lm(module, rows_of, steps, rate, out=sys.stdout, every=500):
+    """Adam on the next token's cross-entropy at every place, the step's
+    length falling to nought along a cosine; `rows_of(k)` gives step k's
+    (tokens, extras, what came)."""
+    opt = torch.optim.AdamW(module.parameters(), lr=rate, weight_decay=0.01)
+    began, mean = time.time(), None
+    for k in range(steps):
+        for g in opt.param_groups:
+            g["lr"] = rate * (0.5 * (1 + math.cos(math.pi * k / steps)) if k >= 100 else (k + 1) / 100)
+        tokens, extras, came = rows_of(k)
+        loss = torch.nn.functional.cross_entropy(module(tokens, extras).flatten(0, 1), came.flatten())
+        opt.zero_grad()
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(module.parameters(), 1.0)
+        opt.step()
+        mean = loss.item() if mean is None else 0.98 * mean + 0.02 * loss.item()
+        if (k + 1) % every == 0:
+            print(f"  step {k + 1:5d}: {mean:.4f} nats a token, {time.time() - began:.0f} s", file=out, flush=True)
+    return module
+
+
+def lm_idle(args):
+    began = time.time()
+    torch.set_num_threads(THREADS)
+    torch.manual_seed(args.seed)
+    sts = lm.of(lm.TAUGHT, args.tables)
+    captures = sorted({s["capture"] for s in sts})
+    n = sum(len(s["tok"]) for s in sts)
+    print(f"{n:,} warm standing half turns in {len(sts)} stretches of captures {', '.join(map(str, captures))}", flush=True)
+    rng = np.random.default_rng(args.seed)
+    parts = [tuple(torch.tensor(v) for v in lm.windows(s)) for s in sts]
+    share = np.array([len(p[0]) - lm.CONTEXT for p in parts], dtype=np.float64)
+    share /= share.sum()
+    steps, batch, rate = LM_IDLE
+
+    def rows_of(_):
+        which = rng.choice(len(parts), batch, p=share)
+        cut = [[], [], [], []]
+        for w in which:
+            a = int(rng.integers(0, len(parts[w][0]) - lm.CONTEXT + 1))
+            for j in range(4):
+                cut[j].append(parts[w][j][a:a + lm.CONTEXT])
+        tok, lev, cyl, came = (torch.stack(c) for c in cut)
+        return tok, (lev, cyl), came
+
+    module = GptT(lm.TOKENS, lm.CONTEXT, lm.WIDTH, lm.LAYERS, lm.HEADS, (lm.LEVELS, 4))
+    teach_lm(module, rows_of, args.steps or steps, rate)
+    model = module.export()
+    each = lm.Each(sts)
+    line = lm.Line(sts)
+    net = lm.Gpt.from_json(model.to_json())            # as it is kept: 16-bit floats
+    kept = {"what": "docs/proposals.md F15, step 5: a small transformer that foretells the next half turn of the warm "
+                    "standing idle as a token (lab/lm.py)",
+            "learnt_from": captures, "half_turns": n, "seed": args.seed, "numbers": net.numbers(),
+            "tokens": f"a half turn's speed less the one before, {lm.HALF} rpm a token, {-lm.EDGE * lm.HALF:g} to "
+                      f"{lm.EDGE * lm.HALF:g}; beside it the speed against the {lm.CONTEXT} before and the next cylinder",
+            "rivals": {"each": each.to_json(), "line": line.to_json(), "table": lm.Table(each, line, sts).to_json()},
+            "net": net.to_json()}
+    print(f"{net.numbers():,} numbers; {time.time() - began:.0f} s", flush=True)
+    kept["developed"] = lm.score(lm.DEVELOPED, args.tables, kept=kept, model=net)
+    print(f"{time.time() - began:.0f} s")
+    if args.write:
+        if os.path.isfile(lm.KEPT):
+            with open(lm.KEPT, encoding="utf-8") as fh:
+                was = json.load(fh)
+            if "text" in was:
+                kept["text"] = was["text"]
+        lm.write(kept)
+    return 0
+
+
+def lm_text(args):
+    began = time.time()
+    torch.set_num_threads(THREADS)
+    torch.manual_seed(args.seed)
+    taught, held = lm.corpus()
+    print(f"{len(taught):,} characters to learn from, {len(held):,} left out (one file in ten)", flush=True)
+    data = torch.tensor(np.frombuffer(taught, dtype=np.uint8).astype(np.int64))
+    rng = np.random.default_rng(args.seed)
+    steps, batch, rate = LM_TEXT
+    T = lm.TEXT_CONTEXT
+
+    def rows_of(_):
+        at = rng.integers(0, len(data) - T - 1, batch)
+        rows = torch.stack([data[a:a + T + 1] for a in at])
+        return rows[:, :-1], (), rows[:, 1:]
+
+    module = GptT(256, T, lm.TEXT_WIDTH, lm.TEXT_LAYERS, lm.TEXT_HEADS)
+    teach_lm(module, rows_of, args.steps or steps, rate)
+    model = module.export()
+    sample = held[:args.held] if args.held else held
+    bits = {}
+    for order in (0, 1, 2, 3, 4, 5):
+        bits[f"counted, the {order} before"] = round(lm.Counted(taught, order).bits(sample), 3)
+        print(f"  counted, the {order} before: {bits[f'counted, the {order} before']:.3f} bits a character", flush=True)
+    bits["the transformer"] = round(lm.text_bits(model, sample), 3)
+    print(f"  the transformer ({model.numbers():,} numbers, {T} characters looked back over): {bits['the transformer']:.3f}")
+    said = {begin: lm.say(model, begin, 240, args.seed) for begin in ("The idle ", "Cylinder 3 ", "def ")}
+    for text in said.values():
+        print("  > " + text.replace("\n", "\n    "))
+    path = os.path.join(tables.directory(args.tables), "text-lm.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump({"net": model.to_json()}, fh)
+    print(f"its weights, outside the repository: {path}; {time.time() - began:.0f} s")
+    if args.write:
+        with open(lm.KEPT, encoding="utf-8") as fh:
+            kept = json.load(fh)
+        kept["text"] = {"what": "the same transformer on the repository's own .md and .py, a byte a token; scored on the files "
+                                "left out, one in ten by name (lm.held_file)",
+                        "taught_characters": len(taught), "scored_characters": len(sample), "numbers": model.numbers(),
+                        "context": T, "steps": args.steps or steps, "bits": bits, "said": said}
+        lm.write(kept)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--lm", choices=("idle", "text"), help="step 5's language model (lab/lm.py): the idle's, kept as "
+                    "lab/idle-lm.json, or the text's, whose score alone is kept there")
+    ap.add_argument("--steps", type=int, help="with --lm: the steps taken")
+    ap.add_argument("--held", type=int, help="with --lm text: the characters of the held files scored (all)")
     ap.add_argument("--write", action="store_true", help="keep the model as lab/engine-net.json")
     ap.add_argument("--one-pass", action="store_true", help="the first way: its row is added to the kept score")
     ap.add_argument("--crank", action="store_true", help="step 4: the written law's burn (lab/crank.py), kept as lab/crank-net.json")
@@ -528,6 +711,8 @@ def main(argv=None):
     ap.add_argument("--burn", action="store_true", help="step 5: the burn's scatter by its conditions (lab/burn.py), "
                     "kept as lab/burn-net.json")
     args = ap.parse_args(argv)
+    if args.lm:
+        return lm_idle(args) if args.lm == "idle" else lm_text(args)
     if args.crank:
         return crank_main(args)
     if args.burn:

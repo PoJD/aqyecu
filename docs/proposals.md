@@ -1140,11 +1140,16 @@ F11 and F14 by another way.
      (C72), the first pulls in which one cylinder's spark moves alone, which the
      line's gaps between the cylinders are held to; and seconds over 6,000 rpm, of
      which every capture together holds a minute.
-5. *A small language model*, a transformer that foretells the next token: first on
-   this repository's own text (2.6 MB), then the same code on a drive cut into
-   tokens. It gives a distribution and draws from it, which a network trained on the
-   mean error does not: **the idle's roughness and its deep falls are scatter, and a
-   model of the mean idles smooth.**
+5. *A small language model* — **done on the idle** (28/12, `lab/lm.py`; `lab/README.md`, *A small
+   language model*): a transformer that foretells the next token, on this repository's
+   own text (its score still to come) and
+   on the warm idle, a half turn of the crank a token. It gives a distribution and
+   draws from it, which a network trained on the mean error does not. **It foretells the
+   next half turn better than anything counted or a line does** (0.11 nats a half turn
+   over the nearest, on all of `144`–`146`), **and left to idle it idles rough, but not as
+   the stop it was shown**: `IdleHealth` 26 to 27 whichever stop it goes on from, the mean
+   of the stops it was taught, for the car's 21 to 25. By the rules written first neither
+   the grade nor the falls are the car's. The blind score is the captures' after `146`.
 
 **What it would not give** (*reasoned*): an answer on a rule never run that is better
 than the twin's — a network knows what it was shown, and the twin's 5–10 % at the warm
@@ -1155,7 +1160,9 @@ the two part on a drive left out.
 
 **Where it lives**: `lab/`, `numpy` and PyTorch its alone; the tables and the
 training outside the repository; only code, small weights and scores committed.
-*Reasoned*: a day or two for what is left of 4 (F11 and F14 in it), one or two sessions for 5. Nothing waits for it; the one thing it would ask of the car is the minute of touches named above.
+*Reasoned*: a day or two for what is left of 4 — the mixture off the idle by the front
+probe, a gear and a road under it, a recorded drive played to the program — and a teaching
+that takes `136`–`138` in, which wants new captures for its blind score. Nothing waits for it; the one thing it would ask of the car is the minute of touches named above.
 
 ## G. A new board — closed 18/12/2026
 

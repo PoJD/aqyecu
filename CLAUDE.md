@@ -308,7 +308,11 @@ lab/              neural networks on the recordings (*the maintainer*,
                   scatter as the warm stops taught it (26/12: a calmer
                   idle looked for by simulation), `lab/road.py` weighs
                   the engine's torque in gear by the car's own
-                  acceleration; `lab/target.py` asks another target of the
+                  acceleration; **`lab/lm.py` is a small transformer
+                  on the repository's text and on the idle's half turns**
+                  (28/12/2026: `teach.py --lm`; its rules and its score in
+                  `lab/README.md`, *A small language model*);
+                  `lab/target.py` asks another target of the
                   trim of the warm stops already driven (28/12: how
                   release 15's was chosen, and how it is held to its own
                   stops once three are in); **`lab/knock.py` reads the
