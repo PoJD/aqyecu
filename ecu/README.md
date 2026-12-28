@@ -2915,6 +2915,88 @@ for the car is `docs/engine-health/refuted.md` D21, `refuted.md` D22 (S5) and
   the gain's steps; whether clearing the fault memory empties `C472`
   (a write of the flash does, with every adaptation).
 
+### A spark of each cylinder's own — the term the code already has; read 28/12/2026
+
+Read at *the owner's* question (28/12: where in the listing a spark for each
+cylinder could go; `docs/proposals.md` C72 — by the pulls cylinder 2 knocks
+first, 3 one to two degrees of spark behind it, 1 three to six, 4 never:
+`docs/engine-health/refuted.md` D21, *The knock as a rate, by cylinder*).
+**Nothing is built**: the listing of the original, and a copy of it in the
+desk's memory.
+
+- **Where one ignition's spark is summed** (`0x0F0BB`–`0x0F504`, at every
+  segment, for the slot `E0` = (`3E` + `81`) mod 4 — the cylinder whose coil
+  comes next, the index the knock control's cells have). A word begun at
+  `80`, the spark of all four, and onto it in this order: **a signed byte of
+  the slot's own, `D3CD` + slot** (`0x0F0DB`: `LDBSE F0,D3CD[E0]`, `ADD
+  E2,F0`); the transient's retard `D2A3` (`0x0F1DA`) and `D40D` (`0x0F1E6`);
+  **the slot's knock retard, `CDF7` + 2 × slot** (`0x0F1F2`); the driveline's
+  damping, `D09B` − 128 (`0x0F254`); `D31D` less a constant, `D0BB` and 30 −
+  `D0D9` (`0x0F262`–`0x0F2FF`, *not traced*); then no earlier than the word
+  `62` under three flags (`0x0F30D`; a request for less torque, *reasoned*);
+  then held between the constant at `0x7360`, **45: 38.25 °BTDC, the earliest
+  any cylinder is fired**, and `D3FB` (`0x0F32B`); kept as `7F` and by slot
+  in `D3F5` (`0x0F504`). Every term is in the map's steps, 0.75 °CA, and a
+  larger sum is a later spark.
+- **The slot's own byte has a switch, and this calibration never turns it.**
+  It is added with bit 2 of `8B` set (`0x0F0D0`: `JBC 8B,2`), and in one
+  engine cycle of (`0x6C12` + 1), which `D39E` counts; the constant is 0:
+  every ignition. The bit is set in one place, `0x2D454`, and only where the
+  constant at `0x6BC1` is not nought. **It is nought.** It is cleared at
+  `0x0661C` with the cells behind it put to rest — `D3C9` = 30, `D3CA` to
+  `D3CC` = 128, **`D3CD` to `D3D4` = 0**, `D3D5` to `D3D7` = 128 —, which
+  runs at every power on (the desk: the RAM filled with `00`, `FF` or `5A`
+  beforehand, the sixteen cells the same after it).
+- **What it is** (*reasoned*): the adjustments of the tester the engine was
+  calibrated with. The serial line's code has a set of commands by letter
+  (`0x2D1A6`: `E`, `A`, `S`, `K`, `C`, `G`, `F`), and `S` (`0x2C4CE`) writes
+  bytes into the RAM — anywhere with bit 4 of `99`, and without it into
+  `D3C9` to `D3D8` alone. The same bit of `8B` lets `D3C9` stand for a
+  constant 30 (`0x1096E`), `D3CA` scale a word (`0x1E32D`) and `D3CB`, `D3CC`
+  and `D3D7` move a byte by their distance from 128 (`0x106C6`, `0x20B0D`,
+  `0x16C68`); *not followed to what each moves*. `D3CD` to `D3D0` are named
+  by the one instruction, and nothing found reads `D3D1` to `D3D6`.
+- **At the desk** (28/12; `m59ecu.py`, the original with the three bytes at
+  `0x0F0D0` as `FD FD FD` — the test left out — in memory alone; full
+  throttle at the car's loads, the knock sensors quiet, each cylinder's
+  spark read at the coils, 5,000 rpm unless said):
+
+  | | at the coils | `D3F5` by slot |
+  |---|---|---|
+  | the original | 59.30 / 59.31 / 59.28 / 59.29° of the half turn | 67 / 67 / 67 / 67 |
+  | the test left out, the four cells at 0 | 59.28 / 59.29 / 59.28 / 59.32 | the same |
+  | slot 0 at −4 | **one spark 2.98° earlier**, three as they were | 63 / 67 / 67 / 67 |
+  | slot 0 at −8; at +4 | 5.99° earlier; 3.04° later | 59; 71 |
+  | slots 1, 2, 3 at −4, one at a time | each another coil's spark, 2.98–2.99° earlier | that slot at 63 |
+  | slots 0 and 2 at −4, at 3,000 / 4,000 / 4,600 / 5,500 / 6,000 / 6,300 rpm | their two 2.93–3.06° earlier at each | two at −4 |
+  | slot 0 at −4, its knock retard held at 4 | | 67: the retard goes on top |
+  | slot 0 at −4, slot 1's knock retard held at 6 | | 63 / 73 / 67 / 67 |
+  | the idle, 800 rpm, the pedal released, slot 0 at −4 | **not moved**, 81.17 all four: fired by time | 85 / 89 / 89 / 89 |
+
+  A cell written once stands through the run: nothing in the running
+  program writes it.
+- **So a spark of each cylinder's own needs no code in the spark's path.**
+  Three bytes at `0x0F0D0` (the bit of `8B` left as it is, and with it the
+  five other adjustments), and our own code keeping the four cells: a
+  cylinder's figure at full throttle, nought everywhere else — the tuning's
+  code knows the engine speed, the load and its fade by them already (*The
+  correction, its cells and its limits*). **Slots 0 to 3 are cylinders 1, 3,
+  4, 2** (above). The knock control goes on over each slot as it does: its
+  step, its limit against the four's mean and its memory are on the retards
+  alone. The floor of 45 is six steps under the original's own spark at
+  6,300 rpm (51), and further under release 15's.
+- **What it would move in what is read**: `7F` carries the cylinder's own
+  figure and `7E` does not — 003.4, 0x280's b1 and 0x6B4's b4 against 0x280's
+  b4 and 0x6B4's b6 —, so **the difference of the two is no longer a knock
+  retard alone** (`knockbus.py`'s rule and the converter's PullRetard,
+  DrvRetard and DrvKnocks; `lab/pulls.py`'s rows); the retards themselves
+  (`CDF7`, 020, the frames' four) are as they were. At an idle `7F` moves
+  with a cell and the coil does not: nought off full throttle for that too.
+- *Not known*: whether the letters' commands can be reached on this car's
+  serial line, and a cell written from outside through them (our code
+  writing the four every pass would leave such a write one pass); what
+  `D3D1` to `D3D4` were for.
+
 ## The torque bytes of 0x280 — read 18/12/2026
 
 Read in the original image with `m96dis.py` at *the owner's* question
@@ -2995,8 +3077,9 @@ canfuel's [`docs/firmware/frames.md`](https://github.com/PoJD/canfuel/blob/main/
   of the frames at 3,600–5,900 rpm with 020 at zero; **two bits on every
   cylinder alike** in runs about 3,000–3,400 rpm, about 4,750–5,000 rpm
   and from 6,000 rpm on `wot3` — a term of `7F` that is not in `80` +
-  `D2B9`, *not traced* (the per-slot spark term `D3CD`, the transient
-  `D2A3`, `D40D`); 41–46 on the rev limiter; 40 to 110 in a gear change
+  `D2B9`, *not traced* (the transient `D2A3`, `D40D`; not the slot's own
+  byte `D3CD`, which this calibration never adds: *A spark of each
+  cylinder's own*, above); 41–46 on the rev limiter; 40 to 110 in a gear change
   or under the traction control; b1 nought in the fuel cut.
 - *Not known*: which term makes the two bits; what `D25A` and the table
   `0464` limit b4 by; the scale in `FD`.

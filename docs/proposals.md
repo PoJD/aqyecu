@@ -664,9 +664,19 @@ under what they could carry.
 
 - **What it would be**: a standing figure for each cylinder beside the knock control's
   own retard, at full throttle from some 4,000 rpm — 2 and 3 as today, 1 two steps
-  earlier and 4 three or four to begin with, the knock control over each as now. Four
-  bytes and the few instructions that add them where a slot's retard is taken off;
-  *not looked for in the listing yet*.
+  earlier and 4 three or four to begin with, the knock control over each as now.
+- **Found in the listing, 28/12** (`../ecu/README.md`, *A spark of each cylinder's
+  own*): **the ECU has the term already** — a signed byte for each slot, `D3CD` to
+  `D3D0`, added to that cylinder's spark ahead of its knock retard, 0.75 °CA a unit,
+  behind a switch this calibration never turns (the calibration tester's adjustment,
+  *reasoned*). Run at the desk with the switch's test left out: a cell at −4 has that
+  one cylinder's spark 2.98° earlier at the coils at 3,000 to 6,300 rpm, the others
+  unmoved, the knock retard on top as before, nothing at the idle. **Three bytes of
+  the factory's code, none of ours in the spark's path**, and our code keeping the
+  four cells: a figure at full throttle, nought elsewhere.
+- **How the figures would be found**: as the spark at full throttle was on 23/12, a
+  step a request over CAN and read at once — two more cells of the tuning (`spark 1
+  full`, `spark 4 full`; 2 and 3 stay the map's) —, then written into an image.
 - **What it would bring** (*reasoned*, by the ECU's own curve, `sparkmap.py best`): four
   steps on a cylinder are 0.4 to 1.2 % of its torque in cool air at 4,000 to 5,400
   rpm and some 2 % in warm, so half of that for the engine with two cylinders moved:
@@ -679,9 +689,12 @@ under what they could carry.
 - **Fuel does not do it**: the cell's reach of 5.5 % is one to two steps of spark on
   its cylinder at the kindest reading of the one step on file (`plan.md`, *Release
   16*, C69).
-- **Cost**: the listing read for where the slots' retard meets the spark, an evening;
-  the desk's check of each cylinder's spark at full throttle; with an image made for
-  something else.
+- **Cost**: the tuning's code filling the four cells (the code's next version), its
+  record two cells longer; the gate taught that a cylinder's spark may stand off the
+  maps by its own figure and that `D3CD` to `D3D0` are ours to write; **the readers of
+  a cylinder's spark against the common one** (`knockbus.py`, the converter's
+  PullRetard, DrvRetard and DrvKnocks, `lab/pulls.py`) held to the figure, or they
+  read it as a retard that is none. With an image made for something else.
 
 ## D. A record of every drive
 

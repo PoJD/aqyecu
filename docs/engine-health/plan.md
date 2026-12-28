@@ -134,8 +134,9 @@ the text of each in Part 2:
    - **the spark through the pull**: left as it is, or the full-load cells at 4,000 to
      4,600 rpm two steps earlier, the one stretch the counts show room in; the rows at
      6,200 and 6,520 rpm left, or one step given back;
-   - **a spark of each cylinder's own** (`../proposals.md`, C72): not in this image
-     unless he names it.
+   - **a spark of each cylinder's own** (`../proposals.md`, C72; **found in the
+     listing 28/12**: the ECU has the term, switched off — three bytes and our code
+     keeping four cells, run at the desk): not in this image unless he names it.
 
    No recipe is stored before his word on each. Then the desk's tests, `preflash.py`,
    the changelog and `--expect`.
@@ -788,7 +789,12 @@ rules written first. Each line says whether the recordings hold it:
    and 6,520 rpm (68 for the original's 71 to 79, capped 17/12 for cylinder 3's knock)
    as they are, or one step.
 3. **A spark of each cylinder's own** (`../proposals.md`, C72): what the gaps between
-   the cylinders are worth, if anything is.
+   the cylinders are worth, if anything is. **The place for it is found** (28/12;
+   `ecu/README.md`, *A spark of each cylinder's own*): a signed byte for each
+   cylinder that the factory's code already adds ahead of the knock retard, behind a
+   switch never turned; at the desk a cell at −4 fires that cylinder 3° earlier and
+   no other. Its figures would be found over CAN, a step at a time, as the spark's
+   were on 23/12.
 
 ### C71. The lambda controller not carried lean into a pull
 
