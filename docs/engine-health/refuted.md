@@ -6418,9 +6418,27 @@ scratch scripts; cylinders 1 / 2 / 3 / 4; *measured*, the reading *reasoned*).
   reach over CAN, 7 steps or 5.5 %, is worth about one step of spark, 0.1 to 0.3 % of
   torque (*reasoned*); a test over CAN (`ecutune.py --cell "fuel 2 high=N"`) wants 370
   to 740 s of full throttle an arm. **Not worth an image by this reading**, and the
-  idle's twin cannot answer a pull. He took it up all the same, 28/12: `plan.md`, *Release 16*
-  (C69), E12 says what the page's four rows can and cannot say in a pull; the pulls
-  asked as a model the same day are the next paragraph.
+  idle's twin cannot answer a pull. He took it up all the same, 28/12 (it was C69),
+  had the pulls asked as a model the same day (below) and **closed it on their
+  answer: the fuel at full throttle is not changed** (`../proposals.md`, *Declined,
+  settled or tried*). E12 says what the page's four rows can and cannot say in a pull.
+
+**A pull's roughness read again 28/12, at his question** whether a pull's roughness is counted at all, and
+whether it is more than the cylinders' unevenness (*measured*, scratch scripts;
+cylinders 1 / 2 / 3 / 4):
+- **It is counted.** Detection was counting in 92 to 100 % of `146`'s 711 evaluations
+  with the plate open, by band of engine speed; the threshold there is some 33 to 34
+  units where the idle's is 4 to 5, and the nearest any cylinder came, to 5,200 rpm, was 33 % of it.
+- **The short stretches that stand out are the pedal's opening.** Over `136`, `140`,
+  `144` and `146`, 17 of 17,944 cylinder readings from 3,600 rpm stood 6 units and more
+  over the cylinder's own mean: 5 / 4 / 1 / 7, **15 of them within a second of the
+  plate opening**. Those listed there were read with detection held back, as its gates
+  on a change of load and speed do.
+- **Beside the wheel's pattern a steady difference stays**: at 4,000 to 5,200 rpm 1
+  less 4 at −3.9 to −4.9 and 3 less 2 at +3.1 to +4.1 on twelve captures from `94` to
+  `146`, across the images' changes. So **by this 4 and 3 are the rough ones of their
+  pairs, not 2 and 3**. *Not known* whether that is the burn or the crank's twist under
+  load, which would look the same.
 
 **The knock as a rate, by cylinder — every pull on file asked at once** (28/12, *the
 owner*: what is watched in a pull is the knock control's retard by cylinder, seen
@@ -6482,8 +6500,10 @@ none knocks.
   fall**.
 - **So**: the four cannot be levelled by fuel within the cell's reach — 2 to 3 at the
   most; the spark stands on his limit from 4,800 rpm and two to three steps under it
-  at 3,800 to 4,800; what the gaps would be worth is a spark of 1's and 4's own
-  (`../proposals.md`, C72). `plan.md`, *Release 16*, C69, puts it to him.
+  at 3,800 to 4,800; what the gaps would be worth is a spark of 1's and 4's own.
+  **He closed the fuel on it and took that spark into release 16** (28/12: `plan.md`,
+  *Release 16*, C72 — the ECU has the term for it, `ecu/README.md`, *A spark of each
+  cylinder's own*).
 
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,

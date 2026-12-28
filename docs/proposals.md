@@ -282,10 +282,12 @@ CAN and an alternating idle, asked for beside it, withdrawn by him the same nigh
 (*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival;
 in release 16, 28/12),
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it;
-in release 16 at his word, 28/12, **and widened by him that day to the knock's limit
-by cylinder and the spark through the whole pull — which F15's step off the idle
-answered the same day**: `engine-health/plan.md`, *Release 16*, C69; **C72** is new of
-it),
+in release 16 at his word, 28/12, widened by him that day to the knock's limit by
+cylinder and the spark through the whole pull, which F15's step off the idle answered
+the same day — **and closed by him on that answer: the fuel is not changed**;
+*Declined, settled or tried*), **C72** (a spark of each cylinder's own, new of that
+answer, found in the ECU's own code the same day; **in release 16 at his word, with
+its tuning over CAN**: `engine-health/plan.md`, *Release 16*),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **F24** (the fan in `abtest.py` by both
 rules together: new 28/12, found with F19 done); **E12** corrected by what a pull's roughness
 turned out to be.
@@ -652,50 +654,6 @@ neither on a capture nor at the car.
 - **Cost**: a page's bytes in the code version after 5; with an image made for
   something else.
 
-### C72. A spark of each cylinder's own at full throttle
-
-*New 28/12*, from the knock read as a rate by cylinder (`../lab/README.md`, *Step 7*;
-`engine-health/refuted.md` D21, *The knock as a rate, by cylinder*; C69 as the owner
-widened it: the four brought to their limit together). The one spark map is set by
-cylinder 2, which knocks first; **3's limit lies one to two degrees behind it, 1's
-three to six, and 4 has never knocked** in 2,335 s of pulls. The knock control only
-takes spark away, from the cylinder that knocked: 1 and 4 run the whole pull that far
-under what they could carry.
-
-- **What it would be**: a standing figure for each cylinder beside the knock control's
-  own retard, at full throttle from some 4,000 rpm — 2 and 3 as today, 1 two steps
-  earlier and 4 three or four to begin with, the knock control over each as now.
-- **Found in the listing, 28/12** (`../ecu/README.md`, *A spark of each cylinder's
-  own*): **the ECU has the term already** — a signed byte for each slot, `D3CD` to
-  `D3D0`, added to that cylinder's spark ahead of its knock retard, 0.75 °CA a unit,
-  behind a switch this calibration never turns (the calibration tester's adjustment,
-  *reasoned*). Run at the desk with the switch's test left out: a cell at −4 has that
-  one cylinder's spark 2.98° earlier at the coils at 3,000 to 6,300 rpm, the others
-  unmoved, the knock retard on top as before, nothing at the idle. **Three bytes of
-  the factory's code, none of ours in the spark's path**, and our code keeping the
-  four cells: a figure at full throttle, nought elsewhere.
-- **How the figures would be found**: as the spark at full throttle was on 23/12, a
-  step a request over CAN and read at once — two more cells of the tuning (`spark 1
-  full`, `spark 4 full`; 2 and 3 stay the map's) —, then written into an image.
-- **What it would bring** (*reasoned*, by the ECU's own curve, `sparkmap.py best`): four
-  steps on a cylinder are 0.4 to 1.2 % of its torque in cool air at 4,000 to 5,400
-  rpm and some 2 % in warm, so half of that for the engine with two cylinders moved:
-  **a quarter to a half of a per cent, one in warm air**. By the crank's own reading
-  of a retard (0.1 % a degree) less than that.
-- **Against**: it cannot be weighed on the road (a drive parts from the next by 4 to
-  9 Nm); cylinder 1's gap has 2.8 to 11° in nine of ten fits and 4's is a bound, not a
-  measurement — the first knock on 1 or 4 would be the news (`refuted.md` D21: a knock
-  on 1 or 4 is told him at once); code in the spark's own path for under a per cent.
-- **Fuel does not do it**: the cell's reach of 5.5 % is one to two steps of spark on
-  its cylinder at the kindest reading of the one step on file (`plan.md`, *Release
-  16*, C69).
-- **Cost**: the tuning's code filling the four cells (the code's next version), its
-  record two cells longer; the gate taught that a cylinder's spark may stand off the
-  maps by its own figure and that `D3CD` to `D3D0` are ours to write; **the readers of
-  a cylinder's spark against the common one** (`knockbus.py`, the converter's
-  PullRetard, DrvRetard and DrvKnocks, `lab/pulls.py`) held to the figure, or they
-  read it as a retard that is none. With an image made for something else.
-
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
@@ -901,7 +859,7 @@ at the standing idle, where the parking brake is used every day.
 **Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
 numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
 F20, F21 and F23 as a step of their own (*The tools*). C68, C69 and C71 went there too,
-as release 16. **F15 was the plan's step 1 and that step is done** (28/12: the engine in
+as release 16 — **C69 closed the same day, C72 there in its place**. **F15 was the plan's step 1 and that step is done** (28/12: the engine in
 a pull and the knock as a rate, below); its text stays
 here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
 fan's seconds*), and left **F24** behind it. **F23 and F10 are done** (28/12:
@@ -1017,8 +975,8 @@ its conditions foretell a new drive no better than one rate a cylinder — a dri
 the limit by three degrees, the charge among what does (read after the score). **The
 fuel is not in the recordings**: one step, +3.1 % on 1 and 2, that left 2's knocks
 where they were within a factor of two and its knock sensor's level 1.8 ± 2.6 % lower.
-What it answers of C69, and what is his to decide: `engine-health/plan.md`, *Release
-16*.
+**He closed C69 on it — the fuel is not changed — and took a spark of each cylinder's
+own into release 16** (C72: `engine-health/plan.md`, *Release 16*).
 
 **Held to captures none of them saw, by rules written first** (27/12, the independent
 audit's A019; `lab/README.md`, *Held to captures they never saw*; `lab/held.py`): the four
@@ -1113,9 +1071,10 @@ F11 and F14 by another way.
    - *the knock's rate, the next round* (28/12; the model itself is done, above):
      release 16's pulls scored by the rules already written (`lab/README.md`, *Step
      7*) — the kept line as it is, and the line with the charge beside it, refitted
-     and frozen before the drive; **a pull with one cylinder's fuel moved** (C69's
-     measurement over CAN), the one thing that would put the fuel into the rows; and
-     seconds over 6,000 rpm, of which every capture together holds a minute.
+     and frozen before the drive; **release 16's search of each cylinder's spark**
+     (C72), the first pulls in which one cylinder's spark moves alone, which the
+     line's gaps between the cylinders are held to; and seconds over 6,000 rpm, of
+     which every capture together holds a minute.
 5. *A small language model*, a transformer that foretells the next token: first on
    this repository's own text (2.6 MB), then the same code on a drive cut into
    tokens. It gives a distribution and draws from it, which a network trained on the
@@ -1169,6 +1128,19 @@ is ever made for another reason**, by what it would give:
 
 **Closed by the owner, 28/12/2026**:
 
+- **Fuel for two cylinders at full throttle, the spark given back for it** (was C69, his
+  idea of 27/12 night; taken into release 16 on 28/12 and closed the same day, once
+  the pulls had been asked as a model): **the fuel at full throttle is not changed.**
+  The one step of it on file (+3.1 % on 1 and 2, release 9) left cylinder 2's knocks
+  where they were within a factor of two (× 0.85, 0.44 to 1.67) and its knock
+  sensor's level 1.8 ± 2.6 % lower; the cell's whole reach over CAN, 5.5 %, is one to
+  two steps of spark on its cylinder at the kindest reading, where cylinder 1 has
+  four to fifteen in hand and 4 has never knocked; the roughness that began it is the
+  crank wheel's. A measurement of it over CAN on cylinder 2 alone was offered and not
+  taken. What the question became — the four brought to their limit together — is
+  the spark's: C72, in release 16 (`engine-health/plan.md`).
+  `engine-health/refuted.md` D21, *The roughness by cylinder in a pull is the crank
+  wheel's*, *The knock as a rate, by cylinder*; `../lab/README.md`, *Step 7*.
 - **The conditions at each counted misfire, kept by the ECU** (was C65, new 27/12): four
   to seven records of eight bytes in the kept RAM, read by the next capture. On a
   captured drive it gives nothing the capture has not; its one gain was the drives
