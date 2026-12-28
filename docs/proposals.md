@@ -1349,9 +1349,10 @@ meter standing a fifth apart at full throttle. The original did not at those fif
 
 *New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
 *Other*). **Its protocol part is taken** (*the owner*, 28/12: after a write or a
-clearing a long idle waits for the converter's test; `engine-health/plan.md`, *The
-converter's test before a long idle*), with `tools/catscan.py --now` for the session
-at the car. What is left:
+clearing a long idle waits for the converter's test — and a drive's first stand for
+the oil's 90 °C and band 1 with it; `engine-health/plan.md`, *The first stand of a
+drive*, *The converter's test before a long idle*), with `tools/standready.py` for
+the session at the car: one line of the three. What is left:
 
 - **At the desk**: `aftercapture.py` running `catscan.py` with every capture — when
   the test reported, the seconds in its window, the rear probe's swing at the idle and
@@ -1359,8 +1360,9 @@ at the car. What is left:
   a series in `changecheck.py`, so that a converter going is seen as a trend before
   the ECU says so.
 - **At the car**: on the live page, after a write or a clearing, which tests are still
-  open (F10 in words), and **while the converter's has not reported, a line that a
-  long idle should wait** — in place of the session's `--now` every few minutes.
+  open (F10 in words), and **until `standready.py`'s three hold — the oil, band 1,
+  the converter's test — a line that the first stand should wait**, in place of the
+  session's line every few minutes.
 - **Against**: the session's line does the same at the car; one fault in ten first
   drives.
 - **Cost**: an afternoon for the tools; the protocol a word.

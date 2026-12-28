@@ -1889,6 +1889,21 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   thousand of each cylinder's strokes, 0.6 and 0.5 of the four's, as they were. The
   idle's air learnt at 1,039 s, in the stand (`idleair.py`). 032 from the write's 0 / 0
   to −3.12 / +4.69 (`145`'s end: −4.69 / +6.25).
+- **The first stop began with the oil just at 90 °C** (*the owner*, 28/12: "we did not
+  wait for the oil on `146`, we stood once the coolant was warm"; *measured*, 0x420).
+  The car stood from 785 s — 11.6 minutes after the start, 5.1 of them driven — with
+  the oil at 87 °C and the coolant at 92 °C; the oil reached 90 °C 163 s into the
+  standing, at the idle; the stop as read, from 1,045 s, began at 90 to 91 °C and
+  stood at 94 °C five minutes on, 96 °C after fifteen. Every other standing idle of
+  twenty minutes and more since `94`, nineteen of them, began at 95 to 108 °C (`140`
+  and `144`: 95 °C, their stands after the write at 78 and 61 °C and a drive between),
+  the second of `146` at 102 °C. **Nothing of it shows in the idle**: the grade by five minutes of the
+  standing 21.8 / 22.8 / 23.8 / 23.8 / 22.8 / 24.1 with the oil at 87 → 91, 91 → 94,
+  94 → 95, 95 → 96, 96 and 96 °C, the ECU's counts 6 / 10 / 6 / 8 / 6 / 8, one of
+  cylinder 4's 26 in the first five minutes (the second stop: 27.5 / 27.3 / 22.3 /
+  21.1 / 21.0 with the oil at 102 → 95 °C behind the pulls). The stop stays one of
+  release 15's three. **From 28/12 no first stand before the oil's 90 °C, band 1 and
+  the converter's test** (*his word*; `plan.md`, *The first stand of a drive*).
 - **The target is met.** The mean roughness at rest, each less the four's mean:
   **−0.23 / +0.03 / +0.07 / +0.15** in the first stop and **−0.21 / −0.01 / +0.10 /
   +0.14** in the second, for the predicted −0.2 / 0 / +0.1 / +0.2 — every cylinder
@@ -5370,7 +5385,18 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   the tank's venting's at 804 s, the probes' at 831 s — **and the converter's still
   open at the last frame**. So the converter's test reported, and failed, in the
   seventeen minutes after the capture, **on the way home, behind the second standing
-  idle of 25 minutes**.
+  idle of 25 minutes** — the same trip: the engine was not switched off between the
+  capture's end and home (*the owner*, 28/12).
+- **The stand was begun early, and the test stood open for that** (*the owner*,
+  28/12: the oil not waited for; *measured*; S1, *Release 15's stops*): the car
+  stood 11.6 minutes after the start, 5.1 of them driven, the oil at 87 °C, where
+  the protocol has a drive of twenty minutes to oil 90 °C before a stop. The stand
+  after a write had been made on the warm coolant since 24/12 (`140`, `144`), the
+  stop that is read after a further drive; on `146` the stop followed the stand in
+  one standing. **On the eight earlier drives with a stop of twenty minutes and more
+  the test had reported before the stop began** (`94`, `97`, `98`, `99`, `115`,
+  `136`, `140`, `144`), on `100` and `101` it had had 115 and 120 s of its window; on
+  `146`, 52 s.
 - **When the test runs, from the frames** (*his question*, 28/12; `catscan.py`, *the
   ECU's own test, trip by trip*; the window and the count read in the code,
   `../../ecu/README.md`, *The converter's diagnosis*). The test takes its evaluations
@@ -5439,10 +5465,11 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   (046.3 has never been read on this car).
 - **Cleared by him** by the converter's pedal gesture, the same night, after the
   photograph (the ECU's own clearing: 032 and the readiness with it). **What settles
-  it**: the next drives' tests with the converter hot. **A long idle waits for the
-  test from now on** (*his word*, 28/12; `plan.md`, *The converter's test before a
-  long idle*): `catscan.py --now` on the capture as it is written says when it has
-  reported, and the fault page whether P0422 came back. Back with the converter hot,
+  it**: the next drives' tests with the converter hot. **A drive's first stand waits
+  for the oil's 90 °C, band 1 and the test from now on** (*his word*, 28/12;
+  `plan.md`, *The first stand of a drive*, *The converter's test before a long
+  idle*): `standready.py` on the capture as it is written says when all three hold,
+  and the fault page whether P0422 came back. Back with the converter hot,
   it is the converter (`../proposals.md`, C70).
 
 **The secondary air's test at a first idle** (28/12, read for `firstlook.py --idle`'s NO

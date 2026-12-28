@@ -5007,5 +5007,13 @@ of its two minutes of evaluations taken behind the two long idles; in every long
 on file the rear probe begins to follow the front some six to thirteen minutes in, and
 hot it does not (`evidence.md`, *Other*). **His word on both, 28/12**: P0422 is no
 symptom, the next drives are waited for, and after a write or a clearing a long idle
-waits for the converter's test (`plan.md`). The target's verdict waits for a third
-warm stop (`evidence.md` S1, *Release 15's stops*).
+waits for the converter's test (`plan.md`). **And the stand had been begun early**
+(*the owner*, 28/12: the oil not waited for): 12 minutes after the start, five of
+them driven, the oil at 87 °C and the coolant at 92 °C — the stand after a write had
+been made on the warm coolant since 24/12, and here the stop that is read followed it
+in one standing, from the oil's 90 to 91 °C; nothing of it shows in the stop's grade
+or counts. **His word, 28/12: no first stand of a drive before the oil's 90 °C, band 1
+learnt and the converter's test reported, measured on the capture**
+(`tools/standready.py`; `plan.md`, *The first stand of a drive*). The engine was not
+switched off between the capture's end and home. The target's verdict waits for a
+third warm stop (`evidence.md` S1, *Release 15's stops*).

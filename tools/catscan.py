@@ -51,7 +51,8 @@ For each capture (one with the ECU's frames: 0x6B0 and 0x6B1, or a
 One line for the car, on a capture still being written: whether the test
 has reported in the trip that is running, and the seconds in its window so
 far. **A long idle waits for it** (`docs/engine-health/plan.md`, *The
-converter's test before a long idle*).
+converter's test before a long idle*); at the car `standready.py` says the
+same with the oil and band 1, the three a drive's first stand waits for.
 
 Nothing here is the ECU's verdict: the tool says when the converter in the
 car lets the mixture's swing through, and whether the test was taking its

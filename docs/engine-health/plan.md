@@ -122,6 +122,24 @@ test of the ECU's runs anew.
 2. On a captured drive: `python tools/catscan.py CAPTURE` — when the converter's test
    reported, the seconds in its window and the rear probe there.
 
+## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
+
+*The owner*, 28/12/2026. **No stand of a captured drive begins before all three hold**
+— the stand of *After every write* and the protocol's warm stop alike:
+1. **The oil at 90 °C and over** — the oil, not the coolant: from a cold start some
+   fifteen to twenty minutes of driving.
+2. **The crank wheel's band 1 learnt** — a write leaves it not learnt, and the ECU
+   counts no misfire until it is; lifts of the pedal in gear, the engine falling
+   through 2,500 to 1,500 rpm, teach it.
+3. **The converter's test reported** (*The converter's test before a long idle*,
+   below).
+
+**The session says when**: `python tools/standready.py CAPTURE --lang cs` on the
+capture as it is written, every few minutes from the start of the driving — WAIT and
+what is missing, then GO; one line to him at the GO, and the stand may begin.
+**Without a capture**: the oil at 90 °C on the display, and fifteen to twenty minutes
+of ordinary driving behind it.
+
 ## The converter's test before a long idle
 
 *The owner*, 28/12/2026. **After a write of the ECU or a clearing of its fault memory,
@@ -130,10 +148,10 @@ of *After every write* nor the protocol's warm stop.
 1. **What brings it**: ordinary driving at a steady middle pedal in 3rd to 5th, 1,700
    to 3,200 rpm — two to four minutes of it in sum. On the drives on file it came 4 to
    22 minutes after the start.
-2. **On a captured drive the session says when**: `python tools/catscan.py CAPTURE
-   --now` on the capture as it is written, every few minutes from the start of the
-   driving, until its line reads "reported"; then one line to him, and the stand or
-   the stop may begin.
+2. **On a captured drive the session says when**, in one line with the oil and band 1:
+   `standready.py` (*The first stand of a drive*, above). `python tools/catscan.py
+   CAPTURE --now` is the test's part of that line alone, with the seconds it has had
+   in its window.
 3. **Without a capture**: fifteen to twenty minutes of ordinary driving first.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
@@ -309,11 +327,12 @@ ignition off, the cable out at once, the ignition left off for at least a minute
 - **no 098**: VCDS is not needed for the throttle after a write;
 - **the instruments' and the gateway's "no communication" entries are left**.
 
-*The owner*, 24/12/2026. After every write of the ECU, on the first warm engine —
-**and, from 28/12, once the converter's test has reported** (*The converter's test
-before a long idle*, above).
-1. **The coolant at 85 °C and over**, the car standing, neutral, the parking
-   brake on; **the everyday state, the A/C off**.
+*The owner*, 24/12/2026. After every write of the ECU, **once the drive's first stand
+may begin** (*The first stand of a drive*, above: the oil at 90 °C, band 1 learnt, the
+converter's test reported — *the owner*, 28/12/2026; from 24/12 to then it was made
+on the first warm coolant).
+1. The car standing, neutral, the parking brake on; **the everyday state, the A/C
+   off**.
 2. **About five minutes at the idle, and in them the accelerator touched to
    about 1,700 rpm five times, 45 s apart**, let go at once each time.
 3. **A touch too light to open the throttle for the ECU does nothing**: the
@@ -344,11 +363,11 @@ change's own step says which.
    unless the step names groups. On an image with 0x6B0 alone: 003,
    014 003 on a drive read on the idle; without the frame: 014 001
    003.
-3. A drive of at least 20 minutes to oil 90 °C. **After a write, on the
-   first warm engine: the stand of *After every write*, above**, before any
-   stop that is read. **After a write or a clearing, the stand and the warm
-   stop only once the converter's test has reported** (*The converter's test
-   before a long idle*, above: the session says when).
+3. A drive of at least 20 minutes to oil 90 °C, **before the drive's first
+   stand of any kind** (*The first stand of a drive*, above: the oil at
+   90 °C, band 1 learnt, the converter's test reported — the session says
+   when, `standready.py`'s GO). **After a write the stand of *After every
+   write*, above, comes then**, before any stop that is read.
 4. **A change that can move the pulls**: a motorway stretch and
    **three to five full-throttle pulls in 3rd or 4th** to about
    5,500 rpm, where it is safe.
@@ -533,6 +552,46 @@ a session's). **P0422 again only behind a long idle**: the same as 28/12, the pa
 not shown at fault, and the rule below is what keeps the test off it. On a capture
 `catscan.py` gives the second the test reported, and the fault page the fault.
 
+## The first stand of a drive — why
+
+**The rule is the owner's of 28/12** ("the oil's 90 °C kept; before a first stand I
+always drove fifteen minutes at least; band 1 learnt, and now the converter's test
+as well — measured on the capture after a write"). **How the oil came to be left
+out**: the stand of *After every write* entered the plan on 24/12 "on the first warm
+engine, the coolant at 85 °C and over" — the ECU learns the idle's air from 85 °C of
+coolant and nothing in that learning asks for the oil —, and its fourth point lets
+the warm stop begin after the last touch. On `140` and `144` the stand was made so,
+12 and 7 minutes after the start with the oil at 78 and 61 °C, and the stop that was
+read came after a further drive, the oil at 95 °C. **On `146` the stop followed the
+stand in one standing** (*measured*, 0x420): the car stood from 785 s, 11.6 minutes
+after the start of which 5.1 were driven, the oil at 87 °C (the coolant 92 °C); the
+oil reached 90 °C 163 s into the standing, at the idle; the stop as read, from
+1,045 s, began at 90 to 91 °C and stood at 96 °C a quarter of an hour on. Every
+other standing idle of twenty minutes and more since `94`, nineteen of them, began
+at 95 to 108 °C.
+
+- **What it did to the idle's reading: nothing that shows.** The grade by five
+  minutes of that standing 21.8 / 22.8 / 23.8 / 23.8 / 22.8 / 24.1 with the oil at
+  87 → 91, 91 → 94, 94 → 95, 95 → 96, 96 and 96 °C; the ECU's counts 6 / 10 / 6 / 8 /
+  6 / 8; of cylinder 4's 26 counts one in the first five minutes. The stop stays one
+  of release 15's three (`evidence.md` S1, *Release 15's stops*).
+- **What it did to the converter's test**: on the eight earlier drives with a stop
+  of twenty minutes and more (`94`, `97`, `98`, `99`, `115`, `136`, `140`, `144`) the
+  test had reported before the stop began, on `100` and `101` it had had 115 and
+  120 s of its window by then; on `146`, 52 s (*The converter's test before a long
+  idle — why*, below). The short drive and the open test are one miss.
+- **Band 1**: a write leaves it not learnt and the ECU counts no misfire until it
+  is (`../../ecu/README.md`, *Misfire detection*): learnt 25 s before the stand on
+  `146`, at 424 and 531 s on `144` and `140`. A stand begun before it has no counts.
+- **How it is read**: `standready.py`'s one line — the oil, band 1 with the second
+  it was learnt, the converter's test with the second it reported or the seconds it
+  has had, the minutes driven; WAIT names what is missing. `--until S` reads a
+  capture as it stood: `146` at 785 s WAIT on the oil and the test, `144` at 1,984 s
+  GO. **What it costs**: after a write the stand that lets the idle's air settle
+  comes fifteen to twenty minutes into the drive and not on the first warm coolant;
+  the engine hangs over its target at the stops in traffic until then, as it did
+  before 24/12.
+
 ## The converter's test before a long idle — why
 
 **The rule is the owner's of 28/12** (asked of him with `146`'s reading; it stood in
@@ -553,7 +612,9 @@ thirteen minutes in on every stop on file and stays out for minutes of driving.
 **How it is read**: `catscan.py --now` says "reported at … s" once bit 7 of the test
 states' byte (`C126`, on the frames) has set in the running trip, with the seconds in
 the window by then; until it has, "NOT reported" and the seconds so far — some 130 to
-220 s are wanted. **What it costs**: after a write the stand that lets the idle's air
+220 s are wanted; `standready.py` gives the same in its line with the oil and band 1
+(*The first stand of a drive — why*, above). **What it costs**: after a write the
+stand that lets the idle's air
 settle comes some ten to twenty minutes later than on the first warm engine; the
 ECU's steps of the learnt air wait as long. **Outside a write or a clearing** the
 test runs once a trip all the same, and the protocol's drive of twenty minutes
@@ -2031,7 +2092,11 @@ swinging ± 20 to 27 rpm there.
   512 begin — −512, −1,024, −1,536, −2,048 —, **at the car's own pace as at the
   desk's quick one**. **A touch so light that the ECU still takes the throttle for
   shut, some four degrees of the plate, begins nothing**: hence about 1,700 rpm.
-- **The coolant at 85 °C and over** because it learns nothing under it; **the
+- **The coolant at 85 °C and over** is what its learning wants — it learns nothing
+  under it —, and from 24/12 the stand was made on it; **from 28/12 the stand waits
+  for the oil at 90 °C, band 1 and the converter's test** like any first stand (*the
+  owner*; *The first stand of a drive — why*, above), by which the coolant is long
+  over it. **The
   everyday state and the A/C off** because what it learns is the air this idle
   needs: a stand with another load on would teach it that load's (its limits are
   ± 5,120).

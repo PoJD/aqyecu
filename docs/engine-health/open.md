@@ -56,7 +56,8 @@ the capture's end.
 - **Release 15's two warm stops read 23** (22 and 23 by their parts), in intake air of
   30 to 40 °C and of 16 to 37 °C: inside what a drive shows of release 14's 27, as
   predicted, and level with release 13's evening of 23, 21 and 21, the calmest on
-  file.
+  file. The first began with the oil just at 90 °C (the car stood at 87 °C), which
+  shows in nothing of it.
 - **The new target is met**: the four rest at −0.2 / 0 / +0.1 / +0.15 of a unit, in
   both stops. Cylinder 2 is off the range's floor (3 % of one stop on 124, for two
   thirds of release 14's). **Whether it brings fewer misfire counts is not shown yet**:
@@ -107,9 +108,10 @@ the capture's end.
   the factory calibration, within three — and the converter stays out for minutes of
   driving after; hot, it works.** So most likely a test met on a converter not yet lit
   again (*reasoned*; the test's figure is on no frame). P0422 back after a test run
-  hot is the converter. **After a write or a clearing a long idle waits for the
-  test from now on** (*the owner*, 28/12; `plan.md`, *The converter's test before a
-  long idle*; *Other* in `evidence.md`; `../proposals.md` C70).
+  hot is the converter. **The stand had been begun 12 minutes after the start, the
+  oil at 87 °C, the test 52 s into its two minutes; from now on a drive's first stand
+  waits for the oil's 90 °C, band 1 and the test** (*the owner*, 28/12; `plan.md`,
+  *The first stand of a drive*; *Other* in `evidence.md`; `../proposals.md` C70).
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21); release 15's first drive had three events, all on cylinder 2 — one
@@ -492,9 +494,9 @@ under its number.
   the chat ends it; a stop of about five minutes when Claude asks for
   one; **"teď"** at once at a hard jerk at a crawl (S30, closed) or a hesitation
   after an upshift (S32): only the time lets a capture be read at that moment.
-  **After a write or a clearing no long idle before the converter's test has
-  reported** — the session says when (`plan.md`, *The converter's test before a
-  long idle*).
+  **No first stand of a drive before the oil is at 90 °C, band 1 learnt and the
+  converter's test reported** — the session says when (`tools/standready.py`;
+  `plan.md`, *The first stand of a drive*).
 - **Every captured drive read from the bus for the pulls and the
   reopenings**, unasked (*the owner*, 18/12): `tools/knockbus.py` (the
   knock control's retard; `refuted.md` D21, S4 closed 27/12) and `tools/tipinscan.py` (the torque after
