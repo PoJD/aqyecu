@@ -1879,7 +1879,7 @@
   ]
  },
  "3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e": {
-  "format": 11,
+  "format": 12,
   "passed": true,
   "date": "28/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9",
@@ -2241,6 +2241,11 @@
     "words": "the image has no spark of each cylinder's own"
    },
    {
+    "check": "each cylinder's own spark and the guard",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own"
+   },
+   {
     "check": "the lambda controller at full load",
     "passed": true,
     "words": "the image leaves the controller at full load to the slow loop's verdict"
@@ -2303,12 +2308,12 @@
    {
     "check": "an upshift, the altitude factor reset",
     "passed": true,
-    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.09, 0.38), back by 2.32 s behind the lift, 122 to 148 at the end"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.09, 0.38), back by 2.32 s behind the lift, the load 122 to 122 there; on the meter's 148 to 148 at the end"
    },
    {
     "check": "an upshift, the altitude factor learnt",
     "passed": true,
-    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.09, 0.97), back by 2.31 s behind the lift, 132 to 148 at the end"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.09, 0.97), back by 2.31 s behind the lift, the load 132 to 132 there; on the meter's 148 to 148 at the end"
    }
   ]
  },

@@ -8812,8 +8812,9 @@ build fails that check, a step written in every run and read in one of four —;
 upshift at 2 and 3 of the hundred moments by the guard's bit, the same moments the
 load had named. **Release 15, the way back, was run anew on it the same evening: 62 of
 62** (the upshift at 2 and 2 of the hundred; the cylinders' two checks have nothing to
-hold in it, and say so). An earlier release gone back to is run again first, as
-before.
+hold in it, and say so), **and release 14 behind it, 62 of 62** (2 and 2). Releases 13
+and older have no verdict of it: an earlier release gone back to is run again first,
+as before.
 
 **The desk's tests are run on a build before the gate is**, as CI runs them: the gate
 is some fifteen minutes of four processors, the tests a minute and a half.
