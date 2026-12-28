@@ -1879,9 +1879,9 @@
   ]
  },
  "3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e": {
-  "format": 9,
+  "format": 11,
   "passed": true,
-  "date": "27/12/2026",
+  "date": "28/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9",
   "before": "19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9",
   "changes": [
@@ -1991,7 +1991,7 @@
    ],
    "ram": {
     "cells": 71,
-    "given": 51,
+    "given": 45,
     "outside": 0,
     "of": 128
    },
@@ -2048,7 +2048,7 @@
    {
     "check": "interrupts, before the start",
     "passed": true,
-    "words": "1166 of our instructions run, an interrupt behind 1163 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
+    "words": "1025 of our instructions run, an interrupt behind 1022 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
    },
    {
     "check": "interrupts, at the idle",
@@ -2058,7 +2058,7 @@
    {
     "check": "interrupts, driving",
     "passed": true,
-    "words": "727 of our instructions run, an interrupt behind 718 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E0 of 0400-04FF"
+    "words": "550 of our instructions run, an interrupt behind 541 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
    },
    {
     "check": "interrupts, the idle's settings",
@@ -2068,27 +2068,27 @@
    {
     "check": "requests",
     "passed": true,
-    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start; the clearing's frame clears whole, and short it does not"
+    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE there at the next start"
    },
    {
     "check": "kept RAM damaged 1/4",
     "passed": true,
-    "words": "69 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 34}, the saved four or the image's, never others; the idle at {'0, the window foreign': 17, 'tooth32': 48, 'tooth48+early30': 4}, each as it should"
+    "words": "59 starts, each with one bit of the kept RAM turned: {'FALLBACK': 37, 'SAVED': 22}, the saved four or the image's, never others; the idle at {'0, the window foreign': 19, 'tooth32': 36, 'tooth48+early30': 4}, each as it should"
    },
    {
     "check": "kept RAM damaged 2/4",
     "passed": true,
-    "words": "69 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 34}, the saved four or the image's, never others; the idle at {'0, the window foreign': 17, 'tooth32': 48, 'tooth48+early30': 4}, each as it should"
+    "words": "58 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 23}, the saved four or the image's, never others; the idle at {'0, the window foreign': 17, 'tooth32': 37, 'tooth48+early30': 4}, each as it should"
    },
    {
     "check": "kept RAM damaged 3/4",
     "passed": true,
-    "words": "69 starts, each with one bit of the kept RAM turned: {'FALLBACK': 36, 'SAVED': 33}, the saved four or the image's, never others; the idle at {'0, the window foreign': 18, 'tooth32': 47, 'tooth48+early30': 4}, each as it should"
+    "words": "58 starts, each with one bit of the kept RAM turned: {'FALLBACK': 34, 'SAVED': 24}, the saved four or the image's, never others; the idle at {'0, the window foreign': 16, 'tooth32': 38, 'tooth48+early30': 4}, each as it should"
    },
    {
     "check": "kept RAM damaged 4/4",
     "passed": true,
-    "words": "68 starts, each with one bit of the kept RAM turned: {'FALLBACK': 33, 'SAVED': 35}, the saved four or the image's, never others; the idle at {'0, the window foreign': 15, 'tooth32': 49, 'tooth48+early30': 4}, each as it should"
+    "words": "58 starts, each with one bit of the kept RAM turned: {'FALLBACK': 33, 'SAVED': 25}, the saved four or the image's, never others; the idle at {'0, the window foreign': 15, 'tooth32': 39, 'tooth48+early30': 4}, each as it should"
    },
    {
     "check": "a SAVE cut off",
@@ -2098,7 +2098,7 @@
    {
     "check": "a KEEP cut off",
     "passed": true,
-    "words": "the ignition lost behind 28 of 28 states of the kept RAM: {'without': 8, 'with it': 20} at the next start, nothing between"
+    "words": "nothing of the kind in the image"
    },
    {
     "check": "a STAND cut off",
@@ -2233,7 +2233,17 @@
    {
     "check": "the tuning at the outputs",
     "passed": true,
-    "words": "two steps later at full throttle: -1.50 deg at the coils at 3,000 rpm (load 145), -0.01 at 2,500 and half throttle and -0.00 at a light load; cylinder 1 two steps richer: +1.5 % at its injector at 2,500 rpm (load 51), the others within 0.0 %"
+    "words": "the image has no tuning over CAN"
+   },
+   {
+    "check": "each cylinder's own spark at the coils",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own"
+   },
+   {
+    "check": "the lambda controller at full load",
+    "passed": true,
+    "words": "the image leaves the controller at full load to the slow loop's verdict"
    },
    {
     "check": "the idle's settings, their law",
@@ -2291,14 +2301,14 @@
     "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 2.8 % of its time in our own code at the idle and 2.3 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04E2, the original's to 04E2"
    },
    {
-    "check": "an upshift 1/2",
+    "check": "an upshift, the altitude factor reset",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.09, 0.38), back by 2.32 s behind the lift, 122 to 148 at the end"
    },
    {
-    "check": "an upshift 2/2",
+    "check": "an upshift, the altitude factor learnt",
     "passed": true,
-    "words": "the load cut to an old cap for 0.00, 0.00 s, 148 at the end; the image before 0.00, 0.00 s"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.09, 0.97), back by 2.31 s behind the lift, 132 to 148 at the end"
    }
   ]
  },
