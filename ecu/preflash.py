@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 10                         # raised when a check is added or made harder: an older
+FORMAT = 11                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -105,6 +105,9 @@ RETARD = (0xCDF7, 0xCDF9, 0xCDFB, 0xCDFD)   # the knock control's, 0.75 deg a st
 #: cylinders' fuel factors
 OURS = ((t.KAM[0], t.KAM[1]), (0xE890, 0xE900), (t.LATCH, t.LATCH + 1),
         (0x048A, 0x048E))
+#: and, in an image with a spark of each cylinder's own (`cyls()`; release 16 on), the
+#: ECU's four bytes of it, which its own program only reads
+OURS_CYL = (tune.CYL_TERM, tune.CYL_TERM + 4)
 STACK = (0x0400, 0x0500)            # the processor's own RAM: the stack from its top down
 SPARE = 16                          # bytes to be left between the deepest stack and the RAM's use
 #: what an image may take of the bus and of the processor beside the original
@@ -483,6 +486,7 @@ class Trace:
         self.image, self.push = image, push
         self.seen, self.pushed = set(), set()
         self.strays, self.clash = {}, {}
+        self.ours = OURS + ((OURS_CYL,) if cyls(image) else ())
         self.deep = 0x500
         self.live = 0
         self.kept = set()                   # the kept window's bytes our instructions gave something but nought
@@ -523,7 +527,7 @@ class Trace:
                     self.kept.add(a)
                 if STACK[0] <= a < STACK[1] and a >= cpu.sp - 2:
                     continue
-                if a >= 0x200 and not any(lo <= a < hi for lo, hi in OURS):
+                if a >= 0x200 and not any(lo <= a < hi for lo, hi in self.ours):
                     self.strays.setdefault(a, off)
             for i, (x, y) in enumerate(zip(before, m[0x1A:0x100])):
                 if x != y and not cpu.taken:
@@ -602,6 +606,10 @@ def traced(image, before, arg):
                                                   ("fuel 3 high", 1))):
                     ask(e, tune.request(tune.OP_CELL, n + 1, tune.cell_names().index(cell), step))
                     e.run(0.2)
+                if cyls(image):                     # and each cylinder's own spark's, bank 9's `cyl`:
+                    for n, (c, step) in enumerate(((2, -1), (4, 1))):    # one later, one earlier (the guard's)
+                        ask(e, tune.request(tune.OP_CELL, n + 5, tune.cell_of("cyl", c), step))
+                        e.run(0.2)
             e.load, e.analog[PLATE] = 130, OPEN
         for k in range(3):
             if arg == "driving":
@@ -715,6 +723,18 @@ def kept_cells(image):
     if image.recipe.endswith("-tel9") if image.recipe else tunes(image):    # an earlier version's code lies elsewhere
         cells |= set(range(*t.TUNE_ROOM))
     return cells
+
+
+def cyls(image):
+    """Whether each cylinder has a spark of its own: the factory's switch of
+    that term left out (`m59tune.CYL_SWITCH`; release 16 on)."""
+    return bytes(image.img[tune.CYL_SWITCH:tune.CYL_SWITCH + 3]) == tune.CYL_SWITCH_NEW
+
+
+def holds(image):
+    """Whether the lambda controller is held at nought while the full-load
+    flag stands (`m59try.FULL_STUB`; release 16 on)."""
+    return bool(image.own[y.FULL_STUB] and image.own[y.FULL_STUB + 1])
 
 
 def tries(image):
@@ -1674,6 +1694,143 @@ def tuning(image, before, arg):
         f"{100 * max(map(abs, df[1][1:])):.1f} %")
 
 
+CYL_SPARK = 0xD3F5                  # the spark the ECU summed for each slot, as it keeps it (0x0F504)
+FULL_AT = 4600                      # the full-load flag rises at once from 4,200 rpm (`A4` 105); under it
+#                                     only after ten seconds of an open plate, or in warm intake air
+
+
+def each(image, before, arg):
+    """Each cylinder's own spark (release 16 on): a cell asked for reaches
+    that one cylinder's coil at full throttle, and no other; nothing of it
+    at part throttle; with the four at nought the ECU's four bytes are
+    nought."""
+    if not image.sends or not tunes(image) or not cyls(image):
+        return True, "the image has no spark of each cylinder's own"
+    names = tune.cell_names(image.release)
+    points = [(4600, full(4600), OPEN), (2500, 50, HALF)]
+
+    def run(cells):
+        e = on_maps(image.img)
+        n = 0
+        for name, steps in cells:
+            for _ in range(abs(steps)):
+                n += 1
+                ask(e, tune.request(tune.OP_CELL, n, names.index(name),
+                                    record(e, image)["cells"][names.index(name)] + (1 if steps > 0 else -1)))
+                e.run(0.25)
+        r, out = record(e, image), []
+        for q in points:
+            got = [outputs(e, *q) for _ in (0, 1)][1]
+            term = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
+            want = tune.cyl_bytes(r["cells"], e.m[0xA4], e.m[0xA6])
+            seen = []                               # a slot's sum is written at its own ignition, and
+            for _ in range(25):                     # the map's value under it goes a count to and fro
+                e.run(0.013)
+                seen.append(bytes(e.m[CYL_SPARK:CYL_SPARK + 4]))
+            out.append((got[0], term, want, [sorted(v[i] for v in seen)[12] for i in range(4)], got[2]))
+        return r, out
+    _, zero = run([])
+    bad, moved, said = [], {}, []
+    if any(z[1] != bytes(4) for z in zero):
+        bad.append(f"with the four at nought the ECU's bytes are {[z[1].hex() for z in zero]}")
+    for c, steps in ((1, 2), (2, 2), (3, 2), (4, 2), (2, -2)):
+        r, got = run([(f"cyl {c}", steps)])
+        if {names[i]: v for i, v in enumerate(r["cells"]) if v} != {f"cyl {c}": steps}:
+            bad.append(f"cylinder {c}: the record {r}")
+            continue
+        slot = t.FIRING.index(c)
+        (coils, term, want, kept, load), (coils2, term2, _, _, _) = got
+        d = [b - a for a, b in zip(zero[0][0], coils)]
+        far = [i for i, x in enumerate(d) if abs(x) > SPARK_LIMIT]
+        ks = [(b - a + 128 & 0xFF) - 128 for a, b in zip(zero[0][3], kept)]
+        if term != want or want != bytes(-steps & 0xFF if i == slot else 0 for i in range(4)):
+            bad.append(f"cylinder {c} at {steps:+d}: the ECU's four bytes {term.hex()} at full throttle "
+                       f"(load {load}), the rule's {want.hex()}")
+        elif len(far) != 1 or not 0.75 * abs(steps) - 0.3 <= abs(d[far[0]]) <= 0.75 * abs(steps) + 0.3 \
+                or (d[far[0]] < 0) != (steps > 0):
+            bad.append(f"cylinder {c} at {steps:+d} moved the four coils by {[round(x, 2) for x in d]} deg")
+        elif ks[slot] - sorted(ks[:slot] + ks[slot + 1:])[1] != -steps or max(ks[:slot] + ks[slot + 1:]) \
+                - min(ks[:slot] + ks[slot + 1:]) > 1:      # each slot's middle of 25 looks; the others a
+            #                                                count of the map's apart at the most
+            bad.append(f"cylinder {c} at {steps:+d}: the ECU's own sum by slot moved by {ks}")
+        elif term2 != bytes(4) or max(abs(b - a) for a, b in zip(zero[1][0], coils2)) > SPARK_LIMIT:
+            bad.append(f"cylinder {c} at {steps:+d} at half throttle: the bytes {term2.hex()}, the coils "
+                       f"{[round(b - a, 2) for a, b in zip(zero[1][0], coils2)]} deg")
+        else:
+            if steps > 0:
+                moved[c] = far[0]
+            said.append(f"{c} {d[far[0]]:+.2f}")
+    if not bad and len(set(moved.values())) != 4:
+        bad.append(f"the four cylinders' cells moved the coils' turns {moved}: not one each")
+    return not bad, "; ".join(bad) or (
+        f"a cylinder's cell two steps earlier (and 2's two later) at 4,600 rpm and full throttle (load "
+        f"{zero[0][4]}), deg at that cylinder's coil: {', '.join(said)}; the other three within {SPARK_LIMIT}, "
+        f"the ECU's own four bytes the rule's and its sum by slot moved by the steps; nothing at 2,500 rpm and "
+        f"half throttle; with the four at nought the bytes nought")
+
+
+LOOP_STATE, FULL_FLAG = 0xC804, y.FULL_LOAD
+
+
+def fullload(image, before, arg):
+    """The lambda controller at full load (release 16 on, C71 B): with the
+    loop closed and the controller off nought, the plate opened wide at
+    `FULL_AT` rpm -- from the pass behind the one in which the full-load
+    flag comes up the controller's word is nought, and at every look
+    while the flag stands. At three moments of the slow loop. The image
+    before beside it, in words. **Under 4,200 rpm the flag waits ten
+    seconds of an open plate** (`0x184E7`-`0x18557`: the timer `CD58`,
+    passed over from `A4` 105 and in warm intake air), the ECU's own
+    verdict leaves the loop closed there, and so does the hold."""
+    def run(img):
+        e = engine(img, 1000)
+
+        def at(plate, load, rpm):
+            e.analog[PLATE], e.load = plate, load
+            e.crank(rpm)
+        e.drive(2500 / 40)
+        at(HALF, 50, 2500)
+        for _ in range(600):                        # the loop closes on the desk's probe and runs
+            e.run(0.05)
+            if e.m[LOOP_STATE] & 4 and abs(word(e, LAMBDA) - 0x8000) >= 0x0A00:
+                break
+        else:
+            return None
+        was, out = e.save(), []
+        for wait in (0.0, 0.31, 0.62):
+            e.back(was)
+            e.run(wait)
+            first = word(e, LAMBDA) * 100 / 32768 - 100
+            at(OPEN, full(FULL_AT), FULL_AT)
+            up = off = late = 0
+            for k in range(600):
+                e.run(0.0025)
+                if e.m[FULL_FLAG[0]] >> FULL_FLAG[1] & 1:
+                    up += 1
+                    if word(e, LAMBDA) != 0x8000:
+                        off += 1
+                        late = up
+            out.append((first, up * 0.0025, off * 0.0025, late * 0.0025))
+        return out, len(own_reset(e))
+    if not holds(image):
+        return True, "the image leaves the controller at full load to the slow loop's verdict"
+    got = run(image.img)
+    if got is None:
+        return False, "the loop did not close at 2,500 rpm and half throttle in 30 s: nothing shown"
+    now, resets = got
+    ok = not resets and all(up > 1.0 and late <= 0.0125 for _, up, _, late in now)
+    words = (f"the plate opened at {FULL_AT:,} rpm from a controller at "
+             + ", ".join(f"{f:+.1f}" for f, *_ in now) + " %: off nought with the full-load flag up for "
+             + ", ".join(f"{1000 * off:.1f}" for _, _, off, _ in now) + " ms, never later than "
+             + f"{1000 * max(late for *_, late in now):.1f} ms behind the flag, which stood "
+             + f"{min(up for _, up, _, _ in now):.2f} s and more")
+    if before is not None:
+        was = run(before[0])
+        words += ("; the image before: the loop did not close" if was is None else
+                  "; the image before off nought for " + ", ".join(f"{off:.2f}" for _, _, off, _ in was[0]) + " s")
+    return ok, words
+
+
 class Crank:
     """The crank as the car's turns at an idle: every half turn's own speed,
     and its last tooth's before the mark with the wheel's own error in it
@@ -2328,7 +2485,9 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
              for name, which in (("the spark map's", "spark"), ("the intake air's", "air"), ("the fuel maps'", "fuel"))
              for i in range(CELL_PARTS[which])]
           + [("the released pedal's spark by the intake air", warm, None)]
-          + [("the tuning at the outputs", tuning, None)]
+          + [("the tuning at the outputs", tuning, None),
+             ("each cylinder's own spark at the coils", each, None),
+             ("the lambda controller at full load", fullload, None)]
           + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None),
              ("the idle's settings, the probe's threshold", richer, None)]
           + [(f"the idle's settings, {w}", lived, s) for w, s in
@@ -2340,7 +2499,8 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("the bus and the processor under their ceilings", budget, None)]
           + [(f"an upshift, the altitude factor {f}", upshift, f) for f in ("reset", "learnt")])
 #: the slowest first, so that four processors end together
-SLOW = (upshift, cells, order, richer, trimmed, traced, law, lived, beside, warm, damaged, tuning, in_time, bus)
+SLOW = (upshift, cells, order, richer, trimmed, traced, law, lived, beside, warm, each, damaged, tuning, fullload,
+        in_time, bus)
 
 
 def one(args):

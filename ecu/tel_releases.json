@@ -106,5 +106,12 @@
     "sha256": "14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395",
     "built": "27/12/2026",
     "why": "Release 14 with the trim's target by the ECU's own counts (the owner, 27/12/2026 night, built on his word the same night; docs/engine-health/plan.md, Release 15; was docs/proposals.md C67); built at the desk and through the gate, written 28/12/2026 about 01:10 and read on 146. The trim levels the four to cylinder 1 at -0.4 of a unit of the ECU's roughness, 2 at -0.2, 3 at -0.1 and 4 at nought, for 1 and 3 at -0.3 and 2 and 4 at nought: cylinder 2, which had no target, stood on the range's floor and carried the most counts of the four, about a step richer at the trim's rest, cylinder 3, which carried a fifth of any other's, about a step leaner. Replayed on the ECU's own evaluations of releases 13 and 14's warm stops (140-145, 148 minutes): the four's counts 15 % fewer (90 % of the resamplings 9 to 20), the weak strokes 5 % fewer, IdleHealth 2 % lower. Six bytes of the four words at 0x06CC0 and the release's number; the maps, the code (version 5), the centre 129 / 127 / 138 / 130, the idle's setting and the frames are release 14's, and so is the compatibility its kept records are bound to."
+  },
+  "16": {
+    "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9",
+    "commit": "d2b673e",
+    "sha256": "75a8b32710abcb70e61054aa12079c3ff523ebd6566b438ac2d5f77dca0f7d2c",
+    "built": "28/12/2026",
+    "why": "Release 15 with four things (the owner, 28/12/2026; docs/engine-health/plan.md, Release 16); built at the desk and through the gate, not written. The lambda controller held at nought while the full-load flag stands (C71, variant B: a lift from a pull no longer carried lean into the next -- 146's felt upshift on the desk at forty moments of the slow loop, carried at none for release 15's four); the ECU's own term for each cylinder's spark switched on and four cells of the tuning for it, cyl 1 to cyl 4, at nought in the image, in the place of the fuel's cells at full throttle to 3,000 rpm (C72: found over CAN); the main spark map one step earlier at full load at the rows of 4,000 and 4,600 rpm, folded as a correction found by driving is; the converter's test on a new page 10 of 0x6B6 (C70), the frame round in 400 ms for 360. The code's version 6; the idle, the trim, its target and centre and every other map are release 15's. The converter stays 9.1."
   }
 }

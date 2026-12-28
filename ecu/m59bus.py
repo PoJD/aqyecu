@@ -132,9 +132,17 @@ REST_PAGES = {
         Field("scan", "byte", t.SCAN_AT, 5, "the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry"),
         Field("trial_now", "byte", TRIAL_NOW, 6, "the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth, 6 (release 13 on) the front probe's threshold raised, 500 mV or with bit 2 550, the curves then not halved; bit 7 an order of two settings runs (0 to release 11)"),
         Field("trial_block", "byte", TRIAL_BLOCK, 7, "4 x the order's block, from 0 -- or 4 x why the last one ended (0 to release 11)")),
+    10: (Field("cat_mean", "byte", 0xC8C4, 1, "the converter's test: the mean of its evaluations so far (046.3), 256 = 1.0; over 115 (0.45) in driving the fault"),
+         Field("cat_temp", "byte", 0xD0AC, 2, "the converter's modelled temperature (046.2), 4 C a count from -48"),
+         Field("cat_count", "word", 0xC8F6, 3, "the test's evaluations counted: from 25 to 2,500, where it reports"),
+         Field("cat_state", "byte", 0xC8FC, 5, "the test's states: bit 7 it is running"),
+         Field("cat_rear", "byte", 0xC8C5, 6, "the rear probe's amplitude as the test has it"),
+         Field("cat_model", "byte", 0xC8C7, 7, "and the model's: what a converter at the limit would let through")),
 }
-FAULT_PAGE, TUNE_PAGES, OWN_PAGE, LAST_PAGE = 6, (7, 8), 9, 9
+FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 10
 OWN_RELEASE = 11                  # the first release that sends page 9
+CAT_RELEASE = 16                  # the first that sends page 10, the converter's test (version 6
+#                                   of the code): from it a page comes round every 400 ms, not 360
 TRIAL_RELEASE = 12                # the first with the idle's settings: before it their four bytes are 0
 SIGNED = {"adapt_add", "rear_term", "evap_lambda", "spark_tune"}
 #: b0's high half, as (name, bit, bits): the cylinder counter counts the
@@ -155,8 +163,15 @@ def place_of(cylinder):
 
 def last_page(release):
     """The last of 0x6B6's pages that an image of a release sends: 8 to
-    release 10, 9 from 11 on."""
-    return LAST_PAGE if release >= OWN_RELEASE else OWN_PAGE - 1
+    release 10, 9 from 11 on, 10 from 16."""
+    return (CAT_PAGE if release >= CAT_RELEASE else
+            OWN_PAGE if release >= OWN_RELEASE else OWN_PAGE - 1)
+
+
+def page_ms(release):
+    """How often one of 0x6B6's pages but page 0 comes round, ms: one of
+    them every fourth burst."""
+    return 4 * PASS_MS * last_page(release)
 
 
 def scan_age(scan):
@@ -386,8 +401,8 @@ def emit_rest(a):
     a.orb(F7, F6)
     a.stb_mem(F7, d)
     a.ldb(F7, F0)                        # which page
-    for n, fields in REST_PAGES.items():
-        if n == OWN_PAGE:                # the last, and none of the others: its own part
+    for n, fields in sorted(REST_PAGES.items(), key=lambda p: (p[0] == OWN_PAGE, p[0])):
+        if n == OWN_PAGE:                # the last asked, and none of the others: its own part
             a.lcall(m96dis.logical(OWN_CODE))
             continue
         a.cmpb_imm(F7, n)

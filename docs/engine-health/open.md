@@ -95,8 +95,9 @@ the capture's end.
   which release 10 took out of the way.** The lambda controller, carried to its lean
   limit in the lift, held a quarter of the fuel off for 1.1 s into the pull. Not
   release 15's: the same carry, shorter, on three earlier drives, five of 68
-  reopenings in 3rd and up. What the ECU can do about it is in the next image
-  (`plan.md`, *Release 16*, C71).
+  reopenings in 3rd and up. **Release 16, built and not yet written, holds the
+  controller at nought while the full-load flag stands** (`plan.md`, *Release 16*,
+  C71).
 - **P0422, the converter's efficiency, on the display after the drive** — the first on
   this car, cleared by him; **not a symptom: the next drives are waited for** (*the
   owner*, 28/12). The ECU's test takes some two minutes of evaluations at a steady
@@ -113,7 +114,9 @@ the capture's end.
   hot is the converter. **The stand had been begun 12 minutes after the start, the
   oil at 87 °C, the test 52 s into its two minutes; from now on a drive's first stand
   waits for the oil's 90 °C, band 1 and the test** (*the owner*, 28/12; `plan.md`,
-  *The first stand of a drive*; *Other* in `evidence.md`; `../proposals.md` C70).
+  *The first stand of a drive*; *Other* in `evidence.md`). **Release 16 sends the
+  test's own figure, count and modelled temperature** (0x6B6's page 10; `plan.md`,
+  *Release 16*, C70).
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21); release 15's first drive had three events, all on cylinder 2 — one
@@ -126,16 +129,18 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
 **Next** (`plan.md` Part 1):
 1. **Release 15's third warm stop**, with the next captured drive: its target is
    judged on three stops, and two are in.
-2. **In the cloud**: **release 16** (*the owner*, 28/12; not
-   built yet): the controller put back as a pull opens (S32), the trim waiting out an
-   arrival, **and a spark of each cylinder's own at full throttle, found over CAN**
+2. **Release 16's write** (*the owner*, 28/12; **built 28/12 and through the gate**,
+   SHA-256 `75a8b327…7d2c`): the lambda controller held at nought at full load (S32),
+   **a spark of each cylinder's own at full throttle, at nought until found over CAN**
    — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the
    ECU's own code has a term for each (`plan.md`, *Release 16*, C72; `refuted.md`
-   D21, *The knock as a rate, by cylinder*) —, **and the common spark a step earlier
+   D21, *The knock as a rate, by cylinder*) —, **the common spark a step earlier
    at full load at 4,000 and 4,600 rpm** (one step, not the two first put to him:
-   D21, *The room at 3,800 to 4,800 rpm*). **The fuel at full throttle is not
-   changed** (C69 closed 28/12). Its write, the adapter's filter tried, the pulls,
-   then the search over CAN: the common spark's second step, cylinders 4 and 1.
+   D21, *The room at 3,800 to 4,800 rpm*), and the converter's test on a page. **The
+   fuel at full throttle is not changed** (C69 closed 28/12), nor the trim's first
+   window (C68 closed 28/12). The write, the adapter's filter tried, the pulls and
+   quick shifts from 4th to 5th, then the search over CAN: the common spark's second
+   step, cylinders 4 and 1.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
@@ -298,10 +303,12 @@ in the ECU's slow loop, a turn of it about a second at high revs, so the same li
 carries or not by where that loop stands — five of the 68 reopenings in 3rd and up on
 file, one felt; at the desk 4 of 40 moments of this very lift on release 15, 6 of 40
 on the original. The engine's own rule, on every image; nothing of the idle's.
-**Now**: read on every captured drive (`tipinscan.py`: LEAN); release 16 is to mend it, not built yet.
-**What would mend it**: the controller held at nought while the full-load flag stands
-(at the desk none of 16 moments run lean; put back once, 3 of 7 do again) —
-`plan.md`, *Release 16*, C71 B, taken up 28/12.
+**Now**: read on every captured drive (`tipinscan.py`: LEAN); release 16, built and
+not written, is to mend it.
+**What is to mend it**: the controller held at nought while the full-load flag stands
+— the built image carries it into the pull at none of 40 moments of this lift on the
+desk, release 15 at 4. The flag rises at once only from 4,200 rpm; every carry on file
+was above it. `plan.md`, *Release 16*, C71 B.
 **Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
 
 ---

@@ -76,6 +76,37 @@ class TheRules(unittest.TestCase):
         n += [u.cell_of("part", r) for r in u.SPARK_PART_RPM]
         n += [u.cell_of("fuel", c, k) for c in (1, 2, 3, 4) for k in ("part", "low", "high")]
         self.assertEqual(n, list(range(u.CELLS)))
+        self.assertEqual([u.cell_of("cyl", c) for c in (1, 2, 3, 4)],
+                         [u.cell_of("fuel", c, "low") for c in (1, 2, 3, 4)])
+
+    def test_a_cylinders_own_cell_by_the_release(self):
+        """From release 16 the cell between a cylinder's two of fuel is its own spark: its
+        name, its limits; an image before it has the fuel's there, as it was built."""
+        new, old = u.cell_names(), u.cell_names(15)
+        self.assertEqual(u.cell_names(16), new)
+        self.assertEqual([n for n in new if n not in old], ["cyl 1", "cyl 2", "cyl 3", "cyl 4"])
+        self.assertEqual([n for n in old if n not in new], [f"fuel {c} low" for c in (1, 2, 3, 4)])
+        for c in (1, 2, 3, 4):
+            i = u.cell_of("cyl", c)
+            self.assertEqual((new[i], old[i]), (f"cyl {c}", f"fuel {c} low"))
+            self.assertEqual((u.limits(i), u.limits(i, 16), u.limits(i, 15)),
+                             ((u.SPARK_LEAST, u.SPARK_MOST),) * 2 + (u.FUEL_FULL,))
+        r = u.read(u.record({u.cell_of("cyl", 4): 3, 1: -1}, u.TEMP, 16), 16)
+        self.assertIn("full 4000 -1, cyl 4 +3", u.words(r))
+        self.assertIn("fuel 4 low +3", u.words(r, 15))
+
+    def test_a_cylinders_own_spark(self):
+        cells = [0] * u.CELLS
+        cells[u.cell_of("cyl", 1)], cells[u.cell_of("cyl", 2)] = 4, -6
+        f = lambda c, rpm, load, fell=False: u.cyl_step(cells, c, rpm // u.RPM, load, fell)  # noqa: E731
+        self.assertEqual([f(c, 5000, 160) for c in (1, 2, 3, 4)], [4, -6, 0, 0])
+        self.assertEqual([f(1, rpm, 160) for rpm in (800, 3000, 3520, 4000, 6500)], [0, 0, 2, 4, 4])
+        self.assertEqual([f(1, 5000, load) for load in (20, 110, 124, 138, 200)], [0, 0, 2, 4, 4])
+        self.assertEqual((f(1, 5000, 160, True), f(2, 5000, 160, True)), (0, -6))
+        # by slot, cylinders 1, 3, 4, 2; a step earlier is a negative byte
+        self.assertEqual(u.cyl_bytes(cells, 125, 160), bytes((0xFC, 0, 0, 6)))
+        self.assertEqual(u.cyl_bytes(cells, 125, 160, fell=True), bytes((0, 0, 0, 6)))
+        self.assertEqual(u.cyl_bytes(cells, 20, 20), bytes(4))
         steps = [(i % 16) - 8 for i in range(u.CELLS)]
         self.assertEqual(u.unpack(u.pack(steps)), steps)
 
@@ -113,9 +144,11 @@ class TheRules(unittest.TestCase):
         self.assertEqual(len(d), 12 + 2 + 22)
         self.assertLessEqual(u.DATA + 14 + u.MOST_SETS * u.CELL_BYTES, u.DATA_END)
         for bad in (dict(sets=(u.unpack(u.pack({3: -1})),)), dict(default=1),
-                    dict(sets=((0,) * 22, u.unpack(u.pack({11: -1})))), dict(sets=())):
+                    dict(sets=((0,) * 22, u.unpack(u.pack({12: -1})))), dict(sets=()),
+                    dict(sets=((0,) * 22, u.unpack(u.pack({11: -1}))), release=15)):
             with self.assertRaises(ValueError):
                 u.data_bytes(**bad)
+        u.data_bytes(((0,) * 22, u.unpack(u.pack({11: -1}))))       # a cylinder's spark, later
 
 
 class TheImage(unittest.TestCase):
@@ -171,11 +204,15 @@ class TheImage(unittest.TestCase):
     def test_what_it_refuses(self):
         for bad in (dict(release=10), dict(release=0), dict(code=99), dict(default=1),
                     dict(sets=[{"why": "nothing"}]), dict(sets=[{"fuel 5 part": 1}]),
-                    dict(sets=[{"fuel 1 low": -1}]),
+                    dict(sets=[{"fuel 1 low": -1}]), dict(sets=[{"cyl 1": 1}]),
+                    dict(code=6, sets=[{"fuel 1 low": 1}]),
+                    dict(code=6, sets=[{"cyl 1": u.SPARK_MOST + 1}]),
                     dict(sets=[{"full 4000": u.SPARK_MOST + 1}]),
                     dict(sets=[{"full 4000": 1.5}])):
             with self.assertRaises(ValueError, msg=bad):
                 self.recipe(**bad)
+        self.assertEqual((u.named_as(255, 1), u.named_as(16, 6), u.named_as(15, 5),
+                          u.named_as(255, None)), (15, 16, 15, 15))
         with self.assertRaises(ValueError):
             m59img.tune_recipe({"from": "cylb-adv8-swing6-throttle-gate-wot4-air-tel8",
                                 "release": 255, "code": 1}, dict(m59img.RECIPES))

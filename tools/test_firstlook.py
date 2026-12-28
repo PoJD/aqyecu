@@ -22,7 +22,7 @@ REST = {"maf": 40, "plate": 13, "spark": 96, "front": 125, "lambda": 0x8000, "no
         "factor": 128, "spark_all": 96, "rear": 123, "altitude": 115, "intake": 130,
         "supply": 172, "adapt_mul": 128, "rear_term": -2, "idle_reg": 0x8000,
         "idle_learnt": 0x8000, "idle_c5": 38, "evap_state": 36, "ready": 109,
-        "heat_front": 20, "heat_rear": 20}
+        "heat_front": 20, "heat_rear": 20, "cat_count": 25}
 IDLE = {**REST, "maf": 45, "plate": 4, "spark": 80, "front": 120, "lambda": 32000, "nocount": 0,
         "loop": 1, "rough": -300, "knock": 18, "cap": 14000, "spark_all": 79, "supply": 190,
         "idle_set": 80, "idle_reg": 29000, "ready4": 192, "heat_front_on": 27, "evap_state": 110}
@@ -161,6 +161,25 @@ class BeforeTheStart(unittest.TestCase):
         code, text, wrong = look(capture(cells={**good, **own}, release=13), release=13)
         self.assertEqual((code, wrong), (0, []), text)
         self.assertNotIn("thrown", text)
+
+    def test_release_16_sends_the_converters_test_and_its_cylinders_cells_at_nought(self):
+        """Page 10 has to come, the count of the converter's test inside the code's bounds;
+        a cylinder's own spark off nought before the first start is no GO."""
+        self.assertEqual(m59bus.last_page(16), 10)
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(16)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(16)}
+        code, text, wrong = look(capture(cells=good, release=16), release=16)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("0x6B6 page 10", text)
+        code, text, wrong = look(capture(cells={**good, "cat_count": 2600}, release=16), release=16)
+        self.assertEqual((code, wrong), (1, [["cat_count", "2600"]]), text)
+        code, text, wrong = look(capture(cells=good, release=16, pages=range(10)), release=16)
+        self.assertEqual(code, 2, text)                                   # the page did not come: not enough heard
+        step = [0] * m59tune.CELLS
+        step[m59tune.cell_of("cyl", 4)] = 1
+        code, text, wrong = look(capture(cells=good, release=16, tune=step), release=16)
+        self.assertEqual(code, 1, text)
+        self.assertIn("cyl 4 +1", text)
 
     def test_the_first_key_takes_the_images_own_four_alone(self):
         """The audit's A023.1: SAVED holds the trim off though the numbers be

@@ -166,6 +166,33 @@ class TheTest(unittest.TestCase):
         self.assertEqual(catscan.reported(cells, 400, 599), ("before", None))
         self.assertEqual(catscan.reported([Row(1.0, {"load": 40})], 0, 599), (None, None))
 
+    def test_the_tests_own_figures_from_page_10(self):
+        """Release 16 on: the count, the amplitude figure, the model's temperature and the
+        running bit as the ECU sends them (0x6B6's page 10)."""
+        page = [Row(100.0 + 0.4 * i, {"cat_count": min(25 + 5 * i, 2500), "cat_mean": 60 + i // 10,
+                                      "cat_temp": min(60 + i, 160), "cat_state": 0x80 if 100 <= i < 400 else 0,
+                                      "cat_rear": 3, "cat_model": 9}) for i in range(600)]
+        o = catscan.own(page, 100, 340, at=300.0)
+        self.assertEqual(o["count"], (25, 2500))
+        self.assertEqual(o["at"], (2500, 110 / 256))
+        self.assertAlmostEqual(o["mean"], 119 / 256)
+        self.assertEqual(o["temp"], (catscan.temp_c(60), catscan.temp_c(160)))
+        self.assertAlmostEqual(o["running"], 300 * 0.4, places=3)
+        self.assertAlmostEqual(o["hot"], (600 - 40 - 1) * 0.4, places=3)       # 100 raw: 352 degC
+        self.assertEqual(o["limit"], 115 / 256)
+        said = catscan.own_words(o)
+        self.assertIn("the count 25 to 2,500 of 2,500, running for 120 s", said)
+        self.assertIn("at its report the amplitude figure 0.43 of the limit's 0.45, 0.46 at the trip's end", said)
+        self.assertIn("OVER IT", catscan.own_words(catscan.own(page, 100, 340, at=339.0)))
+        self.assertIsNone(catscan.own([Row(1.0, {"load": 40})], 0, 599))      # no such page: an older image
+        import busframes
+        import m59bus
+        fields = busframes.fields_of(m59bus.REST, m59bus.encode(m59bus.REST, 3, {
+            "page": m59bus.CAT_PAGE, "cat_mean": 97, "cat_temp": 131, "cat_count": 1234, "cat_state": 0x80,
+            "cat_rear": 5, "cat_model": 7}))[3]
+        self.assertEqual((fields["cat_count"], fields["cat_mean"], fields["cat_temp"], fields["cat_state"]),
+                         (1234, 97, 131, 0x80))
+
     def test_the_seconds_in_the_window_and_the_rear_probe_there(self):
         # 60 s in the window with the rear probe still, an idle of five
         # minutes, 40 s in the window with the rear probe swinging, and the

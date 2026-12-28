@@ -280,13 +280,14 @@ intake air. **The earlier injection in cool air: alike** (C60's question (b), cl
 `engine-health/plan.md`, *Release 15*, and gone from this list; the targets moved over
 CAN and an alternating idle, asked for beside it, withdrawn by him the same night
 (*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival;
-in release 16, 28/12),
+taken for release 16 on 28/12 and closed by him the same day on the desk's replay:
+*Declined, settled or tried*),
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it;
 in release 16 at his word, 28/12, widened by him that day to the knock's limit by
 cylinder and the spark through the whole pull, which F15's step off the idle answered
 the same day — **and closed by him on that answer: the fuel is not changed**;
 *Declined, settled or tried*), **C72** (a spark of each cylinder's own, new of that
-answer, found in the ECU's own code the same day; **in release 16 at his word, with
+answer, found in the ECU's own code the same day; **built into release 16 at his word, with
 its tuning over CAN**, and with it the common spark a step earlier at full load at
 4,000 and 4,600 rpm: `engine-health/plan.md`, *Release 16*),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); F24 (the fan in `abtest.py` by both
@@ -297,13 +298,17 @@ turned out to be.
 S1, *Release 15's stops*, *Other*, S32). The target met and all eight
 figures of the warm stops as predicted; the counts not yet a verdict (two stops of
 three). **Three things the drive brought that nobody had asked of it**: **P0422 on the
-display after it**, the converter's test run behind half an hour of idling (**C70**;
+display after it**, the converter's test run behind half an hour of idling (**C70**,
+the test's own figures on a frame: built into release 16 the same day and gone from
+this list;
 F23, done the same day; no symptom, the next drives waited for, and **a long idle waits
 for the test after a write or a clearing** — *the owner*, 28/12, in
 `engine-health/plan.md`); **a hesitation at a shift from 4th to 5th**, the lambda
 controller carried lean into the pull (**S32 reopened for it** at his word; **C71**,
-what the ECU could do about it, written at his asking; `tipinscan.py` reads it now; read at the desk
-the same day, F27, and **C73** left of it: the loop barred through a lift by one byte);
+what the ECU could do about it, written at his asking and built into release 16 as
+its variant B; `tipinscan.py` reads it now; read at the desk
+the same day, F27, and **C73** left of it: the loop barred through a lift by one byte —
+weighed against C71 B at the build and not taken, below);
 and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 
 **Read at the desk, 28/12** (*the owner*: do the closed throttle's states in ordinary
@@ -656,36 +661,22 @@ this would take the closing out.
 - **What it would be**: that byte raised — to 255 the loop closed at none of sixteen
   moments of `146`'s felt lift at the desk, in the lift or in the pull. One byte of a
   recipe, no code.
-- **Not read**: what else a released pedal above 1,160 rpm with a load of 22 and over
-  is — rolling in gear with the A/C on, the seconds before the overrun's cut — and
-  what the mixture does there with the loop open; a smaller figure than 255 (the
-  load 0.01 s behind the switch was 52).
-- **Against**: release 16's B may leave nothing for it to do; then it is declined.
+- **Weighed against C71 B at release 16's build, and not taken** (28/12; *the owner*
+  left the choice to the session: no fall after a lift in a pull, the smallest side
+  effect). **The built image carries the controller into the pull at none of forty
+  moments of that lift without it** (release 15 at four; at −5 % and under behind the
+  plate for 0.02 s at the most). The hold acts with the plate wide open from 4,200
+  rpm and nowhere else; this byte acts on every released pedal above 1,160 rpm at any
+  load — the light held pedal at which the idle switch turns (S12's ground), a roll
+  in gear with the A/C on, the second before every overrun's cut — and the mixture
+  there with the loop open is not read.
+- **Not read**: that, and a smaller figure than 255 (the load 0.01 s behind the switch
+  was 52).
+- **What would bring it back**: a reopening still LEAN above 4,200 rpm on release
+  16's drives (`tipinscan.py`), or one carried under it. Otherwise it is declined once
+  those drives are read.
 - **Cost**: the reading on the captures (`enginemap.py`'s cells with the flag set), a
   recipe key, with an image made for something else.
-
-### C70. The converter's test on a frame
-
-*New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
-*Other*; `../ecu/README.md`, *The converter's diagnosis*). The ECU's verdict on the
-converter is on no frame: only the readiness bit and, after it, the fault. What it
-measured, how near its threshold, and whether it was running at all can be read
-neither on a capture nor at the car.
-
-- **What it would be**: on a page of 0x6B6 the amplitude figure 046.3 (`C8C4`), the
-  converter's modelled temperature (`D0AC`), the count of evaluations (`C8F6`) and the
-  running bit (`C8FC` bit 7) — cells read and sent, no rule of the ECU's touched. Its
-  limit is read since (0.45 in driving, 0.55 under 046), and when the test reported is
-  on the frames already (`C126` bit 7; `catscan.py`).
-- **What it would bring**: a drive says how far a hot converter of this kind stands
-  from the limit, and a P0422 says under what it was filed — a cold converter told
-  from a failing one on the first capture.
-- **Against**: an image for a fault seen once; if the next drive's test passes with
-  the converter hot, the question is answered without it.
-- **Never**: the test switched off, its threshold moved or its fault masked — an
-  emissions monitor stays as built (the tests in words: `tools/readiness.py`; the same rule for the secondary air's).
-- **Cost**: a page's bytes in the code version after 5; with an image made for
-  something else.
 
 ## D. A record of every drive
 
@@ -892,7 +883,7 @@ at the standing idle, where the parking brake is used every day.
 **Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
 numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
 F20, F21 and F23 as a step of their own, **done the same day**. C68, C69 and C71 went there too,
-as release 16 — **C69 closed the same day, C72 there in its place**. **F15 was the plan's step 1 and that step is done** (28/12: the engine in
+as release 16 — **C69 closed the same day, C72 there in its place; C68 closed at the build, C70 taken with it** (release 16 is built: `engine-health/plan.md`, *Release 16*). **F15 was the plan's step 1 and that step is done** (28/12: the engine in
 a pull and the knock as a rate, below); its text stays
 here, where `lab/`'s files point at it. **F19 is done** (28/12: `tools/abtest.py`, *The
 fan's seconds*), and **F24 behind it** (the same day: a second either rule finds is the
@@ -1107,13 +1098,13 @@ F11 and F14 by another way.
      2.5 hours learnt from and no capture among them holds a standing touch of the
      accelerator. Every write's stand has five (`plan.md`, *After every write*), and two
      minutes of touches and slow sweeps to 3,000 rpm are in the plan since 28/12
-     (`engine-health/plan.md`, *Release 16*, step 8); `136` to `138` are half turns' tables
+     (`engine-health/plan.md`, *Release 16*, step 7); `136` to `138` are half turns' tables
      (the idle's burn) and the two engines are not yet taught on them;
    - *the desk's engine cold*, and *the scatter of one burn and the next off the idle*
      (the twin's is the idle's);
    - *the road's slope* (26/12): what would make the car a scale under full throttle
      as well — **in the plan since 28/12** as coast-downs out of gear both ways over one
-     stretch, in calm air (`engine-health/plan.md`, *Release 16*, step 9), which give the
+     stretch, in calm air (`engine-health/plan.md`, *Release 16*, step 8), which give the
      road's own drag too; the phone's barometer and GPS left for them;
    - *the knock's rate, the next round* (28/12; the model itself is done, above):
      release 16's pulls scored by the rules already written (`lab/README.md`, *Step
@@ -1182,6 +1173,18 @@ is ever made for another reason**, by what it would give:
 
 **Closed by the owner, 28/12/2026**:
 
+- **The trim waiting out an arrival** (was C68: the first window after the car comes to
+  a stand thrown away, or its step held to one; taken for release 16 and closed by him
+  at its build: "if it brought nothing at the desk, close it"). **Replayed on every
+  stand of 40 s and more of releases 13 to 15** (`140`, `144`, `146`; eight stands, the
+  first window moved the four in six; six judged on the rest the trim then reached,
+  240 s and more, no order): the steps the four stand off that rest after the first
+  window, summed over the four, a stand's mean — **4.34 as driven, 5.62 with the step
+  held to one, 6.79 with the window thrown away**. In none of the six was the first
+  step the wrong way on balance; the swing on `146` at 3,184 s was the second and third
+  windows', which neither form touches, and `144`'s three steps the wrong way at the
+  drive's end are the one stand in eight they would have helped. A short stop keeps
+  what the first window gives it.
 - **The twin's engine at a start and in the cold** (was F28, what F14 left): the
   friction, the burn and the fuel's film fitted by the coolant, and a start and a cold
   stand run by an image's program on them. A day's work of use only when a change of

@@ -1850,7 +1850,9 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   later.** Twice on `144`: at the stand (above), the right way for the cool stop that
   followed, and at the drive's last stop (4,241 s, the intake air 12 °C, cylinder 2 at
   +0.9 to +1.0 and 4 at −0.5 to −0.8 over the first window): three steps back, to
-  128 / 128 / 137 / 131 — the four the order then held (`plan.md`, *Release 16*, C68).
+  128 / 128 / 137 / 131 — the four the order then held (the one stand in eight a rule
+  for the first window would have helped: `../proposals.md`, *Declined, settled or
+  tried*, the trim waiting out an arrival).
 - **The earlier injection in cool air** (`145`, begun as the car stopped at the
   drive's end: `tooth48` against `tooth48+early30`, 64 blocks, 32 pairs of 32, the
   four held at 128 / 128 / 137 / 131, the intake air 13.5 → 46.5 °C; the rule of five
@@ -1929,7 +1931,9 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   three steps over the hot-air figure of 128, 3 two under 136), **4 some four steps
   under the predicted 133**. Cylinder 4 less 2 goes with the intake air (*Release 14's
   stops*), and the first stop was the warmest whole stop the trim has had free.
-- **The first window after an arrival, again** (`plan.md`, *Release 16*, C68): the car stopped
+- **The first window after an arrival, again** (replayed and closed 28/12:
+  `../proposals.md`, *Declined, settled or tried* — this swing was the second and third
+  windows'): the car stopped
   at 3,184 s with the first stop's 130 / 131 / 134 / 129, in air at 16.5 °C; three
   windows in half a minute took **seven steps off cylinder 2** (130 / 124 / 137 / 133
   at 3,217 s), 2 stood on 124 for 50 s and was back on 126 a minute later. The trim
@@ -5521,7 +5525,9 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   `plan.md`, *The first stand of a drive*, *The converter's test before a long
   idle*): the live page's header — `standready.py` on the capture as it is written —
   says when all three hold, and the fault page whether P0422 came back. Back with the converter hot,
-  it is the converter (`../proposals.md`, C70).
+  it is the converter. **Release 16 sends what the test measured** — the amplitude
+  figure, its count, the modelled temperature — on 0x6B6's page 10 (`plan.md`, *Release
+  16*, C70; built 28/12, not written).
 
 **The secondary air's test at a first idle** (28/12, read for `firstlook.py --idle`'s NO
 GO on `146`: the lambda controller to +30.3 % for 3.5 s, 15.5 to 19 s after a hot start,
@@ -5653,7 +5659,13 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   controller at nought in the pull, is in release 16 (*the owner*, 28/12). **At the
   desk, on this lift**: put to nought once as the full-load flag comes up it runs
   lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
-  16**.
+  16**. **Release 16 as built (28/12, not written)**: the lift at forty moments of
+  the slow loop, carried into the pull at none (release 15: 4), the controller at
+  −5 % and under behind the plate for 0.02 s at the most (release 15: up to 0.70 s).
+  **The full-load flag rises at once only from 4,200 rpm** (under it after ten
+  seconds of an open plate, where the ECU leaves the loop closed and nothing is
+  enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
+  and 5,380 rpm.
 
 ## How the symptoms relate — what is measured
 

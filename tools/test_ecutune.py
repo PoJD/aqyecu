@@ -214,6 +214,31 @@ class TheRequests(unittest.TestCase):
         self.assertEqual(run(Port(), confirm=False, expect=ecutune.parse_cells("nought"))[0], 0)
         self.assertEqual(port.sent, [])
 
+    def test_a_cylinders_own_spark_is_release_16s_cell(self):
+        """The cell between a cylinder's two of fuel: `cyl C` from release 16, `fuel C low`
+        before it -- a name the image heard calls otherwise is not sent."""
+        cyl3 = m59tune.cell_of("cyl", 3)
+        self.assertEqual(ecutune.parse_cells("cyl 3=1", 16), {cyl3: 1})
+        self.assertEqual(ecutune.parse_cells("fuel 3 low=1", 15), {cyl3: 1})
+        for text, release in (("cyl 3=1", 15), ("fuel 3 low=1", 16), ("fuel 3 low=1", None)):
+            with self.assertRaises(ValueError):
+                ecutune.parse_cells(text, release)
+        port = Port(release=16)
+        code, text = run(port, ("cell", cyl3, 1), release=16)
+        self.assertEqual((code, len(port.sent)), (0, 1))
+        self.assertIn("cyl 3 +0 -> +1", text)
+        self.assertIn("ACCEPTED: for this key cycle, from set 0: cyl 3 +1; request 1 last", text)
+        port = Port(release=16)
+        code, text = run(port, ("cell", cyl3, -8), release=16)      # a step of the spark's, not the fuel's
+        self.assertIn("a request moves it by one step", text)
+        port = Port(release=15)
+        code, text = run(port, ("cell", cyl3, 1), confirm=False)    # named as the code stands, heard older
+        self.assertEqual((code, port.sent), (2, []))
+        self.assertIn("NOT SENT: on release 15 that cell is fuel 3 low", text)
+        port = Port(release=15)
+        code, text = run(port, ("cell", cyl3, 1), release=15)
+        self.assertIn("fuel 3 low +0 -> +1", text)
+
     def test_a_name_that_is_no_cell_is_refused_at_the_line(self):
         for argv in (["--cell", "full 4100=1"], ["--cell", "full 4000=1, full 5000=1"],
                      ["--cell", "full 4000"], ["--confirm"], ["--load", "1", "--keep"],

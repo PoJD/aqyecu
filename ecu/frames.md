@@ -5,7 +5,9 @@ CAN*), in the car since 23/12/2026 and read on `120`–`130`; release 11 adds
 `0x6B6`'s page 9; **release 12, written 25/12 and read on `133`–`135`,
 puts the idle's two settings into the four bytes that were spare**; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
-cell to where it stands with the engine stopped, before the first start.** The images to release 9 send `0x6B0`, `0x6B1`,
+cell to where it stands with the engine stopped, before the first start.**
+**Release 16 adds page 10, the converter's test, and has each cylinder's own
+spark in four cells of the tuning's record** (*the owner*, 28/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
@@ -42,7 +44,7 @@ that needs it; the air as the sensor measures it.
 |---|---|---|
 | `0x6B4` | every pass, 10 ms | the engine: the air, the plate, the spark, the front probe, the lambda controller |
 | `0x6B5` | every pass, one cylinder each: 1, 2, 3, 4, 1 … (40 ms a cylinder) | roughness, misfires, knock retard, knock level, the fuel factor the injection took |
-| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
+| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms; **from release 16 pages 1 to 10, 400 ms**) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
 | `0x6B2` | every 160 ms, as before | the idle's four bytes, whose they are, the release |
 | `0x6B8` | into the ECU | the requests: the clearing, the idle's four, **and the tuning's** (below) |
 
@@ -135,12 +137,19 @@ counter mod 4 + 1.
   b5    E8A2     scan           the A/D scan's place as 0x6B4 took the front probe: a pointer's low byte, A2 + 4 an entry
   b6    E8A3     trial_now      the idle's setting in force: bits 1-0 the last tooth's gain, 2 the curves halved, 5-3 the injection's teeth, 6 (release 13 on) the front probe's threshold raised, 500 mV or with bit 2 550, the curves then not halved; bit 7 an order of two settings runs (0 to release 11)
   b7    E8A6     trial_block    4 x the order's block, from 0 -- or 4 x why the last one ended (0 to release 11)
+0x6B6 page 10
+  b1    C8C4     cat_mean       the converter's test: the mean of its evaluations so far (046.3), 256 = 1.0; over 115 (0.45) in driving the fault
+  b2    D0AC     cat_temp       the converter's modelled temperature (046.2), 4 C a count from -48
+  b3-4  C8F6     cat_count      the test's evaluations counted: from 25 to 2,500, where it reports
+  b5    C8FC     cat_state      the test's states: bit 7 it is running
+  b6    C8C5     cat_rear       the rear probe's amplitude as the test has it
+  b7    C8C7     cat_model      and the model's: what a converter at the limit would let through
 ```
 
 **Page 6, the fault memory**, is `0x6B1`'s page 5 as it was: b1 the records,
 b2 which record and which part of it, the part's cells; the code looked up in
 the ECU's own table — the one value here that is not a cell. A record is
-three parts, 1.08 s (0.96 s to release 10).
+three parts, 1.08 s (0.96 s to release 10, 1.2 s from release 16).
 
 **From release 14 the page shows the ECU's freeze frames as well** (*the owner*,
 27/12/2026: the conditions at a fault into a frame; `README.md`, *The conditions at a
@@ -157,7 +166,7 @@ comes again, **a fourth kind of part**, bits 7–6 of b2 both set:
             b5 = the trim's windows thrown away since the start (E8F4), b6-b7 = 0
 ```
 
-A slot is four pages, 1.44 s; each of the slots the ECU holds (`C0E6`, ten at the
+A slot is four pages, 1.44 s (1.6 s from release 16); each of the slots the ECU holds (`C0E6`, ten at the
 most) is shown, in the table's order, a confirmed misfire's first. **No slot is shown
 with no record in the list** (the empty page is the only one then), nor while `C0E6`
 reads over ten, as the cleared table's `FF` does. **The empty page's b4** (b2 = `FF`,
@@ -165,14 +174,43 @@ b3 the clearings) **carries the trim's thrown windows too** — and between them
 count is on the bus with an empty memory or with a slot shown; **with a record in the
 list and no slot it is nowhere** (*corrected 27/12*, the audit's A023.4: this said
 "whatever the fault memory holds"), and `ecuframe.Freeze` says so, never nought. **One
-round** is 0.36 s × (3 a record + 4 a slot): 2.5 s with one of each, 25 s with ten; a
+round** is 0.36 s × (3 a record + 4 a slot): 2.5 s with one of each, 25 s with ten
+(from release 16 0.4 s ×: 2.8 s and 28 s); a
 slot is taken when two showings of its whole sixteen bytes agree. A reader of an older release sees parts it does not
 know and passes them by: `ecuframe.py` reads parts 0 to 2 for the list, and the
 converter takes a page only where b2 is the record it waits for (canfuel's
 `decode.c`). `ecuframe.py --faults` puts each slot read twice alike into words.
 
 **Page 7 and 8, the tuning's record**, fourteen bytes as they stand in the
-kept RAM: `m59tune.py` (its docstring has them, `read()` reads them).
+kept RAM: `m59tune.py` (its docstring has them, `read()` reads them). **From
+release 16 four of its 22 cells are each cylinder's own spark at full
+throttle** — cells 11, 14, 17 and 20, cylinders 1, 2, 3, 4, 0.75 °CA a step, −8
+to +7 (`cyl 1` to `cyl 4`; `README.md`, *Release 16*). To release 15 they were
+the fuel factor at full throttle to 3,000 rpm, which no recipe and no request
+ever moved: **on every capture before release 16 they are nought**, and a
+reader that does not know them reads nought as before. The record's size, its
+pages and its CRC are as they were.
+
+**Page 10, from release 16** (*the owner*, 28/12/2026, after P0422 on release
+15's first drive; `README.md`, *The converter's diagnosis*): the cells of the
+ECU's own test of the catalytic converter, read and sent — no rule of the
+test is touched.
+
+- **`cat_mean`**: the mean of the test's evaluations so far (VCDS 046.3),
+  256 = 1.0. **Over 115, 0.45, as the count reaches its end, the ECU files
+  P0422** (0.55 under VCDS's 046).
+- **`cat_count`**: the evaluations counted, from 25 at each start to 2,500,
+  where the test reports once a trip (`C126` bit 7, page 3's `evap_state`).
+- **`cat_state`**: bit 7 set while the test is running — the engine inside
+  its window (1,720 to 3,200 rpm at a middle load, on the loop, the model
+  steady).
+- **`cat_temp`**: the converter's temperature by the ECU's model (046.2), 4 °C
+  a count from −48 °C; the test wants 100, a modelled 352 °C.
+- **`cat_rear`**, **`cat_model`**: the two amplitudes an evaluation is made
+  of — the rear probe's, and what a converter at the limit would let through
+  by the model. An evaluation is the first less the second plus 133.
+
+`tools/catscan.py` reads them; a release to 15 sends no page 10.
 
 **Page 9, from release 11** (*the owner*, 24/12/2026): what the image itself
 says, whatever was saved in the ECU or trimmed by it since.
@@ -214,8 +252,9 @@ request, which its own has to follow.
   7 on it — `80` is release 11's idle, asked for and kept; `00` is nothing
   kept: the image's own runs.
 
-A page comes every 360 ms, and a block's number and its setting stand on one
-page: a switch is known to 0.36 s. `m59try.read()` reads the four.
+A page comes every 360 ms (400 ms from release 16), and a block's number and
+its setting stand on one page: a switch is known to 0.36 s (0.4 s).
+`m59try.read()` reads the four.
 
 ## What it costs and what is lost
 
@@ -231,7 +270,7 @@ page: a switch is known to 0.36 s. `m59try.read()` reads the four.
   it, one behind the other: the larger loss is left on the slow frame
   (*expected, not measured*). A lost `0x6B4` is one probe sample lost;
   `0x6B3` carried six, two of them again in the frame after.
-- **The slow cells** come every 360 ms (320 ms in release 10) where some came every 80.
+- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16) where some came every 80.
 
 ## The requests of the tuning, on `0x6B8`
 

@@ -1459,9 +1459,10 @@ def tune_recipe(entry, recipes):
             base["cylfuel"] = fuel_moved(base["cylfuel"], fuel)
     if entry.get("target") is not None:       # the trim's target, anew: four words
         base = dict(base, target=target_of(entry["target"]))
-    sets = m59tune.sets_of(entry.get("sets", []))
+    as_of = m59tune.named_as(release, entry.get("code"))
+    sets = m59tune.sets_of(entry.get("sets", []), as_of)
     default = entry.get("default", 0)
-    m59tune.data_bytes(sets, default)         # refuses a step out of its limits
+    m59tune.data_bytes(sets, default, as_of)      # refuses a step out of its limits
     frames = (tel9_code(base["tune"]["code"]) if base.get("tune")
               else {**TELEMETRY4_CODE, **TELEMETRY8T_CODE})
     code = {a: v for a, v in base["code"].items()
@@ -2214,7 +2215,8 @@ def shaped(orig, name):
             img[a] = b
         if rec.get("tune"):
             import m59tune
-            data = m59tune.data_bytes(rec["tune"]["sets"], rec["tune"]["default"])
+            data = m59tune.data_bytes(rec["tune"]["sets"], rec["tune"]["default"],
+                                      m59tune.named_as(rec["fuelsave"], rec["tune"]["code"]))
             lo, hi = m59tune.DATA, m59tune.DATA + len(data)
             if any(b != 0xFF for b in orig[lo:hi]):
                 raise ValueError(f"0x{lo:05X}-0x{hi - 1:05X} is not erased flash")

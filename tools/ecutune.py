@@ -19,9 +19,16 @@ request on 0x6B8, listens again and says what the ECU made of it.
 **The cells** (`m59tune.cell_names()`): `full 3000` ... `full 6200` and
 `part 2000` ... `part 5000`, the spark at full and at part throttle by the
 engine speed, 0.75 degCA a step, + earlier and - later, -8 to +7; `fuel C
-part`, `fuel C low`, `fuel C high`, cylinder C's fuel factor at part
-throttle, at full throttle to 3,000 and from 4,000 rpm, 1/128 (0.78 %) a
-step, + richer, -4 to +7 at part throttle and 0 to +7 at full. **A CELL
+part` and `fuel C high`, cylinder C's fuel factor at part throttle and at
+full throttle from 4,000 rpm, 1/128 (0.78 %) a step, + richer, -4 to +7 at
+part throttle and 0 to +7 at full; **and from release 16 `cyl C`, cylinder
+C's own spark at full load** (0.75 degCA a step, + earlier, -8 to +7; whole
+from 4,000 rpm and a load of 138, nothing under 3,000 or 110; a step
+earlier taken back while the guard has fallen) -- on a release before it
+that cell is `fuel C low`, the fuel at full throttle to 3,000 rpm, never
+moved on the car. **The names are the release's**: `--release N`, else the
+code's as it stands, and a name the image heard calls otherwise is not
+sent. **A CELL
 moves by one step from where it stands**, by the ECU's own rule; a second
 step is a second request. **Which cell, and when to stop**:
 `tunestep.py`, on the captures between two requests.
@@ -67,10 +74,10 @@ RUNNING_RPM, STANDING_KMH = 1200, 0.5
 RECIPES = os.path.join(HERE, "..", "ecu", "tune_recipes.json")
 
 
-def parse_cells(text):
+def parse_cells(text, release=None):
     """{cell's number: step} of "full 4000=-1, fuel 1 part=2"; {} of
-    "nought"."""
-    names, out = m59tune.cell_names(), {}
+    "nought". The names are `release`'s (`m59tune.cell_names()`)."""
+    names, out = m59tune.cell_names(release), {}
     if text.strip() == "nought":
         return out
     for item in text.split(","):
@@ -90,7 +97,7 @@ def numbered_sets(release):
         with open(RECIPES, encoding="utf-8") as f:
             for entry in json.load(f).values():
                 if entry["release"] == release:
-                    return m59tune.sets_of(entry["sets"])
+                    return m59tune.sets_of(entry["sets"], m59tune.named_as(release, entry.get("code")))
     except (OSError, ValueError, KeyError):
         pass
     return None
@@ -255,12 +262,15 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
         same = now["cells"] == [expect.get(i, 0) for i in range(m59tune.CELLS)]
         print("AS EXPECTED" if same else "NOT AS EXPECTED: other cells stand", file=out)
         return 0 if same else 1
-    names, cells = m59tune.cell_names(), list(now["cells"])
+    names, cells = m59tune.cell_names(before["release"]), list(now["cells"])
     if ask[0] == "cell":
         op, args = m59tune.OP_CELL, ask[1:]
         cell, step = args
-        least, most = m59tune.limits(cell)
-        if not least <= step <= most:
+        least, most = m59tune.limits(cell, before["release"])
+        if names[cell] != m59tune.cell_names(release)[cell]:
+            why = (f"on release {before['release']} that cell is {names[cell]}: say which image the name "
+                   "is for, --release N")
+        elif not least <= step <= most:
             why = f"{names[cell]} goes from {least:+d} to {most:+d}"
         elif abs(step - cells[cell]) != 1:
             why = (f"{names[cell]} stands at {cells[cell]:+d}: a request moves it by one step, "
@@ -368,7 +378,7 @@ def main(argv=None):
     ask = expect = None
     try:
         if a.cell:
-            cells = parse_cells(a.cell)
+            cells = parse_cells(a.cell, a.release)
             if len(cells) != 1:
                 raise ValueError("one cell a request")
             ask = ("cell", *next(iter(cells.items())))
@@ -377,7 +387,7 @@ def main(argv=None):
         elif a.keep:
             ask = ("keep",)
         elif a.expect:
-            expect = parse_cells(a.expect)
+            expect = parse_cells(a.expect, a.release)
     except ValueError as e:
         ap.error(str(e))
     if a.confirm and ask is None:

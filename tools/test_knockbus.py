@@ -199,6 +199,25 @@ class Against020(unittest.TestCase):
         self.assertEqual((pull.spikes, pull.knocks), (3, 0))
 
 
+class ACylindersOwnSpark(unittest.TestCase):
+    """Release 16 on: b1 carries the computed cylinder's own step, b4 does not."""
+
+    def test_two_cylinders_stepped_earlier_read_as_spikes_of_the_others(self):
+        pulls, _ = knockbus.scan(frames([-3, 0, -3, 0] * 200))        # 1 and 4 at +3, in the firing order
+        self.assertGreater(pulls[0].knocks, 0)                        # none of it is the knock control's
+        pulls, _ = knockbus.scan(frames([0, 0, 0, 0] * 200))
+        self.assertEqual(pulls[0].knocks, 0)
+
+    def test_the_report_says_so_first(self):
+        said = knockbus.own_words({4: 3, 1: -1})
+        self.assertIn("cyl 1 -1, cyl 4 +3", said)
+        self.assertIn("ecuframe.py --knocks", said)
+
+    def test_an_image_before_it_has_none(self):
+        self.assertEqual(knockbus.own_steps(os.path.join(FIX, "146_tel9r15drive_z1.txt")), {})
+        self.assertEqual(knockbus.own_steps(os.path.join(FIX, "55_8ad_harness_drive_z1.txt")), {})
+
+
 class TheConverter(unittest.TestCase):
     """canfuel's firmware keeps this rule from version 3.0: 0x605 b6 and
     Knocks on 0x606 (its docs/firmware/frames.md, *The knock control's

@@ -235,6 +235,91 @@ def pull(gear, rpm=(3000, 5300), seconds=16.0, throttle=250, t0=0.0):
                               for i, r in enumerate(speeds)])
 
 
+class TheCylinders(unittest.TestCase):
+    """Each cylinder's own spark (release 16 on; plan.md, *C72*): 4 first, then 1; forty
+    seconds without a knock of its own go on, its first knock two steps back and done."""
+    FULL = (0,) * ts.FULL_CELLS
+
+    def judge(self, c, step, secs=0.0, knocks=None, full=None):
+        full = self.FULL if full is None else full
+        v = ts.judge_cyl(c, step, full, {(c, step, full): secs},
+                         {(c, k, full): n for k, n in (knocks or {}).items()}, EN)
+        return v.word, v.asks
+
+    def test_forty_seconds_clean_go_on(self):
+        self.assertEqual(self.judge(4, 0), ("go", 1))                  # nought is known
+        self.assertEqual(self.judge(4, 1, 39.0), ("more", None))
+        self.assertEqual(self.judge(4, 1, 40.0), ("go", 2))
+
+    def test_the_first_knock_is_two_steps_back_and_done(self):
+        self.assertEqual(self.judge(1, 4, 12.0, {4: 1}), ("back", 3))
+        self.assertEqual(self.judge(1, 3, 0.0, {4: 1}), ("back", 2))
+        self.assertEqual(self.judge(1, 2, 0.0, {4: 1}), ("done", None))
+        self.assertEqual(self.judge(1, 1, 0.0, {1: 1}), ("back", 0))   # never under nought
+        self.assertEqual(self.judge(1, 0, 0.0, {1: 1}), ("done", None))
+        self.assertEqual(self.judge(1, 1, 50.0, {4: 1}), ("go", 2))    # after a key: back up to it
+        self.assertEqual(self.judge(1, 0, 0.0, {0: 1}), ("done", None))    # it knocks at nought
+        self.assertEqual(self.judge(1, -1, 99.0), ("done", None))      # later than nought: left
+
+    def test_the_last_step_wants_a_hundred_seconds(self):
+        top = m59tune.SPARK_MOST
+        self.assertEqual(self.judge(4, top, 60.0), ("more", None))
+        self.assertEqual(self.judge(4, top, 100.0), ("done", None))
+
+    def test_a_common_step_moved_begins_the_seconds_anew(self):
+        other = (0, 1) + (0,) * (ts.FULL_CELLS - 2)
+        v = ts.judge_cyl(4, 1, other, {(4, 1, self.FULL): 90.0}, {(4, 2, self.FULL): 1}, EN)
+        self.assertEqual((v.word, v.asks), ("more", None))
+
+    def states(self, stood, secs=None, own=None, four=(0.0, 0)):
+        st = ts.cyl_state(stood, False)
+        return ({(c, st[0][c - 1], st[1]): s for c, s in (secs or {}).items()},
+                {(c, k, st[1]): n for (c, k), n in (own or {}).items()}, {st: list(four)})
+
+    def test_four_first_then_one_and_the_others_stay_the_maps(self):
+        got = ts.judge_cyls(NOUGHT, False, self.states(NOUGHT), EN)
+        self.assertEqual({c: (v.word, v.asks) for c, v in got.items()}, {4: ("go", 1), 1: ("more", None)})
+        self.assertIn("cylinder 4 first", got[1].why)
+        stood = cells(cyl_4=7)
+        got = ts.judge_cyls(stood, False, self.states(stood, {4: 120.0}), EN)
+        self.assertEqual({c: (v.word, v.asks) for c, v in got.items()}, {4: ("done", None), 1: ("go", 1)})
+        stood = cells(cyl_4=7, cyl_3=1)                               # a cell off nought is read
+        self.assertEqual(list(ts.judge_cyls(stood, False, self.states(stood, {4: 120.0}), EN)), [4, 1, 3])
+
+    def test_the_four_over_the_limit_or_a_fallen_guard_stop_it(self):
+        stood = cells(cyl_4=3)
+        got = ts.judge_cyls(stood, False, self.states(stood, {4: 50.0}, four=(50.0, 2)), EN)
+        self.assertEqual({v.word for v in got.values()}, {"stop"})
+        self.assertIn("2 in 50 s", got[4].why)
+        got = ts.judge_cyls(stood, False, self.states(stood, {4: 50.0}, four=(50.0, 1)), EN)
+        self.assertEqual(got[4].word, "go")
+        got = ts.judge_cyls(stood, True, self.states(stood, {4: 50.0}), EN)
+        self.assertEqual({v.word for v in got.values()}, {"stop"})
+        got = ts.judge_cyls(NOUGHT, False, self.states(NOUGHT, four=(50.0, 3)), EN)   # nought: the map's own
+        self.assertEqual(got[4].word, "go")
+
+    def test_the_report_names_the_request(self):
+        stood = cells(cyl_4=2, full_4600=1)
+        st = ts.cyl_state(stood, False)
+        r = made(stood=stood)._replace(release=16, cyl=({(4, 2, st[1]): 44.0}, {}, {st: [44.0, 0]}))
+        got, text = said(r, fuel=False)
+        self.assertEqual((got["cyl", 4].word, got["cyl", 1].word), ("go", "more"))
+        self.assertIn("Now: full 4600 +1, cyl 4 +2", text)
+        self.assertIn("Each cylinder's own spark at full load, 4,300-5,900 rpm", text)
+        self.assertIn('--cell "cyl 4=3"', text)
+        self.assertIn("THE CYLINDERS' STEPS NOT TO BE KEPT YET: cylinder 4 is not done", text)
+        old = made(stood=cells(full_4600=1))                           # release 10: no cylinder's cell
+        self.assertNotIn("cylinder", said(old, fuel=False)[1])
+        for lang in ts.TEXT:
+            self.assertIn("cyl 4=3", said(r, fuel=False, lang=lang)[1])
+
+    def test_the_state_under_a_fallen_guard_adds_nothing(self):
+        stood = cells(cyl_4=2, cyl_1=-1, full_4600=1, full_5000=-2)
+        self.assertEqual(ts.cyl_state(stood, False)[0], (-1, 0, 0, 2))
+        self.assertEqual(ts.cyl_state(stood, True)[0], (-1, 0, 0, 0))
+        self.assertEqual(sorted(ts.cyl_state(stood, True)[1]), [-2] + [0] * (ts.FULL_CELLS - 1))
+
+
 class WhatIsCounted(unittest.TestCase):
     HEARD = [i / 25 for i in range(500)]              # to the twentieth second
 

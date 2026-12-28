@@ -31,6 +31,9 @@ clock:
     spark     degrees before the dead centre, the last cylinder's (003.4)
     spark_all the same before the cylinder's own knock retard
     tune      the tuning's step in it, degCA (`...-tel9`; 0 before)
+    own1-4    each cylinder's own spark step acting at the row's middle, degCA, + earlier (release 16 on: the
+              tuning's record and the ECU's own rule, `m59tune.cyl_step()`; 0 before) -- **`spark` carries the
+              last cylinder's, `spark_all` none of it**: the two then part by that step as by a knock retard
     intake, coolant   degC
     lam, loop the front lambda controller, %, and the share of the row its loop was closed
     altitude  the altitude factor
@@ -86,13 +89,14 @@ ROW_S, SLOPE_S = road.ROW_S, road.SLOPE_S
 #: 50.0 to 50.5 in 3rd for 49.55. The gears are a quarter apart.
 CLOSED = (-0.02, 0.045)
 #: The kept tables' layout: a table kept under another one is made again.
-LAYOUT = 4
+LAYOUT = 5
 CYLINDERS = (1, 2, 3, 4)
 #: A cylinder's place in the firing order, 1-3-4-2: the knock sensor's level is sent by it.
 PLACE = {1: 0, 3: 1, 4: 2, 2: 3}
 COLUMNS = (("capture", "t", "gear", "v", "a", "ar", "rpm", "throttle", "wide", "cut", "said", "air", "load", "plate",
             "spark", "spark_all", "tune", "intake", "coolant", "lam", "loop", "altitude")
-           + tuple(f"{k}{c}" for k in ("rough", "seen", "retard", "knock", "level", "factor") for c in CYLINDERS))
+           + tuple(f"{k}{c}" for k in ("rough", "seen", "retard", "knock", "level", "factor", "own")
+                   for c in CYLINDERS))
 #: What an image's maps fed each cylinder from 4,000 rpm at a load of 110
 #: and over, before the factor was on the bus (128 = 1.0; cylinders 1 / 2 /
 #: 3 / 4): `90` to `115` ran fuel34b's rows there -- the factory's map on 3
@@ -134,9 +138,11 @@ class _Held:
 def build(path, frames=None):
     """{column: array}, a row half a second in gear; empty for a capture
     without the ECU's frames."""
+    import busframes
     import canlog
     import ecuframe
     import m59tel
+    import m59tune
     if frames is None:
         frames = canlog.parse_file(path)
     if not frames or frames[0].ts_ms is None:
@@ -156,6 +162,11 @@ def build(path, frames=None):
             roadv.append((t, (d[2] | d[3] << 8) * 0.005, bool(d[1] & 0x08)))
         elif f.can_id == 0x288 and len(d) >= 3 and d[1] != 0xFF:
             body.append((t, d[1] * 0.75 - 48.0))
+    release = next((s["release"] for _, s in reversed(ecuframe.fuel_status(path, frames)) if s.get("whole")), None)
+    stood = []                                      # [(t, the 22 cells, the guard fell)]: release 16 on
+    if release is not None and release >= m59tune.CYL_FROM:
+        stood = [(t, r["cells"], r["fell"]) for t, r in busframes.tunings(second, release) if r["whole"]]
+    stood_t = [s[0] for s in stood]
     del frames
     if len(burst) < 100 or len(roadv) < 100:
         return empty
@@ -231,7 +242,13 @@ def build(path, frames=None):
         out["lam"].append(cells["lambda"].mean(e, t1))
         tune = cells["tune"].mean(e, t1)
         out["tune"].append(0.0 if np.isnan(tune) and number < TEL9 else tune)
+        now = stood[max(bisect.bisect_right(stood_t, (e + t1) / 2) - 1, 0)] if stood else None
         for c in CYLINDERS:
+            own = 0.0
+            if now is not None and not np.isnan(out["load"][-1]):
+                own = 0.75 * m59tune.cyl_step(now[1], c, int(out["rpm"][-1] / m59tune.RPM), int(out["load"][-1]),
+                                              now[2])
+            out[f"own{c}"].append(own)
             out[f"rough{c}"].append(cells[f"rough{c}"].mean(e, t1))
             out[f"seen{c}"].append(cells[f"rough{c}"].count(e, t1))
             out[f"retard{c}"].append(cells[f"retard{c}"].mean(e, t1))

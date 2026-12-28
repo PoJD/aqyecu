@@ -67,6 +67,17 @@ What it cannot say: which cylinder (no byte names one, and at these
 speeds the camshaft's mark does not reach); degrees, other than by the
 rule of thumb above; anything outside a pull.
 
+**A spark of a cylinder's own** (release 16 on, `ecu/README.md`, *A spark
+of each cylinder's own*; `own_steps()`): b1 carries the computed cylinder's
+own step as it carries its retard, b4 does not. With a cylinder stepped
+earlier its frames stand *under* the others', and a frame of another
+cylinder between two of them reads as a spike; with one stepped later its
+own frames do. **Where the tuning's record has such a cell off nought the
+report says so first, and the spikes and knocks at full load from 3,000 rpm
+are then no measure of the knock control**: `ecuframe.py --knocks`, the
+frame's four retards, is the reading there. With the four at nought -- the
+image as written -- nothing of this rule changes.
+
 **The converter keeps this rule from its firmware 3.0** (18/12/2026;
 canfuel's docs/firmware/frames.md, *The knock control's retard through a
 pull*): the largest spike of the last pull and of the drive on 0x605
@@ -387,6 +398,33 @@ def report_gears(name, drive, events, bands=GEAR_BANDS, out=sys.stdout):
 
 # --- reports ------------------------------------------------------------------
 
+def own_steps(path, frames=None):
+    """{cylinder: its own spark's cell, the furthest from nought it stood}
+    of a capture whose image has one (release 16 on); {} for any other, and
+    with the four at nought throughout."""
+    import busframes
+    import ecuframe
+    frames = canlog.parse_file(path) if frames is None else frames
+    release = next((s["release"] for _, s in reversed(ecuframe.fuel_status(path, frames)) if s.get("whole")), None)
+    if release is None or release < busframes.m59tune.CYL_FROM:
+        return {}
+    out = {}
+    for _, r in busframes.tunings(ecuframe.read_both(path, frames)[2], release):
+        if r["whole"]:
+            for c in (1, 2, 3, 4):
+                v = r["cells"][busframes.m59tune.cell_of("cyl", c)]
+                if abs(v) > abs(out.get(c, 0)):
+                    out[c] = v
+    return out
+
+
+def own_words(steps):
+    """The line `report()` opens with where `own_steps()` found any."""
+    return ("  A SPARK OF A CYLINDER'S OWN STOOD (" + ", ".join(f"cyl {c} {v:+d}" for c, v in sorted(steps.items()))
+            + "): b1 carries it, so the spikes and knocks below are not the knock control's at full load from "
+              "3,000 rpm -- read ecuframe.py --knocks")
+
+
 def report(name, pulls, beside=None, out=sys.stdout):
     print(f"{name}: {len(pulls)} pulls read "
           f"({sum(p.knocks for p in pulls)} knocks at least, in "
@@ -461,7 +499,12 @@ def main(argv=None):
             drive = Drive(tipinscan.read(path))
             report_gears(name, drive, scan([r[:5] for r in drive.rows])[1])
             continue
-        rows = read(path)
+        frames = canlog.parse_file(path)
+        rows = read(path, frames)
+        steps = own_steps(path, frames)
+        del frames
+        if steps:
+            print(f"{name}:\n{own_words(steps)}")
         if args.frames:
             report_frames(rows, *args.frames)
             continue

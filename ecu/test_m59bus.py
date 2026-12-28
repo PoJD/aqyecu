@@ -24,14 +24,21 @@ class TheFrames(unittest.TestCase):
     def test_what_is_no_frame(self):
         self.assertIsNone(b.decode(0x6B0, bytes(8)))
         self.assertIsNone(b.decode(b.FAST, bytes(7)))
-        self.assertIsNone(b.decode(b.REST, bytes((0xA1, *bytes(7)))))
+        self.assertIsNone(b.decode(b.REST, bytes((0xB1, *bytes(7)))))
         self.assertEqual(b.decode(b.CYL, bytes(8))["cylinder"], 1)
         with self.assertRaises(ValueError):
             b.encode(b.REST, 0, {"page": b.FAULT_PAGE})
 
     def test_the_pages_by_the_release(self):
-        """Release 11 sends the image's own four and the scan's place; those before it do not."""
-        self.assertEqual([b.last_page(r) for r in (10, 11, 255)], [8, 9, 9])
+        """Release 11 sends the image's own four and the scan's place; those before it do
+        not. Release 16 sends the converter's test on page 10, and a page then comes
+        round every 400 ms."""
+        self.assertEqual([b.last_page(r) for r in (10, 11, 15, 16, 255)], [8, 9, 9, 10, 10])
+        self.assertEqual([b.page_ms(r) for r in (10, 15, 16)], [320, 360, 400])
+        d = b.decode(b.REST, bytes((0xA3, 98, 110, 0xC4, 0x09, 0x80, 7, 9)))
+        self.assertEqual((d["page"], d["cat_mean"], d["cat_temp"], d["cat_count"],
+                          d["cat_state"], d["cat_rear"], d["cat_model"]),
+                         (10, 98, 110, 2500, 0x80, 7, 9))
         d = b.decode(b.REST, bytes((0x90, 131, 136, 134, 127, 0xA2, 0, 0)))
         self.assertEqual((d["page"], [d[f"own{c}"] for c in (1, 2, 3, 4)]), (9, [131, 127, 136, 134]))
 

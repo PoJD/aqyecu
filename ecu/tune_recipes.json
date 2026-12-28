@@ -883,5 +883,102 @@
    "2": -0.2,
    "3": -0.1
   }
+ },
+ "cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9": {
+  "from": "cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9",
+  "release": 16,
+  "code": 6,
+  "sets": [],
+  "default": 0,
+  "why": "release 16 (the owner, 28/12/2026; docs/engine-health/plan.md, Release 16): release 15 with the lambda controller held at nought while the full-load flag stands (C71 B: a lift from a pull no longer carried lean into the next), the ECU's own term for each cylinder's spark switched on and a cell of the tuning for each cylinder, all four at nought (C72: found over CAN), the converter's test on page 10 of 0x6B6 (C70), and the main spark map one step earlier at full load at the rows of 4,000 and 4,600 rpm, folded as a correction found by driving is; the code's version 6",
+  "stands": "tooth48+early30",
+  "maps": {
+   "spark": {
+    "3600": {
+     "140": [
+      55,
+      57
+     ],
+     "150": [
+      54,
+      56
+     ],
+     "160": [
+      52,
+      54
+     ],
+     "180": [
+      49,
+      51
+     ]
+    },
+    "3800": {
+     "130": [
+      57,
+      59
+     ],
+     "140": [
+      54,
+      57
+     ],
+     "150": [
+      53,
+      56
+     ],
+     "160": [
+      51,
+      54
+     ],
+     "180": [
+      48,
+      51
+     ]
+    },
+    "4000": {
+     "130": [
+      56,
+      58
+     ],
+     "140": [
+      54,
+      57
+     ],
+     "150": [
+      52,
+      55
+     ],
+     "160": [
+      51,
+      54
+     ],
+     "180": [
+      49,
+      52
+     ]
+    },
+    "4600": {
+     "130": [
+      59,
+      63
+     ],
+     "140": [
+      57,
+      62
+     ],
+     "150": [
+      56,
+      59
+     ],
+     "160": [
+      55,
+      58
+     ],
+     "180": [
+      52,
+      55
+     ]
+    }
+   }
+  }
  }
 }

@@ -159,6 +159,19 @@ SUMS_CALL = 0x03                  # the trim's window before an evaluation is ad
 SEAL_CALL = 0x04                  # and after it: the count on, the check made anew
 CHECK_FROM = 14                   # the first release with them, and with the trim's window
 #                                   dropped where a request changes the idle's setting
+# -- and, from version 6 (release 16), each cylinder's own spark (`m59tune.emit_cyl`):
+CYL_CALL = 0x05                   # the ECU's four bytes written, once a pass -- from the
+#                                   tuning's `step`, while one of the four cells is not nought
+#: -- and, from version 6, the lambda controller held at nought while the full-load flag
+#: stands (README, *Who closes the loop, and when*; plan.md, *Release 16*, C71 B): the
+#: update's own test of "the controller alive" (JBC FC,4,04C11, in the common area) goes
+#: through a part that takes the full-load flag for "not alive" as well -- what the slow
+#: loop's verdict says of it at its next turn, up to 1.2 s later, said at once
+FULL_STUB = 0x06C80               # the common area, between the tuning's sets and `DATA`
+FULL_HOOK, FULL_OLD = 0x04BF7, bytes.fromhex("34FC17")
+FULL_ON = (0x4BFA, 0x4C11)        # the update goes on; the controller at nought, its states at rest
+ALIVE = (0xFC, 4)                 # the update's copy of `C804`: bit 4, the controller alive
+FULL_LOAD = (0x88, 0)             # register, bit: the full-load flag
 #: the original's bytes where this part comes in
 TOOTH_HOOK, TOOTH_OLD = 0x0F3E2, bytes.fromhex("4D0800F8F4")    # MULU F4,F8,#0008
 TOOTH_ON = 0xF3FF                 # the logical address the law goes on at, past the limits
@@ -635,6 +648,23 @@ def build_law():
     return a, a.finish()
 
 
+def build_full():
+    """The common area's part the lambda controller's update goes
+    through in the place of its test of "the controller alive"
+    (`FULL_HOOK`): that test as it stood, and the full-load flag taken
+    for "not alive" as well -- the controller's word at nought and its
+    states at rest for as long as the flag stands, by the ECU's own
+    instructions at `FULL_ON[1]`. No register used, no flag the update
+    reads behind it changed."""
+    a = Asm(m96dis.logical(FULL_STUB))
+    a.jbc(*ALIVE, "f_rest")              # the ECU's own test
+    a.jbs(*FULL_LOAD, "f_rest")
+    a.ljmp(FULL_ON[0])
+    a.label("f_rest")
+    a.ljmp(FULL_ON[1])
+    return a, a.finish()
+
+
 def build_rich():
     """The common area's part, called in the place of the lambda
     controller's compare of the front probe's byte with its threshold
@@ -684,14 +714,19 @@ def build_order():
     bytes in `REQ`, its frame, number, the standing car and the idle's
     speed judged by the tuning's code, the window ours; back with F5 0
     taken, 1 refused. Uses F0-F7."""
+    import m59tune
     a = Asm(m96dis.logical(ORDER))
     a.cmpb_imm(F7, RICH_CALL)
     a.jne("o_ours")
     a.jump("rich")                       # the probe's threshold: no order's business
     a.label("o_ours")
+    a.cmpb_imm(F7, CYL_CALL)
+    a.jne("o_rest")
+    a.jump("cyl")                        # each cylinder's own spark
+    a.label("o_rest")
     a.cmpb_imm(F7, 0)
     a.je("boot")
-    a.cmpb_imm(F7, SEAL_CALL + 1)
+    a.cmpb_imm(F7, CYL_CALL + 1)
     a.jc("o_asks")                       # no borrow: a request's operation, or a pass
     a.cmpb_imm(F7, PAGE_CALL)
     a.jne("o_sums")
@@ -1062,6 +1097,7 @@ def build_order():
     a.label("r_own")
     a._emit(RICH_TEXT, *RICH_OLD)        # the ECU's own instruction
     a.ret()
+    m59tune.emit_cyl(a)                  # `cyl`: the tuning's, in this bank's room
     return a, a.finish()
 
 
@@ -1094,6 +1130,8 @@ def placed():
         (ORDER, build_order()[1], {}),
         (RICH_STUB, build_rich()[1], {
             RICH_HOOK: _call(RICH_HOOK, m96dis.logical(RICH_STUB), RICH_OLD)}),
+        (FULL_STUB, build_full()[1], {
+            FULL_HOOK: _jump(FULL_HOOK, m96dis.logical(FULL_STUB), FULL_OLD)}),
     ]
 
 
@@ -1149,13 +1187,15 @@ def checks(img=None):
     rnd, out = random.Random(12), []
     flash = _parts()
     parts = {TOOTH: build_tooth(), INJECT: build_inject(), LAW: build_law(),
-             TRAMP9: build_tramp9(), ORDER: build_order(), RICH_STUB: build_rich()}
+             TRAMP9: build_tramp9(), ORDER: build_order(), RICH_STUB: build_rich(),
+             FULL_STUB: build_full()}
     out.append(("the parts read back through m96dis.py as written: "
                 + ", ".join(f"{len(c)} bytes at {at:05X}" for at, (_, c) in parts.items())
                 + f"; {len(data_bytes())} of data at {DATA:05X}",
                 all(t._readback(flash, a, at, len(c)) for at, (a, c) in parts.items())
                 and len(data_bytes()) <= DATA_END - DATA
-                and LAW + len(parts[LAW][1]) <= t.SEL and m59tune.DATA_END == DATA
+                and LAW + len(parts[LAW][1]) <= t.SEL and m59tune.DATA_END == FULL_STUB
+                and FULL_STUB + len(parts[FULL_STUB][1]) <= DATA
                 and TRAMP9 + len(parts[TRAMP9][1]) <= t.TEL6_DATA
                 and t.TRAMP + len(t.build_tramp()[1]) <= RICH_STUB
                 and RICH_STUB + len(parts[RICH_STUB][1]) <= 0x6D00))
@@ -1282,6 +1322,29 @@ def checks(img=None):
                 f"bank back; without bit 6 {plain} instructions, nothing written and no bank "
                 f"changed, with it at most {most_n} and the latch alone written",
                 good and kept and far > 1000))
+    # ---- the lambda controller at full load
+    good, most_n = True, 0
+    for alive in (0, 1):
+        for full in (0, 1):
+            for bank in (3, 4, 8, 9):
+                for _ in range(8):
+                    fc = rnd.randrange(256) & ~(1 << ALIVE[1]) | alive << ALIVE[1]
+                    r88 = rnd.randrange(256) & ~(1 << FULL_LOAD[1]) | full << FULL_LOAD[1]
+                    cpu, k = _run(flash, bank, m96dis.logical(FULL_HOOK), set(FULL_ON),
+                                  {ALIVE[0]: fc, FULL_LOAD[0]: r88},
+                                  ((F0, 0x1234), (F2, 0x5678), (F4, 0x9ABC), (F6, 0xDEF0)))
+                    most_n = max(most_n, k)
+                    good &= (cpu.pc == FULL_ON[not (alive and not full)] and not cpu.writes
+                             and cpu.sp == cpu.STACK and cpu.m[ALIVE[0]] == fc
+                             and cpu.m[FULL_LOAD[0]] == r88
+                             and [cpu.rw(r) for r in (F0, F2, F4, F6)]
+                             == [0x1234, 0x5678, 0x9ABC, 0xDEF0])
+    out.append((f"the lambda controller's update, in the place of its test of the controller "
+                f"alive: on into the update ({FULL_ON[0]:04X}) with it alive and the full-load "
+                f"flag clear, to the controller at nought ({FULL_ON[1]:04X}) with it not alive "
+                f"as before -- and with the full-load flag set, whatever else the two bytes "
+                f"hold, from four banks; {most_n} instructions at most, nothing written, no "
+                f"register changed", good and most_n <= 4))
     out += _order_checks(rnd)
     if img is not None:
         out += _image_checks(img)

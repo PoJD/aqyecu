@@ -96,6 +96,15 @@ class TheLoopThroughALift(unittest.TestCase):
         self.assertAlmostEqual(low, -25.0)
         self.assertIn("0.70 s behind it", r.said((closes, opens, plate, low)))
 
+    def test_the_seconds_lean_behind_the_plate_whatever_the_loop(self):
+        """A controller held at nought with the loop still called closed is not lean, and
+        one run lean with it called open is (release 16's hold at full load: C71 B)."""
+        held = [(10.0 + 0.05 * k, True, -20.0 if k < 21 else 0.0) for k in range(60)]
+        self.assertAlmostEqual(r.lean_for(held, 11.0), 0.05)
+        ran = [(10.0 + 0.05 * k, k < 22, -20.0 if k < 30 else -4.0) for k in range(60)]
+        self.assertAlmostEqual(r.lean_for(ran, 11.0), 0.5)
+        self.assertEqual(r.lean_for(ran, 11.0, under=-30.0), 0)
+
     def test_a_loop_left_open_says_so(self):
         got = r.carry([(10.0 + 0.05 * k, False, 0.0) for k in range(60)], 10.3, 11.0)
         self.assertEqual(got, (None, None, 0.0, 0.0))

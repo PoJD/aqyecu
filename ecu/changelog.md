@@ -20,6 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `75a8b327…7d2c` | not yet: built 28/12/2026, through the gate; the converter stays 9.1 | |
 | **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
 | **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
 | **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
@@ -85,7 +86,72 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Nothing: release 15 is in the car, so whatever comes next is release 16.
+**Release 16 is built and not written**: release 15 is the image in the car. Until
+release 16 is in the car whatever comes next joins it, built anew under the same
+number.
+
+---
+
+## Release 16 — built 28/12/2026, not written yet
+
+SHA-256 `75a8b32710abcb70e61054aa12079c3ff523ebd6566b438ac2d5f77dca0f7d2c`; 3,013 bytes
+from release 15, most of them our own code laid out anew (its version 6) and 109 the
+checksum's balance, 9,358 from the original. *The owner*, 28/12/2026 (`docs/engine-health/plan.md`, *Release 16*): **the
+lambda controller no longer carried lean into a pull, a spark of each cylinder's own to
+be found over CAN, the common spark a step earlier at 4,000 and 4,600 rpm, and the
+converter's test on a frame.** The idle — its setting, the trim, its target and centre —
+and every other map are release 15's. **The converter stays 9.1** and the MFD's file as
+it is: nothing of the converter's reads a byte this image moves (below).
+
+- **The lambda controller is held at nought while the full-load flag stands** (C71,
+  variant B; S32, the hesitation felt at a quick shift from 4th to 5th on `146`). In a
+  lift of under a second from a pull the loop can close on a probe still rich from the
+  enrichment; the controller then ran lean, to −25 %, and the next pull began on it for
+  up to a second, the fuel short with the torque byte right. Twelve bytes of our own in
+  the common area and three of the factory's code at `0x04BF7`: the 10 ms update's own
+  test of "the controller alive" now sends it to its rest at nought while the full-load
+  flag (`88` bit 0) is up. **`146`'s own lift on the desk at forty moments of the slow
+  loop: carried into the pull at none, release 15 at four; the controller at −5 % and
+  under behind the plate for 0.02 s at the most, release 15 for up to 0.70 s.** The flag
+  rises at once from 4,200 rpm, under it only after ten seconds of an open plate: every
+  lean reopening on file was above it (4,531 to 5,380 rpm). Nothing of the overrun's cut,
+  of the loop at a held pedal or of the adaptations is touched.
+- **A spark of each cylinder's own at full load, at nought until it is asked for** (C72).
+  The factory's code has a signed byte for each cylinder in the sum of its spark, behind
+  a switch its calibration never turns; three bytes at `0x0F0D0` leave the switch's test
+  out, and our code writes the four bytes every pass from **four new cells of the tuning,
+  `cyl 1` to `cyl 4`**, a step 0.75 °CA, −8 to +7, whole from 4,000 rpm and a load of 138
+  and nothing under 3,000 rpm or 110 — the idle and part throttle never. A step earlier
+  is taken back by the ECU itself, to the key's end, once a cylinder's knock retard
+  reaches 6 °CA, as the common spark's is. **With the four at nought, as written, the
+  image fires as its maps say.** The cells take the place of the fuel's four at full
+  throttle to 3,000 rpm, never moved since release 10. At the desk two steps on a
+  cylinder move that cylinder's coil by 1.5° and no other.
+- **The common spark one step earlier at full load at the rows of 4,000 and 4,600 rpm**
+  (0.75°; the columns from a load of 140 whole, 130 by the tuning's fade; the rows of
+  3,600 and 3,800 rpm their share, as a correction found by driving is folded in): the
+  one stretch the pulls on release 15's maps show no knock in. The second step is looked
+  for over CAN.
+- **The converter's test on 0x6B6's new page 10** (C70; P0422 after `146`): the amplitude
+  figure the ECU judges the converter on, its count of evaluations, the converter's
+  modelled temperature, the running bit and the two amplitudes — cells read and sent, no
+  rule of the test touched. `tools/catscan.py` puts them beside its own reading. **0x6B6
+  goes round in 400 ms for 360** with the page more.
+- **What the converter (9.1) makes of it**: page 10 is passed over; its knock figures
+  are 0x6B5's own retards, which a cylinder's spark does not enter; its idle-air digit
+  and the fault code's walk count pages and so run a ninth slower (22, 11 and 67 s for
+  20, 10 and 60; a code shown 3.6 s). No new converter.
+- **Not in it**: C73 (the overrun's bar of the loop whatever the load: the hold above
+  does the same for the pull and leaves a held pedal its loop) and C68 (the trim's first
+  window after an arrival: at the desk it brought nothing, closed).
+- **The gate** (format 11, two checks new with this image): 61 of 61 at the desk,
+  release 15 as the image in the car — every moved cell of the spark map stood on; each
+  cylinder's cell two steps off at 4,600 rpm and full throttle moves that cylinder's coil
+  by 1.5° and the other three by under 0.4°, nothing at part throttle; the plate opened
+  on a controller at +8 to +18 %, at nought within 7.5 ms of the full-load flag, where
+  release 15 held it for 1.5 s; an upshift at a hundred moments with no cut to an old
+  cap; our frames 6.1 % of the bus's bits (8 the ceiling), our code 3.0 % of the
+  processor at the idle and 2.5 % at 6,150 rpm (4 the ceiling).
 
 ---
 

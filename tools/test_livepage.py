@@ -263,6 +263,27 @@ class TheTuning(unittest.TestCase):
         self.assertEqual(got["at_work"], [0.5, 0.26, 0.24])
         self.assertAlmostEqual(got["fuel_step"][1], 0.5 * 2 + 0.5 * 0.48 * 4, delta=0.1)
 
+    def test_from_release_16_the_middle_cell_is_the_cylinders_spark(self):
+        self.record()
+        self.engine(4300, 140)
+        self.assertFalse(self.shown()["cyl"])                     # release 10: the fuel to 3,000 rpm
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (128, 138, 134, 128), m59tel.SRC_IMAGE, 16, 0, True))), self.t)
+        steps = dict(self.STEPS, **{"cyl 4": 3})
+        names = m59tune.cell_names(16)
+        rec = m59tune.record({names.index(n): v for n, v in steps.items()}, kind=1, release=16, number=7, base=1)
+        for page in (7, 8):
+            self.put(m59bus.REST, page=page, **{f"tune{k}": rec[k] for k in range(14)})
+        self.engine(4300, 140)
+        got = self.shown()
+        self.assertTrue(got["cyl"])
+        self.assertEqual(got["record"]["fuel"][3], [-2, 3, 0])    # cylinder 4: part, its spark, high
+        self.assertEqual(got["at_work"][1], 1)                    # whole from 4,000 rpm and a load of 138
+        self.engine(3480, 140)
+        self.assertEqual(self.shown()["at_work"][1], round(3 / 7, 2))    # fading in from 3,000 rpm
+        self.engine(2500, 140)
+        self.assertEqual(self.shown()["at_work"][1], 0)
+
     def test_the_band_the_fuel_is_read_in_wants_the_loop(self):
         self.record()
         for rpm, load, loop, band in ((2300, 55, 1, True), (2300, 55, 0, False),

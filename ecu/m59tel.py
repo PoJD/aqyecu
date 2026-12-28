@@ -483,6 +483,7 @@ def tel8(ring=True):
 # ---- `...-tel9`: the frames designed anew (`m59bus.py`; frames.md; the
 # owner, 23/12/2026)
 TUNE_KEY = ord("T")               # b0 of a request on `CLEAR_ID` for the tuning
+CYL_TERM = 0xD3CD                 # the ECU's term for each cylinder's spark, four bytes by slot
 TUNE_ROOM = (0xC730, 0xC757)      # its bytes of the kept window (`m59tune.py`), and from C74E
 #                                   on the idle's setting and its order (`m59try.py`)
 TRIM9 = 0x230D0                   # `TRIM` from version 2 of its code on (`tel9_code.json`): the
@@ -499,10 +500,14 @@ def _cells9():
     """The memory cells `...-tel9`'s frames and tuning write, and nothing
     before them does: objects 9, 11 and 14, the two cells of `REST`'s
     turn, the tuning's room in the kept window, and the idle's setting,
-    its complement and its order's block (`m59try.py`)."""
+    its complement and its order's block (`m59try.py`) -- and, from
+    version 6 of the code, the ECU's own four bytes for each cylinder's
+    spark (`m59tune.CYL_TERM`: nothing in its running program writes
+    them)."""
     return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
             SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM),
-            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16, T_CHECK, T_THROWN}
+            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16, T_CHECK, T_THROWN,
+            *range(CYL_TERM, CYL_TERM + 4)}
 
 
 def _tick():
@@ -3194,7 +3199,8 @@ def placed(running=False, second=False, data=None):
             parts.append((m59bus.CODE, m59bus.build(a.labels["run"], a.labels["sel"])[1], {}))
             parts.append((m59bus.OWN_CODE, m59bus.build_own()[1], {}))
             parts.append((m59tune.CODE, m59tune.build(a.labels)[1],
-                          {m59tune.SPARK_HOOK: m59tune.spark_call()}))
+                          {m59tune.SPARK_HOOK: m59tune.spark_call(),
+                           m59tune.CYL_SWITCH: m59tune.cyl_switch()}))
             if data is None:
                 parts.append((m59tune.DATA, m59tune.data_bytes(), {}))
             parts += _try().placed()

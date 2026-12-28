@@ -169,7 +169,9 @@ class ThePlaces(unittest.TestCase):
             spans = sorted((a, a + len(b)) for a, b, _ in y.placed())
         for (_, end), (start, _) in zip(spans, spans[1:]):
             self.assertLessEqual(end, start)
-        self.assertEqual(m59tune.DATA_END, y.DATA)
+        self.assertEqual(m59tune.DATA_END, y.FULL_STUB)     # the tuning's sets, the lambda
+        self.assertLessEqual(next(b for a, b in spans if a == y.FULL_STUB), y.DATA)   # controller's
+        #                                                     way round at full load, the tables
         end = next(b for a, b in spans if a == y.TRAMP9)
         self.assertLessEqual(end, y.OWN)
         self.assertLess(y.OWN, t.TEL6_DATA)

@@ -175,6 +175,11 @@ CELLS = {
     # with --setting the one kept since
     "trial_now": (own_setting, own_setting), "trial_block": (no_order, no_order),
     "trial_left": (one(0), one(0)), "trial_kept": (kept_setting, kept_setting),
+    # the converter's test (page 10, release 16 on): the count between its start and its goal by the
+    # code (`08DA[26]` 25, `0164[FC]` 2,500; 25 at the desk with the engine stopped and at an idle);
+    # the rest is the engine's own from the last trip, read and not judged -- no capture has them yet
+    "cat_count": (span(0, 2500), span(0, 2500)), "cat_mean": (ANY, ANY), "cat_temp": (ANY, ANY),
+    "cat_state": (ANY, ANY), "cat_rear": (ANY, ANY), "cat_model": (ANY, ANY),
 }
 #: What the ECU's memory holds after a write or a battery off.
 FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,

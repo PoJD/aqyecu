@@ -54,15 +54,24 @@ far. **A long idle waits for it** (`docs/engine-health/plan.md`, *The
 converter's test before a long idle*); at the car `standready.py` says the
 same with the oil and band 1, the three a drive's first stand waits for.
 
+* **The test's own figures, release 16 on** (0x6B6's page 10, `ecu/frames.md`;
+  `docs/proposals.md`'s C70 done): by trip the count of its evaluations
+  (`C8F6`, from 25 to 2,500), the amplitude figure it is judged on (`C8C4`,
+  VCDS 046.3, a 256th a count) at the report and at the trip's end beside
+  its limit in driving, 0.45; the converter's modelled temperature (`D0AC`,
+  the test wants 352 degC and over) and the seconds the running bit stood
+  (`C8FC` bit 7). **These are the ECU's own, no reckoning of the tool's**:
+  with them the seconds in the window are only a check.
+
 `series()` is the same as a row of figures for `changecheck.py` (its
 `cat_...` keys; `aftercapture.py` runs this tool and `changecheck.py add`
 with every capture, 28/12/2026).
 
-Nothing here is the ECU's verdict: the tool says when the converter in the
-car lets the mixture's swing through, and whether the test was taking its
-samples then. The converter's modelled temperature, which the test also
-wants over 352 degC, is on no frame; a capture without the loop's flag
-(before `117`) is read as on the loop. Read only.
+Before release 16 nothing here is the ECU's verdict: the tool says when the
+converter in the car lets the mixture's swing through, and whether the test
+was taking its samples then; the converter's modelled temperature, which
+the test also wants over 352 degC, is on no frame there. A capture without
+the loop's flag (before `117`) is read as on the loop. Read only.
 """
 
 import argparse
@@ -95,6 +104,9 @@ TEST_AT = (640, 1200, 1600, 2000, 2520)
 TEST_OVER = (40, 40, 36, 36, 40)
 TEST_UNDER = (56, 76, 76, 84, 80)
 DONE = 0x80                             # `evap_state` (C126) bit 7: reported in this trip
+#: 0x6B6's page 10 (release 16 on): the mean's limit in driving (`015E[FC]`), the count the
+#: verdict waits for (`0164[FC]`), the model's temperature the test wants, the running bit
+OWN_LIMIT, OWN_COUNT, OWN_TEMP_C, OWN_RUNNING = 115, 2500, 352, 0x80
 TRIP_GAP_S, TRIP_LEAST_S = 5.0, 120.0
 RUNNING_RPM = 400
 SAMPLE_GAP_S = 1.5                      # a hole in the load's samples ends a stretch
@@ -281,6 +293,45 @@ def reported(cells, t0, t1):
     return ("done", at) if at is not None else ("open", None)
 
 
+def temp_c(raw):
+    """The converter's modelled temperature (`D0AC`), degC."""
+    return 4 * raw - 48
+
+
+def own(second, t0, t1, at=None):
+    """The test's own figures of the trip t0..t1 from 0x6B6's page 10
+    (release 16 on): {"count": (first, last), "mean": the amplitude figure
+    at the trip's end, "at": (count, mean) at the report `at` or None,
+    "temp": (least, most) degC, "hot": the seconds the model stood at
+    `OWN_TEMP_C` and over, "running": the seconds the running bit stood,
+    "limit"}; None where the capture has no such page in the trip."""
+    got = [(r.t, r.fields) for r in second or () if "cat_count" in r.fields and t0 - 1 <= r.t <= t1 + 1]
+    if len(got) < 2:
+        return None
+    lasting = lambda test: sum(b[0] - a[0] for a, b in zip(got, got[1:])  # noqa: E731
+                               if test(a[1]) and b[0] - a[0] < 5.0)
+    then = next((f for t, f in got if at is not None and t >= at), None)
+    temps = [temp_c(f["cat_temp"]) for _, f in got]
+    return {"count": (got[0][1]["cat_count"], got[-1][1]["cat_count"]),
+            "mean": got[-1][1]["cat_mean"] / 256,
+            "at": None if then is None else (then["cat_count"], then["cat_mean"] / 256),
+            "temp": (min(temps), max(temps)),
+            "hot": lasting(lambda f: temp_c(f["cat_temp"]) >= OWN_TEMP_C),
+            "running": lasting(lambda f: f["cat_state"] & OWN_RUNNING),
+            "limit": OWN_LIMIT / 256}
+
+
+def own_words(o):
+    """`own()`'s figures in a line."""
+    said = (f"the test's own figures: the count {o['count'][0]:,} to {o['count'][1]:,} of {OWN_COUNT:,}, "
+            f"running for {o['running']:.0f} s; ")
+    if o["at"] is not None:
+        said += (f"at its report the amplitude figure {o['at'][1]:.2f} of the limit's {o['limit']:.2f}"
+                 + (" -- OVER IT" if o["at"][1] > o["limit"] else "") + ", ")
+    return said + (f"{o['mean']:.2f} at the trip's end; the converter's modelled temperature "
+                   f"{o['temp'][0]:.0f} to {o['temp'][1]:.0f} degC, {OWN_TEMP_C} and over for {o['hot']:.0f} s")
+
+
 def test_stretches(cells, bursts):
     """[(t0, t1)]: every stretch inside the test's window on the loop."""
     at = [t for t, _ in bursts]
@@ -349,7 +400,8 @@ def the_test(rows, second, bursts, idles):
                      f"that ended at {cuts[i // 2 - 1][1]:.0f} s")
             parts.append((label, sum(y - x for x, y in here), pieces(here, rear, front)))
         out.append({"trip": (t0, t1), "state": state, "at": at,
-                    "seconds": sum(y - x for x, y in mine), "parts": parts})
+                    "seconds": sum(y - x for x, y in mine), "parts": parts,
+                    "own": own(second, t0, t1, at)})
     return out
 
 
@@ -447,7 +499,10 @@ def now(path, out=sys.stdout):
         print(f"{name}: the converter's test not carried, or no trip of "
               f"{TRIP_LEAST_S:.0f} s yet", file=out)
         return
+    o = found[-1].get("own")
     print(f"{name}: the converter's test {_test_line(found[-1])}"
+          + ("" if o is None else f"; the ECU's own count {o['count'][1]:,} of {OWN_COUNT:,}, the amplitude "
+             f"figure {o['mean']:.2f} (limit {o['limit']:.2f}), the model's temperature {o['temp'][1]:.0f} degC")
           + ("" if found[-1]["state"] != "open" else
              " -- a long idle waits for it"), file=out)
 
@@ -507,6 +562,8 @@ def report(path, out=sys.stdout):
     for e in tested:
         t0, t1 = e["trip"]
         print(f"    {t0:6.0f}-{t1:6.0f} s  {_test_line(e)}", file=out)
+        if e.get("own"):
+            print(f"           {own_words(e['own'])}", file=out)
         if e["state"] == "before":
             continue
         for label, seconds, got in e["parts"]:

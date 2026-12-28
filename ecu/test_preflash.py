@@ -790,7 +790,7 @@ class TheImage(unittest.TestCase):
         import m59tune
         self.assertEqual((m59bus.bound(8), m59bus.bound(7), m59bus.bound(15)),
                          (m59tune.END, 0x20000 - m59bus.AHEAD, 0x40000 - m59bus.AHEAD))
-        ok, words, *_ = self.placed((0x23BC4, m59tune.END), (0x1FE5C, 0x1FFF1))
+        ok, words, *_ = self.placed((m59tune.CODE, m59tune.END), (0x1FE5C, 0x1FFF1))
         self.assertTrue(ok, words)
         self.assertRegex(words, "no recipe named.*7: 7, 8: 0$")
         ok, words, *_ = self.placed((0x06C90, 0x06D00))            # the common area: no bank's end
@@ -801,7 +801,7 @@ class TheImage(unittest.TestCase):
         """Five bytes over bank 8's bound, inside the bank, and run without
         a fault: what the gate passed on 26/12/2026."""
         import m59tune
-        ok, words, *_ = self.placed((0x23BC4, m59tune.END + 5))
+        ok, words, *_ = self.placed((m59tune.CODE, m59tune.END + 5))
         self.assertFalse(ok)
         self.assertEqual(words, "bank 8: 5 of the image's bytes at or past its bound 0x23FF0, the last at 0x23FF4")
         ok, words, *_ = self.placed((0x1FE5C, 0x1FFF9))            # into the bytes the processor fetches ahead
@@ -830,15 +830,19 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 59)
+        self.assertEqual(len(p.CHECKS), 61)
+        self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)
+        self.assertIn(("the lambda controller at full load", p.fullload, None), p.CHECKS)
         self.assertIn(("the released pedal's spark by the intake air", p.warm, None), p.CHECKS)
         self.assertIn(p.warm, p.SLOW)
 
     def test_the_flash_it_leaves_erased_is_counted(self):
         self.assertEqual(p.erased(b"\x00" + b"\xff" * 16 + b"\x00" + b"\xff" * 15 + b"\x00" + b"\xff" * 40), 56)
-        ok, words, figures = self.placed((0x23BC4, 0x23FF0), (0x06C90, 0x06CA0))
+        import m59tune
+        n = m59tune.END - m59tune.CODE
+        ok, words, figures = self.placed((m59tune.CODE, m59tune.END), (0x06C90, 0x06CA0))
         whole = p.erased(standing())
-        self.assertEqual(figures, {"flash": {"size": 0x40000, "changed": 0x42C + 16, "erased": whole - 0x42C - 16,
+        self.assertEqual(figures, {"flash": {"size": 0x40000, "changed": n + 16, "erased": whole - n - 16,
                                              "erased_original": whole, "left": {"8": 0}},
                                    "cells": list(range(*p.t.TUNE_ROOM))})      # bytes at the tuning's place
 

@@ -976,7 +976,9 @@ class State:
         """What the page shows of the tuning over CAN; None on an image
         without it. The step in each cylinder's fuel is not sent: it is
         reckoned by the ECU's own rule from the record, the engine speed
-        and the load."""
+        and the load. **From release 16 the middle cell of a cylinder's
+        three is its own spark at full load** (`cyl`: the column is named
+        so, and lit by how much of it acts, `m59tune.cyl_step()`'s rule)."""
         if self.tune_seen is None:
             return None
         heard = self.tune_at if self.tune_at is not None else self.tune_seen
@@ -988,7 +990,8 @@ class State:
                "spark_load": [m59tune.SPARK_FROM, m59tune.SPARK_FROM + m59tune.SPARK_SPAN],
                "step": self.f1.get("spark_tune"), "spark": None,
                "factor": [self.f1.get(f"factor{c}") for c in CYLS],
-               "fuel_step": [None] * 4, "at_work": None, "band": False}
+               "fuel_step": [None] * 4, "at_work": None, "band": False,
+               "cyl": bool(self.status and (self.status.get("release") or 0) >= m59tune.CYL_FROM)}
         if self.f1.get("spark_all") is not None:
             out["spark"] = round(m59tel.scaled2("spark_all", self.f1["spark_all"]), 2)
         load, speed = self.f0.get("load"), None if self.rpm is None else int(self.rpm / m59tune.RPM)
@@ -1000,6 +1003,10 @@ class State:
             # how much of each cylinder's three cells is in its fuel now
             out["at_work"] = [round(fade * x, 2) for x in
                               (1 - full, full * (1 - high), full * high)]
+            if out["cyl"]:                      # the middle cell: the cylinder's spark, by its own window
+                only = [0] * m59tune.CELLS
+                only[m59tune.cell_of("cyl", 1)] = -m59tune.SPARK_MOST
+                out["at_work"][1] = round(-m59tune.cyl_step(only, 1, speed, load) / m59tune.SPARK_MOST, 2)
             (a, b), (lo, hi) = tunestep.FUEL_RPM, tunestep.FUEL_LOAD
             out["band"] = bool(a <= self.rpm <= b and lo <= load <= hi and self.f0.get("loop"))
         if self.tune is not None:

@@ -1169,7 +1169,7 @@ road — and there, on 313 s that no step was taught on:
 
 **What would make the road a scale under full throttle too**: the slope.
 Coast-downs out of gear from 90 to 40 km/h, both ways over one stretch and in calm
-air, are in the plan (`docs/engine-health/plan.md`, *Release 16*, step 9; what the
+air, are in the plan (`docs/engine-health/plan.md`, *Release 16*, step 8; what the
 wind leaves of them is in its Part 2).
 
 `test_road.py` holds the rows and the torque to a drive made up.
@@ -1194,7 +1194,11 @@ second in one gear**, with the road's and the engine's acceleration, the
 air, the load, the spark before any cylinder's own retard, the intake air,
 and for each cylinder the roughness, the retard, the knocks counted, the
 knock sensor's level and the fuel factor — on the bus from `117`, the
-image's own maps before (`pulls.FED`). 57 captures, **2,635 s of pulls at
+image's own maps before (`pulls.FED`) — **and, from release 16, each
+cylinder's own step of spark as it acts in the row** (`own1`–`own4`, °CA,
+from the tuning's record by `m59tune.cyl_step`; nought on every capture
+before it: "the spark before any cylinder's own retard" is then that
+cylinder's common spark, and its own is this beside it). 57 captures, **2,635 s of pulls at
 full throttle in 23 of them**; over 6,100 rpm none holds more than 6 s.
 *A lesson of the table*: `road.py`'s gears, 1.5 % each way, lose the pulls
 in 2nd and 3rd — the road speed on the bus trails the car by some 0.2 s

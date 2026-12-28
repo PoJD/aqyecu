@@ -321,6 +321,14 @@ def carry(seen, shut, wide):
     return (closes - shut, None if end is None else end - wide, at[-1] if at else 0.0, min(behind, default=0.0))
 
 
+def lean_for(seen, wide, under=-5.0):
+    """The seconds behind the plate's opening in which the controller of
+    `seen` stands at `under` per cent or lower, the loop closed or not:
+    what the pull's fuel is short by, however the loop is called."""
+    behind = [(t, v) for t, _, v in seen if t >= wide]
+    return sum(b[0] - a[0] for a, b in zip(behind, behind[1:]) if a[1] <= under)
+
+
 def said(got):
     closes, opens, plate, low = got
     if closes is None:
@@ -459,7 +467,9 @@ def main(argv=None):
         got = carry([(t, c, lam.get(t, 32768) * 100 / 32768 - 100) for t, c in theirs], *lift)
         print(f"the lift: the switch closed at {lift[0]:.2f} s, the plate wide open at {lift[1]:.2f}")
         print(f"  the car: {said(got)}")
-        mine = [carry(seen, *lift) for _, seen in slow_phases(e, reads, meter, was, board, a.lead, a.t0, a.slow, a.jobs)]
+        runs = slow_phases(e, reads, meter, was, board, a.lead, a.t0, a.slow, a.jobs)
+        mine = [carry(seen, *lift) for _, seen in runs]
+        short = sorted(lean_for(seen, lift[1]) for _, seen in runs)
         for k, g in enumerate(mine):
             if a.each:
                 print(f"  begun {SLOW_S * k / a.slow:.2f} s later: {said(g)}")
@@ -468,6 +478,8 @@ def main(argv=None):
             v = sorted(g[i] for g in mine if g[i] is not None)
             print(f"  the desk, {name}: " + (f"{v[0]:+.2f} to {v[-1]:+.2f} {unit}, the middle {statistics.median(v):+.2f}"
                                              if v else "never"))
+        print(f"  the desk, the controller at -5 % and under behind the plate, the loop closed or not: "
+              f"{short[0]:.2f} to {short[-1]:.2f} s, at {sum(s > 0 for s in short)} of {len(short)} moments")
         lean = [g for g in mine if g[1] is not None and g[1] >= 0.3 and g[3] <= -10]
         print(f"  carried into the pull (closed 0.3 s and more behind the plate, -10 % and under): {len(lean)} of "
               f"{len(mine)} moments; the loop not closed in the lift: {sum(g[0] is None for g in mine)}")

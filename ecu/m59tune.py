@@ -18,14 +18,23 @@ four bits, signed, two a byte (the lower cell the lower half):
 
 * 0-5 the spark at full throttle at `SPARK_FULL_RPM`, 6-9 at part throttle
   at `SPARK_PART_RPM`, 0.75 degCA a step;
-* 10-21 the fuel factor of cylinders 1, 2, 3, 4, three cells each: part
-  throttle, full throttle low (to 3,000 rpm), full throttle high (from
-  4,000), 1/128 a step.
+* 10-21 cylinders 1, 2, 3, 4, three cells each: the fuel factor at part
+  throttle, 1/128 a step; **the cylinder's own spark at full throttle**,
+  0.75 degCA a step (`CYL_FROM`: from release 16, the code's version 6; to
+  release 15 the fuel factor at full throttle to 3,000 rpm, a cell no
+  recipe and no request ever moved); the fuel factor at full throttle
+  from 4,000 rpm.
 
 Between its cells it runs in a line, as the maps do: by the engine speed,
 and by the load: the spark's part from `SPARK_FROM` on and whole at
 `SPARK_FROM + SPARK_SPAN`, the fuel's from `LOAD_PART` to `LOAD_FULL`. Under
-the first speed it fades out: nothing of it reaches the idle. **The spark's
+the first speed it fades out: nothing of it reaches the idle. **A
+cylinder's own spark is the ECU's own term for it** (README, *A spark of
+each cylinder's own*: a signed byte a slot, `CYL_TERM`, which this image
+switches on with three bytes of the factory's code, `CYL_SWITCH`): the
+code here writes the four every pass (`cyl_step`) -- the cell whole from
+4,000 rpm and from the load at which the common spark's is whole, fading
+out below both, nought from 3,000 rpm down and under `SPARK_FROM`. **The spark's
 is the higher** (23/12, an audit of the plan): at a load of 100 to 120 the
 maps stand at the ECU's own best already, and what full throttle still has
 to gain begins at about 110 and is whole at about 140.
@@ -86,13 +95,24 @@ FUEL_PART = (-4, 7)
 FUEL_FULL = (0, 7)                # never leaner than the maps at full throttle
 FACTOR = (t.FUEL_LOW, t.FUEL_HIGH)               # what the factor is held to: 124-140
 GUARD = 8                         # units of 0.75 degCA: 6 degCA of a cylinder's retard
+CYL_FROM = 16                     # the first release whose cells 11, 14, 17 and 20 are each
+CYL_CODE = 6                      # cylinder's own spark, and the first version of its code
+CYL_CELL = {1: 11, 2: 14, 3: 17, 4: 20}
+CYL_TERM = t.CYL_TERM             # D3CD: the ECU's own four bytes, by slot: cylinders 1, 3, 4, 2;
+#                                   signed, 0.75 degCA, a negative one earlier
+CYL_SWITCH = 0x0F0D0              # bank 3: JBC 8B,2 -- the test of a switch this calibration
+CYL_SWITCH_OLD = bytes.fromhex("328B2D")   # never turns, left out: the term added always
+CYL_SWITCH_NEW = b"\xfd\xfd\xfd"
+CYL_SCALE = (32, 175)             # the two weights' product, 0 to 700, as 0 to 128
 
 # ---- the places
-CODE = 0x23BC4                    # bank 8, behind the frames' code (to version 2 0x23BD0)
+CODE = 0x23B70                    # bank 8, behind the frames' code (to version 2 0x23BD0, to
+#                                   version 5 0x23BC4)
 END = 0x23FF0                     # not to the bank's end: the processor fetches ahead of what it
 #                                   runs, and the original leaves those bytes erased in every bank
 DATA = 0x06C44                    # the common area: the axes, the numbered sets
-DATA_END = 0x06C90                # (`m59try.py`'s tables behind)
+DATA_END = 0x06C80                # (behind them `m59try.py`'s way round the lambda controller
+#                                   at full load, then its tables; to version 5 0x06C90)
 ENTRY = {k: m96dis.logical(CODE) + 3 * i
          for i, k in enumerate(("boot", "request", "step", "spark"))}
 AXES_AT = DATA
@@ -106,22 +126,40 @@ SPARK_HOOK_OLD = bytes.fromhex("691E00F0")
 
 # ------------------------------------------------------------ the rules
 
-def limits(cell):
+def _old(release):
+    """Whether `release` is an image before `CYL_FROM` (None: the code as
+    it stands here)."""
+    return release is not None and release < CYL_FROM
+
+
+def named_as(release, code):
+    """The release a recipe's cells are named and limited as: its own, or
+    the last before `CYL_FROM` where its code is older than `CYL_CODE`
+    (a tool knows an image by its release alone; a recipe names both)."""
+    return release if (code or 0) >= CYL_CODE else min(release, CYL_FROM - 1)
+
+
+def limits(cell, release=None):
     """(least, most) step a request may leave in `cell`."""
     if not 0 <= cell < CELLS:
         raise ValueError(f"a cell is 0 to {CELLS - 1}")
-    if cell < 10:
+    if cell < 10 or (cell - 10) % 3 == 1 and not _old(release):
         return SPARK_LEAST, SPARK_MOST
     return FUEL_FULL if (cell - 10) % 3 else FUEL_PART
 
 
 def cell_of(kind, *where):
     """A cell's number: ("full", rpm), ("part", rpm) for the spark,
-    ("fuel", cylinder, "part" | "low" | "high")."""
+    ("cyl", cylinder) for a cylinder's own, ("fuel", cylinder, "part" |
+    "high") -- and "low" for the cell that was the fuel's to release 15."""
     if kind == "full":
         return SPARK_FULL_RPM.index(where[0])
     if kind == "part":
         return 6 + SPARK_PART_RPM.index(where[0])
+    if kind == "cyl":
+        if where[0] not in CYL_CELL:
+            raise ValueError("a cylinder is 1 to 4")
+        return CYL_CELL[where[0]]
     if kind == "fuel":
         c, k = where
         if c not in (1, 2, 3, 4):
@@ -147,16 +185,18 @@ def unpack(data):
     return out
 
 
-def cell_names():
+def cell_names(release=None):
     """The cells' names in their order, as a recipe and a tool write them:
-    "full 4000", "part 2000", "fuel 1 part", "fuel 1 low", "fuel 1 high"."""
+    "full 4000", "part 2000", "fuel 1 part", "cyl 1", "fuel 1 high" -- and
+    for an image before `CYL_FROM` "fuel 1 low" where "cyl 1" stands."""
+    mid = (lambda c: f"fuel {c} low") if _old(release) else (lambda c: f"cyl {c}")
     return ([f"full {r}" for r in SPARK_FULL_RPM] + [f"part {r}" for r in SPARK_PART_RPM]
-            + [f"fuel {c} {k}" for c in (1, 2, 3, 4) for k in ("part", "low", "high")])
+            + [n for c in (1, 2, 3, 4) for n in (f"fuel {c} part", mid(c), f"fuel {c} high")])
 
 
-def sets_of(entries):
+def sets_of(entries, release=None):
     """A recipe's `sets` as lists of 22 steps, set 0 (nought) before them."""
-    names, out = cell_names(), [(0,) * CELLS]
+    names, out = cell_names(release), [(0,) * CELLS]
     if not isinstance(entries, list):
         raise ValueError("`sets` is a list")
     for e in entries:
@@ -190,17 +230,19 @@ def read(data, release):
     return {"kind": KINDS[data[0] & 3], "refused": bool(data[0] & REFUSED),
             "fell": bool(data[0] & FELL), "set": data[0] >> 4, "number": data[1],
             "cells": unpack(data[CELLS_AT:CRC_AT]),
-            "whole": crc(data[:CRC_AT], release) == data[CRC_AT]}
+            "whole": crc(data[:CRC_AT], release) == data[CRC_AT], "release": release}
 
 
-def words(r):
+def words(r, release=None):
     """`read()`'s record in a line: whose it is, the set, the cells off
-    nought by name, the last request."""
+    nought by name (`release`'s names, else those of the release it was
+    read for), the last request."""
+    release = r.get("release") if release is None else release
     if not r["whole"]:
         return "NOT WHOLE: its sum is wrong for this release"
     kind = {"DEFAULT": "the image's own", "TEMP": "for this key cycle",
             "KEPT": "kept over the key", "FAULT": "at nought after a fault"}[r["kind"]]
-    cells = ", ".join(f"{n} {v:+d}" for n, v in zip(cell_names(), r["cells"]) if v)
+    cells = ", ".join(f"{n} {v:+d}" for n, v in zip(cell_names(release), r["cells"]) if v)
     return (f"{kind}, from set {r['set']}: {cells or 'every cell at nought'}; "
             + (f"request {r['number']} last" if r["number"] else "no request since the reset")
             + (", REFUSED" if r["refused"] else "")
@@ -214,7 +256,7 @@ def request(op, number, *args):
     return b + bytes((t.crc8(b),))
 
 
-def data_bytes(sets=((0,) * CELLS,), default=0):
+def data_bytes(sets=((0,) * CELLS,), default=0, release=None):
     """The common area's part: the two axes, the default set's number, how
     many sets there are, the sets. Set 0 is the image's own maps: nought."""
     sets = [pack(s) for s in sets]
@@ -224,8 +266,8 @@ def data_bytes(sets=((0,) * CELLS,), default=0):
         raise ValueError("set 0 is nought, and the default is one of the sets")
     for s in sets:
         for i, v in enumerate(unpack(s)):
-            if not limits(i)[0] <= v <= limits(i)[1]:
-                raise ValueError(f"cell {i}: {v:+d} is out of its limits {limits(i)}")
+            if not limits(i, release)[0] <= v <= limits(i, release)[1]:
+                raise ValueError(f"cell {i}: {v:+d} is out of its limits {limits(i, release)}")
     return (bytes(FULL_AXIS) + bytes(PART_AXIS) + bytes((default, len(sets)))
             + b"".join(sets))
 
@@ -260,12 +302,33 @@ def spark_step(cells, speed, load, fell=False):
     return 0 if fell and s > 0 else s
 
 
+def cyl_step(cells, cylinder, speed, load, fell=False):
+    """The steps of 0.75 degCA earlier the code gives one cylinder's own
+    spark at an engine speed (units of 40 rpm) and a load (A6): its cell
+    by the two weights -- the speed's from `FUEL_LOW` over `FUEL_SPAN`,
+    the load's from `SPARK_FROM` over `SPARK_SPAN` --, to the nearest
+    step; a step earlier dropped once the guard fell."""
+    wr, wl = min(speed - FUEL_LOW, FUEL_SPAN), min(load - SPARK_FROM, SPARK_SPAN)
+    if wr < 0 or wl < 0:
+        return 0
+    step = cells[CYL_CELL[cylinder]]
+    q = abs(step) * (wr * wl * CYL_SCALE[0] // CYL_SCALE[1]) + 64 >> 7
+    return (0 if fell else q) if step > 0 else -q
+
+
+def cyl_bytes(cells, speed, load, fell=False):
+    """`CYL_TERM`'s four bytes as the code leaves them, by slot."""
+    return bytes(-cyl_step(cells, c, speed, load, fell) & 0xFF for c in t.FIRING)
+
+
 def fuel_word(word, cells, cylinder, speed, load):
     """The factor (256ths of a byte) the injection takes for the lookup's
-    `word`, at an engine speed (units) and a load."""
+    `word`, at an engine speed (units) and a load. (The cell between the
+    two is the cylinder's own spark: nought here.)"""
     if speed <= FUEL_FROM or not any(cells[10:]):
         return word
-    part, low, high = ((v + 8) * 16 for v in cells[7 + 3 * cylinder:10 + 3 * cylinder])
+    part, high = ((cells[k + 3 * cylinder] + 8) * 16 for k in (7, 9))
+    low = 128
     full = _lerp(low, high, min(max(speed - FUEL_LOW, 0), FUEL_SPAN), FUEL_SPAN)
     v = _lerp(part, full, _weight(load), LOAD_SPAN)
     if speed < FUEL_WHOLE:
@@ -497,29 +560,48 @@ def build(sel=None):
     a.ret()
     a.label("bounds")                    # cell F2's least and most, plus 8: F4, F5.
     a.ldb_imm(F4, 8 + SPARK_LEAST)       # Uses F0
-    a.ldb_imm(F5, 8 + SPARK_MOST)
+    a.ldb_imm(F5, 8 + SPARK_MOST)        # (the fuel's most is the same)
     a.ldb(F0, F2)
     a.subb_imm(F0, 10)
     a.jnc("n_out")                       # a borrow: the spark's
-    a.ldb_imm(F4, 8 + FUEL_PART[0])
-    a.ldb_imm(F5, 8 + FUEL_PART[1])
     a.label("n_third")
-    a.cmpb_imm(F0, 0)
-    a.je("n_out")                        # a part-throttle cell
+    a.cmpb_imm(F0, 3)
+    a.jnc("n_which")                     # a borrow: 0, 1 or 2 -- which of a cylinder's three
     a.subb_imm(F0, 3)
-    a.jc("n_third")
-    a.ldb_imm(F4, 8 + FUEL_FULL[0])
+    a.sjmp("n_third")
+    a.label("n_which")
+    a.cmpb_imm(F0, 1)
+    a.je("n_out")                        # the cylinder's own spark: the spark's limits
+    a.ldb_imm(F4, 8 + FUEL_FULL[0])      # (a load changes no flag)
+    a.jh("n_out")                        # the fuel at full throttle
+    a.ldb_imm(F4, 8 + FUEL_PART[0])      # at part throttle
     a.label("n_out")
     a.ret()
     # ---- once a pass, a burst sent or not: the guard; once in 16 the
     #      record held to its CRC (F0-F7 free: the caller keeps them)
     a.label("step")
-    ours("s_out")
+    ours("n_out")                        # the RET just above
     a.lcall(every)                       # the idle's order, while one runs
+    for k, (at, high) in enumerate(_cyl_slots()):        # each cylinder's own spark: the
+        a.ldb_mem(F7 if k else F5, TUNE + CELLS_AT + at)     # four cells at nought, the
+        a.andb_imm(F7 if k else F5, 0xF0 if high else 0x0F)  # ECU's four bytes nought, and
+        if k:                            # nothing more
+            a.orb(F5, F7)
+    a.jne("s_cyl")
+    for k in range(4):
+        a.stb_mem(0x00, CYL_TERM + k)
+    a.sjmp("s_common")
+    a.label("s_cyl")                     # one that is not: bank 9's part, and F5 whether a
+    a.ldb_imm(F7, m59try.CYL_CALL)       # step earlier is among the four
+    a.lcall(m59try.TRAMP9)
+    a.cmpb_imm(F5, 0)
+    a.jne("s_guard")
+    a.label("s_common")
     a.ldb_mem(F7, APPLIED)
     a.jbs(F7, 7, "s_crc")                # spark taken away
     a.cmpb_imm(F7, 0)
     a.je("s_crc")
+    a.label("s_guard")
     for k in range(4):
         a.ldb_mem(F7, 0xCDF7 + 2 * k)
         a.cmpb_imm(F7, GUARD)
@@ -695,7 +777,7 @@ def build(sel=None):
 def emit_fuel(a):
     """The wrapper's own part (bank 7, `m59tel.build_wrap`), where from
     1,480 rpm it leaves for the lookup: the lookup called, then the
-    cylinder's three cells on its answer (1C, 256ths of a byte). `INDEX`
+    cylinder's two cells on its answer (1C, 256ths of a byte). `INDEX`
     is the cylinder's place in the firing order. Uses F0, F1 and the
     lookup's registers."""
     a.lcall(t.LOOKUP)
@@ -727,12 +809,8 @@ def emit_fuel(a):
     a.add(E0, E2)
     a.add_imm(E0, 10)
     a.ld(R1E, E0)                        # its first cell
-    a.add_imm(E0, 1)
-    a.call("nib")
-    a.shl(E0, 4)
-    a.ld(E4, E0)                         # full throttle, low
-    a.ld(E0, R1E)
-    a.add_imm(E0, 2)
+    a.ld_imm(E4, 128)                    # full throttle to 3,000 rpm: the maps' own (the cell
+    a.add_imm(E0, 2)                     # between is the cylinder's spark)
     a.call("nib")
     a.shl(E0, 4)
     a.ld(E8, E0)                         # and high
@@ -778,6 +856,87 @@ def emit_fuel(a):
     emit_nib(a)
     emit_lerp(a)
     emit_weight(a, LOAD_PART, LOAD_SPAN)
+
+
+def _cyl_slots():
+    """[(the record's byte, whether its high half)] of each cylinder's
+    own cell, by the ECU's slot."""
+    return [divmod(CYL_CELL[c], 2) for c in t.FIRING]
+
+
+def emit_cyl(a):
+    """Bank 9's part for each cylinder's own spark (`m59try.build_order`'s
+    `cyl`; from the tuning's `step`, once a pass while one of the four
+    cells is not nought, the window ours): `CYL_TERM`'s four bytes by
+    `cyl_step`, and F5 whether a step earlier is among them -- the
+    guard's business. Uses F0-F7; the way back (`TRAMP9`) restores F6 and
+    F7."""
+    b = TUNE + CELLS_AT
+    slots = _cyl_slots()
+    a.label("cyl")
+    a.clrb(F7)                           # no step earlier yet
+    a.ldbze(F4, t.X_REG)                 # the engine speed's weight, 0 to `FUEL_SPAN`
+    a.sub_imm(F4, FUEL_LOW)
+    a.jnc("y_none")                      # a borrow: under 3,000 rpm
+    a.cmp_imm(F4, FUEL_SPAN)
+    a.jnc("y_speed")                     # a borrow: on the way to 4,000
+    a.ld_imm(F4, FUEL_SPAN)
+    a.label("y_speed")
+    a.ldbze(F2, t.Y_REG)                 # the load's, 0 to `SPARK_SPAN`
+    a.sub_imm(F2, SPARK_FROM)
+    a.jnc("y_none")
+    a.cmp_imm(F2, SPARK_SPAN)
+    a.jnc("y_load")
+    a.ld_imm(F2, SPARK_SPAN)
+    a.label("y_load")
+    a.mulu(F4, F2)                       # the two together, 0 to 700, as 0 to 128: F4 (F5 0)
+    a.shl(F4, CYL_SCALE[0].bit_length() - 1)
+    a.ld_imm(F2, CYL_SCALE[1])
+    a.divu(F4, F2)                       # (the remainder, in F6, is under 175: F7 stays 0)
+    for k, (at, high) in enumerate(slots):
+        a.ldb_mem(F0, b + at)
+        if high:
+            a.shrb(F0, 4)
+        a.call("y_one")
+        a.stb_mem(F0, CYL_TERM + k)
+    a.ldb(F5, F7)
+    a.ret()
+    a.label("y_none")
+    for k in range(4):
+        a.stb_mem(0x00, CYL_TERM + k)
+    a.clrb(F5)
+    a.ret()
+    a.label("y_one")                     # F0's low half, a cell -> F0 the slot's byte. Uses
+    a.andb_imm(F0, 0x0F)                 # F1-F3 and F6; F7 set where a step earlier is given
+    a.clrb(F1)
+    a.clrb(F6)
+    a.jbc(F0, 3, "y_size")
+    a.xorb_imm(F0, 0x0F)                 # a step later: its size, 16 less the half
+    a.incb(F0)
+    a.incb(F6)
+    a.label("y_size")
+    a.mulu(F0, F4)
+    a.add_imm(F0, 64)
+    a.shr(F0, 7)                         # to the nearest step
+    a.cmpb_imm(F6, 0)
+    a.jne("y_ret")                       # later: a positive byte, as it stands
+    a.cmpb_imm(F0, 0)
+    a.je("y_ret")
+    a.ldb_mem(F2, TUNE)
+    a.jbs(F2, 3, "y_drop")               # the guard fell: nothing added
+    a.ldb_imm(F7, 1)
+    a.neg(F0)                            # earlier: a negative one
+    a.ret()
+    a.label("y_drop")
+    a.clrb(F0)
+    a.label("y_ret")
+    a.ret()
+
+
+def cyl_switch():
+    """(the three bytes at `CYL_SWITCH`, ours): the ECU's own term for a
+    cylinder's spark added whatever bit 2 of `8B` is."""
+    return CYL_SWITCH_OLD, CYL_SWITCH_NEW
 
 
 def spark_call():
@@ -829,6 +988,16 @@ class Desk:
         self.touched = {0x20 + i for i, (x, y) in enumerate(zip(before, after)) if x != y}
         self.ecu._keep(cpu)
         return (cpu.rw(F0) - (start - 0x1E) + 0x8000 & 0xFFFF) - 0x8000, n
+
+
+    def cyl(self, speed, load, cells=None, burst=1):
+        """A pass of the running engine at an engine speed and a load:
+        (the four bytes the code left in `CYL_TERM`, by slot -- None for
+        one it did not write --, how many times it wrote there)."""
+        self.ecu.run(burst=burst, cells={t.X_REG: speed, t.Y_REG: load, **(cells or {})})
+        w = [x for x in self.ecu.last9 if CYL_TERM <= x[0] < CYL_TERM + 4]
+        last = dict(w)
+        return tuple(last.get(CYL_TERM + k) for k in range(4)), len(w)
 
 
 def fuel_run(flash, maps_cells, rec, place, speed, load):
@@ -884,7 +1053,7 @@ def checks(img=None):
         r = d.ask(OP_CELL, c, -1)
         out.append(("'the row at 4,000 one step down' is one request: that cell -1, TEMP, whole",
                     r == {"kind": "TEMP", "refused": False, "fell": False, "set": 0,
-                          "number": 1, "cells": one, "whole": True}))
+                          "number": 1, "cells": one, "whole": True, "release": d.release}))
         same = d.record()
         d.ask(OP_CELL, c, -2, number=1)
         out.append(("a number taken already changes nothing", d.record() == same))
@@ -1047,9 +1216,82 @@ def checks(img=None):
                     "nor where the tuning takes spark away; off the bus as on it",
                     off and added == 2 and not no and fell["fell"] and fell["whole"]
                     and after == (0, -2) and not y.read()["fell"]))
+        # ---- each cylinder's own spark
+        good, n = True, 0
+        for k in range(24):
+            cells = [rnd.randint(*limits(i)) for i in range(CELLS)]
+            x = Desk()
+            x.ecu.burst()
+            x.ecu.crank = True
+            x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(
+                cells, TEMP, x.release, fell=k % 4 == 3)
+            pts = ([(s, load) for s in range(60, 130, 3) for load in (100, 110, 111, 124, 138, 160)]
+                   if k < 3 else [(rnd.randint(0, 170), rnd.randint(0, 200)) for _ in range(40)])
+            for s, load in pts:
+                got, wrote = x.cyl(s, load, {0xCDF7 + 2 * j: 0 for j in range(4)}, burst=n % 15 + 1)
+                good &= bytes(got) == cyl_bytes(cells, s, load, k % 4 == 3) and wrote == 4
+                n += 1
+        def only(c, v):
+            return [v if i == CYL_CELL[c] else 0 for i in range(CELLS)]
+
+        whole = all(cyl_step(only(c, v), c, s, load) == v
+                    for c in (1, 2, 3, 4) for v in range(-8, 8)
+                    for s in (100, 140, 163) for load in (138, 200))
+        gone = not any(cyl_step(only(c, v), c, s, load)
+                       for c in (1, 2, 3, 4) for v in (-8, 7)
+                       for s, load in [(s, 255) for s in range(76)] + [(170, a) for a in range(111)])
+        out.append((f"each cylinder's own spark: the ECU's four bytes written every pass are "
+                    f"`cyl_bytes`, {n} points of 24 records, a step earlier dropped where the "
+                    f"guard fell; the cell whole from 4,000 rpm at a load of 138 and over, "
+                    f"nought to 3,000 rpm and to a load of 110", good and whole and gone))
+        cells = [0] * CELLS
+        x = Desk()
+        x.ecu.burst()
+        x.ecu.crank = True
+        x.ecu.run(burst=1)
+        nought = x.cyl(125, 160, burst=2) == ((0, 0, 0, 0), 4)
+        cells[cell_of("cyl", 4)], cells[cell_of("cyl", 2)] = 3, -2
+        x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
+        quiet = {0xCDF7 + 2 * j: 0 for j in range(4)}
+        on = x.cyl(125, 160, quiet, burst=3)[0]
+        part = x.cyl(125, 100, {**quiet, 0xCDF9: GUARD}, burst=4)[0], x.read()["fell"]
+        near = x.cyl(125, 160, {**quiet, 0xCDF9: GUARD - 1}, burst=5)[0], x.read()["fell"]
+        x.cyl(125, 160, {**quiet, 0xCDF9: GUARD}, burst=6)
+        fell = x.read()
+        after = x.cyl(125, 160, quiet, burst=7)[0]
+        out.append(("with the four at nought the four bytes are nought; cylinder 4 three steps "
+                    "earlier and 2 two later are -3 in slot 2 and +2 in slot 3 at full throttle; "
+                    "the guard falls for a cylinder's step as for the common one -- at 6 degCA "
+                    "of any cylinder's retard, not at 5.25, not where no step is given -- and "
+                    "then the step earlier is gone, the later one stands",
+                    nought and on == (0, 0, 0xFD, 2) and part == ((0, 0, 0, 0), False)
+                    and near == ((0, 0, 0xFD, 2), False) and fell["fell"] and fell["whole"]
+                    and after == (0, 0, 0, 2)))
+        kam = bytearray(x.ecu.kam)
+        kam[0xC760 - t.KAM[0]] = 1
+        y = Desk(kam=kam)
+        y.ecu.burst()
+        y.ecu.crank = True
+        out.append(("something foreign in the kept window: the four bytes not written",
+                    y.cyl(125, 160, quiet) == ((None,) * 4, 0)))
         if img is not None:
             out += _checks_image(img, rnd)
     return out
+
+
+def _names(img, cell, n):
+    """The file offsets at which the address of one of `n` cells from
+    `cell` stands in the image, low byte first -- as an operand, or by
+    chance."""
+    out = []
+    for k in range(n):
+        at = -1
+        while True:
+            at = img.find(bytes(((cell + k) & 0xFF, (cell + k) >> 8)), at + 1)
+            if at < 0:
+                break
+            out.append(at)
+    return sorted(out)
 
 
 def _checks_image(img, rnd):
@@ -1059,7 +1301,17 @@ def _checks_image(img, rnd):
                 f"plate open, nothing jumps into it",
                 img[SPARK_HOOK:SPARK_HOOK + 4] == SPARK_HOOK_OLD
                 and not [i for i in m96dis.disasm(img, 0x20000, 0x24000)
-                         if i.target is not None and SPARK_HOOK < i.target < SPARK_HOOK + 4]))
+                         if i.target is not None and m96dis.logical(SPARK_HOOK) < i.target
+                         < m96dis.logical(SPARK_HOOK) + 4]))
+    out.append((f"the original: JBC 8B,2 at {CYL_SWITCH:05X}, the switch of the ECU's own term "
+                f"for a cylinder's spark, nothing jumps into it; its four bytes, "
+                f"{CYL_TERM:04X}-{CYL_TERM + 3:04X}, are named once in the whole image, by "
+                f"the sum's own load at 0F0DB",
+                img[CYL_SWITCH:CYL_SWITCH + 3] == CYL_SWITCH_OLD
+                and not [i for i in m96dis.disasm(img, 0xC000, 0x10000)
+                         if i.target is not None and m96dis.logical(CYL_SWITCH) < i.target
+                         < m96dis.logical(CYL_SWITCH) + 3]
+                and _names(img, CYL_TERM, 4) == [0x0F0DB + 2]))
     out.append((f"{DATA:05X}-{DATA_END - 1:05X} of the common area is erased flash",
                 all(b == 0xFF for b in img[DATA:DATA_END])))
     base = bytearray(img)

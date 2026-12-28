@@ -650,8 +650,8 @@ def read_probe(path, frames=None):
 #: two frames stand a multiple of four bursts apart modulo this, and the
 #: adapter's clock says how many sixteens lie between them.
 PROBE_COUNTER = 16
-#: How far from a 0x6B6 page 9 (every 0.36 s) its scan's place is taken
-#: for a 0x6B4's: three of them lost in a row, no more.
+#: How far from a 0x6B6 page 9 (every 0.36 s; 0.40 from release 16) its
+#: scan's place is taken for a 0x6B4's: two of them lost in a row, no more.
 SCAN_S = 0.8
 
 
@@ -3718,9 +3718,9 @@ def main(argv=None):
                     help="every frame, decoded")
     ap.add_argument("--second", action="store_true",
                     help="--dump: the second frame's, 0x6B1 (pages 0 to 7), or 0x6B6 alone")
-    ap.add_argument("--page", type=int, choices=range(9),
+    ap.add_argument("--page", type=int, choices=range(busframes.m59bus.LAST_PAGE + 1),
                     help="--dump: this page only (0 to 3; 0 to 7 with --second; "
-                         "of a -tel9 capture 0x6B6's, 0 to 9)")
+                         "of a -tel9 capture 0x6B6's, 0 to 9, to 10 from release 16)")
     ap.add_argument("--faults", action="store_true",
                     help="the fault memory by 0x6B1's fault page: every "
                          "record and every change, and what the ECU stored "
