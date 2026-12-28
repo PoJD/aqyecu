@@ -1679,6 +1679,62 @@ pointer offset 0 (`C5EA`; at `0x12` those slots do not hold these tables).
      probe sitting over 0.63 V at the idle is a mean gone rich. Neither
      gives its size.
 
+### The converter's diagnosis — read in outline, 28/12/2026
+
+Asked by a fault: **P0422** on the display after release 15's first drive
+(`docs/engine-health/evidence.md`, *Other*), the first on this car. Read in
+`m96dis.py`'s listing of the original, **in outline**: what is compared and
+when is followed below; two of the thresholds stand in a table whose base
+register was not resolved, and nothing of it was run at the desk. No image
+changes a byte of it.
+
+- **Where it is filed.** Entry `0x32` of the fault table is P0422 (the
+  generic table at `0x7460`, VCDS's numbers at `0x79EE`). The result is
+  three bits: `C126` bit 7 *done* — the converter's bit of the readiness
+  byte `C51D`, which `0x12128` builds from the done bits of `C126` /
+  `C127` and the fault bits of `C106` / `C107` —, `C106` bit 7 *fault*,
+  `C8FC` bit 7 *running*.
+- **VCDS 046 shows it** (the selectors `01 B6 3F 6E`): engine speed
+  (`0x2D836`), **the converter's modelled temperature** `D0AC`, 4 × raw −
+  48 °C (`0x2D86D`), **the amplitude figure** `C8C4` (`0x2E404`, 046.3)
+  and the result (`0x2DC05`). 046 is a basic-setting block
+  (`docs/engine-health/vcds.md`), and under it (`D3D9` bit 0) the test
+  takes its own window and threshold.
+- **What is measured** (`0x2B2EB`–`0x2B930`): the front controller's
+  deviation (`C802` from `0x8000`) times the air (`4E`), through two
+  low-pass filters (`08FE[26]`, `0900[26]`; register `26` = `0x7384`) and a
+  curve (slot `0xB6`), is **a modelled rear-probe signal** (`C8C8` /
+  `C8C9`) — what a converter at the limit would let through. The model and
+  the real rear probe (`C817`) are each high-passed, rectified and
+  low-passed into an amplitude (`C8C7` the model's, `C8C5` the probe's,
+  scale `08D6[26]`). **Each evaluation is `C8C6` = the probe's amplitude −
+  the model's + `08E3[26]` (133)**, summed (`C8F2` / `C8F4`) and counted
+  (`C8F6`); the mean is `C8C4`.
+- **When it runs**: engine speed inside a window — `0161[FC]` /
+  `0162[FC]` in driving, `08EB[26]` / `08EC[26]` = 81 / 69, **2,760 to
+  3,240 rpm**, under 046 —, the load `A6` between two curves (slots `0xBA`,
+  `0xBC`; under 046 16 to 60), **`D0AC` over `08F2[26]` = 100, a modelled
+  352 °C**, the front loop closed and swinging (`C804` bits 1 and 2), no
+  fault or state that forbids it, the model itself steady, and a settling
+  timer `C8CB` (`08F4` 13, `08F5` 25) run out after each interruption.
+- **The verdict** (`0x049F1`–`0x04ADF`): once `C8F6` passes `0164[FC]`
+  (under 046 `08EE[26]`) the mean `C8C4` is held to `015E[FC]` (`015F`
+  under 046): over it, the fault bit. **`FC` was not resolved**, so the
+  count, the driving window and the threshold are not known as numbers.
+- **The temperature is a model** (`0x11060`–`0x111C0`): filtered map
+  values, `D0AA` the exhaust's and `D0AC` the converter's. It falls in an
+  idle and rises with load by the maps' time constants — the engine's as
+  built, with its own converter. **The diagnosis has no other knowledge of
+  whether the converter is lit.**
+- **The bias the rear loop's section names** (`0x1B52D`: `C888`, `C88D`
+  bit 0, `D345`, the constants `0x720A`–`0x7213`) is a state machine of
+  its own beside this, which moves the mixture's mean for the
+  measurement; not followed further.
+- **On the bus**: nothing of the measurement. 0x6B6 carries the readiness
+  byte, and the fault page the fault; `tools/catscan.py` reads the two
+  probes' swings the test compares, from a capture
+  (`docs/proposals.md`, C70: 046.3, `D0AC` and the count on a page).
+
 ### The load field — D rebuilt, read 16/12/2026
 
 The load field's D, read in `m96dis.py`'s listing of `fuel134-adv8.bin`
@@ -7587,7 +7643,7 @@ what is predicted). **`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-clo
 **release 14**, SHA-256
 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`, stands on
 release 13's recipe; 2,681 bytes from release 13's image. **Built at the desk and
-through the gate; written 27/12/2026, 21:28, the image in the ECU, read on `143`–`145`**
+through the gate; written 27/12/2026, 21:28, in the ECU to 28/12, 00:55, read on `143`–`145`**
 (`changelog.md`). **Built anew the evening of 27/12/2026** (*the owner*,
 on the audit's A023.3 — *The flag's step above 4,000 rpm*, below): the first build,
 `afbe1dae…0d85`, never ran — its one write stopped at 20 %, 27/12, 20:29 — and its
@@ -7729,7 +7785,7 @@ fault page only where b2 names the record it waits for, so a slot's frames pass 
 CylConfig from page 9's four.
 
 
-### Release 15 — the trim's target by the counts; built 27/12/2026
+### Release 15 — the trim's target by the counts; built 27/12/2026, written 28/12/2026
 
 *The owner*, 27/12/2026 night, on release 14's first stops read (was C67 of
 `docs/proposals.md`; `docs/engine-health/plan.md`, *Release 15*: why these figures, and
@@ -7740,7 +7796,8 @@ what is predicted): **the trim's target alone**, built on his word the same nigh
 release 14's recipe; 7 bytes from release 14's image — six of the four words at
 `0x06CC0` (*The trim's target*, above: `66 06 9A 01 00 00 33 03` for `CD 04 CD 04 00 00
 00 00`, cylinders 1, 3, 4, 2) and the release's number at `0x06CCA`. **Built at the desk
-and through the gate; not written.** Made in one line:
+and through the gate; written 28/12/2026, about 01:10, the image in the ECU, read on
+`146`** (`changelog.md`: the target met on both warm stops). Made in one line:
 
 ```
 python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_14 --release 15 --code 5

@@ -1874,6 +1874,63 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
 - **Not read**: the idle over 45 °C of intake, for which release 14 gave the spark
   back — `144` reached 33 °C and `145` 46.5 °C in its last minute.
 
+**Release 15's stops** (`146`, 28/12 night, the image's first drive: two warm stops of
+25 minutes, seven pulls between them; `aftercapture.py`, `changecheck.py`,
+`lab/target.py`, 0x6B2's four by the second in a scratch script; cylinders 1 / 2 / 3 /
+4; *measured*, a reading *reasoned* where it says so).
+
+- **The warm stops by the protocol** (27.3 minutes from 1,045 s, the intake air 30 →
+  40.5 °C, straight after the stand of *After every write*; 25.9 minutes from 3,184 s,
+  16.5 → 37.5 °C, after the pulls): the grade 23 (`144`: 27; minutes 2 to 10 22, 10 to
+  25 23), the strokes' common scatter 2.41, the slow swing 2.99 rpm, 799 rpm, 0.98 l/h,
+  the air 2.79 g/s, the spark 9.5°, lambda −0.01 % — **all eight inside what one drive
+  shows of `144`, as predicted** (`changecheck.py check 146 --before 144`, recorded as
+  `release15`). The weak strokes 0.2 / 0.7 / 0.4 / 1.2 and 0.8 / 0.4 / 0.2 / 0.4 in a
+  thousand of each cylinder's strokes, 0.6 and 0.5 of the four's, as they were. The
+  idle's air learnt at 1,039 s, in the stand (`idleair.py`). 032 from the write's 0 / 0
+  to −3.12 / +4.69 (`145`'s end: −4.69 / +6.25).
+- **The target is met.** The mean roughness at rest, each less the four's mean:
+  **−0.23 / +0.03 / +0.07 / +0.15** in the first stop and **−0.21 / −0.01 / +0.10 /
+  +0.14** in the second, for the predicted −0.2 / 0 / +0.1 / +0.2 — every cylinder
+  within 0.1, in both. The words are what the rule uses.
+- **Where the trim went.** The image's four, 129 / 127 / 138 / 130, stood to the stand
+  (800 s). Over the first stop, in warm air from its start, the four's mean by time
+  **130.8 / 130.1 / 133.9 / 129.2**, its end 130 / 131 / 134 / 129: cylinder 2 on 131
+  to 132 for two thirds of it, 4 on 128 to 129 for 72 %, 3 never over 135. Over the
+  second, begun in cool air, **129.9 / 127.4 / 135.6 / 131.2**, its end 129 / 129 /
+  136 / 130. **Cylinder 2 on 124, the floor, for 3 % of the second stop and never in
+  the first** (`144`: 64 %; the prediction's miss was half a stop); 3 on 133, the reach
+  of five under its own, for a quarter of the first stop; no window thrown. **Against
+  the prediction** — 2 a step higher than on release 14, 3 a step to a step and a half
+  lower, 1 half a step higher, 4 as it was: 2 and 3 the way predicted and further (2
+  three steps over the hot-air figure of 128, 3 two under 136), **4 some four steps
+  under the predicted 133**. Cylinder 4 less 2 goes with the intake air (*Release 14's
+  stops*), and the first stop was the warmest whole stop the trim has had free.
+- **The first window after an arrival, again** (`../proposals.md` C68): the car stopped
+  at 3,184 s with the first stop's 130 / 131 / 134 / 129, in air at 16.5 °C; three
+  windows in half a minute took **seven steps off cylinder 2** (130 / 124 / 137 / 133
+  at 3,217 s), 2 stood on 124 for 50 s and was back on 126 a minute later. The trim
+  followed the stop, as on `144`.
+- **The counts**, which one stop cannot judge: 72 in the 57 minutes of the two
+  standings, 1.26 a minute (`144`: 1.6; the prediction 1.4 on a stop like `144`'s),
+  **17 / 9 / 13 / 33**, a minute 0.30 / 0.16 / 0.23 / 0.58 — cylinder 2's down by more
+  than the four in ten predicted, 1's down a quarter, 3's up to 0.23 (predicted 0.15;
+  the miss is over 0.3 on three stops), and **cylinder 4's nearly double: 26 of its 33
+  in the first standing, where it stood on 128 to 129** (0.84 a minute; 7 in the
+  second, 0.27, on 130 to 134). Not predicted, and by the rule only watched until a
+  second stop repeats it: in warm air the level the target asks for has 4 a step or two
+  under the image's own, and 4 counts there (*reasoned*; the same cylinder's price for
+  its fuel off the idle, `refuted.md` D21).
+- **The replay the other way** (`lab/target.py 146 --target 1=-0.3 3=-0.3 --target
+  level`): release 15's own target replayed on its evaluations gives 18 / 9 / 15 / 32,
+  74 counts for the car's 72; **release 14's target on the same evaluations 20 / 12 / 9
+  / 30, 70 — 5.0 % fewer** (−12 to +1 %), **the four level 28 / 9 / 13 / 18, 68 — 8.2 %
+  fewer** (−23 to +7 %). **On these two stops the new target does not show the 15 % the
+  replay of 27/12 gave it; the sign is the other way, inside what chance does to 74
+  counts** (12 %; the tool's own last line: more stops first). What turns it is
+  cylinder 4: 32 of the 74, where a level four would have it at 18. **Two warm stops
+  are in; the verdict on the target is the third's** (`plan.md`, *Release 15*).
+
 **The jumps to 60 and 70** (24/12, *the owner*: at times 30 and lower, at
 times still 60 to 70; *measured* on releases 6 to 11, 231 minutes of warm
 standing idle of `104`–`132` with the A/C off, by the converter's rule as it
@@ -4494,10 +4551,18 @@ replay `lab/target.py`; cylinders 1 / 2 / 3 /
 - **Not asked of `lab/`'s models or the idle's twin**: neither holds one cylinder's
   count against its own fuel under the trim; the ECU's evaluations themselves do.
 - **Taken into the plan** (*the owner*, 27/12 night): the last row, as release 15,
-  built the same night (`plan.md`, *Release 15*: the prediction, and that the target
-  is replayed again the same way once three stops on it are in). The four targets
-  over CAN and an idle that alternates between two of them, asked for beside it, he
-  withdrew the same night (`../proposals.md`, *Declined, settled or tried*).
+  built the same night and **written 28/12, about 01:10** (`plan.md`, *Release 15*).
+  The four targets over CAN and an idle that alternates between two of them, asked
+  for beside it, he withdrew the same night (`../proposals.md`, *Declined, settled or
+  tried*).
+- **Its first two stops** (`146`, 28/12 night; S1, *Release 15's stops*): the mean
+  roughness at rest −0.23 / +0.03 / +0.07 / +0.15 and −0.21 / −0.01 / +0.10 / +0.14,
+  **the target met as predicted**; cylinder 2 off the floor (3 % of one stop on 124
+  for `144`'s 64 %); the counts 17 / 9 / 13 / 33 in 57 minutes, 1.26 a minute — **2's
+  down as meant, 4's up: 26 in the first, warm stop, where the level asked for had it
+  on 128 to 129**. The replay the other way has release 14's target at 5 % fewer on
+  these evaluations (−12 to +1 %) and the four level at 8 % fewer: **no gain shown
+  yet, none refuted — 74 counts; the verdict is the third stop's.**
 
 **The misfires counted while driving** (25/12, *the owner's* question: could the
 last tooth in the spark help in driving too — the misfires, the knock; every capture
@@ -5292,6 +5357,85 @@ matter for a garage.
 joint's oil was left on the sump (*owner*, 31/10); **since 29/11 S28**:
 a hose at the sump leaks too, so a falling dipstick level is no longer
 oil burnt alone.
+
+**P0422, the main converter's efficiency, on the display after release 15's first drive**
+(28/12 night; *the owner*: "422 Fault" on the MFD's page 7 as he plugged it back in at
+02:50, photographed, never seen on this car before; no P0422 in any fault reading of
+this repository. **Not a symptom so far: asked of him, his to decide.** `catscan.py`,
+written for it; cylinders do not enter).
+
+- **The capture holds no fault** (`146`: the fault page empty from its first second
+  to its last, 02:33; the lamp lit at the bulb check alone). The readiness after the
+  write, `6D`: the secondary air's test closed at 109 s, the probes' heaters' at 801 s,
+  the tank's venting's at 804 s, the probes' at 831 s — **and the converter's still
+  open at the last frame**. So the converter's test ran and failed in the seventeen
+  minutes after the capture, **on the way home, straight behind the second standing
+  idle of 25 minutes**. On every earlier first drive after a write or a clearing it
+  closed before any long idle: at 815 to 1,339 s on `94`, `98`, `115`, `116`, `120`,
+  `132`, `140` and `144`. On `146` he had driven 400 s before the stand.
+- **The rear probe follows the front in a long idle, on every one recorded**
+  (`catscan.py`, the two probes' swing in windows of 4 s; the twelve standing idles of
+  three minutes and more with both probes on the bus, `94`–`146`, 19/12 to 28/12): it
+  begins **5.7 to 12.9 minutes in** — `146` 6.4 and 7.5, `144` 8.3, `140` 12.9, `136`
+  8.2 and 7.5, `132` 8.3, `130` 5.7, `120` 8.7, `115` 8.5, `101` 12.2, `98` 10.7, `94`
+  9.9 — and stays so, 94 to 100 % of the windows after it, the rear probe's swing 0.60
+  V for the front's 0.58. No trend by date.
+- **It is older than every image.** VCDS 036 beside an engine speed, the factory
+  calibration, November: the rear probe swinging 0.4 to 0.66 V from the first to the
+  third minute of a standing idle on 9/11, 12/11 (three logs), 15/11, 26/11 and, on
+  the new rear probe, through 24 minutes on 1/12; quiet through one idle of 16
+  minutes, 10/11, after the half hour at 2,000 rpm of the clean. **The converter is
+  of 10/9/2026** (`vehicle-history.md`: the exhaust from the flex pipe to the tail, a
+  universal front pipe); the idle's earlier spark of the images, which makes the
+  exhaust cooler (*reasoned*, 13/12), has not brought the onset forward — it comes
+  later now than it did in November.
+- **Hot, the converter works.** On the loop at a part load (1,500 to 4,000 rpm, `A6`
+  25 to 110) the rear probe's swing is 0.040 V for the front's 0.63 on `130`, `132`,
+  `136`, `140` and `144` (0.06 of it), 0.075 V on `146` (0.13; 31 windows, most of them
+  just behind an idle, 0.00 to 0.02 V after the pulls), 0.10 to 0.11 on `98`, `115`,
+  `120`, 0.225 on `94`. A converter that stores no oxygen has the rear probe at the
+  front's swing there too (*general*).
+- **And it stays out for minutes of driving behind a long idle**: `144`, driven off at
+  3,524 s after its 25-minute stop — the rear probe at the front's full swing for 45 s
+  at 2,200 to 2,500 rpm, then 0.2 to 0.5 V, **not quiet in the 192 s to the first
+  full throttle**; behind the first stop of `146` 40 s of full swing before the pulls,
+  `136` 36 s, `130` 28 s.
+- **What the ECU's test is** (`../../ecu/README.md`, *The converter's diagnosis*, read
+  in outline in the original image): the rear probe's amplitude against one modelled
+  from the front controller's swing and the air, summed over a count of evaluations at
+  a part load, with the converter's *modelled* temperature over 352 °C. That model is
+  the maps' — it does not know a converter that went out in an idle.
+- **The reading** (*reasoned*; the test itself is on no frame, and the freeze frame
+  went with the clearing): **the test met a converter not yet lit again behind 25
+  minutes of idling, the first time it has run there.** For it: the readiness open at
+  02:33 and the fault at 02:50; the probe's following from six to eight minutes into
+  both stops; the minutes it lasts into a drive; nothing of it in hot driving, this
+  night included. Against a converter failing outright: the same. *Not known*: how
+  long the drive home was and what engine speed it held; whether the lamp lit — he did
+  not notice, and it often lights at the next start; how near the test's threshold a
+  hot converter of this kind stands (046.3 has never been read on this car).
+- **Cleared by him** by the converter's pedal gesture, the same night, after the
+  photograph (the ECU's own clearing: 032 and the readiness with it). **What would
+  settle it**: the next drive's test with the converter hot — some fifteen to twenty
+  minutes of ordinary driving before any long idle; on a capture `catscan.py`'s first
+  line says when the converter's bit closed, and the fault page whether P0422 came
+  back. Back with the converter hot, it is the converter (`../proposals.md`, C70, F23).
+
+**The secondary air's test at a first idle** (28/12, read for `firstlook.py --idle`'s NO
+GO on `146`: the lambda controller to +30.3 % for 3.5 s, 15.5 to 19 s after a hot start,
+the coolant at 62 °C). **The ECU's own test, not a mixture fault**: the loop is opened
+(the flag clear), the controller ramped rich at some 7 % a second with the front probe
+lean at 0.03 V — the pump's air ahead of it —, and **the secondary air's readiness bit
+closes at the ramp's end**, 19.3 s after the start. The same on `143` (the bit closed
+at 244.5 s, the ramp to +23.7 %, at an idle 125 s after the start) and on `136` (212.6
+s, to +18.2 %); smaller ramps without the bit closing at the first idles of `96`,
+`97`, `102`, `115`, `116` and `132`. So **the test does run, and has passed three
+times since 25/12** — `refuted.md` D21 had "never completes" of it until 28/12. It is
+asked for at a start some 10 °C and more cooler than the engine last stood (read in
+the code, there): `136` started at 16 °C, `143` at 16 °C and `146` at 62 °C after a
+stop at 97 °C, the last two the first starts after a write — so a write does not
+always clear that memory, as was thought. `firstlook.py` judges the controller on the
+loop alone since.
 
 ### S26. A loud squeal from the engine bay now and then — reopened 27/12
 

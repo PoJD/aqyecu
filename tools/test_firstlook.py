@@ -4,6 +4,7 @@ Made-up captures of a `...-tel9` image (`m59bus.encode()`) with every cell
 where it stands with the engine stopped, or at an idle. The cells' ranges themselves
 were held to real captures put into the new frames when the tool was made
 (`99`, `101`, `104`, `116` GO at the idle; ecu/frames.md)."""
+import collections
 import contextlib
 import io
 import os
@@ -283,9 +284,62 @@ class BeforeTheStart(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(["0x6B6", "rate"], no)
 
+    def on_one_pass(self, drop, seconds=40.0, counter=3):
+        """A capture less the frames of one pass of the sixteen that
+        `drop(name, n)` names: the n-th 0x6B4, 0x6B5 or 0x6B6 of that pass."""
+        out, k, n = [], -1, collections.Counter()
+        for x in capture(seconds):
+            k += x.startswith("t280")
+            if k & 15 == counter and x[1:4] in ("6B4", "6B5", "6B6"):
+                n[x[1:4]] += 1
+                if drop(x[1:4], n[x[1:4]]):
+                    continue
+            out.append(x)
+        return look(out)
+
+    def test_the_pass_that_sends_the_status_too_is_held_to_its_own_0x6B4(self):
+        """The adapter catching a third of all three frames on one pass: the
+        pass behind 0x6B2 (`146`: 0x6B6 at 0.39 of its mean there, 0x6B4 as
+        short). Not the ECU's."""
+        code, text, no = self.on_one_pass(lambda name, n: n % 3 != 0)
+        self.assertEqual((code, no), (0, []), text)
+
+    def test_a_pass_the_ecu_leaves_0x6B6_out_of_is_still_found(self):
+        code, text, no = self.on_one_pass(lambda name, n: name == "6B6")
+        self.assertEqual((code, no), (2, []), text)
+        self.assertIn("on pass 3 of the sixteen", text)
+        self.assertIn("listen on", text)
+        code, text, no = self.on_one_pass(lambda name, n: name == "6B6", seconds=70.0)
+        self.assertEqual(code, 1, text)
+        self.assertIn(["0x6B6", "rate"], no)
+
+    def test_release_15s_first_key_on_the_car(self):
+        """`146`, 28/12/2026: NO GO at 31 and at 37 s at the car, 0x6B6 "too
+        seldom" on the pass behind 0x6B2, and GO at 53 s. Each is a GO."""
+        for seconds in (31, 37, 53):
+            code, text, wrong = look(head("146_tel9r15drive_z1.txt", seconds), release=15)
+            self.assertEqual((code, wrong), (0, []), text)
+
     def test_too_little(self):
         self.assertEqual(look(capture(seconds=6))[0], 2)
         self.assertEqual(look([line(1000 + 10 * k, 0x280, bytes(8)) for k in range(2000)])[0], 2)
+
+
+def head(name, seconds):
+    """A fixture's lines to `seconds` by the adapter's own clock."""
+    out, t, last = [], 0.0, None
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "test", "fixtures", name)
+    with open(path, encoding="ascii") as fh:
+        for x in fh:
+            x = x.rstrip("\n")
+            if x.startswith("t"):
+                ts = int(x[5 + 2 * int(x[4]):9 + 2 * int(x[4])], 16)
+                t += 0 if last is None else (ts - last) % 60000 / 1000
+                last = ts
+                if t > seconds:
+                    break
+            out.append(x)
+    return out
 
 
 def shut(text):
@@ -322,6 +376,28 @@ class TheFirstIdle(unittest.TestCase):
         for part in (lines, lines[:len(lines) * 6 // 10]):
             code, text, no = look(part, "--idle")
             self.assertEqual((code, no), (0, []), text)
+
+    def test_the_controller_off_the_loop_is_a_tests_own(self):
+        """The secondary air's test at a first idle ramps the controller to
+        +30 % off the loop (`146`); on the loop the same is a NO GO."""
+        ramp = [x for x in capture(40, rpm=800, start=5, cells={"lambda": 42000, "loop": 0})]
+        calm = capture(40, rpm=800, start=5)
+        mixed = [b if len(calm) // 2 <= i < len(calm) * 6 // 10 and b.startswith("t6B4") else a
+                 for i, (a, b) in enumerate(zip(calm, ramp))]
+        code, text, wrong = look(mixed, "--idle")
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("off the loop", text)
+        code, text, wrong = look(capture(40, rpm=800, start=5, cells={"lambda": 42000}), "--idle")
+        self.assertEqual(code, 1, text)
+        self.assertIn(["lambda"], [w[:1] for w in wrong], text)
+
+    def test_release_15s_first_idle_on_the_car(self):
+        """`146`: a hot start, the secondary air's test 15 to 19 s after it,
+        and a NO GO at the car that was the tool's."""
+        code, text, wrong = look(head("146_tel9r15drive_z1.txt", 130), "--idle", release=15)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("off the loop", text)
+        self.assertIn("30.3 %", text)
 
     def test_no_idle_yet(self):
         self.assertEqual(look(capture(24), "--idle")[0], 2)

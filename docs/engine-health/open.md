@@ -38,30 +38,37 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ---
 
-## Where it stands — 27 December 2026
+## Where it stands — 28 December 2026
 
-**The car.** **Release 14 is in the ECU since 27/12, 21:28**,
-`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`
-(`3c219aa2…7c3e`; what is in it and in those before it: `../../ecu/changelog.md`), and
-read on its first evening. At the idle: its own four 129 / 127 / 138 / 130 on cylinders
-1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way, and the
-idle's setting `tooth48+early30`; **nothing kept over CAN**. The converter is on 9.1,
-its gestures checked. 032 −4.7 / +6.2 % two captures after the write's nought; no
-fault in the memory at the last capture's end (the one filed on purpose cleared).
-**Release 15 is built and through the gate, not written** (`14a6bda0…1395`; *the
-owner*, 27/12 night): release 14 with the trim's target by the ECU's own counts —
-cylinder 1 at −0.4 of a unit, 2 at −0.2, 3 at −0.1, 4 at nought — and nothing else
-(`plan.md`, *Next*, *Release 15*).
+**The car.** **Release 15 is in the ECU since 28/12, about 01:10**,
+`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`
+(`14a6bda0…1395`; what is in it and in those before it: `../../ecu/changelog.md`):
+release 14 with the trim's target by the ECU's own counts — cylinder 1 at −0.4 of a
+unit, 2 at −0.2, 3 at −0.1, 4 at nought — and nothing else. Read on its first drive.
+At the idle: its own four 129 / 127 / 138 / 130 on cylinders 1 / 2 / 3 / 4, **the
+ECU's trim running** from them, six steps either way, and the idle's setting
+`tooth48+early30`; **nothing kept over CAN**. The converter is on 9.1.
+**The fault memory was cleared by the owner the night of 28/12, after P0422** (below):
+032 and the readiness start from nought again, 032 having stood at −3.1 / +4.7 % at
+the capture's end.
 
 **The idle.**
-- **Release 14's first warm stop read 27**, the trim free, in intake air of 12 to
-  33 °C: inside what a drive shows of release 13's 23, as predicted; release 13's
-  evening of 23, 21 and 21 is still the calmest on file, and the drive after it read
-  35 on the display.
+- **Release 15's two warm stops read 23** (22 and 23 by their parts), in intake air of
+  30 to 40 °C and of 16 to 37 °C: inside what a drive shows of release 14's 27, as
+  predicted, and level with release 13's evening of 23, 21 and 21, the calmest on
+  file.
+- **The new target is met**: the four rest at −0.2 / 0 / +0.1 / +0.15 of a unit, in
+  both stops. Cylinder 2 is off the range's floor (3 % of one stop on 124, for two
+  thirds of release 14's). **Whether it brings fewer misfire counts is not shown yet**:
+  1.26 a minute for release 14's 1.6, 2's down and 4's up — 26 of cylinder 4's 33 in
+  the warm first stop, where the level asked for had it a step or two under its own
+  byte —, and the replay has the old target no worse on these two stops. The verdict
+  is the third stop's (S1, *Release 15's stops*).
 - **In cool air the trim's rest is not the image's centre**: cylinder 4 reads close
   to a unit rougher against 2 under 22 °C of intake than over 40 °C at the same
-  bytes, on three images. On a cool stop 2 goes to the range's floor and 4 to its
-  reach (S1, *Release 14's stops*).
+  bytes, on three images. The trim follows it: as the car stops in cool air its first
+  windows take up to seven steps at once (S1, *Release 14's stops*, *Release 15's
+  stops*).
 - **The cool minutes' gain of releases 13 and 14 is not the earlier injection**:
   tried against `tooth48` in a stop begun at 13.5 °C it read alike (+2.1 ± 2.9 under
   30 °C). With the four held three steps off the trim's cool rest that stop read
@@ -72,36 +79,57 @@ cylinder 1 at −0.4 of a unit, 2 at −0.2, 3 at −0.1, 4 at nought — and no
   injection gives nothing, hot (−0.6 ± 4.6 %) or cool (−1.2 ± 3.0 %).
 - **The hot minutes of a stop are not its rougher ones**, the ECU's 1.5 to 3.75° of
   spark off in warm intake air notwithstanding (S1, *The warm idle by the intake air*);
-  release 14 gives that spark back, and no stop on it has been hot yet.
+  release 14 gives that spark back, and no stop since has passed 42 °C.
 - **The largest thing left is not the ECU's**: with any electrical load on, the strokes'
   scatter falls to 0.86 of itself, `IdleHealth` from 23.6 to 15.4 and the ECU's misfires
   from 1.04 to 0.22 a minute. The ribbed belt's drive is the first suspect, by
   elimination and not by proof.
-- **Cylinder 3 is held, not mended**: at some seven per cent more fuel than the others'
-  mean it is now the calmest of the four and carries a fifth of any other's misfire
-  counts; release 15 takes about a step of that fuel for cylinder 2, which carries the
-  most. Its cause is not found.
+- **Cylinder 3 is held, not mended**: at three to five per cent more fuel than the
+  others' mean (seven on release 14) it is among the calmest of the four; release 15
+  took some three steps of its fuel, for cylinder 2. Its cause is not found.
 
-**Off the idle nothing is open.** The knock is accepted as it is and watched on the
-display (*the owner*, 27/12; `refuted.md` D21); release 14's first drive had none at
-full throttle in five pulls, and one event on cylinder 2 at part throttle.
+**Off the idle no symptom is open; two things of the night of 28/12 are asked of the
+owner, his to decide.**
+- **P0422, the converter's efficiency, on the display after the drive** — the first on
+  this car. The capture holds no fault and has the converter's test still open at its
+  end, so the test ran on the way home, straight behind the second 25-minute idle.
+  **In every long idle on file the rear probe begins to follow the front six to
+  thirteen minutes in — in November, on the factory calibration, within three — and
+  the converter stays out for minutes of driving after; hot, it works** (the rear
+  probe's swing a twentieth to a tenth of the front's at a part load, that night
+  too). So most likely a test met on a converter not yet lit again (*reasoned*; the
+  test is on no frame). **Settled by the next drives**: P0422 back after a test run
+  hot is the converter (*Other* in `evidence.md`; `../proposals.md` C70, F23).
+- **A hesitation of about a second at a shift from 4th to 5th, felt once** (S32's
+  feeling; closed, `refuted.md` D20). Not the load's cap: the lambda controller,
+  carried to its lean limit in the lift, held a quarter of the fuel off for 1.1 s
+  into the pull. Not release 15's — the same carry, shorter, on three earlier
+  drives, five of 68 reopenings in 3rd and up (`../proposals.md` C71).
+
+The knock is accepted as it is and watched on the display (*the owner*, 27/12;
+`refuted.md` D21); release 15's first drive had three events, all on cylinder 2 — one
+each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2nd.
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **Next** (`plan.md` Part 1):
-1. **Release 15 written and its drive** (*the owner*, 27/12 night): the write, the
-   look before the first start, the stand after the write and the warm stop of 25
-   minutes — the idle alone, no pulls. Its target is judged on three stops and more,
-   not on one.
+1. **Release 15's third warm stop**, with the next captured drive: its target is
+   judged on three stops, and two are in.
 2. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
+**Asked of the owner** (28/12): whether P0422 and the converter going out in a long
+idle are a symptom; whether S32 is reopened for the hesitation at the shift or it is
+watched; whether, after a write or a clearing, the long idles wait for the converter's
+test (`../proposals.md` F23).
+
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
-below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not.
+below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not, **and
+Fault on page 7 after each of the next drives, for P0422**.
 
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
 (D4), S10 (D5), S11 (D23), S12 (D6, D18, D19), S13 (D7), S15 (D8), S16 (D15), S18 (D10),
@@ -128,21 +156,22 @@ quarter of a second; the larger dips are felt and heard (*owner*). It is graded 
 alone; lower is calmer; `tools/idledips.py --roughness` reads it from a capture.
 
 **Now.** Grades of 21 to 23 at warm stops on release 13's one captured evening, 35 on
-the drive after it by the display, 27 on release 14's first; about 61 through the
-autumn's repairs on the factory's fuel. Two things lie on top of each other:
+the drive after it by the display, 27 on release 14's first, 23 on release 15's two;
+about 61 through the autumn's repairs on the factory's fuel. Two things lie on top of each other:
 - **the part common to all four**, moved by no repair, a little by the spark, and by a
   third of its variance by any electrical load, within two seconds;
 - **each cylinder's own margin**, 3's the smallest: on the factory's split 3 gives 10 to
   12 points of a stroke less than 2, **at a mixture no leaner**. Fuel makes up for it.
   Its swells have not come back on any warm stop since the fuel maps.
 
-What is left on releases 13 and 14 falls at random and goes with nothing the ECU does.
+What is left on releases 13 to 15 falls at random and goes with nothing the ECU does.
 
 **Closes** with S3, the same day (*the owner*, 26/11); short of that he may close it as
 acceptable, cause known.
 
 **Evidence**: [S1](evidence.md#s1-unsettled-idle--engine-speed-fluctuates) — above all
-*Release 14's stops*, *What made release 13's stops calmer*, *The electrical load*,
+*Release 15's stops*, *Release 14's stops*, *What made release 13's stops calmer*, *The
+electrical load*,
 *The last tooth read on the car*, *The mixture by cylinder, from the front probe*, *From the beginning*.
 
 ### S2. An occasional puff from the exhaust
@@ -162,8 +191,10 @@ radiator fan off, 0.22 with it on**; cylinders 1 / 2 / 3 / 4 counted 30 / 24 / 5
 what is counted is 1's and 2's, a note and no symptom of its own (*the owner*, 27/12).
 Release 14's first warm stop: 1.58 a minute, 9 / 21 / 3 / 8, cylinder 2 at the least fuel
 the trim may give it. **Over releases 13 and 14, 148 minutes, 59 / 64 / 10 / 51**:
-cylinder 3 carries a fifth of any other's, 2 the most; release 15's target moves about
-a step of fuel from 3 to 2 for it, a replay giving the four's sum 15 % fewer (9 to 20).
+cylinder 3 carried a fifth of any other's, 2 the most, and release 15's target moves
+fuel from 3 to 2 for it. **Release 15's two warm stops, 57 minutes: 1.26 a minute, 17 /
+9 / 13 / 33** — 2's down, 4's up, the sum inside a stop's scatter; the target is judged
+on a third stop (*The trim's target by the counts*).
 Under the last tooth's law a deep stroke is read over the ECU's line about twice as
 readily, so **the counts on either side of release 12 are not one yardstick**. Nothing
 found in the ECU would take what is left without touching the detection, which is no
@@ -462,7 +493,10 @@ under its number.
   13/12), both basic settings (2,200–2,800 and 2,800–3,200 rpm), the
   ECU's modelled figure, no idle reading; so read by the owner in
   neutral at the test's speed, the same way on two images (Claude starts
-  no basic setting); whether the model counts the spark is not known.
+  no basic setting). **The model is the maps'** (`../../ecu/README.md`,
+  *The converter's diagnosis*: 046.2 is `D0AC`, 4 × raw − 48 °C), so it
+  says nothing of the real converter, which is out some six to thirteen
+  minutes into a long idle (`evidence.md`, *Other*, 28/12).
   *Reasoned*: 8 steps later the catalyst some 30–70 K warmer at idle.
 - **9, by what the belt leaves** (H1, H13): a stethoscope on the cam cover above 3 and 4, hot, at idle
   and at about 2,400 rpm in neutral; **one garage session with the upper

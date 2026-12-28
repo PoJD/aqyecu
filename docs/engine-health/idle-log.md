@@ -4967,3 +4967,42 @@ fifth of any other's counts and 2 the most. **Release 15 ordered by the owner an
 built the same night**: the target at −0.4 / −0.2 / −0.1 / 0, nothing else
 (`plan.md`, *Release 15*). The audit's A026 on the live page answered the same
 evening (`audit-responses.md`).
+
+## 28 December 2026, night — release 15 written; its first drive, two warm stops; P0422 on the display after it
+
+- **Repairs:** **the ECU written with release 15**
+  (`…-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`, `14a6bda0…1395`;
+  00:55–01:11, `--slow`, the first try): release 14 with the trim's target by the ECU's
+  counts — cylinder 1 at −0.4 of a unit, 2 at −0.2, 3 at −0.1, 4 at nought — and
+  nothing else. **The fault memory cleared by the owner** by the converter's pedal
+  gesture, after 02:50 (P0422, below).
+- **Tests:** `146` (01:14, 79 minutes, 158,737 → 158,751 km): the look before the
+  first start and on the first idle; the stand after the write and on into a warm stop
+  of 27 minutes; seven pulls, 2nd to 5th; a second warm stop of 26 minutes. The MFD
+  out, no VCDS, nothing sent on the bus. The display at 02:50, the MFD back in: Fault
+  422, the drive's figures not known (plugged in after it).
+- **Changes after:**
+  - *measured*: the two warm stops' grade 23 (release 14's `144`: 27), all eight
+    predicted figures inside. **The four at rest −0.2 / 0 / +0.1 / +0.15 of a unit on
+    cylinders 1 / 2 / 3 / 4 in both stops, the target met**; cylinder 2 on the range's
+    floor for 3 % of one stop (release 14: 64 %). The ECU's misfires 1.26 a minute, 17
+    / 9 / 13 / 33 — 2's down, 4's up. Three knocks, all on 2: at full throttle in 4th
+    and in 5th at 5,400 rpm, and one at part throttle. 032 0 / 0 → −3.12 / +4.69, then
+    to nought again by the clearing. The fault page empty through the whole capture,
+    the converter's readiness still open at its end.
+  - *felt*: the idle calm, about 01:39; **a hesitation of about a second shifting 4th
+    to 5th at full throttle, about 02:00**, less than S32's used to be.
+  - *not known*: whether the lamp lit on the way home; the blower and the seat heater
+    (asked, not confirmed).
+
+`firstlook.py` said NO GO twice before the start and once on the first idle, and he
+drove on his own decision; all three were the tool's (a pass of the ECU's sixteen held
+to the others' catch; the secondary air's own test, which ramps the lambda controller
+off the loop at a first idle) and are mended. The hesitation was not the load's cap:
+the lambda controller, run to its lean limit in the lift, held a quarter of the fuel
+off for 1.1 s into the pull (`refuted.md` D20). **P0422 is the first on this car**: the
+converter's test had not run by the capture's end and ran on the way home, behind the
+second 25-minute idle; in every long idle on file the rear probe begins to follow the
+front some six to thirteen minutes in, and hot it does not (`evidence.md`, *Other*).
+Whether either is a symptom is asked of the owner. The target's verdict waits for a
+third warm stop (`evidence.md` S1, *Release 15's stops*).

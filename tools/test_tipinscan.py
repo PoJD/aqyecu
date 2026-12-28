@@ -48,6 +48,48 @@ class Synthetic(unittest.TestCase):
         self.assertFalse(tipinscan.top(e))
 
 
+class TheLoop(unittest.TestCase):
+    """The lambda loop as the plate opens (28/12/2026)."""
+
+    def series(self, closed_s, low):
+        loop = [(0.01 * i, 1 if i < 100 * closed_s else 0) for i in range(400)]
+        lam = [(0.01 * i, low if i < 100 * closed_s else 0.0) for i in range(400)]
+        return lam, loop
+
+    def test_open_as_the_plate_opens(self):
+        self.assertEqual(tipinscan.into_the_pull(0.0, *self.series(0, 0.0)), (0.0, None))
+
+    def test_closed_into_the_pull_with_the_controller_low(self):
+        closed, low = tipinscan.into_the_pull(0.0, *self.series(1.1, -25.0))
+        self.assertAlmostEqual(closed, 1.1, delta=0.02)
+        self.assertEqual(low, -25.0)
+
+    def test_nothing_to_read(self):
+        self.assertEqual(tipinscan.into_the_pull(50.0, *self.series(1, -25.0)), (None, None))
+
+    def test_146_4th_to_5th_as_the_owner_felt_it(self):
+        """The plate open again at 2,758.7 s with the loop closed and the
+        controller on its lean limit for 1.1 s; b7 back in 0.07 s."""
+        import canlog
+        path = os.path.join(FIX, "146_tel9r15drive_z1.txt")
+        frames = canlog.parse_file(path)
+        events = tipinscan.scan(tipinscan.read(path, frames))
+        self.assertTrue(tipinscan.with_the_loop(path, events, frames))
+        e = next(e for e in events if abs(e["t"] - 2758.7) < 0.2)
+        self.assertEqual(e["gear"], 5)
+        self.assertFalse(tipinscan.slow(e))
+        self.assertTrue(e["lean"])
+        self.assertAlmostEqual(e["closed"], 1.14, delta=0.1)
+        self.assertAlmostEqual(e["lam"], -25.0, delta=0.1)
+        self.assertEqual([round(x["t"]) for x in events if x["lean"]], [2759, 2912])
+
+    def test_a_capture_without_the_frame(self):
+        path = os.path.join(FIX, "88_wot3b_z1.txt")
+        import canlog
+        frames = canlog.parse_file(path)
+        self.assertFalse(tipinscan.with_the_loop(path, tipinscan.scan(tipinscan.read(path, frames)), frames))
+
+
 class Captures(unittest.TestCase):
     """The reopenings refuted.md D18 names."""
 

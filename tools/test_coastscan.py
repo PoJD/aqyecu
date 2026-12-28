@@ -218,12 +218,13 @@ class AgainstTheFixtures(unittest.TestCase):
         have none; and 46 in tel9r14drive, 144 (27/12, night), the first
         drive on release 14 -- 143, its first idle and a freeze frame
         filed on purpose, and 145, the order of the idle in cool air,
-        both standing, have none.
+        both standing, have none; and 21 in tel9r15drive, 146 (28/12,
+        night), the first drive on release 15.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 3285)
+        self.assertEqual(self.total, 3306)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -312,7 +313,8 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "136_tel9r12drive_z1.txt": 54,
                                         "137_tel9r12early10_z1.txt": 13,
                                         "140_tel9r13drive_z1.txt": 26,
-                                        "144_tel9r14drive_z1.txt": 46})
+                                        "144_tel9r14drive_z1.txt": 46,
+                                        "146_tel9r15drive_z1.txt": 21})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-39.48 s after a real lift across the corpus, never at once.

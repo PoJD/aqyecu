@@ -5051,6 +5051,42 @@ top row, so that an old cap no longer cuts. **What would revive it**: the
 hesitation in 3rd to 5th, dry, on an image with that change — and then its
 cause is another, since the cap is out of the way.
 
+**Felt once more, 28/12, about 02:00, and not the cap** (*the owner*, release 15's
+first drive: shifting 4th to 5th at full throttle "that hesitation again, for about a
+second, not as strong, then it went normally"; **asked of him whether S32 is reopened
+or this is watched — his to decide, closed until he says**). `146`, 2,757.7 to 2,760 s
+(*measured*; `tipinscan.py`, the frames in a scratch script):
+
+- **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
+  reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
+  traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
+- **The controller carried into the pull.** In the lift of 0.83 s from 5,700 rpm the
+  lambda loop closed with the front probe still rich from the full-load enrichment,
+  and the controller ran lean at its 25 % a second **to its limit, −25.0 %**. The plate
+  was open again at 2,758.7 s; **the loop stayed closed for 1.14 s into the pull with
+  the controller at −25 %**, before the enrichment opened it. Meanwhile the fuel a
+  revolution for the load stood **23 to 27 % under** the second after, **the rear probe
+  fell from 0.78 to 0.03 V** for 0.9 s, and **the road speed stood at 148.8 to 148.9
+  km/h for 1.6 s** (the first second −0.3 km/h for a pull's +1 to +2 in 5th).
+- **It is not release 15's**, nor new: the trim's target does not act off the idle, and
+  the same carry is on `130` (1,137.9 s, 5th, the loop closed 0.68 s into the pull, to
+  −23.1 %), `134` (858.4 s, 5th, 0.49 s, −25.0 %), `140` (2,061.4 s, 3rd, 1.02 s,
+  −16.3 %) and once more on `146` (2,912.3 s, 4th, 0.30 s, −18.2 %). **Five of the 68
+  reopenings in 3rd and up on the `-tel9` captures (`117`–`146`)**, the speed gaining
+  as in any pull on the other four; the one felt is the longest and the only one at
+  the limit for a whole second. The captures before 0x6B4 do not carry the loop's
+  flag.
+- **Why it is seldom** (*reasoned*): it wants the lift short enough for the plate to
+  open before the controller has come back, and long enough for the loop to close in
+  it — some 0.6 to 0.9 s from high revs — and the probe still rich at that moment.
+  A lift of half a second leaves the loop open; one of several seconds ends in the
+  overrun's cut, which resets the controller.
+- **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
+  closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
+  and more with −10 % or under; one in 3rd to 5th is told him with the drive. What
+  the ECU could do about it is `../proposals.md`, C71 — the code of the loop's
+  closing after the enrichment is not read.
+
 **Release 10 read** (*measured*, `120`–`130`; `tools/tipinscan.py`, the cap from
 0x6B6's page 0; predicted in `plan.md` at
 [15309f1](https://github.com/PoJD/aqyecu/blob/15309f1/docs/engine-health/plan.md),
@@ -6356,6 +6392,27 @@ given back in warm intake air, the trim's centre moved; no pulls asked, five dri
 - **Five reopenings, none slow.**
 - b7 188 at full throttle at 4,500 rpm: the air mass meter's state high.
 
+**Release 15's drive** (`146`, 28/12 night; the trim's target alone changed, nothing off
+the idle; no pulls asked, seven driven, 2nd to 5th, to 6,416 rpm; `ecuframe.py
+--knocks`, `knockbus.py --gears`, `tipinscan.py`, `closedflag.py`; *measured*).
+- **Three knocks, all on cylinder 2, each one step of 3°**: at full throttle in 4th at
+  5,410 rpm, 9.3 s into the pull, the intake air 30 °C (straight after the first warm
+  stop); in 5th at 5,419 rpm, 17.8 s into a pull of a minute, 14 °C; and in 2nd at
+  2,364 rpm and `A6` 127 with the plate not yet wide open, 16 °C — the known kind
+  (`103`, `140`, `144`). None on 1, 3 or 4, none at the idle, no stored value put
+  back. At 4,800 to 5,900 rpm at full throttle: 54.8 s at 12 to 20 °C with one knock
+  (0.18 a 10 s), 37.6 s at 20 to 30 °C with none, 16.2 s at 30 °C and over with one;
+  57.6 s in 5th at 4,800 to 5,300 rpm with none. **Inside what was accepted** (two at
+  full throttle in 96 s there; `136`'s was 17 in 175 s).
+- **The closed throttle's flag** (D28, D19): 25.6 flips a minute of driving, 1.50
+  episodes of chatter; the spark's step at a flip 0.0° over the cells moved (207
+  flips, none of 6° and over); 25 fuel cuts, none at a held pedal; at a steady light
+  pedal, 59 s, no count on any cylinder.
+- **Seven reopenings, none slow in 3rd and up; two LEAN** — the lambda controller
+  carried into the pull, one of them the hesitation the owner felt at 4th to 5th
+  (D20).
+- b7 184 at full throttle: the air mass meter's state high, on every pull read.
+
 **The roughness by cylinder in a pull is the crank wheel's, not the burn's** (27/12
 night, *the owner's* question off the live page: cylinder 2, and maybe 3, at some +3
 units of the ECU's roughness in a pull — was that ever read, and would fuel for them
@@ -6460,14 +6517,19 @@ engine's running that is worth going through or mending; the drives of
   28 / 10 / 8 and steady, no fault on any capture; the ECU's burst takes 10.6 ms
   as on the factory's code, so the code added costs it nothing; the warm idle
   burns 0.98 ± 0.03 l/h.
-- **The secondary air's readiness never completes, and it is no fault**
-  (`C51D`, VCDS 100: its bit alone still open on every capture since `94`). *Read
-  in the code, the asking run at the desk*: its test is asked for at a start
-  with the coolant some 10 °C and more under where it last stood, and a write
-  sets that memory to nought; every cool start since 19/12 was the first after a
-  write. *Reasoned*: it completes at the first warm idle after a cool start with
-  no write between, and **the pump may then run for a moment at a warm idle**.
-  `../proposals.md` F10.
+- **The secondary air's readiness seldom completes, and it is no fault**
+  (`C51D`, VCDS 100: its bit alone still open at the end of every capture from `94`
+  to `135`). *Read in the code, the asking run at the desk*: its test is asked for at
+  a start with the coolant some 10 °C and more under where it last stood. **It has
+  completed three times since** (`evidence.md`, *Other*, 28/12): on `136` — a start at
+  16 °C with no write between, the bit closed at 50 °C, at the first idle, as reasoned
+  here — and at the first starts after the writes of releases 14 and 15 (`143`, from
+  16 °C; `146`, from 62 °C after a stop at 97 °C, the bit closed 19 s after the
+  start). So **a write does not always set that memory to nought**, as this line had
+  it until 28/12 (*not explained*: the starts after the earlier writes did not ask for
+  it). **The pump runs for some four seconds at the idle and the ECU ramps the lambda
+  controller rich off the loop meanwhile, to +18 to +30 %**: its own test, not a
+  mixture fault. `../proposals.md` F10.
 
 **The stroke's scatter by load** (the same script; the four cylinders'
 standard deviation of an evaluation, the median of the drives): 0.9 at

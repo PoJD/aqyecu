@@ -20,7 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | not written: built 27/12/2026, late night | |
+| **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
 | **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
 | **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
 | **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) |
@@ -85,12 +85,11 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-Nothing: release 15 is built and not written, and whatever comes before its write joins
-it under the same number.
+Nothing: release 15 is in the car, so whatever comes next is release 16.
 
 ---
 
-## Release 15 — built 27/12/2026, not written
+## Release 15 — written 28/12/2026, about 01:10
 
 SHA-256 `14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`; 7 bytes from
 release 14. **The trim's target by the ECU's own counts** (*the owner*, 27/12/2026 night,
@@ -120,6 +119,17 @@ converter stays 9.1 and the MFD's file as it is.
 - **The gate**: 59 of 59 checks at the desk, release 14 as the image in the car — the
   spark and the injection beside it to 0.04° and 0.1 % at every point, the trim's step
   made and kept, every start and every request as release 14's.
+
+**Written 28/12/2026, 00:55–01:11** (`--slow`, the checksum as built, no read-back) and
+read on `146` the same night: the image's own four and its setting on the first key
+(`firstlook.py` GO at the third look and NO GO on the first idle — all three NO GOs the
+tool's, mended since); **the mean roughness at rest −0.2 / 0 / +0.1 / +0.15 on both
+warm stops, the target met**; the drive's eight figures inside what one drive shows;
+the misfire counts no verdict yet, two warm stops of the three it is read on
+(`docs/engine-health/idle-log.md`, 28/12 night; `evidence.md` S1, *Release 15's
+stops*). **P0422 stood in the memory after the drive** — the converter's test, run
+behind 25 minutes of idling; nothing of this image's bears on it
+(`docs/engine-health/evidence.md`, *Other*).
 
 ---
 

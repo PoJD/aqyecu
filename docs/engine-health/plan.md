@@ -85,6 +85,11 @@ be read, in this file at
 [`6ff702b`](https://github.com/PoJD/aqyecu/blob/6ff702b/docs/engine-health/plan.md),
 *Next*, *Then*, *The earlier injection in cool air*; what they gave is `evidence.md` S1,
 *Release 14's stops*, `refuted.md` D21, *Release 14's drive*, and *Release 14*, below.
+**Release 15's write and its first drive** (28/12 night; `146`): the seven steps in
+this file at
+[`b2fe3e9`](https://github.com/PoJD/aqyecu/blob/b2fe3e9/docs/engine-health/plan.md),
+*Next*; what they gave is `evidence.md` S1, *Release 15's stops*, and *Release 15*,
+below, *Read*.
 
 **The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
 (25/12/2026), their reasons and what was to be seen: this file at
@@ -101,43 +106,21 @@ steps in this file at
 
 # Part 1 — what to do
 
-## Next — release 15 written, and its drive: the idle
+## Next — release 15's third warm stop
 
-`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`,
-**release 15**, SHA-256 `14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`
-(`ecu/changelog.md`): release 14 with the trim's target changed, and nothing else. The
-laptop, the black cable, the USBtin; the converter stays 9.1.
-**From the write on every line at the car carries `--release 15`.**
+With the next captured drive, no session of its own: **a warm stop of 25 minutes**,
+nothing touched, the A/C off, the loads as every day; every line at the car with
+`--release 15`. `firstlook.py` is not run again: no write came between.
 
-1. On the laptop, before the car, both repositories pulled: `python ecu/m59img.py
-   shaped --recipe
-   cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9
-   original.bin r15.bin` — the SHA-256 it prints is the one above; `python
-   ecu/preflash.py --verdict 14a6bda0a99a547525ed977d671ee402686b6459540b994f2cb5c46c10881395`
-   — *may be written*. Anything else: no write.
-2. **Before the black cable nothing is read off the display**: the last capture on
-   release 14 ended just before the write and has it all (*the owner*, 27/12 night) —
-   `145`: Adapt1 −4.69, Adapt2 +6.25, the four 128 / 127 / 136 / 133, no fault. Only
-   after a drive with no capture since: Adapt1, Adapt2, CylConfig and Fault off the MFD.
-   Then the black cable in, **pushed fully home at both ends**, the laptop off
-   its charger, the ignition on, the engine not started: `python ecu/flash_m59.py write
-   r15.bin --orig original.bin --out DIR --recipe
-   cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9 --slow`,
-   its output to a file, `python ecu/writewatch.py FILE` beside it.
-3. The ignition off, the cable out at once, the ignition left off a minute, then on,
-   *After every write* below.
-4. The converter out, the USBtin in, its GND lead on, a capture running: `python
-   tools/firstlook.py CAPTURE --release 15`, its press of the accelerator once the
-   positioner is quiet — **GO, else no start**. *NOT ENOUGH HEARD* is not a NO GO: the
-   look is run again on the capture as it grows, a minute of it at the most. It takes
-   0x6B2 as the image's own 1=129 2=127 3=138 4=130 alone, in every status.
-5. The start. `python tools/firstlook.py CAPTURE --release 15 --idle` on the first
-   standing idle: GO.
-6. The drive. **The change can move the idle alone: no pulls asked, no steady pedal.**
-   The stand of *After every write* on the first warm engine; then **the warm stop of
-   25 minutes**, nothing touched, the A/C off, the loads as every day.
-7. "konec", and the session's commit as every captured session's; CylConfig off the
-   display said once the MFD is back in.
+## After the clearing of 28/12 — the converter's test
+
+The fault memory was cleared the night of 28/12 (P0422; the pedal's gesture), so every
+test of the ECU's runs anew.
+1. **Fault on the display's page 7 after each of the next drives**, said to the
+   session with what the drive was: about how long, and whether a long idle came
+   before the driving.
+2. On a captured drive: `python tools/catscan.py CAPTURE` — its first line says when
+   the converter's test closed.
 
 ## The ribbed belt's tensioner, filmed — at any warm standing idle, the phone alone
 
@@ -172,45 +155,42 @@ within seven seconds**, released between; **Learn goes from 222 to 212** (from t
 converter's 9.0 on from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 14 --fix --confirm --persistent --out
-<downloads>/ecufuel-fix.txt` (`--release 15` from that image's write); the way back
-`--restore`.
+tools/ecufuel.py --release 15 --fix --confirm --persistent --out
+<downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`,
-**release 14** (written 27/12, 21:11–21:28, SHA-256 `3c219aa2…7c3e`, over the flash its
-first build's failed write had left erased; read on `143`–`145`): release 13 with the
-trim's centre — the image's own four — at 1=129 2=127 3=138 4=130; the released pedal's
-spark given back in warm intake air; the spark 6° earlier at a light load; the trim's
-window held to a check and dropped where the idle's setting changes; the ECU's freeze
-frames on the fault page. **The idle at `tooth48+early30`** by itself, as release 13's.
-**Release 15 takes its place at its write** (*Next*): the same image with the trim's
-target by the ECU's counts.
+`cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`,
+**release 15** (written 28/12, 00:55–01:11, SHA-256 `14a6bda0…1395`; read on `146`):
+release 14 with the trim's target by the ECU's counts — cylinder 1 at −0.4 of a unit,
+2 at −0.2, 3 at −0.1, 4 at nought. Release 14's the rest: the trim's centre — the
+image's own four — at 1=129 2=127 3=138 4=130; the released pedal's spark given back in
+warm intake air; the spark 6° earlier at a light load; the trim's window held to a
+check and dropped where the idle's setting changes; the ECU's freeze frames on the
+fault page. **The idle at `tooth48+early30`** by itself, as release 13's.
 **The correction over CAN at nought**; nothing is kept in it. **No setting of the idle
-kept**: the image's own is in force (`145`'s order ended by itself). The front probe's
-threshold (`rich500`, `rich550`) is off and not kept.
+kept**: the image's own is in force. The front probe's threshold (`rich500`,
+`rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
 the image's own and no byte past 124 to 140; 0x6B2 says which.
-**Every line at the car carries `--release 14`** — `--release 15` from that image's
-write on.
+**Every line at the car carries `--release 15`.**
 **The way back**:
 - **Release 12's idle at once, without a write** (each request on the owner's word):
-  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 14`, with the
+  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 15`, with the
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 14`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
+  --release 15`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
-  says so (`ecutry.py --expect tooth48+early30 --release 14`). **Before any work on the
+  says so (`ecutry.py --expect tooth48+early30 --release 15`). **Before any work on the
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
   own recipe, `preflash.py --verdict` *may be written*, every line then with its own
-  `--release` — **release 14** (from release 15: the trim's target back at 1 and 3 at
-  −0.3), SHA-256 `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`;
+  `--release` — **release 14** (the trim's target back at 1 and 3 at −0.3), SHA-256
+  `3c219aa27503281a3564a8085e6b4c0798d42be705212c21774a5a7f6db47c3e`;
   **release 13** (`cylh-…-wot6-…-tooth-early-vent-tel9`),
   `19f75bf9dfdf72603f5d745ed1429bb5dbb40d5d10ccacd63a50d120b1743ce9`; **release 12**
   (`cylg-…-wot5-…-tooth-vent-tel9`),
@@ -514,6 +494,27 @@ the check). *Not known*: why the ECU does it — an image that changed
 its code, not its maps, could move it; a run the mark does not name
 has no names.
 
+## After the clearing of 28/12 — why, and how it is read
+
+**P0422 stood in the memory after release 15's first drive** (the display, 02:50; the
+capture's fault page empty to its end, the converter's readiness still open there) and
+the owner cleared it the same night. **Read as the test run on a converter not yet lit
+again behind 25 minutes of idling** (`evidence.md`, *Other*: the rear probe follows the
+front from six to thirteen minutes into every long idle on file, for minutes of
+driving after, and never hot) — *reasoned*, since the test itself is on no frame.
+Nothing is asked of him beyond the routine: the display's Fault after a drive, and what
+the drive was.
+
+**How it is read**: the test runs by itself once the probes' have closed, at a part
+load with the converter's modelled temperature over 352 °C (`../../ecu/README.md`,
+*The converter's diagnosis*). **Fault 0 after a drive of fifteen minutes and more with
+no long idle before it**: the test passed hot, and the reading stands. **P0422 again
+after such a drive: the converter**, and it is told him as that — then 046 read by him
+in neutral at 2,800 to 3,200 rpm gives the ECU's own figure (a basic setting: his, not
+a session's). **P0422 again only behind a long idle**: the same as 28/12, and the
+question is the protocol's order (`../proposals.md` F23), not the part. On a capture
+`catscan.py` gives the second the bit closed, and the fault page the fault.
+
 ## Release 15 — why, and how it is read
 
 **The owner's word** (27/12/2026 night, on release 14's first stops read at the car and
@@ -607,6 +608,31 @@ from the ECU's own evaluations in the stop, set beside `144`'s and `140`'s by th
 intake air; **and the verdict on the target only once three warm stops and more on
 release 15 are in**, by the same replay run the other way — release 14's target on
 release 15's evaluations.
+
+**Read** (28/12 night, `146`: the write 00:55–01:11, two warm stops of 25 minutes with
+seven pulls between them, at his wish; `evidence.md` S1, *Release 15's stops*):
+- **the write and the first look**: the four the image's own, `tooth48+early30` in
+  force and none kept, no window thrown, the wheel RIGHT — **and three NO GOs that were
+  the tool's**: two before the start (0x6B6 "too seldom" on the pass that sends 0x6B2
+  too, of which the adapter catches half; GO at the third look) and one on the first
+  idle (the secondary air's test ramping the controller off the loop, a hot start). He
+  drove on his own decision. `firstlook.py` holds a pass to its own 0x6B4s and judges
+  the controller on the loop since; all four looks of `146` are GO on it.
+- **the mean roughness at rest**: −0.23 / +0.03 / +0.07 / +0.15 and −0.21 / −0.01 /
+  +0.10 / +0.14 — **as predicted, every cylinder within 0.1, in both stops.**
+- **the four**: 2 and 3 the way predicted and further, **4 some four steps under the
+  figure given for hot air** (the first stop's mean 130.8 / 130.1 / 133.9 / 129.2, the
+  second's 129.9 / 127.4 / 135.6 / 131.2); cylinder 2 on 124 for 3 % of the second stop
+  and never in the first — no miss by the rule, the level of 4 not foreseen.
+- **the counts**: 1.26 a minute (predicted 1.4 on a stop like `144`'s), 17 / 9 / 13 /
+  33 in 57 minutes — 2's down by more than predicted, 3's at 0.23 a minute (predicted
+  0.15, the miss over 0.3), **4's 0.58 for the 0.32 predicted "as they were"**, 26 of
+  them in the warm first stop. **Not foreseen**; watched until a second stop in warm
+  air repeats it. The replay the other way: release 14's target 5 % fewer on these
+  evaluations (−12 to +1 %), the four level 8 % fewer — no verdict on 74 counts.
+- **the eight figures**: all inside, the grade 23 for 27. **The weak strokes** 0.5 to
+  0.6 in a thousand. **032** relearning from the write's nought, −3.1 / +4.7 at the end.
+- **Left**: the third warm stop (*Next*), then the replay on the three.
 
 ## Release 14 — why, and how it is read
 
@@ -2306,9 +2332,13 @@ ranking is.
   *Release 14*, above, *Read*. **Not foreseen**: the trim's rest by the intake air.
   The twin, its burn from the other images, 4 % over the grade; the burn's own scatter
   0.87, for release 13's 0.76 and 0.82 to 1.06 on the images before it.
-- **Release 15** (built 27/12 late night, not written; the idle alone, no pulls): `--before 144
-  --expect grade= common_all= rpm= fuel_lh= air= advance= hunt_rpm= lambda= --record
-  release15`; the figures of the trim and the counts in *Release 15*, above.
+- **Release 15** (written 28/12, about 01:10; the idle alone, no pulls asked; `146`,
+  recorded as `release15`: `--before 144 --expect grade= common_all= rpm= fuel_lh= air=
+  advance= hunt_rpm= lambda=`): **all eight as predicted**, the grade 23 for 27. What
+  no `--expect` holds — the mean roughness at rest (as predicted), the four's rest and
+  the counts by cylinder: *Release 15*, above, *Read*. **Not foreseen**: cylinder 4's
+  counts in the warm stop; and, off the image's subject, P0422 after the drive and the
+  controller carried lean into a pull (`evidence.md`, *Other*; `refuted.md` D20).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

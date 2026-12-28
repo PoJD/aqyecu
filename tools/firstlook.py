@@ -36,6 +36,15 @@ metre driven: the roughness, the air and the load it makes, the spark and
 its step from the tuning (nought), the knock sensor, the fuel factor
 against 0x6B2's four, the cylinder counter against 0x280's engine speed.
 
+**Two things the adapter and the ECU's own tests do, not the image**
+(`146`, 28/12/2026: three NO GOs at the car that were the tool's). A pass of
+the sixteen is held to the 0x6B4s caught of that same pass (`even()`): on
+the pass that sends 0x6B2 as well the adapter catches half of all three.
+And at `--idle` **the lambda controller is judged on the loop**: off it the
+controller rests at nought or is a test's own -- the secondary air's ramps
+it to +30 % for some four seconds at a first idle --, which is said and not
+judged.
+
 **Once the car has idled the trim moves the four**: `--idle`, and `--later`
 for a key after the first, take any four the trim may stand on
 (`m59tel.trim_near`: within its reach of the image's, their sum), still
@@ -47,6 +56,7 @@ it; exit 2 where too little was heard to say. Standard library only.
 """
 import argparse
 import bisect
+import collections
 import os
 import sys
 
@@ -70,6 +80,7 @@ AFTER_START_S, LEAST_S = 10.0, 10.0
 #: 221 and 35), and the plate that goes with each (`95`: 211 and 12).
 IDLE_ROW = 1000                     # above it the factor's map runs down to 1,480's row (`119`, a cold idle)
 GAPS_LEAST = 10                     # passes behind a gap that say something of the ECU
+GAPS_EACH, EVEN = 5, 0.25           # the same of one pass of the sixteen; a pass short of the others
 FLOOR, REST_AT, PLATE_OPEN, PLATE_SHUT = 200, 45, 150, 40
 #: The positioner's own pass over its stops at the first ignition-on after a
 #: write, the pedal at rest: the plate is held against the pedal only behind
@@ -240,9 +251,10 @@ def stretch(frames, idle):
     return None if a is None or b - a < LEAST_S else (a, b)
 
 
-def behind_a_gap(got):
+def behind_a_gap(got, counter=None):
     """The passes 0x6B6 is due on whose 0x6B5 the adapter missed: (on how
-    many of them 0x6B6 came, how many). The USBtin loses the third of three
+    many of them 0x6B6 came, how many) -- of every pass, or of the one with
+    this count. The USBtin loses the third of three
     frames sent back to back -- the factory's own 0x480 behind 0x280 and
     0x288 as well (`116`: a quarter of them came) --, so the rate alone
     judges the adapter; with the second one missed the third stands behind a
@@ -260,8 +272,40 @@ def behind_a_gap(got):
         return k < len(v) and v[k] < at + 0.05
     cyl, rest = times(CYL), times(REST)
     alone = [near(rest, f["counter"], at) for at, f in got[FAST]
-             if m59bus.due(f["counter"])[0] and not near(cyl, f["counter"], at)]
+             if m59bus.due(f["counter"])[0] and not near(cyl, f["counter"], at)
+             and counter in (None, f["counter"])]
     return sum(alone), len(alone)
+
+
+def even(got, can_id, span_s):
+    """Whether 0x6B5 or 0x6B6 came on each of its passes of the sixteen:
+    (True, "") where it did; else (None under `PAGES_BY_S` -- listen on --
+    or False, the passes that fell short). **A pass is held to the 0x6B4s
+    the adapter caught of that same pass**, not to the other passes: on the
+    pass that sends 0x6B2 as well the three stand one frame further back
+    and the adapter catches half of them (`146`, 28/12/2026: two NO GOs
+    before the first start, 0x6B6 at 0.39 of its mean on one pass of eight
+    with 0x6B4 on that pass as short). A pass short of `EVEN` of the others
+    even so is the adapter's where 0x6B6 came behind a 0x6B5 it had missed
+    (`behind_a_gap()`, on that pass alone, `GAPS_EACH` of them)."""
+    fast = collections.Counter(f["counter"] for _, f in got[FAST])
+    mine = collections.Counter(f["counter"] for _, f in got[can_id])
+    passes = range(can_id == REST, 16, 1 if can_id == CYL else 2)
+    share = {c: mine[c] / max(fast[c], 1) for c in passes}
+    mean = sum(share.values()) / len(share)
+    short = []
+    for c in passes:
+        if share[c] > EVEN * mean:
+            continue
+        came, of = behind_a_gap(got, c) if can_id == REST else (0, 0)
+        if not (of >= GAPS_EACH and came >= 0.5 * of):
+            short.append(c)
+    if not short:
+        return True, ""
+    return (None if span_s < PAGES_BY_S else False,
+            "; on pass " + ", ".join(map(str, short)) + " of the sixteen it came on under "
+            f"{100 * EVEN:.0f} % of what the others give"
+            + (" -- listen on" if span_s < PAGES_BY_S else ""))
 
 
 def rates(look, got, span_s, last):
@@ -292,10 +336,11 @@ def rates(look, got, span_s, last):
             came, of = behind_a_gap(got)
             enough = of >= GAPS_LEAST and came >= 0.5 * of
             more = f"; where the adapter had missed the 0x6B5 before it, it came on {came} of {of}"
-        look.line(enough and n <= 1.35 and min(by) > 0.4 * sum(by) / len(by), f"0x{can_id:03X} rate",
+        each, short = even(got, can_id, span_s)
+        look.line(each if enough and n <= 1.35 else False, f"0x{can_id:03X} rate",
                   f"{len(got[can_id]) / span_s:.0f} a second, {100 * n:.0f} % of what 0x6B4's give, on "
-                  f"each of its {len(by)} passes of 16 (the adapter misses more of what goes out "
-                  f"behind another frame{more})")
+                  f"its {len(by)} passes of 16 (the adapter misses more of what goes out "
+                  f"behind another frame{more}){short}")
     bad = sum(1 for _, f in got[REST]
               if m59bus.due(f["counter"]) != (True, f["page"] == 0))
     look.line(not bad, "0x6B6 turns", f"{bad} of {len(got[REST])} pages on a pass that is not theirs")
@@ -507,6 +552,15 @@ def look_at(path, release, idle, out, setting=None, later=False):
                     own = {"four": {c: ctx["four"].get(c)}}
                     cell(look, f.name, [r[f.name] for r in rows if r["cylinder"] == c], rule, own, f,
                          idle, f" {c}")
+            elif can_id == FAST and f.name == "lambda" and idle:
+                # off the loop the controller is a test's, not the mixture's: the
+                # secondary air's ramps it to +30 % at a first idle (`146`)
+                off = [r[f.name] for r in rows if not r["loop"] and not rule(r[f.name], ctx)]
+                cell(look, f.name, [r[f.name] for r in rows if r["loop"] or rule(r[f.name], ctx)],
+                     rule, ctx, f, idle)
+                if off:
+                    print(f"       off the loop     the controller to {max(off)}{in_units(f.name, max(off))}: "
+                          "a test of the ECU's own (the secondary air's ramps it so), not judged", file=out)
             else:
                 cell(look, f.name, [r[f.name] for r in rows], rule, ctx, f, idle)
     if idle:

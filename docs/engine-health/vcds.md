@@ -144,7 +144,7 @@ for good.
 | **032** | lambda adaptations, idle and part load | the rich trim that was the MAF (S9); slightly negative at idle since (`open.md` H16; `refuted.md` C21) |
 | **055 / 056** | idle regulator, its adaptation, target idle speed | 055 logged once, on the cold start of 11/9 (`vcds-coldstart-014-055.csv`): regulator −0.46 → −0.08 g/s as the engine warmed, adaptation **−0.73 g/s** throughout, load-state bits `0000`. The cold-start baseline for the sessions of 3–4/10 (`evidence.md` S3). **In the code** (16/12, `ecu/README.md`, *Who else reads it*): 055.2 is `CEA8` and 055.3 `C4CE`, both centred, and the idle air they correct is multiplied by 128 / the altitude factor after them — the same g/s shown moves 1.45 times the air at a factor of 0.70 or below (`refuted.md` C46 (H23), *What the factor reaches*) |
 | **070** | evaporative valve test | TEV OK (27/9, the old valve, lambda deviation 0.0 %; **14/11, the new one: the valve to 23.4 %, the lambda controller to −7.8 %, 0.24 g/s**; **15/11, run by the ECU itself on a drive: 39.1 %, +7.8 %, 0.08 g/s**; **read as a measuring block, field 1 is the ECU's own purge**, *070 on this ECU* below) — the valve opens; whether it seals it cannot show (`refuted.md` A6, `open.md` H16). P0440 stored 6/11 (S21). *This said "purge ruled out" until 6/11.* |
-| **100** | readiness bits, OBD status, time since start | all monitors complete (24/9); **on every capture since `94` (19/12) all but the secondary air's**, whose test no start since the writes has asked for — no fault (`open.md` S4, *The whole range gone through*) |
+| **100** | readiness bits, OBD status, time since start | all monitors complete (24/9); **on the captures from `94` (19/12) to `135` all but the secondary air's**, whose test is asked for only at a start some 10 °C cooler than the engine last stood — no fault; **closed on `136`, `143` and `146`** (`evidence.md`, *Other*; `refuted.md` D21, *The whole range gone through*). **On `146` (28/12) the converter's was the one left open at the capture's end, and P0422 followed** (`evidence.md`, *Other*); `tools/catscan.py` says for a capture when each test closed |
 
 **Specifications worth quoting, because they turn an observation into a
 finding:**
@@ -465,7 +465,7 @@ verdict means anything, not a reading to interpret.
 | block | tests | gates | answer |
 |---|---|---|---|
 | **034** | pre-cat oxygen sensor ageing | 2200–2800 rpm, cat ≥ 352 °C, period ≤ 2.2 s | `B1-S1 OK` / `not OK` |
-| **046** | catalytic converter conversion | 2800–3200 rpm, cat ≥ 352 °C, amplitude 0.00–0.55 | `CatConvB1 OK` / `not OK` |
+| **046** | catalytic converter conversion | 2800–3200 rpm, cat ≥ 352 °C, amplitude 0.00–0.55 — **the 352 °C is the ECU's model of the converter, not a reading** (`ecu/README.md`, *The converter's diagnosis*: field 2 is `D0AC`, field 3 the rear probe's amplitude less a modelled one); never run on this car; **P0422 on 28/12** came of the same test run by the ECU in driving (`evidence.md`, *Other*) | `CatConvB1 OK` / `not OK` |
 | **036 / 037** | post-cat sensor availability and response | 037 wants 15–35 % load | `B1-S2 OK`, `Sys. OK` |
 
 On 24/9/2026, at a hot idle, every one of them reported OK at once, with no

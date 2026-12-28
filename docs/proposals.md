@@ -30,14 +30,14 @@ at home. A symptom or hypothesis by its number (S1, H13) is `open.md`'s.
 
 ---
 
-## Where the work stands, and what holds it up — 27/12/2026
+## Where the work stands, and what holds it up — 28/12/2026
 
 **The image in the ECU holds the symptom, not the cause**:
-`…-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9`, release 14 (written 27/12;
-release 15, its trim's target changed, built and not written), a fuel factor for each cylinder,
+`…-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9`, release 15 (written 28/12:
+release 14 with the trim's target by the ECU's counts), a fuel factor for each cylinder,
 the ECU trimming the four
 itself at a standing idle (*the owner*, 22/12: left running) with a
-target of their own for 1 and 3, the released pedal's spark at the
+target for 1, 2 and 3, the released pedal's spark at the
 main map's, the overrun's fuel cut held to a pedal let go and the load's
 cap raised at the top row. Its frames
 carry what a drive used to need VCDS for, and the converter's 9.1 (flashed 26/12, 9.0 since 25/12) shows
@@ -61,11 +61,11 @@ from stroke to stroke 15 % smaller, `IdleHealth` 38.8 → 28.7 in one stop** (C4
 done: `ecu/README.md`, *The idle's settings, tried against each other*); its drive by
 the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's drive*, below).
 **Release 13 was in the car until 27/12, 20:29** (written 26/12, 20:35; `139`–`142`: *Read on release 13's
-drive*, below): what that drive asked for in one image. **Release 14 is in the car since
-27/12, 21:28, and read** (*Release 14 ordered*, *Read on release 14's first evening*,
-below; its first write stopped at 20 %, and it was built anew the same evening on the
-audit's A023.3). **Release 15 is built and through the gate, not written** (27/12 late
-night: the trim's target; `engine-health/plan.md`, *Next*). **No
+drive*, below): what that drive asked for in one image. **Release 14 was in the car
+from 27/12, 21:28, to 28/12, 00:55, and read** (*Release 14 ordered*, *Read on release
+14's first evening*, below; its first write stopped at 20 %, and it was built anew the
+same evening on the audit's A023.3). **Release 15 is in the car since 28/12, about
+01:10** (the trim's target; *Read on release 15's first drive*, below). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
 review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
@@ -281,6 +281,16 @@ CAN and an alternating idle, asked for beside it, withdrawn by him the same nigh
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **E12** corrected by what a pull's roughness
 turned out to be.
+
+**Read on release 15's first drive, 28/12 night** (`146`; `engine-health/evidence.md`
+S1, *Release 15's stops*, *Other*; `refuted.md` D20). The target met and all eight
+figures of the warm stops as predicted; the counts not yet a verdict (two stops of
+three). **Three things the drive brought that nobody had asked of it**: **P0422 on the
+display after it**, the converter's test run behind 25 minutes of idling (**C70**,
+**F23**); **a hesitation at a shift from 4th to 5th**, the lambda controller carried
+lean into the pull (**C71**; `tipinscan.py` reads it now); and three NO GOs of
+`firstlook.py` that were the tool's, mended the same day. Whether the first two are
+symptoms is asked of the owner.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -685,6 +695,51 @@ who knocks did not change with it; the spark is at or over the original's to abo
 - **Cost**: an evening of long pulls in 5th; fuel. Not proposed for its return; kept
   because it is his and he has not declined it.
 
+### C70. The converter's test on a frame
+
+*New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
+*Other*; `../ecu/README.md`, *The converter's diagnosis*). The ECU's verdict on the
+converter is on no frame: only the readiness bit and, after it, the fault. What it
+measured, how near its threshold, and whether it was running at all can be read
+neither on a capture nor at the car.
+
+- **What it would be**: on a page of 0x6B6 the amplitude figure 046.3 (`C8C4`), the
+  converter's modelled temperature (`D0AC`), the count of evaluations (`C8F6`) and the
+  running bit (`C8FC` bit 7) — cells read and sent, no rule of the ECU's touched; with
+  it the two thresholds' table (`FC`) resolved in the listing, so that the figure has
+  its limit beside it.
+- **What it would bring**: a drive says how far a hot converter of this kind stands
+  from the limit, and a P0422 says under what it was filed — a cold converter told
+  from a failing one on the first capture.
+- **Against**: an image for a fault seen once; if the next drive's test passes with
+  the converter hot, the question is answered without it.
+- **Never**: the test switched off, its threshold moved or its fault masked — an
+  emissions monitor stays as built (F10, and the same rule for the secondary air's).
+- **Cost**: a page's bytes in the code version after 5; with an image made for
+  something else.
+
+### C71. The lambda controller not carried lean into a pull
+
+*New 28/12*, from the hesitation the owner felt at 4th to 5th (`146`;
+`engine-health/refuted.md` D20, *The controller carried into the pull*): in a lift of
+some 0.8 s from a pull the loop closes on a probe still rich, the controller runs to
+−25 %, and the pull begins on it for up to 1.1 s. Five of 68 reopenings in 3rd and up
+on the `-tel9` captures carry some of it; one was felt.
+
+- **What it would be**, each to be read in the code first: the controller put back to
+  nought as the plate opens wide (the enrichment opens the loop a second later
+  anyway); or the loop's closing held off for a second after the full-load
+  enrichment ends; or the controller's lean reach held to a few per cent for that
+  second.
+- **Before it**: the listing of the loop's closing after the enrichment and of the
+  delay before the enrichment at a reopening (*not read*); the desk's upshift
+  (`m59ecu.py`, F21) run with a rich probe through a lift of 0.8 s, to see the
+  controller do it and a patch undo it.
+- **Against**: once felt in a week of pulls, and only at a shift made in under a
+  second at high revs; a change in the lambda loop wants the gate's whole round and a
+  drive with pulls.
+- **Cost**: reading, a desk test, an image with a pulls drive.
+
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
@@ -962,10 +1017,12 @@ and an emissions test reads them (*general*; *not checked*: what the
 Czech test does with an incomplete set on a car of this year). **A line
 in `ecuframe.py --faults`, in `ecuclear.py`'s listening and on the live
 page**: the tests complete and the tests left. **Read since** (24/12,
-`94`–`132`): a write opens them all (`6D`) and its first drive completes every one
-but bit 3, **the secondary air's**, which has stood open since `94` for want of a
-cool start on a kept memory — no fault (`engine-health/refuted.md` D21, *The whole
-range gone through*). *Not read*: the other bits against the label's digits.
+`94`–`146`): a write opens them all (`6D`) and its first drive completes every one
+but, on most, bit 3, **the secondary air's** — closed on `136`, `143` and `146` by a
+test at a first idle (`engine-health/evidence.md`, *Other*) — and, on `146`, the
+converter's, which then filed P0422. **`catscan.py`'s first line names what closed
+when and what is open, for a capture** (28/12); the three places above still have no
+such line. *Not read*: the other bits against the label's digits.
 
 ### F11. The ECU at the desk driven by a recording
 
@@ -1264,6 +1321,29 @@ meter standing a fifth apart at full throttle. The original did not at those fif
   at a lift and how long it keeps it — which no capture has shown the car to do (the
   load on 0x6B5 follows through every lift read so far), and S32, closed, was the cap.
 - **Cost**: the desk's alone; some hours. No image.
+
+### F23. The converter's readiness at the car, and no long idle before it
+
+*New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
+*Other*): after a write or a clearing the converter's test is the last to run, and on
+`146` its first chance came behind 25 minutes of idling, with the converter out.
+`tools/catscan.py` (28/12) reads the two probes and the readiness from a capture.
+
+- **At the desk**: `aftercapture.py` running `catscan.py` with every capture — when
+  each test closed, the rear probe's swing at the idle and at a part load, how long
+  the converter stayed out behind each long idle; its figures a series in
+  `changecheck.py`, so that a converter going is seen as a trend before the ECU says
+  so.
+- **At the car**: on the live page, after a write or a clearing, which tests are still
+  open (F10 in words), and **while the converter's is open, a line that a long idle
+  should wait**.
+- **In the protocol, his to decide**: after a write or a clearing the stand of *After
+  every write* and the 25-minute stop only once the converter's bit has closed — some
+  fifteen to twenty minutes of ordinary driving first, by the eight first drives on
+  file (815 to 1,339 s).
+- **Against**: the stand after a write is meant for the first warm engine, and the
+  converter's bit closes later than that; one fault in ten first drives.
+- **Cost**: an afternoon for the tools; the protocol a word.
 
 ## G. A new board — closed 18/12/2026
 

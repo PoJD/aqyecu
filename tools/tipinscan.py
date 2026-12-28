@@ -24,6 +24,19 @@ not a blip). For each one:
   (`knockbus.py` says what it is);
 * **the speed gained** in the first second and in the second.
 
+**The lambda loop at the reopening** (28/12/2026, on a capture of a
+`-tel9` image, whose 0x6B4 carries the loop's flag): b7 is the torque the ECU reckons from the air, and says
+nothing of the fuel. In a lift of under a second from a pull the loop
+closes with the front probe still rich from the enrichment, the controller
+runs lean at its 25 % a second, and where the plate opens before the loop
+does the pull begins on the controller's value -- `146`, 4th to 5th at
+5,700 rpm: −25 % for 1.1 s into the pull, a quarter of the fuel short, the
+rear probe at 0.03 V, and the hesitation *the owner* felt with b7 back in
+0.07 s. So each reopening gets **the controller's lowest value while the
+loop stayed closed into the pull, and for how long**; **LEAN** is the loop
+closed `LEAN_S` and more into it with the controller at `LEAN_PCT` or
+under (`refuted.md` D20, *The controller carried into the pull*).
+
 **Slow** is half a second or more to 95 %. On file (D18): in 3rd to 5th
 from 4,000 rpm, 36 of 130 before the throttle model's fit (16/12), 2 of
 33 since; the traction control in 3 of 413, all in 2nd.
@@ -52,6 +65,9 @@ SLOW_S = 0.5
 FIRST_S = 1.0
 #: km/h per 1,000 rpm between 1st and 2nd, 2nd and 3rd ... 4th and 5th.
 GEAR_EDGES = (10.0, 16.3, 23.15, 29.45)
+#: The loop closed this long into the pull, the controller this low: LEAN.
+LEAN_S, LEAN_PCT = 0.3, -10.0
+LOOP_S = 3.0
 #: The summary's selection, where the hesitation was felt: 3rd gear and
 #: up, the engine at this speed or over as the plate opened.
 TOP_GEAR_FROM = 3
@@ -135,6 +151,41 @@ def scan(rows):
     return out
 
 
+def into_the_pull(t, lam, loop):
+    """(seconds the loop stayed closed from `t` on, the controller's lowest
+    value in them) from [(t, %)] and [(t, 0 or 1)]; (0.0, None) where the
+    loop was open as the plate opened, (None, None) with nothing to read."""
+    k = bisect.bisect_left(loop, (t,))
+    if k >= len(loop) or loop[k][0] > t + 0.2:
+        return None, None
+    if not loop[k][1]:
+        return 0.0, None
+    end = next((x for x, v in loop[k:] if not v or x >= t + LOOP_S), t + LOOP_S)
+    held = [v for x, v in lam[bisect.bisect_left(lam, (t,)):bisect.bisect_left(lam, (end,))]]
+    return min(end, t + LOOP_S) - t, min(held) if held else None
+
+
+def with_the_loop(path, events, frames):
+    """Each reopening's `closed` and `lam` (`into_the_pull()`) and `lean`,
+    on a capture with the controller and the loop's flag (0x6B4); False on
+    one without."""
+    import ecuframe
+    try:
+        rows = ecuframe.read_both(path, frames)[0]
+    except SystemExit:
+        return False
+    pct = ecuframe.m59tel.SCALE["lambda"][1]
+    lam = [(r.t, pct(r.fields["lambda"])) for r in rows if "lambda" in r.fields]
+    loop = [(r.t, r.fields["loop"]) for r in rows if "loop" in r.fields]
+    if not lam or not loop:
+        return False
+    for e in events:
+        e["closed"], e["lam"] = into_the_pull(e["t"], lam, loop)
+        e["lean"] = bool(e["closed"] and e["closed"] >= LEAN_S
+                         and e["lam"] is not None and e["lam"] <= LEAN_PCT)
+    return True
+
+
 def slow(e):
     return e["t95"] is not None and e["t95"] >= SLOW_S
 
@@ -146,20 +197,25 @@ def top(e):
             and not e["traction"])
 
 
-def report(name, events, only_slow=False, out=sys.stdout):
+def report(name, events, only_slow=False, out=sys.stdout, looped=False):
     print(f"{name}: {len(events)} reopenings", file=out)
     print("        t  gear    rpm  level  to 95 %  missing  b4-b1  "
-          "km/h 1st/2nd s  traction", file=out)
+          "km/h 1st/2nd s  traction" + ("   the loop into the pull" if looped else ""), file=out)
     for e in events:
-        if only_slow and not slow(e):
+        if only_slow and not (slow(e) or e.get("lean")):
             continue
+        loop = ""
+        if looped and e["closed"] is not None:
+            loop = "   open" if not e["closed"] else (
+                f"   closed {e['closed']:.2f} s" + ("" if e["lam"] is None else f", to {e['lam']:+.1f} %")
+                + ("  LEAN" if e["lean"] else ""))
         t95 = "  never" if e["t95"] is None else f"{e['t95']:6.2f}s"
         g = lambda x: "  -" if x is None else f"{x:+4.1f}"  # noqa: E731
         print(f"  {e['t']:7.1f}  {e['gear']:4d}  {e['rpm']:5.0f}  "
               f"{e['level']:5.0f}  {t95}  {100 * e['missing']:5.0f} %  "
               f"{e['dmean']:5.1f}  {g(e['gain1'])} / {g(e['gain2'])}  "
               f"{'yes' if e['traction'] else '':>8}"
-              f"{'  SLOW' if slow(e) else ''}", file=out)
+              f"{'  SLOW' if slow(e) else ''}{loop}", file=out)
     sel = [e for e in events if top(e)]
     if sel:
         longest = max((e["t95"] or 0.0) for e in sel)
@@ -167,6 +223,11 @@ def report(name, events, only_slow=False, out=sys.stdout):
               f"{sum(1 for e in sel if slow(e))}, 15 % or more missing "
               f"{sum(1 for e in sel if e['missing'] >= 0.15)}, the longest "
               f"{longest:.2f} s", file=out)
+    if looped:
+        up = [e for e in events if e["gear"] >= TOP_GEAR_FROM and not e["traction"]]
+        print(f"  3rd and up: {len(up)}, the loop closed {LEAN_S} s and more into the pull with the "
+              f"controller at {LEAN_PCT:.0f} % or under (LEAN) in {sum(1 for e in up if e['lean'])}",
+              file=out)
     print(f"  the traction control's request in "
           f"{sum(1 for e in events if e['traction'])}", file=out)
 
@@ -176,10 +237,12 @@ def main(argv=None):
     ap.add_argument("files", nargs="+")
     ap.add_argument("--slow", action="store_true",
                     help="list only the reopenings half a second or more "
-                         "to 95 %%")
+                         "to 95 %%, and those LEAN")
     a = ap.parse_args(argv)
     for path in a.files:
-        report(os.path.basename(path), scan(read(path)), a.slow)
+        frames = canlog.parse_file(path)
+        events = scan(read(path, frames))
+        report(os.path.basename(path), events, a.slow, looped=with_the_loop(path, events, frames))
 
 
 if __name__ == "__main__":

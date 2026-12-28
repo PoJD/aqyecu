@@ -264,8 +264,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   *Release 13*, `docs/engine-health/plan.md`, *Release 13*;
                   **release 14, `…-tooth-early-vent-warm-light-tel9`,
                   built 27/12/2026, anew the same evening on the audit's A023.3,
-                  through the gate, and written 27/12/2026, 21:28: the
-                  image in the ECU**
+                  through the gate, and written 27/12/2026, 21:28; in
+                  the ECU to 28/12**
                   (*the maintainer*, 27/12: the open proposals for the
                   ECU read one by one, an image ordered at once; read
                   on `143`–`145`): the
@@ -276,17 +276,17 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   trim's window held to a check and dropped where the
                   idle's setting changes, **the ECU's freeze frames on
                   the fault page** (`ecuframe.py --faults`); the code
-                  version 5 of `ecu/tel9_code.json`; **every line at
-                  the car carries `--release 14`**; `ecu/README.md`,
+                  version 5 of `ecu/tel9_code.json`; `ecu/README.md`,
                   *Release 14*, `docs/engine-health/plan.md`, *Release
                   14*; **release 15, `…-target2-…-warm-light-tel9`, built
-                  27/12/2026 late night, through the gate, not written**
+                  27/12/2026 late night, through the gate, and written
+                  28/12/2026, about 01:10: the image in the ECU**
                   (*the maintainer*, 27/12 night: the trim's target by
                   the ECU's counts, 1 = −0.4, 2 = −0.2, 3 = −0.1, 4 = 0,
                   and nothing else; a `-tel9` recipe's own `target`,
-                  `m59tune.py recipe … --target C=UNITS`; **from its
-                  write every line at the car carries `--release 15`**;
-                  `ecu/README.md`, *Release 15*,
+                  `m59tune.py recipe … --target C=UNITS`; read on
+                  `146`); **every line at the car carries `--release
+                  15`**; `ecu/README.md`, *Release 15*,
                   `docs/engine-health/plan.md`, *Release 15*)
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
@@ -935,7 +935,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   the slow ones (half a second or more for the ECU's torque to come
   back) by gear and engine speed, set against any "teď" he sent, in
   `refuted.md` D20 (S32, closed 24/12/2026: one that is slow in 3rd to 5th in the
-  dry is told him at once); **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
+  dry, or LEAN there — the lambda controller carried into the pull, 28/12 — is told
+  him at once); **and `tools/closedflag.py`** (*the maintainer*, 22/12: S12
   reopened as the jerk at a light held pedal) — the closed-throttle
   flag's flips and chatter a minute of driving and the spark's step at
   a flip, in S3 and `refuted.md` D28 (S31, closed 27/12; S12 closed 23/12, D19).
@@ -994,14 +995,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   a SET may be sent with the engine running too** (`--running`, *the
   maintainer*, 21/12 evening: C16 built into the same image; **from
   release 5 the ECU takes it only with the car standing at the idle**,
-  and every line at the car carries `--release 14`, the release in the
+  and every line at the car carries `--release 15`, the release in the
   ECU, which sends nothing to an image of another release) — on his
   word for that one request like every other; its lines go to him and into
   the session's commit; without `--confirm` it only listens. **Nothing
   else in this repository writes to the bus**, and the rule on VCDS
   above stands as it is, but **`tools/ecutune.py --confirm`** (23/12/2026, for an image ending in
   `-tel9`): one step of one cell of the tuning, a numbered set, or a KEEP (`--persistent`: every later
-  start's) (and `tools/ecutry.py --confirm`, the idle's settings, from release 12 on -- release 14 the image in the ECU since 27/12: `ecu/README.md`, *The idle's settings, tried against each other*) -- **on his word for that one request, each time**, by the same rule, the car standing and the
+  start's) (and `tools/ecutry.py --confirm`, the idle's settings, from release 12 on -- release 15 the image in the ECU since 28/12: `ecu/README.md`, *The idle's settings, tried against each other*) -- **on his word for that one request, each time**, by the same rule, the car standing and the
   engine at the idle or still, its lines to him and into the session's commit. **The converter sends the same frame from its
   version 4.0, on his pedal gesture alone** (and since 6.0, in the car
   since 22/12, a FIX or a RESTORE by the brake three times, the same way; since 9.0, in the car
@@ -1045,7 +1046,7 @@ Windows) are the only third-party dependencies (`injscope.py` calls
 
 ```
 python tools/usbtin_capture.py --seconds 60 --out idle_z1.txt   # --filter kept|split: only the identifiers a fixture keeps, not yet tried on the car (docs/proposals.md, F2); never in place of the unfiltered capture
-python tools/firstlook.py CAPTURE --release N [--idle] [--later] [--setting S]   # a -tel9 image's new frames held cell by cell before the first start (*the maintainer*, 23/12: every new frame before the first start, anything not right and there is no drive): with the ignition on and the engine stopped, twenty seconds and the accelerator once to the floor -- the rates by the ECU's own counter, every page, 0x6B2, the tuning's record at nought, the fault page, each cell where 18 captures had it at rest; --idle: the cells that live only with the engine turning, on the first standing idle; 0x6B2's four have to be the image's own to the byte and say IMAGE, --later (a key after the first idle) and --idle within the trim's reach (the audit's A023.1); the idle's setting has to be the release's own, --setting S after one was kept; from release 14 the trim's thrown windows at nought and any freeze frame read whole; GO (exit 0), NO GO (1), not enough heard (2) -- a page of 0x6B6 too seldom under a minute is that, and the plate is held to the pedal only from five seconds after the key, behind the positioner's own pass after a write (27/12/2026: two NO GOs at the car that were the tool's); reads a capture still being written, sends nothing
+python tools/firstlook.py CAPTURE --release N [--idle] [--later] [--setting S]   # a -tel9 image's new frames held cell by cell before the first start (*the maintainer*, 23/12: every new frame before the first start, anything not right and there is no drive): with the ignition on and the engine stopped, twenty seconds and the accelerator once to the floor -- the rates by the ECU's own counter, every page, 0x6B2, the tuning's record at nought, the fault page, each cell where 18 captures had it at rest; --idle: the cells that live only with the engine turning, on the first standing idle; 0x6B2's four have to be the image's own to the byte and say IMAGE, --later (a key after the first idle) and --idle within the trim's reach (the audit's A023.1); the idle's setting has to be the release's own, --setting S after one was kept; from release 14 the trim's thrown windows at nought and any freeze frame read whole; GO (exit 0), NO GO (1), not enough heard (2) -- a page of 0x6B6 too seldom under a minute is that, and the plate is held to the pedal only from five seconds after the key, behind the positioner's own pass after a write (27/12/2026: two NO GOs at the car that were the tool's); **a pass of the ECU's sixteen is held to the 0x6B4s caught of that same pass, and under --idle the lambda controller is judged on the loop alone** -- off it it is a test's own, the secondary air's ramping it to +30 % at a first idle (28/12/2026, `146`: three more NO GOs that were the tool's); reads a capture still being written, sends nothing
 python tools/framecheck.py idle_z1.txt [--seconds 60]   # the adapter's damage: malformed, r/R/T, a line twice, an identifier not on this bus; CLEAN or DAMAGED (exit 1) -- run after every capture's first minute
 python tools/minutetable.py idle_z1.txt ["C:/.../name 3 YY-MM-DD.CSV"] --lang cs   # the minute table sent to him at the car; the VCDS log of any groups, or none; on an image with 0x6B0 the ECU's own rows too (roughness, misfires, retard by cylinder, lambda, 032), with 0x6B1 003's air, plate and spark, and the intake air (at a stop with the stop's first minute); --intake-goal C: whether the drive between two sets of -tel5, -tel6, -tel7 or -tel8 has brought it back to the stop before's start
 python tools/livepage.py idle_z1.txt [--intake-goal C] [--lang cs] [--table]   # the live page at the car, http://127.0.0.1:8765/: a standing and a driving view -- and driving while a tuning stands in a -tel9 image (else by its button) the tuning's own: the spark and the step in it over the engine speed, each cylinder's fuel factor with its three cells, whether the driving is where tunestep.py reads the fuel, the guard fallen in red --, the ECU's own frames, the fault page -- **while the engine's memory holds a fault, a tile of it in the temperatures' place, in every view: the code in words and the ECU's own freeze frame of it (release 14 on), each record for five seconds in turn** (*the maintainer*, 27/12/2026) --, the frames caught and damaged, **in the banner one number, the converter's Learn** (*the maintainer*, 27/12/2026: band 1, the idle's air, the trim, the last tooth; green learnt or learning, amber not learnt or unable to now), whether the idle's air is learnt (the standing view, under IdleHealth: `idleair.py`'s rule), each of the trim's four with both its limits -- the reach from the image's own and 124 to 140 -- and the limit that holds a step the window is heading for (the audit's A022.3), messages from idle_z1.txt.message.txt
@@ -1078,7 +1079,8 @@ python tools/vcdslabels.py [--labels FILE] [--group GGG]   # the copy of VCDS's 
 python tools/aftercapture.py NN... [--write] [--only STEP...] [--expect ... --before CAPS --record X] [--event-en .. --event-cs ..] [--until S] [--date D] [--out FILE]   # the whole reading after a captured session, every tool in order, one report (the routine above); on every capture with 0x6B4 the crank wheel's check too (`abtest.py --wheel`: the ECU has none of its own)
 python tools/bursttime.py FILE... [--steps]   # the period of the ECU's burst (0x280) by engine speed, what its pass costs, against the captures before (the factory's code: 66, 75); --steps: on a -tel8 capture the bursts round each change of 0x6B2's four (ecu/README.md, *What a pass costs*)
 python tools/closedflag.py FILE... [--flips]   # the ECU's closed-throttle flag while the car moves (0x280's throttle byte at its floor): its flips and the episodes of chatter a minute of driving, and on a capture with 0x6B0 and 0x6B1 the spark each side of a flip -- the step the turn makes -- by engine speed, by load and over the cells release 7 moves, the ECU's misfire counts that follow a flip, and the overrun's fuel cuts, those at a pedal still held (the load over 22) apart; and the ECU's misfire counts by cylinder at a steady open pedal at a light load (the flag clear a second and more, A6 22-48, 1,800 rpm and over: cylinder 4's price for its fuel there, refuted.md D21; under --flips every count with its engine speed and load) (refuted.md D19, D28; ecu/README.md, *The overrun's fuel cut*)
-python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1 (refuted.md D20)
+python tools/tipinscan.py FILE... [--slow]   # every full-throttle reopening after a lift: how long the ECU's torque (0x280 b7) takes to come back, the share of the first second missing, gear, rpm, the traction control's request, b4 - b1; on a -tel9 capture the lambda loop too -- how long it stayed closed into the pull and the controller's lowest value in it, LEAN at 0.3 s and more with -10 % or under: the controller carried lean from the lift, the fuel short with the torque byte right (28/12/2026: the hesitation felt at 4th to 5th on `146`) (refuted.md D20)
+python tools/catscan.py FILE...   # the catalytic converter from the bus (28/12/2026, for P0422 after `146`; a capture with both probes on the ECU's frames): when each readiness test closed and which are open at the end; the rear probe's swing against the front's in windows of 4 s, at an idle and on the loop at a part load -- a working converter leaves the rear probe quiet --; each standing idle of three minutes and more with the minute the rear probe begins to follow the front (the converter out), and how long it stays so once the car is driven off (evidence.md, *Other*; ecu/README.md, *The converter's diagnosis*); by hand, aftercapture.py does not run it
 python tools/changecheck.py add FILE [--event-en .. --event-cs .. --until S --date D]; check NN [--expect KEY+@H KEY-@H KEY=@H --record CHANGE]; score; share014; regrade [NN...]; render [--lang cs --out X]   # every capture against every one since 24/9, ~90 figures; regrade: the figures on canfuel's rule of the idle's grade alone read again, for the day that rule changes (24/12/2026, its 7.5); on a capture with 0x6B0, 032, the lambda loop, the probes, 014.4 and the ECU's own misfires (misf_ecu) from the frame, with 0x6B1 003's air, plate and (from -tel4) spark, 055, 004 and the pulls' air a stroke where no VCDS log gave them -- each named in the row's src, and check says where a series changes its source; a session with no VCDS log is dated by the capture's host clock line (`canlog.host_clock()`), else --date (add refuses one with none)
 python tools/displaylog.py fetch LINK --out DIR; add --time T --drv-health H --drv-min N [--drv-misf-idle M --drv-misf-all N --weak-by B --weak-cyl C --drv-retard R --drv-knocks K --adapt1 A --adapt2 A]; compare [--at DATE]   # the display's drive summaries from his photographs (to 2.1 --drv-misf, --drv-weak)
 python tools/weakcontext.py --bus FILE...   # 6 s before to 4 s after every weak stroke, 3's and the others', less random moments; --strokes, --coupling, --split CH, --vcds (the logs SESSIONS lists, set and trimmed on the idle; on a capture without, the fields the ECU's frames carry), --spark (003's advance against engine speed), --phase (the strokes against the lambda loop's swing; on a capture without a VCDS log the frame's controller, every frame), --svg OUT [--lang cs]

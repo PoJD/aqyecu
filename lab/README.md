@@ -867,6 +867,10 @@ gave in `docs/engine-health/evidence.md` S3, *The trim's target by the counts*.
   `evidence.md` was made: −15 % for release 15's target, 183 to 156. Each
   capture on its own image's centre: −16 %. Release 12's stops: +3 % (−3 to
   +11), no gain.
+- **Release 15's first two stops** (`146`, 28/12): its own target replayed 74 counts
+  for the car's 72; release 14's target on the same evaluations 5.0 % fewer (−12 to
+  +1), the four level 8.2 % fewer — no verdict, the tool's own last line: more stops
+  first.
 - `lab/c67/` is the car's own first reading, as the laptop wrote it 27/12: the
   counts by the byte a cylinder stood on, which `target.py` does not print.
 
