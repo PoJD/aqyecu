@@ -129,8 +129,8 @@ each in 4th and in 5th at 5,400 rpm at full throttle, one at part throttle in 2n
 **Next** (`plan.md` Part 1):
 1. **Release 15's third warm stop**, with the next captured drive: its target is
    judged on three stops, and two are in.
-2. **Release 16's write** (*the owner*, 28/12; **built 28/12 and through the gate**,
-   SHA-256 `75a8b327…7d2c`): the lambda controller held at nought at full load (S32),
+2. **Release 16's write** (*the owner*, 28/12; **built 28/12, anew the same evening on
+   the audit's A027, and through the gate**, SHA-256 `133934aa…4428`): the lambda controller held at nought at full load (S32),
    **a spark of each cylinder's own at full throttle, at nought until found over CAN**
    — cylinder 2 knocks first, 3 a degree or two behind, 1 and 4 far behind, and the
    ECU's own code has a term for each (`plan.md`, *Release 16*, C72; `refuted.md`

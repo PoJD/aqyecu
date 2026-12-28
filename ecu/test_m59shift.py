@@ -23,6 +23,22 @@ class TheLines(unittest.TestCase):
         self.assertEqual([m.at for m in m59shift.kept_model(self.GOT)], [0.01, 0.03])
         self.assertEqual(m59shift.kept_model(self.GOT[:1] + self.GOT[2:3]), [])
 
+    def test_a_batch_all_on_the_model_s_load_is_all_of_it(self):
+        # the audit's A027.2: by the load beside the batch's highest not one of these was named
+        got = [M(i / 100, 0.0, 132, 132, 0.9, 3.0, True, "low") for i in range(100)]
+        self.assertEqual(len(m59shift.kept_model(got)), 100)
+        self.assertIn("at 100 of 100 moments", m59shift.line("x", 124, got, 16.5, 0))
+        self.assertIn("at 100 of them still 3 s on", m59shift.line("x", 124, got, 16.5, 0))
+        near = [M(0.0, 0.0, 147, 147, 0.9, 1.4, False, "high"), M(0.01, 0.0, 148, 148, 0.0, 0.0, False, "")]
+        self.assertEqual([m.at for m in m59shift.kept_model(near)], [0.0])   # the model near the meter: still named
+
+    def test_a_low_load_with_the_guard_clear_is_said(self):
+        self.assertEqual(m59shift.low_end(self.GOT), [])
+        got = self.GOT + [M(0.04, 0.0, 139, 139, 0.0, 0.0, False, "")]
+        self.assertEqual([m.at for m in m59shift.low_end(got)], [0.04])
+        self.assertIn("THE GUARD CLEAR AND THE LOAD 139 AT THE END at 1 (0.04 s)", m59shift.line("x", 124, got, 16.5, 0))
+        self.assertNotIn("GUARD CLEAR", m59shift.line("x", 124, self.GOT, 16.5, 0))
+
     def test_an_image_in_a_line(self):
         words = m59shift.line("r15", 124, self.GOT, 16.5, 0)
         self.assertIn("C00D 124 (0.97), the model 16.5 under the meter", words)

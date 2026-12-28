@@ -33,10 +33,15 @@ does the pull begins on the controller's value -- `146`, 4th to 5th at
 5,700 rpm: −25 % for 1.1 s into the pull, a quarter of the fuel short, the
 rear probe at 0.03 V, and the hesitation *the owner* felt with b7 back in
 0.07 s. So each reopening gets **the controller's lowest value while the
-loop stayed closed into the pull, and for how long**; **LEAN** is the loop
-closed `LEAN_S` and more into it with the controller at `LEAN_PCT` or
-under (`evidence.md` S32, reopened for it 28/12/2026: *The controller
-carried into the pull*).
+loop stayed closed into the pull, and for how long**; **LEAN** is the
+controller at `LEAN_PCT` or under for `LEAN_S` and more of that time
+(`evidence.md` S32, reopened for it 28/12/2026: *The controller carried
+into the pull*). **The seconds are the controller's own, not the loop's**
+(28/12/2026 evening, with the audit's A027.5): release 16 holds the
+controller at nought from the full-load flag on, whatever the loop is
+called, and a loop closed 0.3 s into the pull with the controller low for
+its first hundredths alone is no fuel missing -- on every image before it
+the two are the same seconds.
 
 **Slow** is half a second or more to 95 %. On file (D18): in 3rd to 5th
 from 4,000 rpm, 36 of 130 before the throttle model's fit (16/12), 2 of
@@ -66,7 +71,7 @@ SLOW_S = 0.5
 FIRST_S = 1.0
 #: km/h per 1,000 rpm between 1st and 2nd, 2nd and 3rd ... 4th and 5th.
 GEAR_EDGES = (10.0, 16.3, 23.15, 29.45)
-#: The loop closed this long into the pull, the controller this low: LEAN.
+#: The controller this low for this long of the loop's closed time into the pull: LEAN.
 LEAN_S, LEAN_PCT = 0.3, -10.0
 LOOP_S = 3.0
 #: The summary's selection, where the hesitation was felt: 3rd gear and
@@ -166,6 +171,19 @@ def into_the_pull(t, lam, loop):
     return min(end, t + LOOP_S) - t, min(held) if held else None
 
 
+def low_for(t, lam, loop, under=None):
+    """The seconds of `into_the_pull()`'s closed time in which the controller
+    stood at `under` per cent (`LEAN_PCT`) or lower: each sample to the next,
+    the last to the loop's opening."""
+    under = LEAN_PCT if under is None else under
+    closed, _ = into_the_pull(t, lam, loop)
+    if not closed:
+        return 0.0
+    held = lam[bisect.bisect_left(lam, (t,)):bisect.bisect_left(lam, (t + closed,))]
+    return sum(min(b, t + closed) - a for (a, v), b in zip(held, [x for x, _ in held[1:]] + [t + closed])
+               if v <= under)
+
+
 def with_the_loop(path, events, frames):
     """Each reopening's `closed` and `lam` (`into_the_pull()`) and `lean`,
     on a capture with the controller and the loop's flag (0x6B4); False on
@@ -182,8 +200,8 @@ def with_the_loop(path, events, frames):
         return False
     for e in events:
         e["closed"], e["lam"] = into_the_pull(e["t"], lam, loop)
-        e["lean"] = bool(e["closed"] and e["closed"] >= LEAN_S
-                         and e["lam"] is not None and e["lam"] <= LEAN_PCT)
+        e["low_s"] = low_for(e["t"], lam, loop)
+        e["lean"] = e["low_s"] >= LEAN_S
     return True
 
 
@@ -226,8 +244,8 @@ def report(name, events, only_slow=False, out=sys.stdout, looped=False):
               f"{longest:.2f} s", file=out)
     if looped:
         up = [e for e in events if e["gear"] >= TOP_GEAR_FROM and not e["traction"]]
-        print(f"  3rd and up: {len(up)}, the loop closed {LEAN_S} s and more into the pull with the "
-              f"controller at {LEAN_PCT:.0f} % or under (LEAN) in {sum(1 for e in up if e['lean'])}",
+        print(f"  3rd and up: {len(up)}, the controller at {LEAN_PCT:.0f} % or under for {LEAN_S} s and more "
+              f"of the loop's closed time into the pull (LEAN) in {sum(1 for e in up if e['lean'])}",
               file=out)
     print(f"  the traction control's request in "
           f"{sum(1 for e in events if e['traction'])}", file=out)

@@ -135,6 +135,20 @@ class OnTheDesk(unittest.TestCase):
         self.assertLess(rows["air"][5], 25)
         self.assertLess(rows["plate"][5], 4)
 
+    def test_the_stretch_s_start_is_the_recording_s_own_second(self):
+        """The audit's A027.5: the board begins at the first frame caught at or
+        behind the lead's start, and the desk's time was laid from that frame."""
+        with open(IMAGE, "rb") as f:
+            img = f.read()
+        board, _, learnt = r.recording(SHORT, 37.0, 39.5)
+        e, reads = r.desk(img, board, learnt, settle_s=3.0)
+        was = e.save()
+        by_frame, _, _ = r.replay(e, reads, r.meter_of(img), board, 2.0)
+        e.back(was)
+        by_clock, _, _ = r.replay(e, reads, r.meter_of(img), board, 2.0, start=39.0)
+        self.assertGreaterEqual(board[0]["t"], 37.0)
+        self.assertAlmostEqual(by_frame - by_clock, board[0]["t"] - 37.0, places=6)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `75a8b327…7d2c` | not yet: built 28/12/2026, through the gate; the converter stays 9.1 | |
+| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | not yet: built 28/12/2026, anew the same evening on the audit's A027.1, through the gate; the converter stays 9.1 | |
 | **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
 | **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
 | **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
@@ -94,9 +94,11 @@ number.
 
 ## Release 16 — built 28/12/2026, not written yet
 
-SHA-256 `75a8b32710abcb70e61054aa12079c3ff523ebd6566b438ac2d5f77dca0f7d2c`; 3,013 bytes
-from release 15, most of them our own code laid out anew (its version 6) and 109 the
-checksum's balance, 9,358 from the original. *The owner*, 28/12/2026 (`docs/engine-health/plan.md`, *Release 16*): **the
+SHA-256 `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428`; 3,048 bytes
+from release 15, most of them our own code laid out anew (its version 6) and 75 the
+checksum's balance, 9,400 from the original. **Built anew 28/12/2026, evening, under
+its number** — the first build of the day, `75a8b327…7d2c`, was never written and is
+not to be (the independent audit's A027.1, below: the guard of each cylinder's spark). *The owner*, 28/12/2026 (`docs/engine-health/plan.md`, *Release 16*): **the
 lambda controller no longer carried lean into a pull, a spark of each cylinder's own to
 be found over CAN, the common spark a step earlier at 4,000 and 4,600 rpm, and the
 converter's test on a frame.** The idle — its setting, the trim, its target and centre —
@@ -112,7 +114,7 @@ it is: nothing of the converter's reads a byte this image moves (below).
   test of "the controller alive" now sends it to its rest at nought while the full-load
   flag (`88` bit 0) is up. **`146`'s own lift on the desk at forty moments of the slow
   loop: carried into the pull at none, release 15 at four; the controller at −5 % and
-  under behind the plate for 0.02 s at the most, release 15 for up to 0.70 s.** The flag
+  under behind the plate for 0.04 s at the most, release 15 for up to 0.70 s.** The flag
   rises at once from 4,200 rpm, under it only after ten seconds of an open plate: every
   lean reopening on file was above it (4,531 to 5,380 rpm). Nothing of the overrun's cut,
   of the loop at a held pedal or of the adaptations is touched.
@@ -123,7 +125,11 @@ it is: nothing of the converter's reads a byte this image moves (below).
   `cyl 1` to `cyl 4`**, a step 0.75 °CA, −8 to +7, whole from 4,000 rpm and a load of 138
   and nothing under 3,000 rpm or 110 — the idle and part throttle never. A step earlier
   is taken back by the ECU itself, to the key's end, once a cylinder's knock retard
-  reaches 6 °CA, as the common spark's is. **With the four at nought, as written, the
+  reaches 6 °CA, as the common spark's is — **in the very pass that reads the retard,
+  before the byte is written**: as first built the byte was written first and the
+  retard read behind it, so a step earlier could stand, and fire once, for the 10 ms
+  in which the guard fell (the audit's A027.1; the image built anew for it, 75 bytes of
+  our code more). **With the four at nought, as written, the
   image fires as its maps say.** The cells take the place of the fuel's four at full
   throttle to 3,000 rpm, never moved since release 10. At the desk two steps on a
   cylinder move that cylinder's coil by 1.5° and no other.
@@ -144,8 +150,10 @@ it is: nothing of the converter's reads a byte this image moves (below).
 - **Not in it**: C73 (the overrun's bar of the loop whatever the load: the hold above
   does the same for the pull and leaves a held pedal its loop) and C68 (the trim's first
   window after an arrival: at the desk it brought nothing, closed).
-- **The gate** (format 11, two checks new with this image): 61 of 61 at the desk,
-  release 15 as the image in the car — every moved cell of the spark map stood on; each
+- **The gate** (format 12; three checks new with this image): 62 of 62 at the desk,
+  release 15 as the image in the car — **the guard on the whole board: a cylinder's
+  step earlier neither written nor read by the ignition with a retard at 6 °CA from
+  before the load, 24 runs and 2,404 of the ignition's reads**; every moved cell of the spark map stood on; each
   cylinder's cell two steps off at 4,600 rpm and full throttle moves that cylinder's coil
   by 1.5° and the other three by under 0.4°, nothing at part throttle; the plate opened
   on a controller at +8 to +18 %, at nought within 7.5 ms of the full-load flag, where

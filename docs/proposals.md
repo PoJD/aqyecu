@@ -308,7 +308,10 @@ controller carried lean into the pull (**S32 reopened for it** at his word; **C7
 what the ECU could do about it, written at his asking and built into release 16 as
 its variant B; `tipinscan.py` reads it now; read at the desk
 the same day, F27, and **C73** left of it: the loop barred through a lift by one byte —
-weighed against C71 B at the build and not taken, below);
+weighed against C71 B at the build and not taken, below; **release 16 built anew the
+same evening on the audit's A027.1**, the cylinders' step out of the pass that finds
+the guard fallen — the common step's same order, found beside it (was C74),
+is the next image's at his word: `engine-health/plan.md`, *The next image*);
 and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 
 **Read at the desk, 28/12** (*the owner*: do the closed throttle's states in ordinary
@@ -665,7 +668,7 @@ this would take the closing out.
   left the choice to the session: no fall after a lift in a pull, the smallest side
   effect). **The built image carries the controller into the pull at none of forty
   moments of that lift without it** (release 15 at four; at −5 % and under behind the
-  plate for 0.02 s at the most). The hold acts with the plate wide open from 4,200
+  plate for 0.04 s at the most). The hold acts with the plate wide open from 4,200
   rpm and nowhere else; this byte acts on every released pedal above 1,160 rpm at any
   load — the light held pedal at which the idle switch turns (S12's ground), a roll
   in gear with the A/C on, the second before every overrun's cut — and the mixture

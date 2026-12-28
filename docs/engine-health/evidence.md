@@ -5661,7 +5661,7 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
   16**. **Release 16 as built (28/12, not written)**: the lift at forty moments of
   the slow loop, carried into the pull at none (release 15: 4), the controller at
-  −5 % and under behind the plate for 0.02 s at the most (release 15: up to 0.70 s).
+  −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
   **The full-load flag rises at once only from 4,200 rpm** (under it after ten
   seconds of an open plate, where the ECU leaves the loop closed and nothing is
   enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781

@@ -66,9 +66,16 @@ begun another part of `SLOW_S` later, and for each: how long behind the
 idle switch the loop closed, the controller as the plate opens wide again,
 how long behind the plate the loop opened and the controller's lowest
 value in between -- the car's own first, then the desk's range and at how
-many moments the carry reached the pull (0.3 s and more, -10 % and under,
-`tipinscan.py`'s LEAN). The loop is read from the cells, so the original
-image answers too. `--jobs` runs at once.
+many moments the carry reached the pull: **the controller at -10 % and
+under for 0.3 s and more behind the plate, its own seconds**
+(`tipinscan.py`'s LEAN; to 28/12/2026 evening the loop called closed that
+long with the controller that low at any moment of it, which on an image
+that holds the controller at nought from the full-load flag on counts a
+loop left closed over nothing -- said beside it still). The loop is read
+from the cells, so the original image answers too. `--jobs` runs at once.
+
+**The desk's seconds are laid on the recording's clock by the stretch's
+own start** (the audit's A027.5; `replay()`).
 
 How true it is on `146`, at part load and through an upshift: README."""
 from __future__ import annotations
@@ -241,10 +248,16 @@ def intake_reading(cell):
     return round(p.INTAKE_AT[a] + (p.INTAKE_AT[b] - p.INTAKE_AT[a]) * min(max((deg - a) / (b - a), 0), 1))
 
 
-def replay(e, reads, meter, board, lead_s, wait=0.0):
+def replay(e, reads, meter, board, lead_s, wait=0.0, start=None):
     """The board driven through `board`; returns (the desk's time at the
-    stretch's `lead_s`, the seconds the model's load stood in the meter's
-    place behind it, what the meter's diagnosis had found then)."""
+    stretch's start, the seconds the model's load stood in the meter's
+    place behind it, what the meter's diagnosis had found then). `start`:
+    the stretch's start on the recording's clock; without it the first
+    moment of the board and `lead_s` behind it. **The two are not the
+    same**: the board begins at the first 0x6B4 caught at or behind the
+    lead's start, up to a frame or two late (the audit's A027.5: on `146`
+    at 2,755.020 s for 2,755.000, and everything the desk did was laid 20
+    ms early on the recording's clock)."""
     gain, air = 1.0, {"v": meter(board[0]["maf"])}
     e.analog[p.AIR] = lambda _e: air["v"]
 
@@ -262,7 +275,7 @@ def replay(e, reads, meter, board, lead_s, wait=0.0):
     put(board[0])
     e.run(0.5 + wait)
     zero = e.time - board[0]["t"]                    # the desk's time less the recording's, kept to the end
-    since, took, why = zero + board[0]["t"] + lead_s, 0.0, ""
+    since, took, why = zero + (board[0]["t"] + lead_s if start is None else start), 0.0, ""
     for s, nxt in zip(board, board[1:] + [None]):
         put(s)
         was = e.time
@@ -321,6 +334,13 @@ def carry(seen, shut, wide):
     return (closes - shut, None if end is None else end - wide, at[-1] if at else 0.0, min(behind, default=0.0))
 
 
+#: carried into the pull: the controller this low for this long behind the plate -- **its own
+#: seconds, not the loop's** (`tipinscan.LEAN_S`, `LEAN_PCT`; 28/12/2026 evening: an image that
+#: holds the controller at nought from the full-load flag on leaves the loop called closed for
+#: tenths of a second with nothing carried)
+CARRY_S, CARRY_PCT = 0.3, -10.0
+
+
 def lean_for(seen, wide, under=-5.0):
     """The seconds behind the plate's opening in which the controller of
     `seen` stands at `under` per cent or lower, the loop closed or not:
@@ -347,7 +367,7 @@ def _slow_run(wait):
     e = r["e"]
     e.back(r["was"])
     seen = loop_of(e)
-    since, _, _ = replay(e, r["reads"], r["meter"], r["board"], r["lead"], wait)
+    since, _, _ = replay(e, r["reads"], r["meter"], r["board"], r["lead"], wait, r["t0"])
     return wait, [(t - since + r["t0"], c, v) for t, c, v in seen]
 
 
@@ -480,15 +500,18 @@ def main(argv=None):
                                              if v else "never"))
         print(f"  the desk, the controller at -5 % and under behind the plate, the loop closed or not: "
               f"{short[0]:.2f} to {short[-1]:.2f} s, at {sum(s > 0 for s in short)} of {len(short)} moments")
-        lean = [g for g in mine if g[1] is not None and g[1] >= 0.3 and g[3] <= -10]
-        print(f"  carried into the pull (closed 0.3 s and more behind the plate, -10 % and under): {len(lean)} of "
-              f"{len(mine)} moments; the loop not closed in the lift: {sum(g[0] is None for g in mine)}")
+        deep = [lean_for(seen, lift[1], CARRY_PCT) for _, seen in runs]
+        called = sum(1 for g in mine if g[1] is not None and g[1] >= CARRY_S and g[3] <= CARRY_PCT)
+        print(f"  carried into the pull (the controller at {CARRY_PCT:.0f} % and under for {CARRY_S} s and more behind "
+              f"the plate): {sum(d >= CARRY_S for d in deep)} of {len(mine)} moments, {max(deep):.2f} s at the most; "
+              f"the loop called closed {CARRY_S} s and more with the controller that low at its start: {called}; "
+              f"the loop not closed in the lift: {sum(g[0] is None for g in mine)}")
         return 0
     taken, known = [], set(memory(e))
     for k in range(a.phases):
         e.back(was)
         wait = DIAGNOSIS_S * k / a.phases
-        since, took, why = replay(e, reads, meter, board, a.lead, wait)
+        since, took, why = replay(e, reads, meter, board, a.lead, wait, a.t0)
         taken.append((wait, took, why))
         if k == 0:
             mine = answers(e, since)

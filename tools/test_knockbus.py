@@ -2,6 +2,7 @@
 import fixturecache  # noqa: F401  (first: it memoises canlog.parse_file)
 
 import os
+import sys
 import unittest
 
 import idledips
@@ -212,6 +213,43 @@ class ACylindersOwnSpark(unittest.TestCase):
         said = knockbus.own_words({4: 3, 1: -1})
         self.assertIn("cyl 1 -1, cyl 4 +3", said)
         self.assertIn("ecuframe.py --knocks", said)
+
+    def test_the_gears_say_so_first_too(self):
+        """The audit's A027.6: `--gears` went on before the line, and a
+        cylinder's own step read as a knock by gear with no word of it."""
+        import contextlib
+        import io
+        import tempfile
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ecu"))
+        import m59bus as bus
+        import m59tune
+        rec = m59tune.record(cells={m59tune.cell_of("cyl", 1): 3, m59tune.cell_of("cyl", 4): 3},
+                             kind=m59tune.TEMP, release=16)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "gears_z1.txt")
+            with open(path, "w") as out:
+                def emit(key, payload):
+                    print(f"t{key:03x}8{payload.hex()}{n * 10:04x}", file=out)
+                for n in range(800):
+                    if n % 16 == 8:
+                        emit(0x6B2, bytes.fromhex("6010818a827f009e"))
+                    emit(0x1A0, bytes.fromhex("0000206700000000"))
+                    emit(0x280, bytes.fromhex("00c2204ec2da0096" if n % 2 else "00c5204ec2da0096"))
+                    emit(bus.FAST, bus.encode(bus.FAST, n, {}))
+                    emit(bus.CYL, bus.encode(bus.CYL, n, {}))
+                    if n % 4 == 1:
+                        emit(bus.REST, bus.encode(bus.REST, n, {"page": 0, "load": 14200}))
+                    if n % 40 == 27:
+                        emit(bus.REST, bytes([112 + n % 16]) + rec[:7])
+                    if n % 40 == 31:
+                        emit(bus.REST, bytes([128 + n % 16]) + rec[7:])
+            self.assertEqual(knockbus.own_steps(path), {1: 3, 4: 3})
+            for more in ([], ["--gears"]):
+                said = io.StringIO()
+                with contextlib.redirect_stdout(said):
+                    knockbus.main(more + [path])
+                self.assertIn("A SPARK OF A CYLINDER'S OWN STOOD (cyl 1 +3, cyl 4 +3)", said.getvalue().splitlines()[1])
+                self.assertIn("ecuframe.py --knocks", said.getvalue())
 
     def test_an_image_before_it_has_none(self):
         self.assertEqual(knockbus.own_steps(os.path.join(FIX, "146_tel9r15drive_z1.txt")), {})

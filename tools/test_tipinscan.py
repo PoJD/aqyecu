@@ -64,6 +64,17 @@ class TheLoop(unittest.TestCase):
         self.assertAlmostEqual(closed, 1.1, delta=0.02)
         self.assertEqual(low, -25.0)
 
+    def test_lean_is_the_controller_s_seconds_not_the_loop_s(self):
+        """Release 16: the loop still called closed into the pull, the controller
+        at nought from the full-load flag on."""
+        lam, loop = self.series(1.1, -25.0)
+        self.assertAlmostEqual(tipinscan.low_for(0.0, lam, loop), 1.1, delta=0.02)
+        held = [(t, v if t < 0.04 else 0.0) for t, v in lam]              # low for 40 ms, then held at nought
+        self.assertAlmostEqual(tipinscan.low_for(0.0, held, loop), 0.04, delta=0.011)
+        self.assertEqual(tipinscan.into_the_pull(0.0, held, loop)[1], -25.0)
+        self.assertEqual(tipinscan.low_for(0.0, *self.series(0, 0.0)), 0.0)
+        self.assertEqual(tipinscan.low_for(50.0, lam, loop), 0.0)
+
     def test_nothing_to_read(self):
         self.assertEqual(tipinscan.into_the_pull(50.0, *self.series(1, -25.0)), (None, None))
 
@@ -79,6 +90,7 @@ class TheLoop(unittest.TestCase):
         self.assertEqual(e["gear"], 5)
         self.assertFalse(tipinscan.slow(e))
         self.assertTrue(e["lean"])
+        self.assertAlmostEqual(e["low_s"], e["closed"], delta=0.1)       # release 15: the same seconds
         self.assertAlmostEqual(e["closed"], 1.14, delta=0.1)
         self.assertAlmostEqual(e["lam"], -25.0, delta=0.1)
         self.assertEqual([round(x["t"]) for x in events if x["lean"]], [2759, 2912])

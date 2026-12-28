@@ -225,8 +225,9 @@ TEXT = {
         "c_four": "the four together over 0.3 knocks a 10 s at {a:,}-{b:,} rpm ({n} in {s:.0f} s): "
                   "nothing more asked for, the cloud reads it first",
         "c_fell": "the guard has fallen: no step earlier acts until the next key",
-        "c_keep_ok": "THE CYLINDERS' STEPS AS THEY STAND MAY BE KEPT: each is done",
-        "c_keep_no": "THE CYLINDERS' STEPS NOT TO BE KEPT YET: cylinder {c} is not done",
+        "k_fell": "the guard has fallen", "k_cyl": "cylinder {c}'s own step is not done",
+        "keep_cyl": "THE SPARK AS IT STANDS MAY BE KEPT: each cylinder's own step is done",
+        "keep_and": "; each cylinder's own step is done",
     },
     "cs": {
         "head": "Záznamů {n}, verze {r}. Teď: {w}",
@@ -284,8 +285,9 @@ TEXT = {
         "c_four": "všechny čtyři dohromady přes 0,3 klepnutí za 10 s na {a:,}-{b:,} ot. ({n} za {s:.0f} s): "
                   "nic dalšího se nežádá, nejdřív to přečte cloud",
         "c_fell": "pojistka spadla: do dalšího klíče nepůsobí žádný krok dřív",
-        "c_keep_ok": "KROKY VÁLCŮ TAK, JAK STOJÍ, SE SMĚJÍ ULOŽIT: každý je hotový",
-        "c_keep_no": "KROKY VÁLCŮ ZATÍM NEUKLÁDAT: válec {c} není hotový",
+        "k_fell": "pojistka spadla", "k_cyl": "vlastní krok válce {c} není hotový",
+        "keep_cyl": "PŘEDSTIH, JAK STOJÍ, SE MŮŽE ULOŽIT: vlastní krok každého válce je hotový",
+        "keep_and": "; vlastní krok každého válce je hotový",
     },
 }
 
@@ -364,9 +366,9 @@ def acting(cells, fell, rpm, load):
 
 def pulls_of(drive, spans, air, load, heard):
     """({(stretch, its cells, warm): seconds of full throttle}, the seconds
-    left out), by `knockbus.Drive.seconds()`'s rule: in `READ_GEARS`, a
-    retard heard within `HEARD_S`, and where a row is raised with its step
-    acting or one short of it."""
+    left out), by `knockbus.Drive.seconds()`'s rule: in `READ_GEARS`, **each
+    of the four cylinders' retards heard within `HEARD_S`** (`fresh()`),
+    and where a row is raised with its step acting or one short of it."""
     out, left = collections.Counter(), 0.0
     held = 0
     for a, r in zip(drive.rows, drive.rows[1:]):
@@ -380,7 +382,7 @@ def pulls_of(drive, spans, air, load, heard):
         cells, fell = at(spans, r[0])
         key = rows_at(cells, fell, b)
         if (knockbus.gear_of(r[1], r[7]) not in READ_GEARS
-                or r[0] - before(heard, r[0], -math.inf) > HEARD_S
+                or not fresh(heard, r[0])
                 or ROWS[b] and max(key) > 0
                 and acting(cells, fell, r[1], load(r[0])) < max(key) - 1):
             left += r[0] - a[0]
@@ -393,6 +395,16 @@ def before(times, t, none):
     """The last of `times` up to second t."""
     i = bisect.bisect_right(times, t)
     return times[i - 1] if i else none
+
+
+def fresh(heard, t):
+    """Whether every one of the four cylinders' retards was caught within
+    `HEARD_S` of second t: `heard` the four's sample times, by cylinder. A
+    second in which one of them was not heard is no second without its
+    knock, and none for the four together either (the audit's A027.3: to
+    28/12/2026 the four's times were pooled, and a cylinder whose retard
+    never came was given its seconds by the other three's)."""
+    return len(heard) == 4 and all(t - before(h, t, -math.inf) <= HEARD_S for h in heard)
 
 
 def placed(cells, fell, rpm, load):
@@ -432,7 +444,8 @@ def cyl_of(drive, spans, load, heard, knocks):
     """A capture read for each cylinder's own spark: ({(cylinder, its step,
     the common cells): seconds}, {the same: its knocks}, {`cyl_state()`:
     [seconds, the four's knocks]}). The seconds by `pulls_of()`'s rule at
-    `CYL_RPM`; a cylinder's where its step acts whole or one short of it.
+    `CYL_RPM` -- every cylinder's retard heard, its own among them --; a
+    cylinder's where its step acts whole or one short of it.
     `knocks` [(t, cylinder)], the real ones: a cylinder's own wherever its
     added spark acted, and in the stretch at full throttle; the four's in
     the stretch at full throttle."""
@@ -445,7 +458,7 @@ def cyl_of(drive, spans, load, heard, knocks):
         held += 1
         if (held <= knockbus.HOLD_FRAMES or r[0] - a[0] > 0.1 or not CYL_RPM[0] <= r[1] < CYL_RPM[1]
                 or knockbus.gear_of(r[1], r[7]) not in READ_GEARS
-                or r[0] - before(heard, r[0], -math.inf) > HEARD_S):
+                or not fresh(heard, r[0])):
             continue
         cells, fell = at(spans, r[0])
         state, d = cyl_state(cells, fell), r[0] - a[0]
@@ -513,14 +526,16 @@ def judge_cyls(cells, fell, states, tx):
     """{cylinder: Verdict} for what stands: those of `CYL_ORDER` in their
     turn, and any other whose cell is off nought. STOP for all of them
     where the four together are over the limit at this state, or the guard
-    has fallen."""
+    has fallen -- for a cylinder's step or for the common one (the audit's
+    A027.4: with the common step alone added and the guard fallen cylinder
+    4 was still told GO ON)."""
     secs, own, four = states
     steps, full = cyl_state(cells, False)
     s, n = four.get((steps, full), (0.0, 0))
     out = {}
     for c in sorted(set(CYL_ORDER) | {c for c in (1, 2, 3, 4) if steps[c - 1]}, key=lambda c: (
             CYL_ORDER.index(c) if c in CYL_ORDER else len(CYL_ORDER), c)):
-        if fell and max(steps) > 0:
+        if fell:                              # whichever step it fell for, the common one included
             v = Verdict("stop", tx["c_fell"], None)
         elif max(steps) > 0 and over(n, s):
             v = Verdict("stop", tx["c_four"].format(a=CYL_RPM[0], b=CYL_RPM[1], n=n, s=s), None)
@@ -555,7 +570,8 @@ def read(path, release=None):
 
     def load(t):
         return a6[max(bisect.bisect_right(a6_t, t) - 1, 0)][1] if a6 else 0
-    retard = [s for s, _ in ecuframe.retards(rows).values()] if rows else []
+    by_cyl = ecuframe.retards(rows) if rows else {}
+    retard = [s for s, _ in by_cyl.values()]
     drive = knockbus.Drive(tipinscan.read(path, frames))
     knock, back = [], 0
     for t, c, _, kind in ecuframe.knocks(rows) if rows else ():
@@ -570,7 +586,7 @@ def read(path, release=None):
              if since is not None or acting(cells, fell, rpm, load(t)) > 0 else None)
         knock.append((t, c, b, None if b is None else rows_at(cells, fell, b),
                       air(t) >= WARM_C))
-    heard = sorted(t for s in retard for t, _ in s)
+    heard = [sorted(t for t, _ in by_cyl[c][0]) if c in by_cyl else [] for c in (1, 2, 3, 4)]
     pull, left = pulls_of(drive, spans, air, load, heard)
     cyl = None
     if release is not None and release >= m59tune.CYL_FROM:
@@ -826,7 +842,7 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
             say(tx["fell_now"].format(c=way_up(up) or tx["nought"]))
         elif last.kind == "TEMP" and up:
             say(tx["again"].format(c=way_up(up)))
-        states = cyl_states(rounds)
+        states, own = cyl_states(rounds), None
         if states is not None:
             steps, full = cyl_state(cells, False)
             say(num(tx["cyl"].format(a=CYL_RPM[0], b=CYL_RPM[1])))
@@ -841,9 +857,8 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
                 say(f"      {tx[v.word]} -- {num(v.why)}")
                 if v.asks is not None:
                     asks.append(f"cyl {c}={v.asks}")
-            if max(steps) > 0:
-                slow = next((c for c, v in verdicts.items() if steps[c - 1] > 0 and v.word != "done"), None)
-                say(tx["c_keep_ok"] if slow is None else tx["c_keep_no"].format(c=slow))
+            if max(steps) > 0:                # said in the one last line, with the common spark
+                own = (next((c for c, v in verdicts.items() if steps[c - 1] > 0 and v.word != "done"), None),)
     if spark and last.spans[-1][2] and not asks:
         pass                                 # two pulls and the key come first: said above
     elif asks:
@@ -852,7 +867,7 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
         say(tx["nothing"].format(w=tx["all_done" if all(v.word == "done" for v in got.values())
                                       else "drive"]))
     if spark:
-        line = keep(cells, reads, got, tx, num)
+        line = keep(cells, reads, got, tx, num, fell_now, own)
         if line:
             say(line)
     return got
@@ -865,16 +880,24 @@ def way_up(cells):
                      for n, v in cells.items() if v)
 
 
-def keep(cells, reads, got, tx, num):
+def keep(cells, reads, got, tx, num, fell=False, own=None):
     """The last line: whether the added spark that stands may be kept, or
-    the first thing it lacks; None with none added."""
+    the first thing it lacks; None with none added. **One line for the
+    whole record** (the audit's A027.4: a KEEP stores all 22 cells, and to
+    28/12/2026 the common spark's line could say "may be kept" under the
+    cylinders' "not yet"): the common spark's rows and each cylinder's own
+    step together, and never with the guard fallen. `own`: None where no
+    cylinder's step earlier stands, else (the first cylinder not done, or
+    None,)."""
     up = {b: rows_at(cells, False, b) for b in ROWS if ROWS[b]}
     up = {b: k for b, k in up.items() if max(k) > 0}
-    if not up:
+    if not up and own is None:
         return None
+    no = lambda x: tx["keep_no"].format(x=x)  # noqa: E731
+    if fell:
+        return no(tx["k_fell"])
     name = {b: num(knockbus.band_name(knockbus.GEAR_BANDS, b).replace(" rpm", "")) for b in up}
     at_step = {b: reads[b].get(k, [0.0, {}, 0.0, 0, False]) for b, k in up.items()}
-    no = lambda x: tx["keep_no"].format(x=x)  # noqa: E731
     for b in up:
         if got[b].word == "back":
             return no(tx["k_over"].format(b=name[b]))
@@ -889,9 +912,13 @@ def keep(cells, reads, got, tx, num):
             return no(tx["k_warm"].format(s=x[2], n=WARM_EACH, w=WARM_C,
                                           b=tx["k_at"].format(b=name[b])))
     s = sum(x[2] for x in at_step.values())
-    if s < WARM_S:
+    if up and s < WARM_S:
         return no(tx["k_warm"].format(s=s, n=WARM_S, w=WARM_C, b=""))
-    return tx["keep_ok"].format(s=s, w=WARM_C)
+    if own is not None and own[0] is not None:
+        return no(tx["k_cyl"].format(c=own[0]))
+    if not up:
+        return tx["keep_cyl"]
+    return tx["keep_ok"].format(s=s, w=WARM_C) + (tx["keep_and"] if own is not None else "")
 
 
 def law(paths, out=sys.stdout):

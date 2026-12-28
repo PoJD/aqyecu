@@ -298,6 +298,40 @@ class TheCylinders(unittest.TestCase):
         got = ts.judge_cyls(NOUGHT, False, self.states(NOUGHT, four=(50.0, 3)), EN)   # nought: the map's own
         self.assertEqual(got[4].word, "go")
 
+    def test_a_fallen_guard_asks_for_no_cylinder_s_step(self):
+        """The audit's A027.4: the common step added, the guard fallen, the
+        cylinders' cells at nought -- cylinder 4 was told GO ON."""
+        stood = cells(full_4600=1)
+        got = ts.judge_cyls(stood, True, self.states(stood, {4: 50.0}), EN)
+        self.assertEqual({v.word for v in got.values()}, {"stop"})
+        st = ts.cyl_state(stood, False)
+        r = made(stood=stood, fell=1.0, pull={(4300, (1,), True): 80.0})
+        r = r._replace(release=16, cyl=({(4, 0, st[1]): 40.0}, {}, {st: [40.0, 0]}))
+        got, text = said(r, fuel=False)
+        self.assertEqual(got["cyl", 4].word, "stop")
+        self.assertNotIn('--cell "cyl', text)
+        self.assertEqual(text.splitlines()[-1], "NOT TO BE KEPT YET: the guard has fallen")
+
+    def test_one_line_on_keeping_for_the_whole_record(self):
+        """The audit's A027.4: a KEEP stores every cell, and the common spark's
+        "may be kept" stood under the cylinders' "not yet"."""
+        stood = cells(full_4600=1, cyl_4=2)
+        st = ts.cyl_state(stood, False)
+
+        def last(secs):
+            r = made(stood=stood, pull={(4300, (1,), True): 80.0})
+            r = r._replace(release=16, cyl=({(4, 2, st[1]): secs}, {}, {st: [secs, 0]}))
+            text = said(r, fuel=False)[1]
+            self.assertEqual(text.count("KEPT"), 1, text)
+            return text.splitlines()[-1]
+        self.assertEqual(last(40.0), "NOT TO BE KEPT YET: cylinder 4's own step is not done")
+        only = made(stood=cells(cyl_4=2))._replace(release=16, cyl=(
+            {(4, 2, ts.cyl_state(cells(cyl_4=2), False)[1]): 10.0}, {}, {}))
+        self.assertEqual(said(only, fuel=False)[1].splitlines()[-1],
+                         "NOT TO BE KEPT YET: cylinder 4's own step is not done")
+        for lang in ts.TEXT:
+            self.assertEqual(sum(w in said(only, fuel=False, lang=lang)[1] for w in ("KEPT", "ULOŽIT", "NEUKLÁDAT")), 1)
+
     def test_the_report_names_the_request(self):
         stood = cells(cyl_4=2, full_4600=1)
         st = ts.cyl_state(stood, False)
@@ -307,7 +341,8 @@ class TheCylinders(unittest.TestCase):
         self.assertIn("Now: full 4600 +1, cyl 4 +2", text)
         self.assertIn("Each cylinder's own spark at full load, 4,300-5,900 rpm", text)
         self.assertIn('--cell "cyl 4=3"', text)
-        self.assertIn("THE CYLINDERS' STEPS NOT TO BE KEPT YET: cylinder 4 is not done", text)
+        self.assertEqual(text.count("KEPT"), 1)                         # one line for the whole record
+        self.assertIn("NOT TO BE KEPT YET: 4,300-4,800 rpm has 0 s of 60 at its step", text)
         old = made(stood=cells(full_4600=1))                           # release 10: no cylinder's cell
         self.assertNotIn("cylinder", said(old, fuel=False)[1])
         for lang in ts.TEXT:
@@ -321,7 +356,7 @@ class TheCylinders(unittest.TestCase):
 
 
 class WhatIsCounted(unittest.TestCase):
-    HEARD = [i / 25 for i in range(500)]              # to the twentieth second
+    HEARD = [[i / 25 for i in range(500)]] * 4        # each cylinder's, to the twentieth second
 
     def counted(self, stood, drive, load=142, heard=HEARD, fell=None):
         spans = [(0.0, stood, False)] + ([(fell, stood, True)] if fell is not None else [])
@@ -346,8 +381,20 @@ class WhatIsCounted(unittest.TestCase):
 
     def test_without_the_retards_nothing_is_known(self):
         self.assertEqual(self.counted(NOUGHT, pull(4), heard=[]), ({}, 15.0))
-        half = self.counted(NOUGHT, pull(4), heard=[i / 25 for i in range(200)])      # to 8 s
+        self.assertEqual(self.counted(NOUGHT, pull(4), heard=[[]] * 4), ({}, 15.0))
+        half = self.counted(NOUGHT, pull(4), heard=[[i / 25 for i in range(200)]] * 4)      # to 8 s
         self.assertAlmostEqual(half[1], 16.0 - 8.0 - ts.HEARD_S, delta=0.1)
+
+    def test_one_cylinder_not_heard_is_nothing_known_of_the_four(self):
+        """The audit's A027.3: the four's times were pooled, and three cylinders
+        heard gave the fourth its seconds without a knock."""
+        three = self.HEARD[:3] + [[]]
+        self.assertEqual(self.counted(NOUGHT, pull(4), heard=three), ({}, 15.0))
+        late = self.HEARD[:3] + [[i / 25 for i in range(200)]]                             # 4's to 8 s
+        self.assertAlmostEqual(self.counted(NOUGHT, pull(4), heard=late)[1], 16.0 - 8.0 - ts.HEARD_S, delta=0.1)
+        self.assertTrue(ts.fresh(self.HEARD, 5.0))
+        self.assertFalse(ts.fresh(three, 5.0))
+        self.assertFalse(ts.fresh(self.HEARD[:3], 5.0))
 
     def test_a_knock_is_laid_to_the_step_that_acted(self):
         stood = cells(full_4600=4)

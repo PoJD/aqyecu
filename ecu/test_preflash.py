@@ -81,6 +81,34 @@ class TheUpshift(unittest.TestCase):
         self.assertTrue(self.said(cut=0.4)[0])                       # nothing beside it: said, not judged
         self.assertFalse(self.said(end=120)[0])
 
+    def test_every_moment_on_the_models_load_for_good_fails(self):
+        # the audit's A027.2: a hundred moments ending at 132 with the guard still on behind 3 s more
+        import m59shift
+        cases = [m59shift.Moment(i / 100, 0, 132, 132, 0.9, 3.0, True, "low") for i in range(100)]
+        with mock.patch.object(m59shift, "shifts", return_value=(cases, 0, 0)):
+            ok, words = p.upshift(mock.Mock(img=b""), None, "reset")
+        self.assertFalse(ok)
+        self.assertIn("at the end of 100", words)
+        self.assertIn("for good", words)
+        self.assertIn("on the meter's at none", words)
+
+    def test_a_moment_is_named_by_the_guard_not_by_its_load(self):
+        import m59shift
+        M = m59shift.Moment
+        # one moment for good on a load as high as the others': format 11 saw nothing
+        cases = [M(0.0, 0, 148, 148, 0.9, 3.0, True, "")] + [M(i / 100, 0, 148, 148, 0, 0, False, "") for i in range(1, 100)]
+        with mock.patch.object(m59shift, "shifts", return_value=(cases, 0, 0)):
+            self.assertFalse(p.upshift(mock.Mock(img=b""), None, "learnt")[0])
+        # the guard clear and the load under the others', or the meter's load short of the full one
+        cases = [M(0.0, 0, 140, 140, 0, 0, False, "")] + [M(i / 100, 0, 148, 148, 0, 0, False, "") for i in range(1, 100)]
+        with mock.patch.object(m59shift, "shifts", return_value=(cases, 0, 0)):
+            ok, words = p.upshift(mock.Mock(img=b""), None, "learnt")
+        self.assertFalse(ok)
+        self.assertIn("THE GUARD CLEAR AND THE LOAD UNDER THE OTHERS' at 1 (0.00)", words)
+        cases = [M(0.0, 0, 148, 148, 0, 0, False, "")] + [M(i / 100, 0, 129, 129, 0, 0, False, "") for i in range(1, 100)]
+        with mock.patch.object(m59shift, "shifts", return_value=(cases, 0, 0)):
+            self.assertFalse(p.upshift(mock.Mock(img=b""), None, "learnt")[0])
+
     def test_both_factors_are_checks_of_the_gate(self):
         self.assertEqual([a for _, f, a in p.CHECKS if f is p.upshift], ["reset", "learnt"])
 
@@ -830,7 +858,7 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 61)
+        self.assertEqual(len(p.CHECKS), 62)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)
         self.assertIn(("the lambda controller at full load", p.fullload, None), p.CHECKS)
         self.assertIn(("the released pedal's spark by the intake air", p.warm, None), p.CHECKS)

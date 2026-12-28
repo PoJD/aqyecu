@@ -119,6 +119,15 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A023.3 | accepted; **with the intake air's map the step is larger than reckoned — added here**; **release 14 built anew for it** (the owner, 27/12) | 27/12/2026 | `ecu/tune_recipes.json`, `ecu/tel_releases.json`, `ecu/preflash.json`, `ecu/README.md` *The flag's step above 4,000 rpm*, `ecu/changelog.md`; `plan.md` Part 2 *Release 14* |
 | A023.4 | accepted for the readers; the frame as it is | 27/12/2026 | `tools/ecuframe.py` (`Freeze.state`, `report_faults`), `tools/firstlook.py`, `tools/livepage.py`; `ecu/frames.md`; `plan.md` Part 2 |
 | A023.5 | accepted | 27/12/2026 | `ecu/README.md` *Release 14*, `ecu/m59tel.py` (`checks_tel8`) |
+| A024.1 | accepted | 27/12/2026 | `tools/livepage.py`, `tools/test_livepage.py` |
+| A025.1, A025.2 | accepted | 27/12/2026 | `tools/livepage.py`, `tools/test_livepage.py` |
+| A026.1 | accepted | 27/12/2026 | `tools/livepage.py` (`_settle`), `tools/test_livepage.py` |
+| A027.1 | accepted; **release 16 built anew for it**, the reviewed build not to be written; the common step's same order since release 10 found beside it, the next image's at his word | 28/12/2026 | `ecu/m59tune.py` (`emit_cyl`, `step`), `ecu/tel9_code.json`, `ecu/preflash.py` (`guarded`, format 12), `ecu/preflash.json`, `ecu/tel_releases.json`, `ecu/changelog.md`, `ecu/README.md` *Release 16*; `plan.md` *The next image* |
+| A027.2 | accepted; the real runs moment by moment give the stored counts | 28/12/2026 | `ecu/m59shift.py` (`kept_model`, `low_end`), `ecu/preflash.py` (`upshift`), their tests |
+| A027.3 | accepted | 28/12/2026 | `tools/tunestep.py` (`fresh`), `tools/test_tunestep.py` |
+| A027.4 | accepted; one last line for the whole record | 28/12/2026 | `tools/tunestep.py` (`judge_cyls`, `keep`), `tools/test_tunestep.py` |
+| A027.5 | accepted; the counts stand; **"carried" and LEAN are the controller's own seconds now — added here** | 28/12/2026 | `ecu/m59replay.py` (`replay`, `CARRY_S`), `tools/tipinscan.py` (`low_for`), their tests; `ecu/README.md` *The ECU at the desk driven by a recording* |
+| A027.6 | accepted | 28/12/2026 | `tools/knockbus.py`, `tools/test_knockbus.py` |
 
 ---
 
@@ -4091,3 +4100,145 @@ for what had not run out
 (`test_what_ran_out_stays_lost_over_a_stop_and_a_start`). How often the car would show
 it is not known: it wants pages 7 to 9 missed for seconds with the engine running, which
 no capture holds.
+
+## A027 — Release 16 before the write (the audit's [`A027-R16.md`](../audit/engine-health/A027-R16.md), six findings; reviewed at `b568dcb`, canfuel `498b784`; answered 28/12/2026)
+
+Its replay run read-only on the reviewed tree with the owner's original: every line as
+the review says — releases 15 and 16 built to its two SHA-256, 3,013 bytes between them,
+19 cells of the main spark map one count up, and each of its six cases. **All six are
+accepted, and the reviewed build, `75a8b327…7d2c`, is not to be written**: release 16 was
+not in the car, so it is built anew under its number (`ecu/changelog.md`), SHA-256
+`133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428`, and its "hold" is
+answered by that build's own gate, format 12. Release 15 stays the image in the ECU and
+every line at the car `--release 15`. The converter stays 9.1, as the review finds too.
+On the changed tree the replay's own functions give, part by part, the other answer
+(the four bytes `00000000` on the tripping pass; the synthetic hundred not passed;
+cylinder 4 "not enough yet" with nothing heard of it; no cylinder's step asked for under
+a fallen guard; one line on keeping) and its script stops at its first assertion, which
+holds the reviewed bytes' SHA-256.
+
+### A027.1 — A cylinder's step earlier stands for the pass that finds the guard fallen: **accepted, and the image built anew**
+
+*Checked*: read in the code at `b568dcb` — bank 9's `cyl` wrote the four bytes
+`D3CD`–`D3D0` from the cells and the record's flag **as the pass found it**, and only
+behind it `step` read the four retards and set the flag; the bytes were put right a
+pass later. The replay's sixteen of sixteen reproduced. **And on the whole board, which
+the review could not run**: the reviewed build under a check written for it
+(`preflash.guarded`, below) — a retard at 6 °CA from before the load, a cylinder's cell
+two steps earlier — writes the step once in every such run **and the ignition's own
+read of the byte (`0x0F0DB`) takes it in one of the first four**: a coil can fire on
+it, once, some 10 ms. The knock control's own retard stands over it throughout.
+*Applied* (`ecu/m59tune.py`, `emit_cyl`, `step`; version 6 of `ecu/tel9_code.json` kept
+anew, 8,690 bytes for 8,615): the routine reads the record's flag **and the four
+retards once, before it writes anything**; with the guard fallen or any retard at the
+guard's 6 °CA a step earlier is written as nought and a step later whole, and it tells
+`step` whether a step earlier was wanted — its own or the common one last given — so
+that the guard is sealed in the same pass (`CYL_FALLS`) and not for a later step alone.
+`m59tune.cyl_step`'s `fell` is that reading. *Held to*: the desk's own check, 32 cases
+— each cylinder's cell, each retard's slot, with and without a common step: no earlier
+byte on the pass that finds the guard fallen nor on the next, the later step whole —;
+**the gate's new check, on the whole board at the car's pace**: each cylinder's cell
+two steps earlier and another's two later at 4,600 rpm and full throttle, the retard at
+6 °CA from before the load and rising under the step, each at three moments of the
+pass, every write to the four bytes and every read of them by the ignition counted,
+the passes with a burst of frames and those without in every run — **the rebuilt image
+passes it** (24 runs, 2,404 reads by the ignition: no step earlier written nor read
+with the retard from before the load; none written again from the first pass on and
+none read more than 12 ms behind a rising retard; the guard fallen in the record, the
+later step whole and read) **and the reviewed build fails it**. The image's own checks,
+the budget and the whole gate were run on the rebuilt image: **62 of 62, format 12** —
+the cylinders' coils 1.5° off for two steps as before, a pass of 10.75 ms at 5,250 rpm
+and 11.91 at 6,150 (the original's 10.16 and 11.23; with the four cells at nought the
+routine is not called, and the figures are the first build's), our code 3.0 % of the
+processor at the idle and 2.5 % at 6,150 rpm, the frames 6.1 % of the bus, two bytes
+left in bank 8. The first build's verdict is taken out of `ecu/preflash.json`.
+**Found beside it, and not mended**: the common step (`full`, `part`) has the same
+order in every `-tel9` image since release 10 — the spark's hook adds it and `step`
+reads the retards behind it; at the desk one computation of the spark with the step,
+then none. Bank 8 has two bytes left. **The maintainer, asked the same evening: not
+into release 16; with the next image, once the spark is found on this one**
+(`plan.md`, *The next image*).
+
+### A027.2 — The upshift's verdict could pass a load held for good: **accepted**
+
+*Checked*: the hundred synthetic moments passed, as reviewed — the verdict named the
+moments on the model's load by their end load against the batch's highest, so a batch
+all alike named none, and `stuck` and the duration were asked of those alone. **The
+real runs, moment by moment, both images and both factors** (`m59shift.py --each`, 100
+moments each): the guard's bit (`D0CC` bit 1) held at the lift's end at 2 and 2
+moments of release 15 (0.22 and 0.38 s; 0.34 and 0.38 s) and at 2 and 3 of release 16
+(0.13 and 0.40 s; 0.13, 0.40 and 0.49 s) — **the same moments the load had named, on
+all four**; none stuck; the guard held 1.42 s at the most behind the 0.9 s window, back
+by 2.32 s; every other moment ends at a load of 148, the model's 122 (reset) and 132
+(learnt). So the stored counts were right and the verdict could not have known.
+*Applied* (`ecu/m59shift.py`: `kept_model()`, `low_end()`; `ecu/preflash.py`,
+`upshift()`, **format 12**): the moments are named by the guard's own bit at the end of
+the window; `stuck` is asked of every moment and the duration of every one that held
+it; a moment with the guard clear has to end on a load of 130 or more by itself, not
+against the batch; the load against the batch's highest stays as a diagnostic of its
+own, and fails where the guard is clear and the load low. The synthetic hundred fails
+("for good"), and a batch held for good on one moment with the rest clear fails too
+(`test_preflash.py`, `test_m59shift.py`). **Both images run anew on it**, the whole
+gate: release 16 as rebuilt at 2 of a hundred moments with the factor reset and 3
+learnt, as above, back by 2.32 s, the clear moments all at 148; release 15's run, the
+way back, was begun the same evening and its verdict follows this entry's commit.
+
+### A027.3 — A cylinder not heard counted as a cylinder without a knock: **accepted**
+
+*Checked*: `tools/tunestep.py` pooled the four cylinders' sample times and credited
+each with every second any one was heard in; the review's capture — nothing of
+cylinder 4 for 45 s — gave cylinder 4 44 s clean and GO ON. No capture on file has it
+(0x6B5 carries the four together), a damaged or filtered one could. *Applied*:
+`fresh()` — a second of a pull counts only where **each of the four** was heard within
+`HEARD_S`, for the cylinders' search (`cyl_of`) and the common one (`pulls_of`) alike;
+the review's capture now reads NOT ENOUGH YET, 40 s more
+(`test_one_cylinder_not_heard_is_nothing_known_of_the_four`).
+
+### A027.4 — Two last lines that could disagree, and a step asked for under a fallen guard: **accepted**
+
+*Checked*: both reproduced on the tool's own fixtures — with the guard fallen and the
+four cells at nought `judge_cyls` still said GO ON for cylinder 4 (the ECU would take
+the request and write nought: nothing reaches the coil, the advice was wrong all the
+same); and the report ended in two lines, the cylinders' "do not keep" beside the
+common spark's "may be kept", of which a KEEP — the whole record — could follow
+either. *Applied*: under a fallen guard every cylinder's line is STOP and no cell is
+named; **one last line for the whole record** (`keep()`): never with the guard fallen,
+not while a cylinder's search is unfinished or its step unread, and only then what the
+common spark's seconds say (`test_a_fallen_guard_asks_for_no_cylinder_s_step`,
+`test_one_line_on_keeping_for_the_whole_record`). The tool sends nothing, as before.
+
+### A027.5 — The replay's clock 20 ms early on `146`: **accepted; the counts stand, and the measure behind "carried" is the controller's own seconds now**
+
+*Checked*: the arithmetic is the review's — the desk's seconds were laid on the
+recording's by the first frame caught in the stretch, which on `146` at 2,755 s is
+20 ms behind the second asked for. *Applied*: `m59replay.replay()` lays them by the
+stretch's own start (`start`;
+`test_the_stretch_s_start_is_the_recording_s_own_second`). **The forty moments run
+again on both images**: release 15 as it was said — carried into the pull at 4 of 40,
+the controller at −5 % and under behind the plate for up to 0.70 s at 11 —, each time
+0.02 s later; **release 16: at −5 % and under for 0.04 s at the most** (was 0.02), at 7
+of 40. **One figure did change, and it was the measure's fault**: "carried" counted a
+loop called closed 0.3 s and more behind the plate with the controller at −10 % or
+under *at any moment of it*, and one moment of release 16's has its loop called closed
+for 0.32 s (0.30 before the correction) with the controller at −15.7 % as the plate
+opens and at nought 0.04 s later — the hold at work, and nothing carried. So the
+measure is **the controller's own seconds at −10 % and under**, in `m59replay.py`
+(`CARRY_S`, `CARRY_PCT`; the old count printed beside it) and in `tools/tipinscan.py`'s
+LEAN (`low_for()`), which would have told him of a lean reopening on release 16's
+drives for the same reason. On every image before release 16 the two are the same
+seconds: the five LEAN reopenings on file (`130`, `134`, `140`, `146` twice) are the
+same five by either. **Release 16 by it: carried at 0 of 40** (its time at −5 % and
+under is 0.04 s at the most). The original's, release 9's and release 15's counts by
+the same measure are being run as this is committed and go into
+`ecu/README.md`'s table with the next commit.
+The gate's "within 7.5 ms of the flag" is its own check on its own clock, as the review
+says.
+
+### A027.6 — `knockbus.py --gears` did not say that a cylinder's own spark stood: **accepted**
+
+*Checked*: the branch returned before the warning; with a cylinder's step off nought
+b1 carries the step and the rule reads it as a retard — a knock that was none.
+*Applied*: the cylinders' steps are read and said before either report
+(`test_the_gears_say_so_first_too`); on such a capture the knock is
+`ecuframe.py --knocks`'s, the ECU's own four retards, as the tool's line says.
+`aftercapture.py` runs both.

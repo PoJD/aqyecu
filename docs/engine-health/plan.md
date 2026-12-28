@@ -118,7 +118,10 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 — release 15 is the image in the ECU, and every line at the car carries `--release 15`
 until the write.**
 `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`,
-SHA-256 `75a8b32710abcb70e61054aa12079c3ff523ebd6566b438ac2d5f77dca0f7d2c`. **In it**
+SHA-256 `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428` (**built anew 28/12
+evening on the audit's A027.1**: a cylinder's step earlier no longer stands for the
+pass that finds the guard fallen; the first build, `75a8b327…7d2c`, is not to be
+written and has no verdict). **In it**
 (Part 2): the lambda controller held at nought while the full-load flag stands (C71
 B); a spark of each cylinder's own, four cells of the tuning at nought (C72); the
 common spark one step earlier at full load at 4,000 and 4,600 rpm; the converter's
@@ -186,6 +189,15 @@ test on 0x6B6's page 10 (C70). **The converter stays 9.1.** The idle is release 
      back, by no other road; **twice each way**.
    - Said to the session: that they were made and about when, how many people in the
      car, how full the tank, and whether any wind was felt.
+
+## 2. The next image — once the spark is found
+
+*The owner*, 28/12/2026 evening. **Not built, and not numbered, before release 16 is
+in the car and step 6's search is done and kept.** In it, so far:
+1. **what the search found**, in the maps and the image's own cells: the common spark
+   and each cylinder's own (step 6);
+2. **the guard read before the common step is added** (was `docs/proposals.md`'s C74,
+   found beside the audit's A027.1): release 16 stays as built for it.
 
 ## After the clearing of 28/12 — the converter's test
 
@@ -787,17 +799,23 @@ question; `ecu/README.md`, *A spark of each cylinder's own*):
 - **the tuning's guards as they are**: a request taken with the car standing, one step
   a request, each on his word; every step earlier — the common ones and a cylinder's —
   dropped by the ECU itself, to the key's end, once a cylinder's knock retard reaches
-  6 °CA; a step later stands; a record not whole is nought;
+  6 °CA; a step later stands; a record not whole is nought. **A cylinder's step is
+  dropped in the pass that reads the retard, before it is written** (the audit's
+  A027.1, the image built anew for it 28/12 evening); the common step for one
+  computation of the spark more, as in every image since release 10 (*The next
+  image*, below);
 - **the record**: its room in the kept RAM is full, fourteen bytes and its copy. **The
   four cells took the place of the fuel's four at full throttle to 3,000 rpm**, never
   moved since release 10 (the build's first decision: no byte more, the record's
   layout and its copy as they were); a tool names a cell by the release
   (`m59tune.cell_names`), and `ecutune.py` refuses `cyl 4` to release 15 and `fuel 4
   low` to release 16;
-- **the gate** (format 11): each cylinder's cell stood on at 4,600 rpm and full
+- **the gate** (formats 11 and 12): each cylinder's cell stood on at 4,600 rpm and full
   throttle, that cylinder's coil 1.5° off for two steps and the other three still,
   nothing at part throttle; `D3CD` to `D3D0` are ours to write in such an image and in
-  no other;
+  no other; **and the guard on the whole board** — a retard at 6 °CA from before the
+  load and rising under the step, every write to the four bytes and every read of them
+  by the ignition counted: no step earlier written nor read with the guard due;
 - **the readers**: `7F`, 003.4, 0x280's b1 and 0x6B4's b4 carry a cylinder's own figure;
   `7E`, 0x280's b4 and 0x6B4's b6 do not. **`knockbus.py` says first where a cell stood
   off nought** and leaves the knock to `ecuframe.py --knocks`; **the converter's
@@ -856,6 +874,35 @@ driven; cylinder 1's gap is wide (2.8 to 11°) and 4's a bound. **A knock on 1 o
 stays what is told him at once on any drive with its cell at nought, and is the
 search's own answer on a stepped cylinder. Whether the tester's commands can reach the
 cells from outside is not known; our code writes them every pass.
+
+### The next image: the guard read before the common step is added (was C74)
+
+*The owner*, 28/12/2026 evening: not into release 16, which stays as built anew; with
+the next image, once the spark is found on this one.
+
+- **What it is**: the audit's A027.1 was the cylinders' own step, which stood in the
+  ECU's four bytes for the pass that found the guard fallen, and is mended in release
+  16 (`audit-responses.md`, *A027*). **The common step — the `full` and `part` cells,
+  in every `-tel9` image since release 10 — has the same order, and keeps it in
+  release 16**: the spark's hook adds a step earlier by what the record says, and
+  `step` reads the four retards behind it, once a pass.
+- **Run at the desk** (`m59tune.Desk`, release 16): a cylinder's retard at 6 °CA from
+  part load, `full 5000` at +2 — the first computation of the spark at full load adds
+  the two steps, the guard falls on that pass, the next computation adds none. Some
+  10 ms: a firing or two at 5,000 rpm with the steps the guard was about to take. The
+  knock control's own retard stands over it throughout.
+- **What it weighs until then**: nothing in the image as written (the cells at nought,
+  the hook adds nothing); in step 6's search a `full` cell asked for, for that one
+  computation, where the retard stood at 6 °CA already as the step first acted —
+  release 10's search of 23–24/12 ran with the same. `tunestep.py` reads the guard's
+  fall from the record and says STOP, as before.
+- **What it will be**: the hook reading the four retards itself before it adds a step
+  earlier, and `step` sealing the guard in that pass — some 45 bytes in bank 8, which
+  has two left: the cylinders' test for nought moves to bank 9 for the room, or the
+  retards' read into one routine both use. The gate's check of the guard
+  (`preflash.guarded`) widened to the common step.
+- **Predicted**: nothing in any figure of a drive — no `--expect` of its own; it is
+  held at the desk, by that check, on the whole board.
 
 ### The common spark at full load, 4,000 and 4,600 rpm — one step in the image, the second over CAN
 
@@ -940,7 +987,7 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   the probe rich and the ECU itself leaves the loop closed; every reopening carried
   lean on file was above it (4,531, 4,854, 4,781 and 5,380 rpm).
 - **The built image on `146`'s lift** (the command below): **carried into the pull at 0
-  of 40 moments, release 15 at 4**; at −5 % and under behind the plate for 0.02 s at
+  of 40 moments, release 15 at 4**; at −5 % and under behind the plate for 0.04 s at
   the most, release 15 for up to 0.70 s. The gate holds it besides: the plate opened
   on a controller driven off nought, at nought within 12.5 ms of the flag.
 - **At the desk, before the build** (28/12, `ecu/m59replay.py --slow`: `146`'s own

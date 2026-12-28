@@ -495,16 +495,17 @@ def main(argv=None):
         ap.error("--offset takes one figure for each LOG")
     for path in args.files:
         name = os.path.basename(path)
+        frames = canlog.parse_file(path)
+        steps = own_steps(path, frames)         # said first, whatever is asked (the audit's A027.6:
+        if steps:                               # `--gears` went on before it)
+            print(f"{name}:\n{own_words(steps)}")
         if args.gears:
+            del frames
             drive = Drive(tipinscan.read(path))
             report_gears(name, drive, scan([r[:5] for r in drive.rows])[1])
             continue
-        frames = canlog.parse_file(path)
         rows = read(path, frames)
-        steps = own_steps(path, frames)
         del frames
-        if steps:
-            print(f"{name}:\n{own_words(steps)}")
         if args.frames:
             report_frames(rows, *args.frames)
             continue

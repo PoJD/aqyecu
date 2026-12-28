@@ -2734,8 +2734,8 @@
    }
   ]
  },
- "75a8b32710abcb70e61054aa12079c3ff523ebd6566b438ac2d5f77dca0f7d2c": {
-  "format": 11,
+ "133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428": {
+  "format": 12,
   "passed": true,
   "date": "28/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9",
@@ -2747,8 +2747,8 @@
   "budget": {
    "flash": {
     "size": 262144,
-    "changed": 9358,
-    "erased": 83366,
+    "changed": 9400,
+    "erased": 83325,
     "erased_original": 92391,
     "left": {
      "3": 652,
@@ -2756,8 +2756,8 @@
      "5": 996,
      "6": 1173,
      "7": 19,
-     "8": 4,
-     "9": 8136
+     "8": 2,
+     "9": 8063
     }
    },
    "bus": {
@@ -2851,7 +2851,7 @@
     "outside": 0,
     "of": 128
    },
-   "stack": 1242,
+   "stack": 1244,
    "limits": {
     "bus": 8.0,
     "cpu": 4.0,
@@ -2864,7 +2864,7 @@
    {
     "check": "the image's own bytes in their places",
     "passed": true,
-    "words": "the recipe's 9,358 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 996, 6: 1173, 7: 19, 8: 4, 9: 8136"
+    "words": "the recipe's 9,400 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 996, 6: 1173, 7: 19, 8: 2, 9: 8063"
    },
    {
     "check": "start, the RAM all 00",
@@ -2914,7 +2914,7 @@
    {
     "check": "interrupts, driving",
     "passed": true,
-    "words": "836 of our instructions run, an interrupt behind 824 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04DA of 0400-04FF"
+    "words": "840 of our instructions run, an interrupt behind 829 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E2 of 0400-04FF"
    },
    {
     "check": "interrupts, the idle's settings",
@@ -3094,7 +3094,12 @@
    {
     "check": "each cylinder's own spark at the coils",
     "passed": true,
-    "words": "a cylinder's cell two steps earlier (and 2's two later) at 4,600 rpm and full throttle (load 147), deg at that cylinder's coil: 1 -1.48, 2 -1.48, 3 -1.52, 4 -1.47, 2 +1.61; the other three within 0.4, the ECU's own four bytes the rule's and its sum by slot moved by the steps; nothing at 2,500 rpm and half throttle; with the four at nought the bytes nought"
+    "words": "a cylinder's cell two steps earlier (and 2's two later) at 4,600 rpm and full throttle (load 147), deg at that cylinder's coil: 1 -1.50, 2 -1.46, 3 -1.49, 4 -1.46, 2 +1.62; the other three within 0.4, the ECU's own four bytes the rule's and its sum by slot moved by the steps; nothing at 2,500 rpm and half throttle; with the four at nought the bytes nought"
+   },
+   {
+    "check": "each cylinder's own spark and the guard",
+    "passed": true,
+    "words": "a cylinder's cell two steps earlier and another's two later at 4,600 rpm and full throttle, each cylinder, three moments of the pass, 24 runs, 2404 reads by the ignition: with a retard at 6 deg from before the load no step earlier written nor read; with it rising under the step none written again from the first pass on and none read more than 12 ms behind; the guard fallen in the record, the step later whole and read"
    },
    {
     "check": "the lambda controller at full load",
@@ -3159,12 +3164,12 @@
    {
     "check": "an upshift, the altitude factor reset",
     "passed": true,
-    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.13, 0.40), back by 2.32 s behind the lift, 122 to 148 at the end"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.13, 0.40), back by 2.32 s behind the lift, the load 122 to 122 there; on the meter's 148 to 148 at the end"
    },
    {
     "check": "an upshift, the altitude factor learnt",
     "passed": true,
-    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 3, 5 at the most (0.13, 0.40, 0.49), back by 2.32 s behind the lift, 132 to 148 at the end"
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 3, 5 at the most (0.13, 0.40, 0.49), back by 2.32 s behind the lift, the load 132 to 132 there; on the meter's 148 to 148 at the end"
    }
   ]
  }

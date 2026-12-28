@@ -54,9 +54,11 @@ deg, 2,120-4,000 rpm) until model and meter agree there:
 
 By image and factor: the gap at `--to` (the meter's load less the
 model's), the moments at which the model's load stood in the meter's
-place at the end of the 0.9 s, the load then, how long behind them it
-stayed, and the longest the load stood cut to an old cap (the gate's own
-figure). `--each`: every such moment, with which side of the diagnosis
+place at the end of the 0.9 s -- by the guard's own bit, `D0CC` bit 1 --,
+the load then, how long behind them it stayed, and the longest the load
+stood cut to an old cap (the gate's own figure); and, said only where
+there is one, a moment that ended with the guard clear and the load under
+the others'. `--each`: every such moment, with which side of the diagnosis
 found it. The original stands first: an image is judged beside it."""
 from __future__ import annotations
 
@@ -169,10 +171,22 @@ def study(paths, factors, moments=100, jobs=4, **kw):
 
 
 def kept_model(got):
-    """The moments whose 0.9 s ended on the model's load: it was taken, and
-    the load at the end stands under the others' by more than 3."""
-    top = max(m.end for m in got)
-    return [m for m in got if m.took and m.end < top - 3]
+    """The moments whose 0.9 s ended on the model's load, **by the guard's
+    own bit**: it still had the load at their end (`kept`, `stuck`). (To
+    28/12/2026 by the load at the end, more than 3 under the highest of the
+    batch -- a batch that ended on the model's load at every moment had
+    none, and with the model near the meter neither had one moment: the
+    audit's A027.2.)"""
+    return [m for m in got if m.kept > 0 or m.stuck]
+
+
+def low_end(got):
+    """The moments that ended on the meter's load -- the guard clear --
+    more than 3 under the highest of those: a load nothing here explains.
+    The load's comparison, kept as a second look beside the guard's bit."""
+    clear = [m for m in got if not (m.kept > 0 or m.stuck)]
+    top = max((m.end for m in clear), default=0)
+    return [m for m in clear if m.end < top - 3]
 
 
 def line(name, factor, got, gap, resets):
@@ -188,6 +202,10 @@ def line(name, factor, got, gap, resets):
                   f"the load {min(m.end for m in taken)} for {max(x.end for x in got)} at the end, "
                   + (f"at {len(stuck)} of them still {LONG_S:.0f} s on" if stuck else
                      f"the meter's again within {max(m.kept for m in taken):.2f} s more"))
+    low = low_end(got)
+    if low:
+        words += (f"; THE GUARD CLEAR AND THE LOAD {min(m.end for m in low)} AT THE END at {len(low)} "
+                  f"({', '.join(f'{m.at:.2f}' for m in low[:12])} s)")
     words += f"; cut to an old cap {max(m.cut for m in got):.2f} s at the most"
     return words + (f"; RESETS {resets}" if resets else "")
 
