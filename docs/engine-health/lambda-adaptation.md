@@ -1178,7 +1178,10 @@ two to three steps towards zero, which is what O3 saw.
 What would tell them apart is on file or free: the rise against the tank's
 level and the outside air night by night (a full, cold tank warms more
 slowly), and the need straight after a stand of an hour or two with the
-engine still warm (`../proposals.md`, F25).
+engine still warm. **Both are read with every capture since 28/12**
+(`tools/enginemap.py`: the need by the oil's hot minutes, every warm
+stop's last minute, the tank's litres; the outside air is on no frame of
+the bus, `weather.csv` has it).
 
 ## The causes, ranked
 
@@ -1550,7 +1553,16 @@ need by the air's flow*); the idle's flow, where this claim has its error, stand
   own need; either alone moves with where the drive was driven. **With
   how long the engine had run hot beside it** (O11: 2.7 points over two
   hours); a rich day of M1's kind is the two together two points and
-  more under what that hour usually reads.
+  more under what that hour usually reads. **Kept drive by drive since
+  28/12**: `tools/enginemap.py` with every capture, its two figures in
+  `captures.csv` (`map_need_idle`, `map_need_part`: the venting valve
+  shut, the oil's first hot half hour), and Adapt1 + Adapt2 off the
+  display in `displaylog.py compare`.
+  *Measured* back over `90`–`146`, the drives that began cold and had
+  the minutes: **the idle −0.96 to +0.90 %, the median −0.67 (eleven
+  drives); at 10–19 g/s +4.4 to +6.3 %, the median +5.0 (seven)** — `132`
+  the highest of both; the idle's on images that feed the idle 516 to 528
+  for the four, 2.3 points between them at the most.
 - **T3 — the extremes on purpose**, when the drives allow: 032 after a
   long motorway drive with a warm idle at the end, and after a week of
   short trips.

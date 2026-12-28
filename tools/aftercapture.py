@@ -89,7 +89,8 @@ does not print itself. The steps, in CLAUDE.md's order:
                and the gear were doing, the lambda controller on the
                loop, the front probe at full throttle beside 032, the
                knock sensor's levels, the spark by the pedal (the reading
-               of 22/12/2026 kept as a tool, 28/12); three of its figures
+               of 22/12/2026 kept as a tool, 28/12), what the engine needs
+               of fuel and the steps of 032's cells; five of its figures
                are `changecheck.py`'s `map_...`
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`

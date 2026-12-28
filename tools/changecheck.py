@@ -147,7 +147,11 @@ ECU's frames): 1 less 4 and 3 less 2 of the ECU's own roughness under a
 part load (`A6` 40-90 at 2,000-3,500 rpm, warm, the fuel on) -- what the
 crank wheel's two halves cannot make, each pair on the same teeth -- and
 the ECU's misfire counts within 1.2 s of the pedal's release, an hour with
-the car moving (from ten minutes of it).
+the car moving (from ten minutes of it). And **what the engine needs of fuel**
+over the image's, which neither cell of 032 is alone: the controller times the
+part-load cell plus the idle cell at its share, at the standing idle and at
+10-19 g/s, with the venting valve shut in the oil's first hot half hour (it
+rises through a drive); none of a capture that began with the oil warm.
 
 **Temperatures at the warm stop**: the coolant's highest and lowest (the
 radiator fan's cycle) and the oil's highest.
@@ -515,6 +519,8 @@ METRICS = (
     ("map_d14", "1 less 4, the ECU's roughness at A6 40-90, 2,000-3,500 rpm", "jednička minus čtyřka, drsnost ECU při A6 40–90, 2 000–3 500 ot.", "", 0, 2),
     ("map_d32", "3 less 2 there", "trojka minus dvojka tamtéž", "", 0, 2),
     ("map_lift_h", "the ECU's misfire counts within 1.2 s of the pedal's release, an hour of driving", "výpadky počítané ECU do 1,2 s po puštění plynu, za hodinu jízdy", "/h", -1, 1),
+    ("map_need_idle", "the fuel the engine needs over the image's at the warm standing idle (both cells and the controller), the venting valve shut, the oil's first hot half hour", "kolik paliva motor chce navíc proti obrazu na teplém volnoběhu (obě buňky a regulátor), odvětrání zavřené, první půlhodina horkého oleje", "%", 0, 1),
+    ("map_need_part", "the same at a steady pedal, 10-19 g/s of air", "totéž při ustáleném plynu, 10–19 g/s vzduchu", "%", 0, 1),
     ("--", "Temperatures at the warm stop", "Teploty na teplém stání"),
     ("cool_max", "coolant, highest", "chladicí kapalina, nejvýš", "C", 0, 1),
     ("cool_min", "coolant, lowest", "chladicí kapalina, nejníž", "C", 0, 1),

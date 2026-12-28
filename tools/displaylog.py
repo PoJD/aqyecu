@@ -262,6 +262,34 @@ def compare(rows, at):
     return out
 
 
+def fuel_need(rows, at, captures=CAPTURES):
+    """What the engine needs of fuel over the image's, before `at` and from it:
+    {name: (before median, n, after median, n)} -- `Adapt1 + Adapt2` by the
+    display (`docs/proposals.md`'s F25: the two cells give and take between
+    them, and their sum at a warm idle is the engine's; the controller, which
+    the display does not show, is near nought after a minute of it, so only
+    a drive of `MIN_IDLE_MIN` counts), and the captures' two needs
+    (`changecheck.py`'s `map_need_idle`, `map_need_part`), which have the
+    controller, the venting valve and the oil's hot minutes in them."""
+    got = {"Adapt1 + Adapt2, the display": [
+        (r["time"], value(r, "adapt1") + value(r, "adapt2")) for r in rows
+        if (value(r, "drv_min") or 0) >= MIN_IDLE_MIN and value(r, "adapt1") is not None and value(r, "adapt2") is not None]}
+    keys = (("the need at the idle, the captures", "map_need_idle"), ("the need at 10-19 g/s, the captures", "map_need_part"))
+    got.update((name, []) for name, _ in keys)
+    if os.path.exists(captures):
+        with open(captures, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                for name, key in keys:
+                    if r.get(key) and r.get("date"):
+                        got[name].append((r["date"], float(r[key])))
+    out = {}
+    for name, xs in got.items():
+        b = [v for t, v in xs if t < at[:len(t)]]
+        a = [v for t, v in xs if t >= at[:len(t)]]
+        out[name] = (statistics.median(b) if b else None, len(b), statistics.median(a) if a else None, len(a))
+    return out
+
+
 def reading(key, value):
     """A figure as `add` writes it: empty where none was read, or where the
     display said "not known" (`NOT_KNOWN`)."""
@@ -330,6 +358,10 @@ def main(argv=None):
         print(f"  {label:36} before {fmt(bm):>6} ({bn})  after {fmt(am):>6} ({an})"
               f"  shift {zs}{moved}")
     print(HEALTH_7_5)
+    print("what the engine needs of fuel over the image's, % (not graded: the images feed the idle differently):")
+    for name, (bm, bn, am, an) in fuel_need(rows, at).items():
+        fmt = lambda x: "-" if x is None else f"{x:+.1f}"  # noqa: E731
+        print(f"  {name:36} before {fmt(bm):>6} ({bn})  after {fmt(am):>6} ({an})")
     return 0
 
 

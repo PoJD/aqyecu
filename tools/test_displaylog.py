@@ -132,5 +132,25 @@ class NotKnownTest(unittest.TestCase):
         self.assertNotIn("drv_misf_all", [f[0] for f in dl.FIGURES])
 
 
+class TheNeedOfFuel(unittest.TestCase):
+    """`fuel_need()`: the display's two cells as one figure, beside the
+    captures' two."""
+
+    def test_the_sum_of_the_two_cells_and_the_captures_beside_it(self):
+        def drive(time, minutes, one, two):
+            return dict.fromkeys(dl.FIELDS, "") | {"time": time, "drv_min": minutes, "adapt1": one, "adapt2": two}
+        rows = [drive("2026-12-20 10:00", "20", "-5.5", "7.0"), drive("2026-12-21 10:00", "20", "-6.25", "7.81"),
+                drive("2026-12-21 12:00", "0", "-7", "3"),            # no warm idle: its controller is not known
+                drive("2026-12-22 10:00", "20", "", "7.0"), drive("2026-12-23 10:00", "20", "-4.0", "6.0")]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "captures.csv")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("cap,date,map_need_idle,map_need_part\n1,2026-12-20,-0.8,5.0\n2,2026-12-23,1.0,\n3,2026-12-23,,\n")
+            got = dl.fuel_need(rows, "2026-12-22 00:00", path)
+        self.assertEqual([round(v, 2) for v in got["Adapt1 + Adapt2, the display"]], [1.53, 2, 2.0, 1])
+        self.assertEqual(got["the need at the idle, the captures"], (-0.8, 1, 1.0, 1))
+        self.assertEqual(got["the need at 10-19 g/s, the captures"], (5.0, 1, None, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -310,13 +310,13 @@ and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 driving spoil the two lambda cells, and send the idle's below nought?). **No** — the
 flag is in neither cell's rule, and the captures from `90` bear the code out
 (`engine-health/lambda-adaptation.md`, *Where each cell learns, and the closed
-throttle's flag*). **No change of the ECU comes of it**; **F25** is new of it (the two
-cells read as what the engine needs), and C28, declined, has its note. **The ranking of
+throttle's flag*). **No change of the ECU comes of it**; **F25** was new of it (the two
+cells read as what the engine needs; done the same day), and C28, declined, has its note. **The ranking of
 the idle cell's causes re-read on it the same day, at his word**: the standing negative
 needs no fault at the idle, fuel from the oil stays first for the rich days of October
 and November alone, and the need rises with hot running at the idle and the light
 cruise alike, cause not known (`engine-health/lambda-adaptation.md`, *Ranked*, O11) —
-which F25 would follow from drive to drive.
+which `changecheck.py`'s `map_need_idle` and `map_need_part` follow from drive to drive.
 
 **Read against what is sold** (*the owner*, 22/12 night: the converter,
 the display and the ECU's images held against the vent gauges, trip
@@ -900,7 +900,12 @@ fan's; the six orders' verdicts the same). **F23 and F10 are done** (28/12:
 `aftercapture.py` runs `catscan.py`, its figures a series in `changecheck.py`'s rows,
 `cat_...`; the ECU's tests in words, `tools/readiness.py`, on the fault page, in
 `ecuclear.py`'s listening and in the live page's header). **F9 is done** (28/12:
-`tools/enginemap.py`, run by `aftercapture.py`; `changecheck.py`'s `map_...`). **F20 is done**
+`tools/enginemap.py`, run by `aftercapture.py`; `changecheck.py`'s `map_...`). **F25 is done** (28/12: what the
+engine needs of fuel over the image's, a part of `tools/enginemap.py` — the controller, the
+part-load cell and the idle cell as one figure, at the idle and by the air off it, the venting
+valve shut and open and the oil's hot minutes apart, every step of either cell where it was
+made; two figures a drive in `changecheck.py`, `map_need_idle` and `map_need_part`, and
+Adapt1 + Adapt2 in `displaylog.py compare`; the outside air is on no frame of the bus). **F20 is done**
 (28/12: `tools/trimtrend.py`, `engine-health/trim-trend.csv` and `.svg`). **F16 is done**
 (28/12, written anew from its text, the laptop's scratch script not brought: a message on
 `tools/livepage.py`'s page counts by itself — `{stop 25}`, `{left 5}`, `{pulls 8}` in its
@@ -923,51 +928,6 @@ the recordings carry it warm and standing** (28/12: `tools/twinbeyond.py`,
 to 2,000 rpm, 104 → 56 rpm on a drive held out, three releases' programs back to their
 idle 12 rpm over the car's lowest, −49 to +72), and what it left, the start and the cold (F28), is
 closed by the owner the same day (*Declined, settled or tried*).
-
-### F25. The two lambda cells read as what the engine needs
-
-*New 28/12*, from the owner's question whether the closed throttle's flag spoils the
-idle's adaptation (`engine-health/lambda-adaptation.md`, *Where each cell learns*). It
-does not; but **Adapt1 and Adapt2 are not the engine's two needs**. The part-load cell
-ends a drive where the drive's air left it — +8.2 after a calm one at 11–14 g/s, +4.7
-after 18 and over —, starts at nought after every write, and the idle cell answers it
-at the next stop (r −0.80). Read alone, each moves by two to four points with nothing
-changed in the engine, and O2's and O3's readings had to be told apart by hand. The
-question has now been asked of the frames three times, each by scratch scripts not
-kept (22/12, 24/12, 28/12).
-
-- **What it would be**: the third scratch script kept, as a part of
-  `tools/enginemap.py` — which prints the controller by cell beside 032 since 28/12
-  (F9) and is run with every capture: **the idle's own need** at the end of every
-  warm stop (the controller times the part-load cell, plus the idle cell), **the need
-  off the idle by the air** (the same with the idle cell's term at its share there;
-  four bands, the pedal steady), every step of either cell with where it was made,
-  and a step outside the code's ranges said aloud. **Each with the venting valve
-  shut and open apart, and by how long the oil has been hot** (the re-reading of
-  28/12: the cells learn only with the valve shut, the canister gives 1.6 to 2.8 % at
-  the light cruise in a drive's first hour, and the need rises 2.3 to 2.7 points
-  through an hour or two of hot running — `lambda-adaptation.md`, O11), **the tank's
-  level and the outside air beside each night's rise**, which is what would tell
-  O11's three candidates apart. Its two figures a series in
-  `changecheck.py`'s rows (`map_need_idle`, `map_need_part` at 10–19 g/s, both with
-  the valve shut in the oil's first hot half hour); and
-  `displaylog.py compare` printing Adapt1 + Adapt2 beside the two, for the drives
-  with no capture.
-- **What it would bring**: `lambda-adaptation.md`'s record (T2) kept on a figure that
-  is the engine's — a rich idle of a day (M1's kind, the one thing M1 is still ranked
-  for) shows as the idle's need two points and more under what its hour usually
-  reads, and is no longer mixed with a motorway that only brought the part-load
-  cell down or with a reading taken an hour later into the night; a trend of the
-  need off the idle by the same flow and the same hour, drive to drive, where
-  today's "+5 to +8.6" is mostly the drive's load and how long it had run.
-- **Against**: no quieter figure — at 45 warm stops the idle's need scatters by 1.6
-  points where the idle cell alone does by 1.7; what it buys is meaning, not a
-  smaller spread. The display's sum has no controller in it, so it holds only after
-  a minute of warm idle. And nothing but the diagnosis reads the cells: no fault is
-  near, on either reading.
-- **Cost**: an evening — the ranges are in `ecu/README.md` (*Where each cell
-  learns*) and the reading is `enginemap.py`'s own; a test on two captures, the two
-  keys in `changecheck.py` and their rows read once over `90` on.
 
 ### F26. The gate's upshift with the altitude factor learnt and the meter's diagnosis watched
 

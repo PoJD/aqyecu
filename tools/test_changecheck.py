@@ -402,11 +402,11 @@ class ConverterTest(unittest.TestCase):
 
 
 class RangeTest(unittest.TestCase):
-    """The whole range's three figures as a series (`map_part`,
+    """The whole range's five figures as a series (`map_part`,
     `enginemap.series()`; F9, 28/12/2026)."""
 
     def test_the_figures_are_enginemaps_under_their_keys(self):
-        self.assertEqual(cc.MAPS, ("map_d14", "map_d32", "map_lift_h"))
+        self.assertEqual(cc.MAPS, ("map_d14", "map_d32", "map_lift_h", "map_need_idle", "map_need_part"))
         self.assertLessEqual(set(cc.MAPS), set(cc.KEYS))
         with mock.patch.object(cc.enginemap, "drive", return_value="a drive") as drive, \
                 mock.patch.object(cc.enginemap, "series", return_value={"d14": -1.0}) as series:

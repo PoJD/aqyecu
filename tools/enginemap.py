@@ -31,14 +31,27 @@ load `A6`, cylinders 1, 2, 3, 4:
 * **the lambda controller** on the loop, its mean by cell, and how much of
   a cell's time the loop was closed; **the front probe at full throttle**
   by engine speed, beside 032 as the capture began and ended;
+* **what the engine needs of fuel** over the image's, which neither cell of
+  032 is alone (`docs/proposals.md`'s F25, 28/12/2026): the controller
+  times the part-load cell, plus the idle cell at its share of the fuel
+  there (a mass a second: the idle's air over the air) -- at the standing
+  idle and by the air off it with the pedal steady, **the tank's venting
+  valve shut and open apart** (the cells learn only with it shut) **and by
+  the minutes the oil has been hot**, for the need rises by two points and
+  more through an hour or two (`docs/engine-health/lambda-adaptation.md`,
+  O11); at the end of every warm stop; and every step of either cell with
+  where it was made, one outside the ranges the code learns in said aloud
+  (`ecu/README.md`, *Where each cell learns*). The tank's litres beside
+  it; the outside air is on no bus frame of this car;
 * **the knock sensor's four levels** by engine speed (026's slots are
   cylinders 1, 3, 4, 2 by the ECU's code; printed 1, 2, 3, 4);
 * **the spark by the pedal**: the advance with the pedal released (the
   flag set, the fuel on) and at each load with it open.
 
-`series()` is three of its figures for `changecheck.py` (`map_...`): the
-two contrasts at `A6` 40-90 and 2,000-3,500 rpm, and the lift's counts an
-hour of driving.
+`series()` is five of its figures for `changecheck.py` (`map_...`): the
+two contrasts at `A6` 40-90 and 2,000-3,500 rpm, the lift's counts an
+hour of driving, and the need at the idle and at 10-19 g/s, both with the
+valve shut in the oil's first hot half hour.
 
 Nothing here judges: a cell under `EVALS_MIN` evaluations a cylinder, or
 `CELL_S` seconds, is left empty.
@@ -74,6 +87,31 @@ FULL_THROTTLE = tipinscan.PULL_THROTTLE
 FULL_SETTLED_S = 0.5
 #: 026's slots by cylinder: the ECU's code has them 1, 3, 4, 2.
 KNOCK_SLOT = {1: 0, 3: 1, 4: 2, 2: 3}
+#: The need of fuel (`needs()`): read every so many seconds; the pedal's
+#: byte within so many counts for a second; the closed-throttle flag this
+#: long clear off the idle, this long set at it; the loop this long closed.
+NEED_EVERY_S = 0.1
+STEADY_COUNTS, STEADY_S = 5, 1.0
+FLAG_CLEAR_S, FLAG_SET_S, LOOP_S = 5.0, 15.0, 1.3
+#: The air's bands off the idle, g/s; the idle's own air where a drive has
+#: no standing idle to take it from.
+AIR_EDGES = (6.93, 10.0, 14.0, 19.0, 26.0, 60.0)
+IDLE_AIR = 2.85
+#: The oil is hot from here (0x420), and stays so down to `HOT_HOLD_C`; a
+#: capture that begins with it over `COLD_OIL_C` says nothing of how long.
+HOT_C, HOT_HOLD_C, COLD_OIL_C = 90, 88, 70
+HOT_EDGES = (0, 15, 30, 60, 90, 10000)
+#: A warm stop's end: its last minute, of three minutes and more.
+STOP_S, STOP_END_S = 180.0, 60.0
+#: Where the code learns each cell: rpm under and air under; air from and
+#: `A6` from; and the coolant over (`ecu/README.md`).
+IDLE_RPM, IDLE_GS = 1200.0, 5.54
+PART_GS, PART_A6 = 6.93, 32
+LEARN_C = 69.0
+#: `series()`: the seconds the need wants at the idle and off it, the bands
+#: off it and the hot minutes.
+NEED_IDLE_S, NEED_PART_S, NEED_HOT_MIN = 60.0, 20.0, 30
+NEED_PART_GS = (10.0, 19.0)
 #: `series()`: the contrasts' cell.
 SERIES_RPM = (2000, 3500)
 SERIES_LOAD = (40, 90)
@@ -126,8 +164,9 @@ class Drive:
     """A capture on one clock: the bus's frames, the ECU's cells, the
     coolant; `None` from `read()` where it has no frame of the ECU's."""
 
-    def __init__(self, bus, rows, second, clt):
+    def __init__(self, bus, rows, second, clt, oil=(), tank=()):
         self.bus, self.rows, self.second = bus, rows, second
+        self.oil, self.tank = list(oil), list(tank)
         self.t = [r[0] for r in bus]
         self.floor = closedflag.floor_of(bus)
         self.load = Held(ecuframe.series(rows, "load"))
@@ -178,8 +217,14 @@ def drive(path, frames, rows=None, second=None):
         rows, _, second = ecuframe.read_both(path, frames)
     if not any("load" in r.fields for r in rows):
         return None
+    t0, oil, tank = frames[0].ts_ms, [], []
+    for f in frames:
+        if f.can_id == 0x420 and len(f.data) > 3 and f.data[3] != 0xFF:
+            oil.append(((f.ts_ms - t0) / 1000.0, canlog.oil_c(f.data[3])))
+        elif f.can_id == 0x320 and len(f.data) > 2:
+            tank.append(((f.ts_ms - t0) / 1000.0, f.data[2] & 0x7F))
     return Drive(tipinscan.read(path, frames), rows, second,
-                 misfthreshold.coolant(frames, frames[0].ts_ms))
+                 misfthreshold.coolant(frames, t0), oil, tank)
 
 
 def read(path):
@@ -316,6 +361,135 @@ def adaptation(d):
     return (add[0], mul[0]), (add[-1], mul[-1])
 
 
+def hot_minutes(d):
+    """A function of the time: the minutes the oil had been hot by then,
+    None where the capture began with it warm (hot for how long, no frame
+    says) or it has not been hot yet."""
+    if not d.oil or d.oil[0][1] > COLD_OIL_C:
+        return lambda t: None
+    ts, mins, hot, total, last = [], [], False, 0.0, None
+    for t, c in d.oil:
+        if hot and last is not None:
+            total += min(t - last, 5.0)
+        hot = c >= (HOT_HOLD_C if hot else HOT_C)
+        last = t
+        ts.append(t)
+        mins.append(total / 60.0 if hot or total else None)
+
+    def at(t):
+        i = bisect.bisect_right(ts, t) - 1
+        return mins[i] if i >= 0 else None
+    return at
+
+
+Need = collections.namedtuple("Need", "t idle air lam mul add valve hot need")
+
+
+def needs(d):
+    """[Need] every `NEED_EVERY_S` where the need can be read: warm, the
+    loop closed `LOOP_S`; `idle` the standing idle (the flag set
+    `FLAG_SET_S`, in the idle cell's range), else off it (the flag clear
+    `FLAG_CLEAR_S`, the pedal steady, from the part-load cell's air).
+    `need` in % of the image's fuel; `valve` 1 open, 0 shut."""
+    air = Held([(r.t, m59tel.scaled2("air", r.fields["air"])) for r in d.second if "air" in r.fields], 0.6)
+    mul = Held([(t, m59tel.scaled("adapt_mul", v)) for t, v in ecuframe.series(d.rows, "adapt_mul")], 3.0)
+    add = Held([(t, m59tel.scaled("adapt_add", v)) for t, v in ecuframe.series(d.rows, "adapt_add")], 3.0)
+    valve = Held([(r.t, r.fields["evap_duty"]) for r in d.second if "evap_duty" in r.fields], 3.0)
+    hot = hot_minutes(d)
+    got, due = [], -1e9
+    k, flag, since, opened, pedal, loop_at = 0, None, 0.0, None, collections.deque(), 0
+    loops = list(zip(d.loop.t, d.loop.v))
+    for t, raw in ecuframe.series(d.rows, "lambda"):
+        if t < due - 1e-6:
+            continue
+        due = max(due + NEED_EVERY_S, t)                     # a grid, whatever the frames' spacing
+        while k < len(d.bus) and d.t[k] <= t:                # the flag and the pedal up to here
+            f = d.bus[k]
+            shut = f[2] <= d.floor + closedflag.FLOOR_OVER
+            if shut != flag:
+                flag, since = shut, f[0]
+            pedal.append((f[0], f[2]))
+            k += 1
+        while pedal and pedal[0][0] < t - STEADY_S:
+            pedal.popleft()
+        while loop_at < len(loops) and loops[loop_at][0] <= t:
+            opened = None if not loops[loop_at][1] else (loops[loop_at][0] if opened is None else opened)
+            loop_at += 1
+        if k == 0 or not pedal or opened is None or t - opened < LOOP_S or not d.warm(t):
+            continue
+        f = d.bus[k - 1]
+        g, m, a, v = air.at(t), mul.at(t), add.at(t), valve.at(t)
+        if None in (g, m, a, v) or f[1] <= closedflag.RUNNING_RPM:
+            continue
+        idle = flag and t - since >= FLAG_SET_S and f[7] < closedflag.MOVING_KMH and f[1] < IDLE_RPM and g < IDLE_GS
+        if not idle:
+            values = [x for _, x in pedal]
+            if (flag or t - since < FLAG_CLEAR_S or max(values) - min(values) > STEADY_COUNTS or g < PART_GS
+                    or f[7] < closedflag.MOVING_KMH):
+                continue
+        got.append(Need(t, bool(idle), g, m59tel.scaled("lambda", raw), m, a, int(v > 0), hot(t), None))
+    at_idle = sorted(n.air for n in got if n.idle)
+    own = at_idle[len(at_idle) // 2] if len(at_idle) * NEED_EVERY_S >= 30.0 else IDLE_AIR
+    return [n._replace(need=100.0 * ((1 + n.lam / 100.0) * (1 + n.mul / 100.0) - 1)
+                       + n.add * (1.0 if n.idle else min(1.0, own / n.air))) for n in got]
+
+
+def stop_ends(d, got):
+    """The need over the last `STOP_END_S` of every warm standing idle of
+    `STOP_S` and more: [(start, end, [Need])]."""
+    out, run = [], []
+    for n in [n for n in got if n.idle] + [None]:
+        if run and (n is None or n.t - run[-1].t > 20.0):
+            if run[-1].t - run[0].t >= STOP_S:
+                out.append((run[0].t, run[-1].t, [x for x in run if x.t >= run[-1].t - STOP_END_S]))
+            run = []
+        if n is not None:
+            run.append(n)
+    return out
+
+
+Step = collections.namedtuple("Step", "t cell by rpm air load valve inside")
+
+
+def steps(d):
+    """Every step of either cell with where it was made: [Step], `by` in
+    %, `inside` whether any second and a half before it lay in the range
+    the code learns that cell in, with the valve shut (the frame shows a
+    step up to that late). Both cells put to nought together are a reset
+    and no step."""
+    air = Held([(r.t, m59tel.scaled2("air", r.fields["air"])) for r in d.second if "air" in r.fields], 0.6)
+    valve = Held([(r.t, r.fields["evap_duty"]) for r in d.second if "evap_duty" in r.fields], 3.0)
+    cells = {name: [(t, m59tel.scaled(name, v)) for t, v in ecuframe.series(d.rows, name)]
+             for name in ("adapt_add", "adapt_mul")}
+    out = []
+    for name, series_ in cells.items():
+        other = Held(cells["adapt_mul" if name == "adapt_add" else "adapt_add"], 3.0)
+        for (_, was), (t, now) in zip(series_, series_[1:]):
+            if now == was or (now == 0.0 and abs(was) > 1.0 and other.at(t) == 0.0):
+                continue
+            inside, seen = False, None
+            for j in range(16):
+                at = t - 0.1 * j
+                f, g, a6, v, c = d.frame(at), air.at(at), d.load.at(at), valve.at(at), d.clt.at(at)
+                if f is None or g is None:
+                    continue
+                seen = seen or (f[1], g, a6, v)
+                fits = (f[1] < IDLE_RPM and g < IDLE_GS) if name == "adapt_add" else (
+                    g >= PART_GS and a6 is not None and a6 >= PART_A6)
+                inside = inside or (fits and (v in (0, None)) and (c is None or c > LEARN_C))
+            if seen:
+                out.append(Step(t, name, now - was, *seen, inside))
+    return sorted(out)
+
+
+def mean_need(got, idle, valve=None, hot=None, air=None):
+    """(the mean need, seconds) of the `Need`s asked for; (None, 0.0)."""
+    xs = [n.need for n in got if n.idle == idle and (valve is None or n.valve == valve)
+          and (hot is None or (n.hot is not None and hot[0] <= n.hot < hot[1]))
+          and (air is None or air[0] <= n.air < air[1])]
+    return (_mean(xs) if xs else None), len(xs) * NEED_EVERY_S
+
+
 def knock_levels(d):
     """{rpm band: {cylinder: [the knock sensor's level, V]}}, warm."""
     out = collections.defaultdict(lambda: {c: [] for c in CYLS})
@@ -359,11 +533,14 @@ def spark(d):
 
 
 def series(d):
-    """`changecheck.py`'s three (`map_...`); a key left out where the
+    """`changecheck.py`'s five (`map_...`); a key left out where the
     drive cannot give it: `d14`, `d32` -- 1 less 4 and 3 less 2 at
     `SERIES_LOAD` and `SERIES_RPM`, the ECU's unit; `lift_h` -- the counts
     within `LIFT_S` of the pedal's release, an hour with the car moving
-    (from ten minutes of it)."""
+    (from ten minutes of it); `need_idle`, `need_part` -- what the engine
+    needs of fuel over the image's, %, at the standing idle and at
+    `NEED_PART_GS`, the venting valve shut, in the oil's first
+    `NEED_HOT_MIN` hot minutes."""
     out = {}
     got = contrasts(pooled(roughness(d)[1]))
     if got is not None:
@@ -371,6 +548,12 @@ def series(d):
     moving = closedflag.flips(d.bus, d.floor)[0]
     if moving >= 600.0:
         out["lift_h"] = sum(c.what == "lift" for c in counts(d)) * 3600.0 / moving
+    got = needs(d)
+    for key, idle, air, least in (("need_idle", True, None, NEED_IDLE_S),
+                                  ("need_part", False, NEED_PART_GS, NEED_PART_S)):
+        v, s = mean_need(got, idle, 0, (0, NEED_HOT_MIN), air)
+        if s >= least:
+            out[key] = v
     return out
 
 
@@ -380,6 +563,48 @@ def _row(name, cells, width=7):
 
 def _num(xs, fmt, least=1):
     return format(_mean(xs), fmt) if len(xs) >= least else ""
+
+
+def report_needs(d, show_steps=False, out=sys.stdout):
+    """What the engine needs of fuel, the stops' ends and the cells' steps."""
+    got = needs(d)
+    if not got:
+        return
+    print("  what the engine needs of fuel over the image's, % (seconds): the controller times the part-load cell, plus the "
+          "idle cell at its share", file=out)
+    known = any(n.hot is not None for n in got)
+    spans = [(a, b) for a, b in zip(HOT_EDGES, HOT_EDGES[1:])] if known else [None]
+    names = ["every minute"] + ([f"{a}-{b} min" if b < 1000 else f"{a}+ min" for a, b in spans] if known else [])
+    print(_row("", names, 15) + "   the oil hot for", file=out)
+    places = [("idle", True, None)] + [(f"{a:g}-{b:g} g/s", False, (a, b)) for a, b in zip(AIR_EDGES, AIR_EDGES[1:])]
+    for name, idle, air in places:
+        for valve, said in ((0, "valve shut"), (1, "open")):
+            line = [mean_need(got, idle, valve, h, air) for h in [None] + (spans if known else [])]
+            if line[0][1] >= CELL_S:
+                print(f"    {name:>12} {said:<11}" + "".join(
+                    f"{f'{v:+.1f} ({s:.0f})' if s >= CELL_S else '':>15}" for v, s in line), file=out)
+    if not known:
+        print("      (the oil was over 70 C as the capture began: hot for how long, it does not say)", file=out)
+    for a, b, end in stop_ends(d, got):
+        lam, mul, add = (_mean([getattr(n, k) for n in end]) for k in ("lam", "mul", "add"))
+        hot = end[-1].hot
+        print(f"      the stop {a:.0f}-{b:.0f} s, its last minute: {_mean([n.need for n in end]):+.1f} % = the controller "
+              f"{lam:+.1f}, the part-load cell {mul:+.1f}, the idle cell {add:+.1f}; the valve shut "
+              f"{100 * sum(not n.valve for n in end) / len(end):.0f} % of it"
+              + (f"; the oil hot {hot:.0f} min" if hot is not None else ""), file=out)
+    if d.tank:
+        print(f"      the tank {d.tank[0][1]} l as the capture began, {d.tank[-1][1]} l at its end (indicated)", file=out)
+    made = steps(d)
+    if made:
+        by = collections.Counter((s.cell, s.by > 0) for s in made)
+        print(f"  the cells' steps: the idle's {by['adapt_add', True]} up and {by['adapt_add', False]} down, the part-load's "
+              f"{by['adapt_mul', True]} up and {by['adapt_mul', False]} down", file=out)
+        for s in made:
+            if s.inside and not show_steps:
+                continue
+            a6 = "-" if s.load is None else f"{s.load:.0f}"
+            print(f"      {s.t:8.1f} s  {'idle' if s.cell == 'adapt_add' else 'part load':<9} {s.by:+.1f} %  {s.rpm:5.0f} rpm  "
+                  f"{s.air:5.1f} g/s  A6 {a6:>3}" + ("" if s.inside else "  OUTSIDE the range the code learns it in"), file=out)
 
 
 def report(path, show_counts=False, out=sys.stdout):
@@ -459,6 +684,7 @@ def report(path, show_counts=False, out=sys.stdout):
     if first:
         print(f"  032 as the capture began: {first[0]:+.1f} % additive, {first[1]:+.1f} % "
               f"multiplicative; at its end {last[0]:+.1f} and {last[1]:+.1f}", file=out)
+    report_needs(d, show_counts, out)
     got = [(label(i, RPM_EDGES), full[i]) for i in bands if len(full.get(i, ())) >= 20]
     if got:
         print("  the front probe at full throttle, V: "
@@ -489,7 +715,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("captures", nargs="+", metavar="CAPTURE")
     ap.add_argument("--counts", action="store_true",
-                    help="list every count with the car moving")
+                    help="list every count with the car moving, and every step of 032's two cells")
     a = ap.parse_args(argv)
     for path in a.captures:
         report(path, a.counts)
