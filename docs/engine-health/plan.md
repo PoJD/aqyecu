@@ -118,7 +118,7 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
 *Step 7*; its answer under *Release 16*, Part 2). All but F2 (step 2's); the converter
 waits. In this order, one commit each,
 the text of each in Part 2:
-**F11**, **F14**.
+**F14**.
 **This session leaves `lab/` alone** and pulls `main` before it pushes.
 
 ## 2. Release 16 — built in the cloud, then written, F2 and the pulls; then each cylinder's spark over CAN
@@ -887,7 +887,15 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   after every cut); the delay before the enrichment at a reopening (*not read*: if it
   is a figure of its own, shortening it at high revs is a third way); then the desk's
   upshift (`m59ecu.py`, F21) with a rich probe through a lift of 0.8 s, to see the
-  controller do it and the change undo it.
+  controller do it and the change undo it. **The desk does not do it yet** (28/12,
+  `146`'s own lift put on the board by `ecu/m59replay.py`; `../../ecu/README.md`, *The
+  ECU at the desk driven by a recording*): with the idle switch closed as the car's
+  was, the loop closes 0.03 s behind it and the controller's word stands at nought
+  until the plate opens; with the switch left open the loop closes 0.7 s into the lift
+  and the controller then runs lean at 24 to 25 % a second into the pull. **The state
+  that runs it in the lift is the first of the two readings above** (`C911` is at
+  nought on the desk throughout), and the desk's check of B waits for it
+  (`../proposals.md`, F27).
 - **What it does not touch**: the converter's test (its window ends at 3,200 rpm) and
   the loop anywhere a pedal is held steady — the map's columns from `A6` 35 to 92 stay
   as they are.
@@ -989,39 +997,6 @@ that goes to `raw-captures` until the owner says so.
 
 Taken from `../proposals.md` 28/12/2026 at the owner's word, as they stood.
 
-### F11. The ECU at the desk driven by a recording
-
-*New 23/12 (the owner: an emulator of the ECU); its first two steps, the
-processor and the board, and the gate every image passes before a write are
-done the same day: `ecu/README.md`, *The whole ECU at the desk*, *The gate
-before a write*.* What is left is the third.
-
-**What there is**: an image runs from its reset, the crank at any steady
-speed, the sensors at what they are given; two images are held beside each
-other at the coils and the injectors.
-
-**What it would be**: a capture as the input — the engine speed, the air,
-the plate, the coolant and the front probe from the ECU's own frames
-(`116` has them every 10 ms), and the ECU's answer held to what the car's
-sent at that moment: the load, the spark, the lambda controller, the frames.
-- **It would say how true the desk is**, which nothing does yet but the
-  steady points and the known differences between releases.
-- **A new image would be run through an old drive** before it is written: an
-  upshift with the cap raised, a pedal held at the switch, with the ECU's own
-  timing between its slow loop and the crank.
-- **It would not say what the engine does with it**: the recording's air and
-  speed are the old image's. For the idle and the knock the car stays.
-
-**Three parts of it are there since 24/12**, in `ecu/m59loop.py` (`ecu/README.md`,
-*An engine on its crank*): the air mass meter's voltage from its grams a second, by
-the image's own table; the crank's speed inside a turn and the wheel's own error;
-the start from the right kept RAM — and the desk goes at the car's pace. *Left*: the
-recording as the input, its speed, air and plate put on the board and the answer
-read beside the car's. An upshift drawn by hand is one of the gate's checks already.
-A few hours of a session for the first drive, no work on the car. **Of use when an
-image changes something that depends on time** — the cap, the cut, the trim —, less
-for a cell of a map.
-
 ### F14. The idle's twin taken past the warm idle
 
 *The twin itself is built* (24/12, the owner: something to ask how his car would
@@ -1040,7 +1015,7 @@ standing, the A/C off, and for nothing else.
 - **What no fit gives**: what a valve does, knock, the drive's play.
 
 *Reasoned*: a day of a session. **Of use when one of those is taken up**, not before.
-F11 is its other half: the ECU driven by a recording.
+F11 was its other half, the ECU driven by a recording: done 28/12 (`ecu/m59replay.py`).
 
 ## Release 15 — why, and how it is read
 

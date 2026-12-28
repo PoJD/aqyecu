@@ -1,0 +1,100 @@
+"""`m59replay.py`: the recording as the board wants it and the two sides set
+beside each other, without an image; the replay itself where the owner's
+build and side file are at hand (`M59_DESK_EXTRAS`, `M59_REPLAY_IMAGE`)."""
+import io
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import m59replay as r  # noqa: E402
+
+FIXTURES = os.path.join(HERE, "..", "test", "fixtures")
+SHORT = os.path.join(FIXTURES, "127_tel9r10spark1_z1.txt")
+IMAGE = os.environ.get("M59_REPLAY_IMAGE", "")
+
+
+class FakeEcu:
+    """A channel read into a cell as the ECU's plate is: 212 less a quarter
+    of the reading, no lower than 7."""
+
+    def __init__(self):
+        self.analog, self.m = {3: 500}, {0xB9: 0}
+
+    def run(self, _seconds):
+        self.m[0xB9] = max(212 - self.analog[3] // 4, 7)
+
+
+class TheBoard(unittest.TestCase):
+    def test_a_reading_is_found_for_a_cells_value(self):
+        e = FakeEcu()
+        reads = r.calibrated(e, 3, 0xB9, least=38)
+        self.assertEqual(e.analog[3], 500)                   # put back
+        for cell in (20, 47, 100, 187, 202):
+            e.analog[3] = reads(cell)
+            e.run(0)
+            self.assertLessEqual(abs(e.m[0xB9] - cell), 1, cell)
+        self.assertGreaterEqual(reads(250), 38)              # never past the range's end
+
+    def test_the_intake_airs_reading_falls_as_it_warms(self):
+        cold, warm = r.intake_reading(64), r.intake_reading(104)     # 0 and 30 degC
+        self.assertEqual(cold, r.p.INTAKE_AT[0])
+        self.assertTrue(r.p.INTAKE_AT[40] < warm < r.p.INTAKE_AT[20])
+
+    def test_the_recording_gives_every_input(self):
+        board, car, learnt = r.recording(SHORT, 20.0, 30.0)
+        self.assertGreater(len(board), 200)                  # 0x6B4, as the adapter caught it
+        for key in ("t", "rpm", "kmh", "maf", "plate", "front", "ctl", "intake", "closed", "rear"):
+            self.assertIn(key, board[0])
+        self.assertTrue(all(20.0 <= s["t"] <= 30.0 for s in board))
+        self.assertTrue(all(a["t"] < b["t"] for a, b in zip(board, board[1:])))
+        self.assertIn("altitude", learnt)
+        self.assertIn("load_word", car)
+
+
+class BesideEachOther(unittest.TestCase):
+    def test_each_of_the_cars_values_meets_the_desks_nearest(self):
+        car = {"load_word": [(100.0, 5000), (100.5, 6000)], "spark": [(100.0, 40), (100.2, 40)]}
+        mine = {"load_word": [(0.01, 5100), (0.49, 5900)], "spark": [(0.0, 41), (0.5, 60)]}
+        rows = {x[0]: x for x in r.beside(car, mine, 100.0)}
+        self.assertEqual(rows["load"][3], 2)
+        self.assertAlmostEqual(rows["load"][4], 0.0)         # +1.00 and -1.00
+        self.assertAlmostEqual(rows["load"][5], 1.0)
+        self.assertEqual(rows["spark"][3], 1)                # the second has no neighbour within 30 ms
+        self.assertAlmostEqual(rows["spark"][6], 0.75)
+        self.assertEqual(rows["lambda"][3], 0)
+
+    def test_the_report_says_inputs_and_answers_apart(self):
+        out = io.StringIO()
+        r.report(r.beside({"maf": [(1.0, 500)], "load_word": [(1.0, 5000)]},
+                          {"maf": [(1.0, 510)], "load_word": [(1.0, 5050)]}, 0.0), out)
+        text = out.getvalue()
+        self.assertLess(text.index("the inputs"), text.index("the meter's air"))
+        self.assertLess(text.index("the answers"), text.index("the load the maps read"))
+        self.assertIn("+10.00", text)
+        self.assertIn("+0.50", text)
+        self.assertIn("no pairs", text)
+
+
+@unittest.skipUnless(IMAGE and os.path.exists(IMAGE) and r.m59ecu.extras(beside=IMAGE),
+                     "the owner's build and side file are not here")
+class OnTheDesk(unittest.TestCase):
+    def test_a_part_load_stretch_stands_on_the_cars(self):
+        with open(IMAGE, "rb") as f:
+            img = f.read()
+        board, car, learnt = r.recording(SHORT, 37.0, 42.0)
+        e, reads = r.desk(img, board, learnt, settle_s=3.0)
+        known = set(r.memory(e))
+        since, took, _ = r.replay(e, reads, r.meter_of(img), board, 2.0)
+        self.assertEqual(took, 0.0)
+        self.assertEqual(set(r.memory(e)), known)            # no fault of the desk's own
+        rows = {x[0]: x for x in r.beside({k: [(t, v) for t, v in vs if t >= 39.0] for k, vs in car.items()},
+                                          r.answers(e, since), 39.0)}
+        self.assertGreater(rows["air"][3], 50)
+        self.assertLess(rows["air"][5], 25)
+        self.assertLess(rows["plate"][5], 4)
+
+
+if __name__ == "__main__":
+    unittest.main()

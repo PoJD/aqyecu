@@ -37,6 +37,7 @@ SHA-256; every image is checked against it before use.
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
 | `preflash.py` | **the gate before a write**: 59 checks of an image on that ECU at the car's pace (format 9), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
 | `m59shift.py` | **an upshift at every moment** (*An upshift at every moment*, below; 28/12/2026): the gate's upshift begun at a hundred moments of a second, the original beside, the altitude factor the throttle model reads at its reset value and learnt — at which the ECU takes the model's load in the meter's place and for how long; the owner's images and side file, read only |
+| `m59replay.py` | **the ECU at the desk driven by a recording** (*The ECU at the desk driven by a recording*, below; 28/12/2026): a stretch of a `-tel9` capture put on the board every 10 ms — speed, air, plate, idle switch, both probes, intake air — and the desk's own frames set beside the car's: the load, the cap, the spark, the lambda controller; `--phases N` the stretch at N moments of the air mass meter's diagnosis; the owner's image and side file, read only |
 | `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
 | `writewatch.py` | follows a write's output at the car: its progress every 5 %, every error, the verdict |
 | `tel_releases.json` | each release's recipe, commit and SHA-256, held to `changelog.md` by its test |
@@ -8629,12 +8630,72 @@ for 0.79 s at the most).
   stretches (1.2 s of 10.5 hours, the longest 69 ms), nearly all at a plate opening
   through its middle, where the diagnosis takes the slow filter's lower value and
   finds nothing; seven are within 0.6 s of full throttle.
-- **What it leaves**: whether the car's own lift — the plate falling over some tenths
-  of a second, the air behind it — can be caught at all is a recording's to say (the
-  ECU at the desk driven by a recording, `docs/engine-health/plan.md`, F11). The gate's
+- **The car's own lift is not caught**: `146`'s upshift, its plate and air as
+  recorded, run at 23 moments of the diagnosis's period — none, release 15 and the
+  original (*The ECU at the desk driven by a recording*, below). The gate's
   upshift is as it was, format 9: the model's factor at its reset value, four moments;
   what a format with the factor learnt and the diagnosis watched would be is
   `docs/proposals.md`, F26.
+
+### The ECU at the desk driven by a recording — `m59replay.py`, 28/12/2026
+
+`docs/proposals.md`'s F11, the third part of the desk: a stretch of a captured drive
+put on the board, and the ECU's answer held to what the car's sent at that moment.
+
+```
+python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [--each] [--csv OUT]
+```
+
+- **What is put on the board**, from a `-tel9` capture's own frames, every 10 ms the
+  adapter caught (a third of them: every 27 ms): the engine speed (0x280), the road
+  speed (0x1A0), the plate, both probes and the intake air as the voltages at which
+  this ECU reads the cells the car's sent (`B9`, `C816`, `C817`, `9A`; the plate's and
+  the probes' found on the desk before the stretch), the air mass meter's voltage by
+  the meter's own curve, trimmed until the ECU's `CD6E` reads the recording's, and
+  **the throttle body's idle switch** as 0x280's throttle byte shows it
+  (`closedflag.py`). The altitude factor and the two lambda adaptations are held where
+  the frames have them. Twelve seconds at the stretch's first moment come first, the
+  lambda controller held at the car's, then `--lead` seconds of the recording unread.
+- **Three things the first tries taught**, each now in the tool: **the crank's speed,
+  the plate and the air go on a line between two frames** — the speed in steps is a
+  misfire to the ECU (P1300 filed in 3.5 s of a pull, and a faulted ECU's answers
+  behind it), the plate stepped ahead of the air is the meter's diagnosis (*An
+  upshift at every moment*); **the idle switch is an input of its own** — without it
+  the released pedal's spark and the loop's closing in a lift are the main map's and
+  0.7 s late; **the desk's plate stops at 202** for the car's 207 wide open, its
+  sensor out of range past it. The tool names any fault the desk files in a stretch.
+- **How true the desk is** (`146` on release 15, the image that drove it; the desk's
+  cell less the car's, the mean and the mean of its size):
+
+  | | part load on the loop, 2,700–2,718 s (640–1,850 rpm) | the upshift at full throttle, 2,756–2,762 s (5,600–5,700 rpm) |
+  |---|---|---|
+  | the air `CD6E` (input) | −0.1, 1.4 of 40–450 | +1, 31 of 1,100–1,300 |
+  | the plate `B9` (input) | −1.1, 1.2 | −2.9, 4.7 (the stop at 202) |
+  | **the load the maps read** | **+0.07, 0.32** | **+0.8, 2.3** of 145 |
+  | **the cap on it** | **0.00, 0.01** | 150.1 and 172.6, the car's two values to the count, turned some 0.1 s apart |
+  | **the spark** of 0x6B4 | **+0.1°, 1.6°** | **+0.2°, 1.0°** |
+  | **the lambda controller** | **−0.3 %, 1.4 %** | not the car's: below |
+
+- **What the desk does not do: the controller carried lean through a lift** (S32,
+  `docs/engine-health/evidence.md`; C71 of the plan). At `146`'s felt upshift the
+  car's idle switch closes at 2,757.97 s, its loop 0.08 s later, the controller runs
+  at 25 % a second to −25 % and the loop stays closed 1.1 s into the pull. **The desk
+  closes the loop as fast** (`C804` bit 2, 0.03 s behind the switch) **and the
+  controller's word then stands at nought**; the loop opens 0.2 s behind the plate.
+  With the switch left open the desk closes the loop 0.7 s into the lift and ramps at
+  24 to 25 % a second, to −21 %, the loop open again 1.0 s into the pull — the car's
+  rule, at another moment. *Left*: the state that runs the controller in a lift
+  (`C911` stands at nought on the desk throughout; the car's tank venting was open and
+  its tests run, `C126` `7F` for the desk's `6E`, the readiness `01` for `6D`) —
+  `docs/proposals.md`, F27. **Until it is found, a change to that rule is not tried
+  on a recording.**
+- **The car's own lift and the meter's diagnosis**: the same upshift begun at 23
+  moments of the diagnosis's 115 ms (`--phases 23`): the model's load in the meter's
+  place at none, release 15 and the original alike. (With the plate and the air put
+  on the board in steps it was 2 of 12: the desk's step again, not the car's lift.)
+- **What it costs**: some four seconds of a processor for one of the car's, a minute
+  for the settling. **What it does not say**: what the engine would have done with
+  another image's answer — the recording's air and speed are the old image's.
 
 ### What an image costs — the flash, the RAM, the processor, the bus
 

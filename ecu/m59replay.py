@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""The ECU at the desk driven by a recording: a stretch of a captured drive
+put on the board every 10 ms, and the ECU's answer held to what the car's
+ECU sent at that moment (`docs/proposals.md`'s F11, 28/12/2026; README, *The
+ECU at the desk driven by a recording*).
+
+    python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3]
+            [--phases N] [--each] [--csv OUT]
+
+Read-only, the desk's alone. IMAGE is the owner's build (the image that
+drove the capture, to see how true the desk is; another, to run a new image
+through an old drive), the desk's side file beside it or where
+`M59_DESK_EXTRAS` says, as for the gate. CAPTURE is a `_z1` capture of a
+`...-tel9` image: its 0x6B4 carries the ECU's own air, plate, spark, front
+probe and lambda controller every 10 ms.
+
+**What is put on the board**, each 10 ms of the stretch, from the car's own
+frames: the engine speed (0x280), the road speed (0x1A0), the throttle
+plate and the two probes as the voltages at which this ECU reads the
+cells the car's sent (`B9`, `C816`, `C817`; found on the desk before the stretch,
+`calibrated()`), **the throttle body's idle switch** as the bus shows it
+(0x280's throttle byte at its floor, `closedflag.py`: the released pedal is
+the switch's to the ECU, not the plate's), the intake air (`9A`), and the
+air mass meter's voltage, by
+the meter's own curve, trimmed so that the ECU's own air (`CD6E`) reads the
+recording's. **What the car had learnt** is held where the frames say it:
+the altitude factor (`C00D`, and the cap's copy) and the two lambda
+adaptations. `--lead` seconds of the recording before `--from` are run
+first and not read; before them the ECU stands twelve seconds at the
+stretch's first moment, the lambda controller held where the car's stood,
+for its own times behind a start to run out. The coolant is warm; the desk
+hears no knock. **The desk's plate stops at 202** for the car's 207 wide
+open: further the desk's sensor is out of the range its own stop allows.
+
+**What is read**: the desk's own frames, decoded as the car's are
+(`busframes.py`), each set beside the car's nearest in time -- **the
+inputs** (air, plate, front probe: how well the recording stands on the
+board) and **the answers**: the load the maps read and the cap on it
+(0x6B6's page 0), the spark of 0x6B4 and the lambda controller. By cell:
+the pairs, the mean difference, the mean of its size and the largest with
+its second. And whether the throttle model's load stood in the meter's
+place (`D0CC` bit 1; README, *An upshift at every moment*).
+
+`--phases N`: the stretch run N times, each begun a different part of the
+air mass meter's diagnosis's 115 ms later, so that the car's own lift falls
+everywhere in the ECU's passes; at how many the model's load was taken.
+
+Between two frames the crank's speed, the plate and the air go on a line:
+in steps the speed is a misfire to the ECU and the plate ahead of the air
+its meter's diagnosis. A fault the desk files in the stretch is named, and
+the answers behind it are a faulted ECU's.
+
+**What it does not say**: what the engine would have done with another
+image's answer -- the recording's air and speed are the old image's. The
+car's knock control is not the desk's: the spark is the desk's without a
+retard, the car's with its own (said beside it). **And the lambda
+controller in a lift from full throttle is not the car's yet**: the desk's
+loop closes as the car's does and its controller stands still where the
+car's runs lean (README; `docs/proposals.md`, F27).
+
+How true it is on `146`, at part load and through an upshift: README."""
+from __future__ import annotations
+
+import argparse
+import bisect
+import os
+import statistics
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(1, os.path.join(HERE, "..", "tools"))
+import m59ecu  # noqa: E402
+import preflash as p  # noqa: E402
+import busframes  # noqa: E402
+import canlog  # noqa: E402
+import closedflag  # noqa: E402
+import ecuframe  # noqa: E402
+
+STEP_S = 0.01
+PLATE_CELL, FRONT_CELL, REAR_CELL, AIR_CELL = 0xB9, 0xC816, 0xC817, 0xCD6E
+REAR = (0, 5)                           # the rear probe's channel
+FACTOR, CAP_FACTOR = 0xC00D, 0xC00F
+ADAPT = {"adapt_add": 0xC829, "adapt_mul": 0xC825}
+GUARD, METER = 0xD0CC, 0xC524
+FAST_CELLS = ("maf", "plate", "front", "spark", "lambda")   # 0x6B4's, every 10 ms; the others are 0x6B6's pages
+SWITCH, SWITCH_AT = 0xE028, {True: 0x00, False: 0x80}    # the throttle body's idle switch: bit 7, 0 closed
+CRANK_S = 0.002                         # the crank's speed, the plate and the air are set anew this often
+SETTLE_S = 12.0                         # behind the desk's start, before the recording's first moment
+PLATE_LEAST = 38                        # the plate's reading: under some 35 the desk's sensor is out of its range
+FAULTS = (0xC0F4, 0x48)                 # the bare board's two (P1579, P1565), held off
+DIAGNOSIS_S = 0.115                     # the air mass meter's diagnosis, a pass
+#: The cells set beside each other: (name, the car's field, the unit a count, what it is, an answer or an input).
+CELLS = (("air", "maf", 1.0, "the meter's air, CD6E", False),
+         ("plate", "plate", 1.0, "the throttle plate, B9", False),
+         ("front probe", "front", 1.0, "the front probe, C816", False),
+         ("rear probe", "rear", 1.0, "the rear probe, C817", False),
+         ("intake air", "intake", 1.0, "the intake air, 9A", False),
+         ("load", "load_word", 0.01, "the load the maps read", True),
+         ("cap", "cap", 0.01, "the cap on the load", True),
+         ("spark", "spark", 0.75, "the spark of 0x6B4, deg", True),
+         ("lambda", "lambda", 100 / 32768, "the lambda controller, %", True))
+
+
+def recording(path, t0, t1):
+    """The stretch as the board wants it: ([{t, rpm, kmh, maf, plate, front}]
+    every 0x6B4 from `t0` to `t1`, the car's rows by kind {name: [(t,
+    value)]}, what it had learnt {altitude, adapt_add, adapt_mul, intake})."""
+    frames = canlog.parse_file(path)
+    rows, bursts, second = ecuframe.read_both(path, frames)
+    start = frames[0].ts_ms
+    speed = [((f.ts_ms - start) / 1000.0, (f.data[2] | f.data[3] << 8) * 0.005)
+             for f in frames if f.can_id == 0x1A0 and len(f.data) >= 4]
+    bt, st = [t for t, _ in bursts], [t for t, _ in speed]
+
+    def at(ts, series, t):
+        i = min(max(bisect.bisect(ts, t) - 1, 0), len(series) - 1)
+        return series[i][1]
+
+    def between(ts, series, t):
+        """The series at `t`, on the line between its two neighbours."""
+        i = min(max(bisect.bisect(ts, t) - 1, 0), len(series) - 2)
+        (t0_, v0), (t1_, v1) = series[i], series[i + 1]
+        return v0 + (v1 - v0) * min(max((t - t0_) / max(t1_ - t0_, 1e-6), 0), 1)
+    fast, car, learnt, intake, rear = {}, {}, {}, [], []
+    for r in rows + second:
+        if r.page == busframes.FAST and t0 <= r.t <= t1:
+            fast.setdefault(r.t, {}).update(r.fields)
+        for k, v in r.fields.items():
+            if k in ("altitude", "adapt_add", "adapt_mul", "intake") and r.t <= t0:
+                learnt[k] = v                        # as the stretch began
+            if k == "intake":
+                intake.append((r.t, v))
+            if k == "rear":
+                rear.append((r.t, v))
+            if t0 <= r.t <= t1 and isinstance(v, (int, float)) and not isinstance(v, bool):
+                car.setdefault(k, []).append((r.t, v))
+    it, rt = [t for t, _ in intake], [t for t, _ in rear]
+    flagged, floor = closedflag.flag_rows(path, frames)
+    switch = [(r[0], r[2] <= floor + closedflag.FLOOR_OVER) for r in flagged]
+    wt = [t for t, _ in switch]
+    board = [dict(t=t, rpm=between(bt, bursts, t), kmh=at(st, speed, t) if speed else 0.0,
+                  maf=f["maf"], plate=f["plate"], front=f["front"], ctl=f.get("lambda", 32768),
+                  intake=at(it, intake, t) if intake else None, closed=at(wt, switch, t) if switch else False,
+                  rear=at(rt, rear, t) if rear else None)
+             for t, f in sorted(fast.items()) if all(k in f for k in ("maf", "plate", "front"))]
+    return board, car, learnt
+
+
+def calibrated(e, channel, cell, points=24, least=0):
+    """The reading at which the ECU's `cell` stands at a value: the channel
+    stepped over its ten bits from `least`, the cell read behind each;
+    returns a function of the cell's value."""
+    was, table = e.analog.get(channel), []
+    for k in range(points + 1):
+        a = round(least + (1023 - least) * k / points)
+        e.analog[channel] = a
+        e.run(0.12)
+        table.append((e.m[cell], a))
+    e.analog[channel] = was
+    table.sort()
+    cells = [c for c, _ in table]
+
+    def reading(value):
+        i = min(max(bisect.bisect_right(cells, value) - 1, 0), len(table) - 2)
+        (c0, a0), (c1, a1) = table[i], table[i + 1]
+        if c1 == c0:
+            return a0
+        return min(max(round(a0 + (a1 - a0) * min(max((value - c0) / (c1 - c0), 0), 1)), 0), 1023)
+    return reading
+
+
+def meter_of(img):
+    """The air mass meter's reading at an air in `CD6E`'s units, by the
+    meter's own curve (`preflash.meter`: the curve's units are twice it)."""
+    reads = p.meter(img)
+    return lambda maf: reads(2 * maf / p.AIR_OF_LOAD / 1000.0, 1000.0)
+
+
+def desk(img, board, learnt, settle_s=SETTLE_S):
+    """The ECU warm at the stretch's first moment and `settle_s` behind its
+    start, what the car had learnt held, its two channels calibrated: (the
+    Ecu, {name: reading of a cell's value})."""
+    first = board[0]
+    e = p.engine(img, max(first["rpm"], 900))
+    e.hold(FAULTS[0], low=FAULTS[1])
+    if "altitude" in learnt:
+        e.hold(FACTOR, learnt["altitude"])
+        e.hold(CAP_FACTOR, min(max(learnt["altitude"], 64), 154))
+    for name, cell in ADAPT.items():
+        if name in learnt:
+            e.hold(cell, int(learnt[name]) & 0xFF)       # the additive one is a signed byte
+    e.run(1.0)
+    was = e.save()                                   # the sweeps file faults of their own: taken back
+    reads = {"plate": calibrated(e, p.PLATE, PLATE_CELL, least=PLATE_LEAST),
+             "front": calibrated(e, p.FRONT, FRONT_CELL), "rear": calibrated(e, REAR, REAR_CELL)}
+    e.back(was)
+    if first["intake"] is not None:
+        e.analog[p.INTAKE] = intake_reading(first["intake"])
+    # the ECU's own times behind a start (the lambda loop's some ten seconds) run out at the first moment's
+    # inputs, the controller held where the car's stood: a probe that stands still would run it to its end
+    meter = meter_of(img)
+    e.rpm = max(first["rpm"], 1)
+    e.drive(first["kmh"])
+    e.analog[p.PLATE], e.analog[p.FRONT] = reads["plate"](first["plate"]), reads["front"](first["front"])
+    e.analog[p.AIR] = meter(first["maf"])
+    e.pins[SWITCH] = SWITCH_AT[first["closed"]]
+    if first["rear"] is not None:
+        e.analog[REAR] = reads["rear"](first["rear"])
+    e.hold(p.LAMBDA, first["ctl"] & 0xFF)
+    e.hold(p.LAMBDA + 1, first["ctl"] >> 8)
+    e.run(settle_s)
+    e.held.pop(p.LAMBDA), e.held.pop(p.LAMBDA + 1)
+    return e, reads
+
+
+def intake_reading(cell):
+    """The intake air's reading for the cell the car sent (`9A`, 0.75 degC a
+    count from -48), between the points of `preflash.INTAKE_AT`: the ECU
+    filters the sensor too slowly for a sweep."""
+    deg = cell * 0.75 - 48
+    at = sorted(p.INTAKE_AT)
+    i = min(max(bisect.bisect_right(at, deg) - 1, 0), len(at) - 2)
+    a, b = at[i], at[i + 1]
+    return round(p.INTAKE_AT[a] + (p.INTAKE_AT[b] - p.INTAKE_AT[a]) * min(max((deg - a) / (b - a), 0), 1))
+
+
+def replay(e, reads, meter, board, lead_s, wait=0.0):
+    """The board driven through `board`; returns (the desk's time at the
+    stretch's `lead_s`, the seconds the model's load stood in the meter's
+    place behind it, what the meter's diagnosis had found then)."""
+    gain, air = 1.0, {"v": meter(board[0]["maf"])}
+    e.analog[p.AIR] = lambda _e: air["v"]
+
+    def put(s):
+        e.rpm = max(s["rpm"], 1)
+        e.drive(s["kmh"])
+        e.analog[p.PLATE] = reads["plate"](s["plate"])
+        e.analog[p.FRONT] = reads["front"](s["front"])
+        e.pins[SWITCH] = SWITCH_AT[s["closed"]]
+        if s["rear"] is not None:
+            e.analog[REAR] = reads["rear"](s["rear"])
+        if s["intake"] is not None:
+            e.analog[p.INTAKE] = intake_reading(s["intake"])
+        air["v"] = meter(s["maf"] * gain)
+    put(board[0])
+    e.run(0.5 + wait)
+    zero = e.time - board[0]["t"]                    # the desk's time less the recording's, kept to the end
+    since, took, why = zero + board[0]["t"] + lead_s, 0.0, ""
+    for s, nxt in zip(board, board[1:] + [None]):
+        put(s)
+        was = e.time
+        end = zero + (nxt["t"] if nxt else s["t"] + STEP_S)
+        while e.time < end - 1e-5:                   # the crank, the plate and the air on the line to the next
+            e.run(min(CRANK_S, end - e.time))        # moment's: a step of the speed between two frames is a
+            if nxt:                                  # misfire to the ECU (P1300), a step of the plate ahead of
+                part = min((e.time - was) / max(end - was, 1e-6), 1)     # the air its meter's diagnosis
+                e.rpm = max(s["rpm"] + (nxt["rpm"] - s["rpm"]) * part, 1)
+                e.analog[p.PLATE] = reads["plate"](s["plate"] + (nxt["plate"] - s["plate"]) * part)
+                air["v"] = meter((s["maf"] + (nxt["maf"] - s["maf"]) * part) * gain)
+        got = e.m[AIR_CELL] | e.m[AIR_CELL + 1] << 8
+        if got > 50 and s["maf"] > 50 and abs(got - s["maf"]) < 0.2 * s["maf"]:
+            gain = min(max(gain * (s["maf"] / got) ** 0.1, 0.8), 1.25)   # the ECU's own term on the reading, trimmed out
+        if e.time >= since and e.m[GUARD] & 2:
+            took += e.time - was
+            why = why or {2: "low", 4: "high"}.get(e.m[METER] & 6, "?")
+    return since, took, why
+
+
+def memory(e):
+    """{the test's number: its record's place} of everything in the desk's
+    fault memory, the bare board's own too."""
+    end = min(p.word(e, p.t.FAULTS_END), p.t.FAULTS_END)
+    return {e.m[a]: a for a in range(p.t.FAULTS, end, 16)}
+
+
+def answers(e, since):
+    """The desk's own frames from `since`, as the car's are read: {a cell's
+    field: [(the desk's seconds from `since`, value)]}."""
+    out, rpm = {}, None
+    for t, ident, data in e.sent:
+        if ident == 0x280 and len(data) >= 4:
+            rpm = (data[2] | data[3] << 8) / 4.0
+        if t < since or ident not in busframes.IDS:
+            continue
+        got = busframes.fields_of(ident, data, rpm)
+        if got is None:
+            continue
+        for fields in got[2:]:
+            for k, v in fields.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    out.setdefault(k, []).append((t - since, v))
+    return out
+
+
+def beside(car, mine, t0, near=0.03):
+    """[(name, what, an answer, pairs, the mean difference, the mean of its
+    size, the largest and its second)] of `CELLS`, the desk's less the
+    car's, each of the car's values with the desk's nearest in time."""
+    out = []
+    for name, field, unit, what, answer in CELLS:
+        theirs, ours = car.get(field, []), mine.get(field, [])
+        ts = [t for t, _ in ours]
+        diff = []
+        for t, v in theirs:
+            i = bisect.bisect(ts, t - t0)
+            best = min((j for j in (i - 1, i) if 0 <= j < len(ours)), key=lambda j: abs(ts[j] - (t - t0)), default=None)
+            if best is not None and abs(ts[best] - (t - t0)) <= (near if field in FAST_CELLS else 20 * near):
+                diff.append(((ours[best][1] - v) * unit, t))
+        if diff:
+            worst = max(diff, key=lambda d: abs(d[0]))
+            out.append((name, what, answer, len(diff), statistics.fmean(d for d, _ in diff),
+                        statistics.fmean(abs(d) for d, _ in diff), worst[0], worst[1]))
+        else:
+            out.append((name, what, answer, 0, None, None, None, None))
+    return out
+
+
+def report(rows, out=sys.stdout):
+    for answer, head in ((False, "the inputs, the desk's cell less the car's:"), (True, "the answers, the desk's less the car's:")):
+        print(head, file=out)
+        for name, what, ans, n, mean, size, worst, at in rows:
+            if ans != answer:
+                continue
+            if not n:
+                print(f"  {name:12s} {what}: no pairs", file=out)
+                continue
+            print(f"  {name:12s} {what}: {n} pairs, the mean {mean:+.2f}, its size {size:.2f}, the largest "
+                  f"{worst:+.2f} at {at:.2f} s", file=out)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("image", help="the owner's build, the desk's side file beside it")
+    ap.add_argument("capture", help="a _z1 capture of a ...-tel9 image")
+    ap.add_argument("--from", dest="t0", type=float, required=True, metavar="S")
+    ap.add_argument("--to", dest="t1", type=float, required=True, metavar="S")
+    ap.add_argument("--lead", type=float, default=3.0, metavar="S",
+                    help="seconds of the recording run before --from and not read (default %(default)s)")
+    ap.add_argument("--settle", type=float, default=SETTLE_S, metavar="S",
+                    help="the desk's seconds at the first moment before the recording (default %(default)s)")
+    ap.add_argument("--phases", type=int, default=1, metavar="N",
+                    help="the stretch N times, each begun a different part of 115 ms later")
+    ap.add_argument("--each", action="store_true", help="with --phases: every run in a line")
+    ap.add_argument("--csv", metavar="OUT", help="the load, the spark and the controller of both, by time")
+    a = ap.parse_args(argv)
+    if not m59ecu.extras(beside=a.image):
+        raise SystemExit(f"no {m59ecu.EXTRAS} beside the image, nor where {m59ecu.WHERE} says: the desk's side file "
+                         "is the owner's, as the images are (README, *The gate before a write*)")
+    with open(a.image, "rb") as f:
+        img = f.read()
+    board, car, learnt = recording(a.capture, a.t0 - a.lead, a.t1)
+    if len(board) < 50:
+        raise SystemExit(f"{a.capture}: no 0x6B4 every 10 ms between {a.t0 - a.lead:.1f} and {a.t1:.1f} s "
+                         "(a capture of a ...-tel9 image is wanted)")
+    car = {k: [(t, v) for t, v in vs if t >= a.t0] for k, vs in car.items()}
+    e, reads = desk(img, board, learnt, a.settle)
+    meter, was = meter_of(img), e.save()
+    print(f"{os.path.basename(a.capture)}, {a.t0:.1f} to {a.t1:.1f} s on {os.path.basename(a.image)}: "
+          f"{len(board)} moments of the board, {board[0]['rpm']:.0f} to {max(s['rpm'] for s in board):.0f} rpm, "
+          f"the altitude factor {learnt.get('altitude', '?')}")
+    taken, known = [], set(memory(e))
+    for k in range(a.phases):
+        e.back(was)
+        wait = DIAGNOSIS_S * k / a.phases
+        since, took, why = replay(e, reads, meter, board, a.lead, wait)
+        taken.append((wait, took, why))
+        if k == 0:
+            mine = answers(e, since)
+            report(beside(car, mine, a.t0))
+            retard = [v * 0.75 for k2, vs in car.items() if k2.startswith("retard") for _, v in vs]
+            if retard:
+                print(f"  (the car's knock control stood {statistics.fmean(retard):.1f} deg back on the average in "
+                      "the stretch; the desk hears no knock)")
+            new = {n: at for n, at in memory(e).items() if n not in known}
+            print("  the desk filed no fault of its own in the stretch" if not new else
+                  "  FILED BY THE DESK in the stretch, and the answers behind it are a faulted ECU's: "
+                  + "; ".join(p.in_words(e, at) for at in new.values()))
+            if a.csv:
+                with open(a.csv, "w", encoding="utf-8") as f:
+                    f.write("who,cell,t,value\n")
+                    for who, got, off in (("car", car, 0.0), ("desk", mine, a.t0)):
+                        for name, field, unit, *_ in CELLS:
+                            f.writelines(f"{who},{name},{t + off:.3f},{v * unit:.3f}\n" for t, v in got.get(field, []))
+        if a.each or a.phases == 1:
+            print(f"  begun {1000 * wait:3.0f} ms later: the model's load in the meter's place for {took:.2f} s"
+                  + (f" (the meter's diagnosis: {why})" if took else ""))
+    if a.phases > 1:
+        got = [t for t in taken if t[1] > 0]
+        print(f"the stretch begun at {a.phases} moments of the diagnosis's {1000 * DIAGNOSIS_S:.0f} ms: the model's load "
+              f"in the meter's place at {len(got)} of them"
+              + (f", for {max(t[1] for t in got):.2f} s at the most" if got else ""))
+    resets = p.own_reset(e)
+    if resets:
+        print(f"RESETS {len(resets)}")
+    return 1 if resets else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

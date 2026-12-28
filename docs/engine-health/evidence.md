@@ -5594,7 +5594,15 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   moments of a hundred, the original as often (the air mass meter's own diagnosis;
   `../../ecu/README.md`, *An upshift at every moment*): **the car has not done it** —
   none of 259 full-throttle runs of `92`–`146`, 81 of them behind a lift, and no row
-  of whole-numbered loads, the model's mark, in 12.6 hours of the `-tel9` frames.
+  of whole-numbered loads, the model's mark, in 12.6 hours of the `-tel9` frames; and
+  this very lift, its plate and air put on the desk's board at 23 moments of the
+  diagnosis's period, is caught at none (`ecu/m59replay.py`; `../../ecu/README.md`,
+  *The ECU at the desk driven by a recording*).
+- **The desk does not yet show the carry** (28/12, the same replay): driven by this
+  stretch it gives the car's load, cap and spark, but its controller stands at nought
+  through the lift where the car's runs at 25 % a second — a state of the ECU the desk
+  lacks (`../proposals.md`, F27). At part load on the loop, 18 s before, the desk's
+  controller follows the car's to 1.4 %.
 - **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
   closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
   from the full-load enrichment, and the controller ran lean **from nought to −19.4 %

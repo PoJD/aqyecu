@@ -889,7 +889,12 @@ spark's and the consumption's place; **not yet seen at the car**). **F21 is done
 desk's meter and model brought together, `ecu/README.md`, *An upshift at every moment* —
 no image changes it, the original as often; what takes the model's load is the air mass
 meter's own diagnosis, for 2.3 s, and the car has not done it in 12.6 hours of frames),
-and left **F26** behind it.
+and left **F26** behind it. **F11 is done** (28/12: `ecu/m59replay.py`, a stretch of a
+`-tel9` capture put on the board every 10 ms and the desk's own frames beside the car's,
+`ecu/README.md`, *The ECU at the desk driven by a recording* — on `146` with release 15
+the load to 0.3 and the cap to the count at part load, the spark to 1.6°, the lambda
+controller to 1.4 %; the car's own lift not caught by the meter's diagnosis at any of 23
+moments), and left **F27**: the one thing the desk does not do with it.
 
 ### F24. The fan in `abtest.py` by both rules together
 
@@ -986,6 +991,30 @@ puts the model's load in the meter's place for 2.3 s, the original's as often.
 - **Cost**: the desk's alone, the check some four minutes of four processors longer.
   **Of use with the next image that touches one of those**, or with the gate's next
   format for another reason; not for release 16's maps.
+
+
+### F27. The lambda controller in a lift, at the desk
+
+*New 28/12*, from F11 (`ecu/README.md`, *The ECU at the desk driven by a recording*).
+The desk driven by `146`'s felt upshift answers as the car in the load, the cap and
+the spark, and **not in the lambda controller**: the car's runs lean at 25 % a second
+from 0.08 s behind the idle switch and is carried 1.1 s into the pull (S32); the
+desk's loop closes as fast and its controller stands at nought until the plate opens.
+
+- **What it would be**: the routine that moves the controller's word (`C802`) with
+  the released pedal's flag set read in the listing — which state takes the fixed
+  ramp of `0x71B4` (`C911`, *not read*; at nought on the desk throughout) and what
+  the desk's ECU lacks for it: the tank's venting open, the readiness run, or a time
+  on the loop behind the start (the car's `C126` is `7F` for the desk's `6E`). Then
+  that state given to the desk in `m59replay.py`'s settling, and the same stretch
+  again.
+- **What it would bring**: release 16's C71 B run through the very upshift he felt
+  before it is written — the controller carried on the image before, not carried on
+  the new one — and the overrun's cut read with it (the fixed ramp is what brings the
+  mixture back behind a cut). It is also the first of the two readings C71 names
+  before either variant.
+- **Cost**: an evening of the listing and the desk; no car. **Of use before release
+  16's gate**; without it B is tried on the gate's drawn upshift and on the car.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 
