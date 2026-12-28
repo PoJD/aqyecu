@@ -8399,7 +8399,8 @@ python3 tools/twinbeyond.py program CAPTURE --image IMAGE
   another on the same dab, a difference under some 50 rpm not believed. **What not**:
   the idle's own figures (`idletwin.py`'s; this engine's swing is not the car's), how
   hard a dab pulls, **a start, a cold engine, the A/C, anything in gear** — no figure of
-  it was fitted there (`docs/proposals.md`, F28).
+  it was fitted there, and it is not to be (*the owner*, 28/12: `docs/proposals.md`,
+  *Declined, settled or tried*).
 
 ## The gate before a write — `preflash.py`, from 23/12/2026
 

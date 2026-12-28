@@ -899,7 +899,8 @@ moments), and left **F27**: the one thing the desk does not do with it. **F14 is
 the recordings carry it warm and standing** (28/12: `tools/twinbeyond.py`,
 `ecu/README.md`, *The engine past the warm idle* — the engine through a dab at the pedal
 to 2,000 rpm, 104 → 56 rpm on a drive held out, three releases' programs back to their
-idle 12 rpm over the car's lowest, −49 to +72), and left **F28**: the start and the cold.
+idle 12 rpm over the car's lowest, −49 to +72), and what it left, the start and the cold (F28), is
+closed by the owner the same day (*Declined, settled or tried*).
 
 ### F25. The two lambda cells read as what the engine needs
 
@@ -989,22 +990,6 @@ desk's loop closes as fast and its controller stands at nought until the plate o
 - **Cost**: an evening of the listing and the desk; no car. **Of use before release
   16's gate**; without it B is tried on the gate's drawn upshift and on the car.
 
-
-### F28. The twin's engine at a start and in the cold
-
-*New 28/12*, what F14 left (`ecu/README.md`, *The engine past the warm idle*).
-`tools/twinbeyond.py` has the engine warm and standing through a dab at the pedal; its
-friction, its burn and its fuel on the port's wall by the coolant are the warm ones.
-
-- **What it would be**: the same fit by the coolant — the friction from the falls and
-  the stands of the drives' first minutes, the burn from the cold standing idles, the
-  fuel's film from the starts (44 on file by 18/12, 86 warm arrivals) —, then a start
-  and a cold stand by the image's program on it.
-- **What it would bring**: an answer before the car's for a change of the idle in its
-  first ten minutes, which every image so far was asked for on the car alone.
-- **Cost**: a day; no car. *Reasoned*: the film and the friction move together in the
-  cold, so it may end as F14's three figures did, right as a whole and none of them a
-  reading. **Of use when a change of the cold idle is taken up**, not before.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 
@@ -1233,6 +1218,12 @@ is ever made for another reason**, by what it would give:
 
 **Closed by the owner, 28/12/2026**:
 
+- **The twin's engine at a start and in the cold** (was F28, what F14 left): the
+  friction, the burn and the fuel's film fitted by the coolant, and a start and a cold
+  stand run by an image's program on them. A day's work of use only when a change of
+  the cold idle is taken up, and none is; the film and the friction move together in
+  the cold, so none of its figures would be a reading. `tools/twinbeyond.py` stays
+  warm and standing.
 - **Fuel for two cylinders at full throttle, the spark given back for it** (was C69, his
   idea of 27/12 night; taken into release 16 on 28/12 and closed the same day, once
   the pulls had been asked as a model): **the fuel at full throttle is not changed.**
