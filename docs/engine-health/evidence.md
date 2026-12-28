@@ -1842,7 +1842,7 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   later.** Twice on `144`: at the stand (above), the right way for the cool stop that
   followed, and at the drive's last stop (4,241 s, the intake air 12 °C, cylinder 2 at
   +0.9 to +1.0 and 4 at −0.5 to −0.8 over the first window): three steps back, to
-  128 / 128 / 137 / 131 — the four the order then held (`../proposals.md`, C68).
+  128 / 128 / 137 / 131 — the four the order then held (`plan.md`, *Release 16*, C68).
 - **The earlier injection in cool air** (`145`, begun as the car stopped at the
   drive's end: `tooth48` against `tooth48+early30`, 64 blocks, 32 pairs of 32, the
   four held at 128 / 128 / 137 / 131, the intake air 13.5 → 46.5 °C; the rule of five
@@ -1921,7 +1921,7 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   three steps over the hot-air figure of 128, 3 two under 136), **4 some four steps
   under the predicted 133**. Cylinder 4 less 2 goes with the intake air (*Release 14's
   stops*), and the first stop was the warmest whole stop the trim has had free.
-- **The first window after an arrival, again** (`../proposals.md` C68): the car stopped
+- **The first window after an arrival, again** (`plan.md`, *Release 16*, C68): the car stopped
   at 3,184 s with the first stop's 130 / 131 / 134 / 129, in air at 16.5 °C; three
   windows in half a minute took **seven steps off cylinder 2** (130 / 124 / 137 / 133
   at 3,217 s), 2 stood on 124 for 50 s and was back on 126 a minute later. The trim

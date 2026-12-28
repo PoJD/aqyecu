@@ -279,7 +279,8 @@ intake air. **The earlier injection in cool air: alike** (C60's question (b), cl
 (*the owner*): the trim's target by the ECU's counts, which was **C67** — taken into
 `engine-health/plan.md`, *Release 15*, and gone from this list; the targets moved over
 CAN and an alternating idle, asked for beside it, withdrawn by him the same night
-(*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival),
+(*Declined*). **New of that evening**: **C68** (the trim waiting out an arrival;
+in release 16, 28/12),
 **C69** (fuel for 2 and 3 at full throttle: his idea, with the reading against it;
 in release 16 at his word, 28/12),
 F22 (the target's replay as a tool: done 28/12, `lab/target.py`); **E12** corrected by what a pull's roughness
@@ -624,37 +625,6 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
-### C68. The trim waiting out an arrival
-
-*New 27/12 night, described at length 28/12 at the owner's asking.*
-
-- **What happens today**: the trim adds up the ECU's roughness of each cylinder over
-  64 evaluations, some 13 s at the idle, then moves fuel from the smoothest cylinder
-  to the roughest: one step (0.78 %), two from 0.9 units apart, three from 1.3. The
-  first such window starts as soon as the car stands, while the idle is still settling
-  from the drive (on `144` at 905 to 914 rpm). What it reads there is partly the
-  arrival's, not the cylinders', and it answers with its largest step.
-- **Seen three times** (`engine-health/evidence.md` S1, *Release 14's stops*,
-  *Release 15's stops*): on `144` in the stand after the write (cylinder 4 at +2.2, 2
-  at −1.5 to −2.2; the right way for the stop that followed); on `144` at the drive's
-  end (2 at +0.9 to +1.0, 4 at −0.5 to −0.8: three steps the wrong way, and an order
-  then held the four there for 24 minutes, ten points rougher than the stop before);
-  on `146` at 3,184 s (seven steps off cylinder 2 in half a minute, 2 on 124 for 50 s,
-  back on 126 a minute later).
-- **What it would be**: the first window after the car comes to a stand thrown away,
-  or its step held to one. A few instructions in the trim's own code and one byte of
-  the recipe.
-- **What he would notice**: on a long stop nothing, the trim puts itself right within
-  a minute or two. On a short one, at lights, the four would stay as the last long
-  stop left them and not be moved by the arrival.
-- **Against**: a stop of half a minute would get one window less, and one of the three
-  first steps was the right way. The intake air cools on the road and the four's rest
-  goes with it, so some of the step is real.
-- **Before it**: `cylfuel.py trim` replayed over `134`–`146` with the first window left
-  out (an option it has not yet), the stops' first two minutes set against today's.
-- **Cost**: an image, with one made for something else. **Not in release 16** unless
-  the owner says so.
-
 ### C70. The converter's test on a frame
 
 *New 28/12*, from P0422 after release 15's first drive (`engine-health/evidence.md`,
@@ -882,8 +852,9 @@ at the standing idle, where the parking brake is used every day.
 
 **Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
 numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
-F20, F21 and F23 as a step of their own (*The tools*). C69 and C71 went there too, as
-release 16. F15 stays here: a session of its own.
+F20, F21 and F23 as a step of their own (*The tools*). C68, C69 and C71 went there too,
+as release 16. **F15 is the plan's step 1** (*The network off the idle*); its text stays
+here, where `lab/`'s files point at it.
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 

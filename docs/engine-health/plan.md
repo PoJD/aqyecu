@@ -112,14 +112,37 @@ With the next captured drive, no session of its own: **a warm stop of 25 minutes
 nothing touched, the A/C off, the loads as every day; every line at the car with
 `--release 15`. `firstlook.py` is not run again: no write came between.
 
-## Release 16 — built in the cloud, then written, F2 and the pulls
+## 1. The network off the idle — a cloud session of its own, no car
 
-*The owner*, 28/12/2026. Not built yet.
-1. **In the cloud**: the image on release 15 with two things — **C69** (more fuel for
-   cylinders 2 and 3 at full throttle, the spark at the top given back) and **C71 B**
-   (the lambda controller put back to nought as the plate opens wide after a lift).
-   The readings Part 2 asks for first, the values said to him before the recipe is
-   stored, then the desk's tests, `preflash.py`, the changelog and `--expect`.
+*The owner*, 28/12/2026: F15 taken past the idle, so that questions like C69's can be
+simulated. The text and what is done: `../proposals.md` F15, `lab/README.md`.
+1. **The learnt engine for the drive**: the load, a gear and the road, full throttle
+   first.
+2. **Held to captures it was not taught on** (`lab/held.py`'s rules, written before the
+   score is read).
+3. **Asked C69**: fuel to 2 and 3 against fuel to 3 and 4, and the spark at 6,200 and
+   6,520 rpm. The answer says for each whether the recordings hold it (Part 2).
+
+## 2. The tools — a cloud session beside step 1, no car
+
+*The owner*, 28/12/2026: may run at the same time as step 1, in another session. All
+but F2 (step 3's) and F15 (step 1); the converter waits. In this order, one commit each,
+the text of each in Part 2:
+**F19**, **F23** with **F10**, **F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
+**This session leaves `lab/` alone, step 1's leaves `tools/` and `ecu/` alone**; each
+pulls `main` before it pushes.
+
+## 3. Release 16 — built in the cloud, then written, F2 and the pulls
+
+*The owner*, 28/12/2026. Not built yet; **begun once step 1 has answered**.
+1. **In the cloud**: the image on release 15 with three things — **C69** (more fuel at
+   full throttle for two cylinders, the spark at the top given back), **C71 B** (the
+   lambda controller put back to nought as the plate opens wide after a lift) and
+   **C68** (the trim waiting out an arrival).
+   **Put to him first, with step 1's answer: the fuel to cylinders 2 and 3, as he
+   proposed, or to 3 and 4, the rough ones of their pairs by the measurement** (Part
+   2). He wants it weighed thoroughly; no recipe is stored before his word on the
+   cylinders and the values. Then then the desk's tests, `preflash.py`, the changelog and `--expect`.
 2. **The write**: as every write (*After every write*; release 15's SHA-256 above is
    the way back). `firstlook.py --release 16` on its own capture, to GO.
 3. **F2 straight after it**, the ignition on, **the engine not started**, nothing
@@ -137,13 +160,8 @@ nothing touched, the A/C off, the loads as every day; every line at the car with
    past it where the road allows, long ones in 5th, **and at least three quick shifts
    from 4th to 5th at high revs, the pedal off for under a second**.
 6. **The warm stop of 25 minutes** only if release 15's third is still owed: the idle
-   is the same in both images.
-
-## The tools — the next cloud session, no car
-
-*The owner*, 28/12/2026: the whole list, but for F15 (a session of its own) and the
-converter (nothing now). In this order, one commit each, the text of each in Part 2:
-**F19**, **F23** with **F10**, **F9**, **F20**, **F16**, **F21**, **F11**, **F14**.
+   is release 15's but for the trim's first window. C68 is read on every stop of the
+   drive: the four in the first two minutes after the car stands.
 
 ## After the clearing of 28/12 — the converter's test
 
@@ -669,10 +687,27 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
+## The network off the idle — why, and what it can answer
+
+*The owner*, 28/12/2026: before release 16, so that its pulls are weighed on it.
+**What it can and cannot say** (*reasoned*): a network knows what it was shown.
+- **The torque, the load and the engine speed through a pull**: the captures' pulls hold
+  them, with the road's slope unknown.
+- **More fuel for one cylinder at full throttle**: to be checked first whether the
+  captures hold it at all. The four have stood on one byte there since release 9; the
+  images before it are the only ones that may differ. If they do not, the network's
+  answer on C69 is a guess and is said to be one.
+- **Whether 4 and 3 are rough by the burn or by the crank's twist**: a model with the
+  crank's law written in (`lab/crank.py`) can be asked whether a twist that grows with
+  the load makes the difference by itself.
+- **The knock**: rare, and none on file with other fuel; the ECU's knocks by engine
+  speed, spark and intake air as a rate are F15's own idea, and the spark's part of C69
+  rests on that.
+
 ## Release 16 — why, and what is read first
 
-*The owner*, 28/12/2026: C69 and C71 B into the next image, over the readings against
-C69 below. Their texts as they stood in `../proposals.md`:
+*The owner*, 28/12/2026: C68, C69 and C71 B into the next image, over the readings against
+C69 below; **which two cylinders get the fuel is open and his**. Their texts as they stood in `../proposals.md`:
 
 ### C69. Fuel for cylinders 2 and 3 at full throttle, the spark given back for it
 
@@ -761,8 +796,39 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
 forms the controller put back to nought is the plan, the loop held off the other way.
 
 **What is predicted** (*reasoned*; the `--expect` is written with the built image):
-`tipinscan.py` finds no reopening LEAN; the idle's figures as release 15's; the knock
+`tipinscan.py` finds no reopening LEAN; the idle's figures as release 15's, no step of more than one
+in the first window of a stop; the knock
 from 5,300 rpm no more than `140`'s.
+
+### C68. The trim waiting out an arrival
+
+*New 27/12 night, described at length 28/12 at the owner's asking.*
+
+- **What happens today**: the trim adds up the ECU's roughness of each cylinder over
+  64 evaluations, some 13 s at the idle, then moves fuel from the smoothest cylinder
+  to the roughest: one step (0.78 %), two from 0.9 units apart, three from 1.3. The
+  first such window starts as soon as the car stands, while the idle is still settling
+  from the drive (on `144` at 905 to 914 rpm). What it reads there is partly the
+  arrival's, not the cylinders', and it answers with its largest step.
+- **Seen three times** (`evidence.md` S1, *Release 14's stops*,
+  *Release 15's stops*): on `144` in the stand after the write (cylinder 4 at +2.2, 2
+  at −1.5 to −2.2; the right way for the stop that followed); on `144` at the drive's
+  end (2 at +0.9 to +1.0, 4 at −0.5 to −0.8: three steps the wrong way, and an order
+  then held the four there for 24 minutes, ten points rougher than the stop before);
+  on `146` at 3,184 s (seven steps off cylinder 2 in half a minute, 2 on 124 for 50 s,
+  back on 126 a minute later).
+- **What it would be**: the first window after the car comes to a stand thrown away,
+  or its step held to one. A few instructions in the trim's own code and one byte of
+  the recipe.
+- **What he would notice**: on a long stop nothing, the trim puts itself right within
+  a minute or two. On a short one, at lights, the four would stay as the last long
+  stop left them and not be moved by the arrival.
+- **Against**: a stop of half a minute would get one window less, and one of the three
+  first steps was the right way. The intake air cools on the road and the four's rest
+  goes with it, so some of the step is real.
+- **Before it**: `cylfuel.py trim` replayed over `134`–`146` with the first window left
+  out (an option it has not yet), the stops' first two minutes set against today's.
+- **In release 16** (*the owner*, 28/12). Thrown away or held to one step: by the replay.
 
 ### F2 beside the write
 
