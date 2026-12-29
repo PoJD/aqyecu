@@ -6895,6 +6895,36 @@ the cylinders' steps, the two motorway drives having no capture; *measured*, the
   together.** *Not held*: no drive has `full 4600` under nought with the four standing; the
   levels by stretch rest on 13 to 20 knocks a cylinder.
 
+**The row of 4,600 a step back first — his word, and what the row stands at** (29/12 night,
+*the owner*: "4,600 is a step over the original now? two steps back with 1 and 4 a step back is
+three at 4,600 for them — too much; I would begin with the common part at 4,600 a step back,
+2 and 3 as they are, and see whether it helps 1 and 4; on the original 1 and 4 did not knock at
+all, if memory serves"; *measured* from the recipes and the same rows, the last bullet *foretold*).
+- **The row is a step over release 15's, not over the factory's.** At full throttle there the
+  load is 143 to 147: between the map's columns of 140 and 150, which stand at 62 and 59 for
+  the factory's 57 and 56 — 3.75 and 2.25° over it in cold air (`wot`, 17/12, 1.5° on the
+  columns to 140; release 11, 1.5°, the search over CAN folded in; release 16, 0.75°), less
+  what the intake-air map takes off in warm air. A step back is release 15's row.
+- **His memory holds round 4,600 rpm, not above it.** On the factory's map (3/11 to 10/12, VCDS
+  020, the rises of the table by day under *By events*, its fields put on cylinders 1 / 2 / 3 / 4):
+  3 / 39 / 0 / 1 in 548 s at 3,000 to 4,700 rpm, 5 / 41 / 13 / 4 in 307 s at 4,700 to 5,300,
+  2 / 22 / 13 / 4 in 226 s at 5,300 to 5,900. The load stood on its cap on most of those days, so
+  the spark the engine had was the map's two columns to the left, some 2° over what the
+  factory's cells would give it now. **On the captures with the frame to `147`**, over the
+  factory's row already, cylinder 4 did not knock once at 3,800 to 5,900 rpm at full throttle
+  in 2,380 s, cylinder 1 three times. And on release 16's row with their own cells at
+  nought (`148`, `149`) neither knocked in 267 s, 87 of them at 4,300 to 4,800 rpm. **1 and 4
+  knock for their own steps**; the row alone has not made them.
+- **His step, `full 4600` −1 with +2 / −2 / −1 / +2 standing — foretold**: 15 (12) knocks in
+  600 s for release 18's 17 (14), of 1 and 4 at 4,300 to 4,800 rpm 3.5 (3.1) for 4.9 (4.1); the
+  torque −0.03 to −0.10 %. For 1 and 4 at that speed it is the spark of their cells at +1 on
+  today's row: cylinder 1 has 29 s there, with two knocks, late in the night.
+- **What a drive can say of it** (he: "100 s will not do; 200 s at the least, in two long
+  pulls"): he is right of the 100, and 200 s do not part one step from none either — the two
+  are under a knock apart there. A count holds a setting to the limit, no more: six knocks or
+  fewer in 200 s come of a true 0.5 a 10 s one time in eight, nine or fewer in 300 s one time
+  in fourteen. And the first three minutes of an evening's full throttle knock least.
+
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
 `147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2
