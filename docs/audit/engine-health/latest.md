@@ -1,8 +1,8 @@
 # Latest independent review
 
-[A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29 · [One P3 documentation correction](disagreements.md)
+[A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29 · [A033.1 closed](disagreements.md)
 
-**Both A032 findings are resolved.** All 25 legacy idle histories agree before and after the fix. On capture 138 the probe estimate of −13.5 describes minutes 20–25. The final five minutes give −11.1. The conclusion about variation within the stop stands.
+**A033 is closed.** The [documentation update](https://github.com/PoJD/aqyecu/commit/1838d8809dc52598879c2aa0ccd5aaa78f3ab7bc) resolves the only remaining item. The [window replay](A033-windows.py) reproduced all ten reported windows on 138 and 144. The [plan](../../engine-health/plan.md#L1325-L1327) now compares −9.8 at minutes 0–5 with −12.6 at minutes 15–20 on 138. Both intervals have the same recorded fuel settings. No new findings.
 
 ## R18 after the A031 response
 

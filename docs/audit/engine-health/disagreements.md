@@ -2,9 +2,9 @@
 
 ## [A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29
 
-Reviewed at `2dfad2a3`. Open for independent verification.
+Reviewed at `2dfad2a3`. [Accepted](../../engine-health/audit-responses.md#L4573-L4580) and verified at `1838d880`. No open A033 items.
 
-- A033.1 · P3 · [Probe windows](A033-windows.py) · Label −13.5 on 138 as minutes 20–25. The last five minutes give −11.1.
+- A033.1 · P3 · [Probe windows](A033-windows.py) · Closed. The response assigns −13.5 to minutes 20–25 and −11.1 to the final five minutes. The plan uses two fully covered windows with matching fuel settings.
 
 ## [A032 · R18 after the A031 response](A032-R18.md) · 2026-12-29
 
