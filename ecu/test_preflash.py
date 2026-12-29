@@ -38,7 +38,7 @@ def standing():
 
 def verdict(**more):
     return {"format": p.FORMAT, "passed": True,
-            "checks": [{"check": n, "passed": True, "words": ""} for n, _, _ in p.CHECKS], **more}
+            "checks": [{"check": n, "passed": True, "run": True, "words": ""} for n, _, _ in p.CHECKS], **more}
 
 
 class TheUpshift(unittest.TestCase):
@@ -142,21 +142,96 @@ class TheVerdict(unittest.TestCase):
         v["checks"].pop()
         self.assertIn("leaves checks out", self.why(v))
 
+    def test_one_that_does_not_say_what_was_run_refuses(self):
+        v = verdict()
+        del v["checks"][5]["run"]
+        self.assertIn("which checks were run", self.why(v))
+
 
 class TheChecksNotRun(unittest.TestCase):
-    def test_every_early_return_of_a_check_is_named(self):
-        """The audit's A030.5: `--verdict` missed two of the five an older image was not run
-        on. Each `return True, "words"` of one constant in preflash.py is in `NOT_RUN`."""
+    """A check that has nothing to run on says so in a field of the verdict
+    (format 15, docs/proposals.md F31): to format 14 only its words told it,
+    and the audit's A030.5 found two of five missed."""
+
+    def test_every_early_return_of_a_check_says_so(self):
+        """A check that measured passes on what it found, never on a bare True
+        behind an `if`: such a return goes through `nothing_for`."""
         with open(p.__file__, encoding="utf-8") as f:
             tree = ast.parse(f.read())
-        words = [n.value.elts[1].value for n in ast.walk(tree)
-                 if isinstance(n, ast.Return) and isinstance(n.value, ast.Tuple) and len(n.value.elts) == 2
-                 and isinstance(n.value.elts[0], ast.Constant) and n.value.elts[0].value is True
-                 and isinstance(n.value.elts[1], ast.Constant)]
-        self.assertGreater(len(words), 10)
-        self.assertEqual([w for w in words if not w.startswith(p.NOT_RUN)], [])
-        for said in p.NOT_RUN:
-            self.assertTrue(any(w.startswith(said) for w in words), said)
+        checks = {f.__name__ for _, f, _ in p.CHECKS}
+        bare, through = [], 0
+        for f in (n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in checks):
+            for n in (n for n in ast.walk(f) if isinstance(n, ast.Return)):
+                v = n.value
+                if isinstance(v, ast.Tuple) and isinstance(v.elts[0], ast.Constant) and v.elts[0].value is True \
+                        and f.name != "places":                 # its last line, every byte held
+                    bare.append((f.name, n.lineno))
+                through += isinstance(v, ast.Call) and getattr(v.func, "id", "") == "nothing_for"
+        self.assertEqual(bare, [])
+        self.assertGreater(through, 15)
+
+    def test_the_verdict_keeps_it(self):
+        self.assertEqual(p.nothing_for("none"), (True, "none", {"not_run": True}))
+        image = mock.Mock(sends=False)
+        self.assertEqual(p.in_time_held(image, None, (6150, 0))[2], {"not_run": True})
+        self.assertEqual(p.summary({"a check": {"not_run": True}})["passes"], [])
+
+
+class TheHeldPass(unittest.TestCase):
+    """The original, the image on its own tuning and on set 0 weighed alike
+    (format 15, docs/proposals.md F31)."""
+
+    def weighed(self, goes=True, rpm=6150, slot=2):
+        own, ran = {11: 2}, []
+
+        class Desk:
+            def __init__(self, img):
+                self.img, self.time, self.held, self.log = img, 0.0, {}, []
+                self.cells, self.analog = dict(own) if img == b"image" else {}, {}
+                ran.append(self)
+
+            def run(self, s):
+                self.time += s
+                self.log.append(s)
+
+            def drive(self, speed):
+                pass
+
+            def crank(self, rpm):
+                self.rpm = rpm
+
+            def hold(self, a, v):
+                self.held[a] = v
+
+        def ask(e, data):
+            if goes:
+                e.cells = {}
+        image = mock.Mock(img=b"image", orig=b"original", sends=True, release=p.tune.EDGE_FIRST)
+        cells = lambda e: [e.cells.get(i, 0) for i in range(p.tune.CELLS)]      # noqa: E731
+        with mock.patch.multiple(p, engine=lambda img, rpm: Desk(img), ask=ask, tunes=lambda i: True,
+                                 cyls=lambda i: True, own_cells=lambda i: own, number=lambda e: 1,
+                                 record=lambda e, i: {"whole": True, "fell": False, "cells": cells(e), "set": 1,
+                                                      "kind": "DEFAULT", "number": 0, "refused": False, "release": 18},
+                                 passes=lambda e, since: 11.2 if e.img == b"original" else 11.9,
+                                 own_reset=lambda e: []):
+            return p.in_time_held(image, None, (rpm, slot)), ran
+
+    def test_the_three_wait_alike_and_the_slot_is_the_one_asked(self):
+        (ok, words, figures), ran = self.weighed()
+        self.assertTrue(ok, words)
+        self.assertEqual(len(ran), 2 * 3)                       # two retards: the original, its own, set 0
+        self.assertEqual(len({tuple(e.log) for e in ran}), 1)
+        self.assertEqual({tuple(e.held) for e in ran}, {(p.RETARDS[2],)})
+        self.assertEqual([e.cells for e in ran[:3]], [{}, {11: 2}, {}])
+        self.assertEqual(len(figures["passes"]), 4)
+        self.assertIn("on cylinder 4, its own tuning", figures["passes"][0]["load"])
+
+    def test_a_set_not_taken_is_not_weighed(self):
+        with self.assertRaisesRegex(p.OffThePoint, "the tuning before the retard"):
+            self.weighed(goes=False)
+
+    def test_every_cylinder_where_a_pass_is_nearest_its_limit(self):
+        self.assertEqual({k for r, k in p.HELD_ON if r == 6150}, {0, 1, 2, 3})
 
 
 class TheStored(unittest.TestCase):
@@ -875,19 +950,20 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 68)
+        self.assertEqual(len(p.CHECKS), 71)
         # format 14 (release 18; the audit's A028): the cylinders' bytes behind a fall of the load, a retard
         # about it, a pass with a retard held, and the learnt idle air as a start without kept memory leaves it
         for name, f, arg in (("each cylinder's own spark behind a fall of the load, 4,600 rpm", p.fallen, 4600),
                              ("each cylinder's own spark behind a fall of the load, 5,600 rpm", p.fallen, 5600),
                              ("each cylinder's own spark, a retard about the fall", p.pulsed, None),
-                             ("a pass in time at 5,250 rpm, a retard held", p.in_time_held, 5250),
-                             ("a pass in time at 6,150 rpm, a retard held", p.in_time_held, 6150),
+                             ("a pass in time at 5,250 rpm, cylinder 3's retard held", p.in_time_held, (5250, 1)),
+                             *((f"a pass in time at 6,150 rpm, cylinder {c}'s retard held", p.in_time_held, (6150, k))
+                               for k, c in enumerate((1, 3, 4, 2))),
                              ("the learnt idle air at its reset", p.air_rest, None)):
             self.assertIn((name, f, arg), p.CHECKS)
         for f in (p.fallen, p.pulsed, p.in_time_held):
             self.assertIn(f, p.SLOW)
-        self.assertEqual(p.FORMAT, 14)
+        self.assertEqual(p.FORMAT, 15)
         # the fall's moments reach through the four passes version 7 made the bytes in
         self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)
