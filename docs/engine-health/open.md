@@ -46,7 +46,8 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 spark found over CAN the night of 28–29/12 its own — the common one a step and two
 earlier at 4,000 to 5,000 rpm in the main spark map, **cylinders 1 / 2 / 3 / 4 at +2 / −2
 / −1 / +2 steps of 0.75°** at full load as the image's default (below) —, the learnt idle
-air begun at −1.1 g/s behind a write. **Nothing is kept over CAN.** The idle is release 15's: its own four 129 / 127 / 138 / 130 on
+air begun at −1.1 g/s behind a write. **Kept over CAN since 29/12, 23:16, in the
+place of that spark: release 15's with 2 and 3 later** (below). The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
 The converter is on 9.1. The write reset every adaptation. **The images of releases 15 to 18
@@ -99,36 +100,18 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 - **The hesitation after an upshift at full throttle is gone** (S32, closed 29/12 at
   *the owner's* word, `refuted.md` D29): release 16 holds the lambda controller at nought
   there, and none of 54 reopenings in 3rd and up was carried lean.
-- **The spark at full throttle is tuned by cylinder now** (`refuted.md` D21, *The
-  spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
-  later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
-  their first knocks** (1 at +5 and +4 steps, 4 at +4 and +3), with the common spark
-  a step up at 4,000 and 5,000 rpm besides. **It knocks more for it**: 1 and
-  4, one knock between them in 2,200 s each on the map's spark, have had 31 since they
-  were given theirs; 2 and 3, later, knock less. All four together 0.45 a 10 s since
-  release 16 for 0.28 before — but that is the night's 25 minutes of full throttle, two and a half times any
-  other evening's: the first 90 s of an evening knock a third as often (0.14 for 0.41 to release 15), and past
-  them the total is what it was —, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
-  over the limit of 0.3. No step of it shows in the torque the road weighs (under half a per
-  cent). **Decided 29/12, night: its spark at full throttle goes back to release 15's over CAN, 2 and 3
-  later** (`plan.md`, step 1).
-  **His two motorway drives of 29/12 on it**, some ten minutes of full throttle each, the display:
-  Knocks 13 and 18, the largest retard 4.5° on 1 and 6° on 2, the first pulls clean, then 2 or 3,
-  then 1 and sometimes 4. **The warming of a long drive is on the bus** — 0.12 knocks a 10 s in an
-  evening's first 45 s of full throttle, 0.45 past three minutes, ×1.57 for 5 °C of oil —, **and a
-  rule in the ECU that took the spark back by itself would gain nothing**: every way of setting
-  the four lies within 0.4 % of torque, and a fixed later four knocks least (`refuted.md` D21,
-  *The heat of a long drive*). **Where it knocks**: 1 and 4 at 4,400 to 4,800 rpm, 2 and 3 on the
-  map's spark at 5,000 to 5,600; 4,400 to 4,700 rpm has six times the knocks it had (*Where each
-  cylinder knocks*). **His choice, over CAN and kept: release 15's
-  spark with 2 and 3 later, 0 / −2 / −1 / 0** — on release 15's rows 1 and 4 have never knocked and
-  2 and 3 six times in 384 s, no evening hot (*Release 15's knock*); 9 knocks foretold in 600 s for release 18's 17. 3rd has had 5 knocks in 360 s, none of it
-  to speak of on the new spark yet. The step goes by
-  the engine speed and the load together, from 3,280 rpm at full load, not at full throttle alone (A029.2, A030.1).
+- **The spark at full throttle is release 15's with cylinders 2 and 3 1.5° later, 0 / −2 / −2 / 0 on 1 / 2 / 3 / 4**, over CAN and
+  kept (*the owner's* choice, 29/12; `refuted.md` D21, *Release 15's spark with 2 and 3 later, driven*). **In
+  977 s of full throttle on one evening 1 and 4 did not knock and the four together had 11, 0.11 a 10 s**, for 0.46
+  on the steps found on release 16 and flashed in 17 and 18, where 1 and 4 had 33 — the spark they were
+  given was the cause. 2 and 3 knock about as before. **It holds hot**: 0.09 a 10 s past six minutes of full throttle in one evening, for 0.39 before. What is left is 2 and 3
+  from 5,300 rpm, 0.34 a 10 s, at his limit. Its price, half a per cent of torque, no drive could show.
+  The last step, 3's, is not told from chance. *Not known*: warm intake air on it, another day. **A write or the battery off loses it**
+  (`../proposals.md` C81).
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
-  not come back**: Fault 0 after both drives of 28/12 on the display and through fifteen
+  not come back**: Fault 0 after both drives of 28/12 on the display and through eighteen
   captures. So
   the P0422 of 28/12 night stands as read — a test met on a converter not yet lit
   again behind half an hour of idling (*reasoned*; *Other* in `evidence.md`) —, **not
@@ -148,19 +131,16 @@ watched.
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
-**Whether D21 (the knock) is reopened**, 1 and 4 knocking in the pulls, is decided on the drive below
-(*Next*, 1); it stays closed until then. The unease felt at the idle behind pulls stays S1's: the first
-minute of a stop, in cool air, gone by the second (S1, *The idle behind the pulls*).
+**D21 (the knock) stays closed**: 1 and 4, whose knocks would have reopened it, had none on the drive that decided it, and
+*the owner* is content with it (29/12). The unease felt at the idle behind pulls stays S1's: the first
+minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **The spark at full throttle back to release 15's with 2 and 3 later** (0 / −2 / −1 / 0), eight
-   requests over CAN and a KEEP at the car, no image; then a captured drive of 300 s of full
-   throttle.
-2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
+1. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
-3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
+2. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
-4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
+3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,

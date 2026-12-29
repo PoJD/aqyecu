@@ -340,7 +340,12 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   idle air begun at −1.1 g/s behind a write**, a recipe's
                   `idle_air`, `m59img.own_air(release)`; the code version
                   8, the gate's format 14; **every line at the car carries
-                  `--release 18`**; nothing kept over CAN; read on
+                  `--release 18`**; **kept over CAN since
+                  29/12, 23:16, in the place of its own spark: `full 4000`
+                  −2, `full 4600` −1, `full 5000` −1, cylinders 1 / 2 / 3 /
+                  4 at 0 / −2 / −2 / 0** (gone with a write or the battery
+                  off; `162`–`164`: 1 and 4 without a knock, D21, *Release
+                  15's spark with 2 and 3 later, driven*); its own read on
                   `158`–`161`: the four knock over the limit, 1 and 4 for the
                   spark they were given, no mistake in any image —
                   `docs/engine-health/refuted.md` D21, *What the spark of

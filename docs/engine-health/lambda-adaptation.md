@@ -141,7 +141,7 @@ the way. As after every write; no cause's rank moved. **Release 17, written 29/1
 same: 0 / 0 → **−4.69 / +4.69** at the end of its first drive (`156`) and −4.69 / +3.91
 after the next (`157`); no cause's rank moved. **Release 18, written 29/12, 04:45**: 0 / 0 → **−2.34 /
 +3.12** at the end of its first drive (`159`), −3.12 / +3.12 by the night's end (`161`); no cause's rank moved, and
-the cells unlearnt behind a write make no knock at full throttle (`refuted.md` D21). **On the display behind the day's two motorway drives**: −3.91 / +3.13 and −2.34 / +2.34; two readings, no cause's rank moved. **The rear probe follows the front from some six to
+the cells unlearnt behind a write make no knock at full throttle (`refuted.md` D21). **On the display behind the day's two motorway drives**: −3.91 / +3.13 and −2.34 / +2.34, **and −4.69 / +6.25 at the end of the night's pulls behind them** (`164`); no cause's rank moved. **The rear probe follows the front from some six to
 thirteen minutes into every long idle on file** (`evidence.md`, *Other*, 28/12): the
 converter is out there, and what the rear loop steers by in a long stop is the raw
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
@@ -958,6 +958,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 29/12, 02:36–03:39 | **0 / 0 → −4.69 / +4.69** (`156`) **→ −4.69 / +3.91** (`157`; the frame) | **Release 17 written** 02:12–02:29 (the spark at full load; no fuel the cells learn in touched), −5.47 / +4.69 at `154`'s end before it. `156`: 41 minutes, the stand after the write, eight pulls; `157`: 21 minutes, seven pulls. The tank 50 l. As after every write. |
 | 29/12, 04:50–05:58 | **0 / 0 → −2.34 / +3.12** (`159`, `160`) **→ −3.12 / +3.12** (`161`; the frame) | **Release 18 written** 04:28–04:45 (no fuel the cells learn in touched), −4.69 / +3.91 at `157`'s end before it. `159`: 28 minutes, the stand after the write, eight pulls, the part-load cell to +7.03 on the way; `160`: 18 minutes, the pulls and 6.6 minutes of idle; `161`: 20 minutes, an idle and the way home. The tank 45 to 38 l. As after every write. |
 | 29/12, 14:57 and 20:03 | **−3.91 / +3.13, −2.34 / +2.34** (the MFD's page 6, photographed) | Two motorway drives of release 18, some 60 km and about ten minutes of full throttle each, no capture |
+| 29/12, 22:30–23:48 | **−3.12 / +2.34 → −3.12 / +3.91** (`162`) **→ −3.91 / +3.91** (`163`) **→ −4.69 / +6.25** (`164`; the frame) | Nothing written; the spark at full throttle moved over CAN, no fuel. `162`: 37 minutes, a cool start, 24 pulls, the part-load cell to +8.59 on the way; `163`: 6.4 minutes standing; `164`: 26 minutes, 15 pulls. The tank 23 to 10 l. |
 
 ## What the data say
 

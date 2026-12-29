@@ -6738,9 +6738,9 @@ the price of the spark those two were given.**
   better for theirs.** With 1 and 4 at the map's spark and 2 and 3 where they stand, the
   table above foretells about 0.15 a 10 s, the calmest set on file: requests over
   CAN, no image. **Decided 29/12** (*the owner*): release 18 stays as flashed for a few days, read off
-  the display on his own driving, then the decision (`plan.md`, step 1).
+  the display on his own driving, then the decision; taken the same night (*Release 15's spark with 2 and 3 later, driven*).
 - **It meets this symptom's own revival** (above: "a knock … on 1 or 4"): said to him 29/12;
-  reopened only by him, and decided on the drive of `plan.md`'s step 1.
+  reopened only by him; not reopened on the drive that decided it, `162` and `164`.
 
 **What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
 livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in
@@ -6841,7 +6841,7 @@ oil (0x420) and the ECU's modelled converter temperature; a scratch script; cyli
   evening's first 90 s; a fit on 122 knocks. **One such motorway drive captured** — twenty
   minutes of full throttle on one setting, a third again of all the seconds on file — would
   part the heat from the settings.
-- **Offered for the decision of `plan.md`'s step 1**: 0 / −3 / −2 / 0 over CAN and kept, no image
+- **Offered for that night's decision**: 0 / −3 / −2 / 0 over CAN and kept, no image
   (he chose release 15's rows with 0 / −2 / −1 / 0 the same night: *Release 15's knock*, below).
 
 **Where each cylinder knocks, by the engine speed — a row of the common spark against a
@@ -6955,8 +6955,47 @@ throttle, *measured*; the last bullet *foretold*). Its full-throttle spark is re
   17 (14), release 15 whole 16 (17); 1 / 2 / 3 / 4 at 1.3 / 3.7 / 3.1 / 0.9. The four's mean
   spark 1.5° under release 18's, −0.2 to −0.6 % of torque. **Not the mean of the settings but the
   latest of them**, half a degree under release 15; it knocks as little as 0 / −3 / −2 / 0 and
-  keeps nothing that has knocked on 1 or 4. **Chosen by *the owner*, 29/12 night** (`plan.md`,
-  step 1).
+  keeps nothing that has knocked on 1 or 4. **Chosen by *the owner*, 29/12 night, and driven** (below).
+
+**Release 15's spark with 2 and 3 later, driven** (29/12 night, *the owner's* choice over CAN and kept: `162` at
+0 / −2 / −1 / 0, `164` with cylinder 3 a step later still, 0 / −2 / −2 / 0, one evening, nearly all in 5th, the
+intake 10 to 17 °C; `ecuframe.py --knocks`, `lab/knock.py weigh`, `lab/pulls.py`'s rows at 3,800 to 5,900 rpm;
+cylinders 1 / 2 / 3 / 4; *measured*). **Cylinders 1 and 4 did not knock once, and the four together knock a quarter
+as often as on their steps of before.**
+
+| rpm | `162`: s, knocks | `164`: s, knocks | both, a 10 s | a step of the cylinders' own standing before (`148`–`161`): s, knocks, a 10 s |
+|---|---|---|---|---|
+| 3,800–4,300 | 110, none | 64, none | 0 | 193, 4 / 1 / 0 / 0, 0.26 |
+| 4,300–4,800 | 171, 0 / 0 / 1 / 0 | 114, 0 / 1 / 0 / 0 | 0.07 | 399, 11 / 6 / 6 / 9, **0.80** |
+| 4,800–5,300 | 203, 0 / 1 / 1 / 0 | 166, 0 / 2 / 0 / 0 | 0.11 | 460, 4 / 5 / 3 / 4, 0.35 |
+| 5,300–5,900 | 89, 0 / 0 / 3 / 0 | 60, 0 / 1 / 1 / 0 | **0.34** | 190, 1 / 1 / 2 / 0, 0.21 |
+| all | 573, 0 / 1 / 5 / 0 | 404, 0 / 4 / 1 / 0 | **0.11** | 1,243, 20 / 13 / 11 / 13, **0.46** |
+
+- **Both predictions met**: 0.10 a 10 s on `162` for no more than 0.2, none of 1 and 4 for no more than one;
+  cylinder 3 at one on `164` for the two or three in 600 s said before it.
+- **What is shown and what is not.** 1 and 4: none in 977 s for 33 in 1,243 — not chance. The four: 11 for the
+  45 the rate of before would give — not chance, though driven on different nights and in air 2.7 °C cooler, which
+  makes about a fifth fewer by itself (×2.3 for 10 °C). **The gain is 1's and 4's**: 2 and 3 have 11 for the 19 their rate of before would give, one time in
+  six or so by chance, and from 5,300 rpm none of it. **Cylinder 3's
+  last step: not shown** — five in 573 s against one in 404 is chance two times in five; 2, not touched, went from
+  one to four the same way (one in six). The two captures together knock alike, 0.10 and 0.12.
+- **It holds hot.** The evening made 1,084 s of full throttle over 3,000 rpm, more than any but the search's night;
+  past its first 360 s 6 knocks in 656 s, 0.09 a 10 s, for 0.39 on the two evenings of before that went so far (*The
+  heat of a long drive*). That was the question the drive was for.
+- **What is left is 2 and 3 from 5,300 rpm**: five of the eleven in a seventh of the time, at his 0.3 and no more told
+  from it (five knocks are 0.11 to 0.8 a 10 s). `tunestep.py` names a step back there, `full 5000=-2`; the
+  row that acts at 5,300 and over is 5,600's as much. **Not asked for: he is content with it as it stands.**
+- **The largest retard 7.5° on cylinder 2** (`164`, 181 s): two knocks within a second in the first long
+  pull, the intake at 16 °C; the guard never fell. At part throttle one more on 3 (`162`, 5,206 rpm) and one on
+  2 (`164`, 4,640 rpm, `A6` 92). The live page's nine of cylinder 2's on `164` counted stored values put back.
+- **The oil** (*the owner*: it held its temperature through many pulls; the knock may heat it, and the oil
+  bring more knock): at most 108 °C on `156`, 106 on `159`, 108 on `162`, 109 on `164` — with 10, 9, 6 and
+  5 knocks at full throttle. **The drives with the fewest knocks ran as hot, on two to four times the full throttle of
+  the others**, so nothing here says the knock heats it; the pulls do (*reasoned*).
+- **Not known**: warm intake air on this spark (no pull over 20 °C but its first seconds), 2nd and 3rd, and a drive on another day.
+- **D21 stays closed**: what would have reopened it, 1 and 4 knocking, is gone; *the owner*, at the end of `164`: "I drive
+  no further, I am OK with it like this." **What stands is kept over CAN alone**: a write or the battery off brings
+  release 18's own spark back (`../proposals.md` C81).
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —

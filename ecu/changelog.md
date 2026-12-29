@@ -88,8 +88,10 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 18 is the image in the car** since 29/12/2026, 04:45, nothing kept over CAN. No
-image is planned behind it.
+**Release 18 is the image in the car** since 29/12/2026, 04:45; since 23:16 that day a spark of
+*the owner's* choice is kept over CAN in the place of its own at full throttle, cylinders at 0 / −2 / −2 / 0 on release 15's rows
+(`162` to `164`; `../docs/engine-health/refuted.md` D21). No image is planned behind it; the next one takes that
+spark into its maps at his word (`../docs/proposals.md` C81).
 
 ---
 

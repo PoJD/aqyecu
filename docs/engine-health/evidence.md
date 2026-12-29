@@ -1993,6 +1993,14 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   the second; DrvHealth 48 and 35. The first minute behind long pulls again, as far as two
   photographs say.
 
+- **Behind the longest pulls on file** (`163`, 29/12 23:09, 6.4 minutes straight on from `162`'s 625 s of full throttle, the intake
+  13 to 19 °C; *the owner*: "a little restless beside the days before"): the grade 29, 27 at its calmest minute, eleven of the ECU's counts,
+  3 / 2 / 2 / 4, 1.7 a minute; no first minute rougher than the rest, `162`'s last 46 s having been it (40, four counts on 1). **A stop like `160`'s
+  and `161`'s, 29 and 30, not one worse; the days before were release 15's long stops in warmer air, 23 and
+  24.** The trim took 3 to 132, its lowest allowed byte, for 87 % of the stop: in cool air 3 asks for less fuel than the
+  reach of six steps gives, at a roughness level with 2's. `164`'s 45 s at the end: 28. The spark kept over CAN begins at 3,280 rpm
+  and has no part in an idle.
+
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first

@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C80, D3, E15, F31.
+- **A new number follows the highest ever used**: A8, C81, D3, E15, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -47,6 +47,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 |---|---|---|
 | C75 | room in a pass: the tuning's part out of the passes that need none of it | the desk; for the next thing that runs with every pass |
 | C79 | the cylinders' spark on a fall of the engine speed: a check in the gate | with the next image |
+| C81 | the full-throttle spark kept over CAN made the image's own | with the next image |
 
 ## D. A record of every drive
 
@@ -271,6 +272,13 @@ clock taken — what was found, no bound (`audit-responses.md` A030.2, A031.3). 
 file knocks for it. **Enough**: it written down as it is and a check of the gate that
 measures from the write of `A4`. The speed in `LIVE`'s comparison instead wants room in
 bank 8 and the pass weighed again. No reason for an image.
+
+### C81. The full-throttle spark kept over CAN made the image's own
+
+Release 15's spark with 2 and 3 later, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0, knocks a quarter as often as release
+18's own (`refuted.md` D21), and stands in the ECU's kept RAM alone: a write or the battery off
+brings the other back, unsaid. The three rows folded into the main spark map, the four the image's set 1. No
+image for it alone; until then the KEEP is made again behind either.
 
 ## D. A record of every drive — why
 

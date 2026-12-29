@@ -5104,7 +5104,7 @@ Then every image and every pull since `94` gone through at *the owner's* order.
 - *not known*: a warm stop of 25 minutes on releases 17 and 18; 1 and 4 back on the map's spark.
 
 **His decision the same day**: release 18 stays as flashed, watched on the display for a few days of
-his own driving; then the spark of 1 and 4 (`plan.md`, step 1).
+his own driving; then the spark of 1 and 4 — decided the same night (below).
 
 ## 29 December 2026, day and evening — two motorway drives on release 18, on the display
 
@@ -5125,4 +5125,21 @@ what a rule in the ECU that took the spark back by itself would buy.
   display names neither.
 
 The rule in the ECU declined (`proposals.md` C80); he chose release 15's spark at
-full throttle with 2 and 3 later, 0 / −2 / −1 / 0, over CAN (`plan.md`, step 1).
+full throttle with 2 and 3 later, 0 / −2 / −1 / 0, over CAN (the entry below).
+
+## 29 December 2026, night — release 15's spark with 2 and 3 later, over CAN and kept
+
+**Repairs**: the spark at full throttle moved over CAN on release 18, each request on *the owner's* word, no write: `full 4000`
+−2, `full 4600` −1, `full 5000` −1, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −1 / 0, kept 22:29; **cylinder 3 to −2, kept 23:16**.
+
+**Tests**: 24 pulls, 625 s of full throttle (`162`); a standing idle of 6.4 minutes straight on (`163`); 15 pulls, 445 s
+(`164`), nearly all in 5th, the intake 10 to 17 °C.
+
+**Changes after**:
+- *measured*: 0 / 1 / 5 / 0 knocks at full throttle on `162`, 0 / 4 / 1 / 0 on `164` — 0.11 a 10 s together for 0.46 on the steps
+  before, none on 1 or 4, no more of them hot (`refuted.md` D21, *Release 15's spark with 2 and 3 later, driven*); the idle 29, as on
+  the other short stops behind pulls (`evidence.md` S1, *The idle behind the pulls*); no reopening carried
+  lean; the fault memory empty, the converter's test passed on both drives; the oil to 109 °C;
+- *felt* (*the owner*): no difference in power; the idle a little restless beside the days before; the knock acceptable as it is
+  now, no further step;
+- *not known*: whether cylinder 3's last step did anything; warm intake air on this spark.
