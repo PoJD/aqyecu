@@ -1,8 +1,16 @@
 # Review questions
 
+## [A031 · R18 after the A030 response](A031-R18.md) · 2026-12-29
+
+Reviewed at `15d63772`. Open for independent verification.
+
+- A031.1 · P3 · [Idle](A031-idle.py) · Restart idle qualification on a recorded pedal exit between pages.
+- A031.2 · P3 · [D21](A031-exposure.py) · Distinguish exposure on cylinder 1 from exposure on any cylinder.
+- A031.3 · P3 · [C79](A031-speed.py) · Separate the first spark hook or read from the first ignition read alone.
+
 ## [A030 · R18 after the A029 response](A030-R18.md) · 2026-12-29
 
-Reviewed at `4d2d606f`. Open for independent verification.
+Reviewed at `4d2d606f`. [All five accepted](../../engine-health/audit-responses.md#L4491-L4527). [Retest and remaining work](A031-R18.md). [Reader checks](A031-replay.py)
 
 - A030.1 · P2 · [Onset curve](A030-load.py) · Replace the 3,400 rpm and A6 120 exclusions with the joint speed and load calculation.
 - A030.2 · P3 · [Speed fade](A030-speed.py) · State which clock starts the 25 ms observation and keep the tested scope explicit.

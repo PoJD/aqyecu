@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A031 · R18 after the A030 response](A031-R18.md) · 2026-12-29 · [Three P3 follow-ups](disagreements.md)
+
+**Both A030 P2 findings are resolved.** One missing idle page can still hide a recorded pedal touch and advance the laptop's confirmation by 16 seconds. Intact 159 passes. D21 needs to distinguish cylinder 1 from any cylinder and C79 needs a separate clock for the first ignition read. The classified knock counts stand.
+
+## R18 after the A029 response
+
 [A030 · R18 after the A029 response](A030-R18.md) · 2026-12-29 · [Five follow-up findings](disagreements.md)
 
 The D21 step counts are corrected. The original first-key conflict is rejected and the laptop waits for idle confirmation. **Do not exclude correction below 3,400 rpm or A6 120.** Captures 159 and 161 show why. The public speed sweep also puts the last excess read over 25 ms in nine cases when timed from the observed speed change. The ECU image is unchanged. The converter's Learn update is still pending.
