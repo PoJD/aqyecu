@@ -872,7 +872,7 @@ idle is not touched and one drive shows none of these moved):
 - **the guard** never fell; **the reopenings** none LEAN of 13; the fuel, the trim and
   032 as release 16's: as written.
 - **the idle**: seven of the eight figures inside; the eighth, the slow swing, was the
-  tool's window on the touches, not the idle's (`changecheck.py` reads clear of them since).
+  tool's window on the touches, not the idle's: read clear of them 3.47 for 2.72, inside.
 
 **How it is read**: `aftercapture.py NN --write` with the `--expect` above where the
 drive has a warm standing idle of five minutes and more; the pulls by `tunestep.py
