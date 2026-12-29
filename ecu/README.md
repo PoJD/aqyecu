@@ -9301,6 +9301,57 @@ only with the ignition OFF. Decided here:
   other M5 ECUs; the owner agreed to test a release candidate on this
   car when one is ready. Until then the local copy stays as above.
 
+### The count of writes — asked 29/12/2026
+
+*The owner*, 29/12/2026, at release 17's write: does the ECU's count of its flash
+writes have a limit? **Read in the original image, and the answer is not in it.**
+
+- **What the ECU says** (the laptop's logs of `ecuflash`, kept with the images, not in
+  the repository; KWP2000 request `1A 9C`, four bytes, by NefMoto's reading for VAG
+  ECUs *flash consistency, attempts, successful attempts, programming preconditions* —
+  the names are NefMoto's, not read in this ECU's code): `00 00 00 00` on 12/12/2026
+  before the first write here, though the flash then held the tuner's 2018 remap;
+  `00 01 01 00` after one write; `00 09 08 00` on 15/12, after nine writes that had
+  reached the erase, eight of them whole — **an attempt is counted at the erase, a
+  success at the end**; `40 09 08 00` the same night after tries that failed before
+  the erase, the two counts not moved. Reckoned from the logs, not read: 36 and 34
+  before release 17's write.
+- **The code that answers `1A 9C`, counts and would refuse is not in the 256 KB the
+  image holds** (`m96dis.py` and a search of every byte): no instruction compares a
+  byte with a KWP2000 service's number in any cluster — of `1A`, `27`, `31`, `34`,
+  `36`, `37`, `3E` not four within 768 bytes anywhere, and no table of them —; the
+  serial line's code in bank B (`0x2C000`–`0x2F78A`) is KWP1281's, its blocks and its
+  adaptation; **and nothing in the image holds the flash chip's command sequence**
+  (the writes of `AA` and `55` to `5555` and `2AAA`, or `555` and `2AA`, that an
+  Am29F200 wants before an erase or a byte): this program cannot write its own flash.
+  That is the loader's, in the processor's one-time memory, started by pin 43 (*The
+  procedure*, above) — **and that memory has never been read here.** So of the
+  owner's five questions: where the counts are kept, what compares them and what
+  happens at 255 are *not known*, and nothing is inferred.
+- **What the image does say**: the running program has no routine that could move a
+  count kept in the flash; where the counts live is not named by any instruction of
+  it. Two places would fit and are *not shown*: the flash's own `0x000`–`0x1FF` and
+  `0x400`–`0x4FF`, which the processor's registers and its internal RAM shadow, which
+  the ECU's checksum leaves out (`0x2F241`–`0x2F26D`) and which ECUFlasher sends as
+  `FF` — reachable only as bank 0 through the window —, and the serial EEPROM. A
+  count that began at nought under a remap written in 2018 says only that that write
+  did not count, or that the count was put back: by another tool, or on the chip
+  itself.
+- **Nothing of ours touches it** (*read*): every byte a recipe moves lies inside the
+  checksummed image, none in the two ranges sent as `FF`; our code writes RAM and the
+  CAN controller and calls none of the EEPROM's routines; the bank's window it only
+  runs from.
+- **What is known of a limit**: none documented was found (the laptop session's
+  search, 29/12). A count of one byte ends at 255; at some 37 attempts in 17 days that
+  is far and not near. The chip's own endurance is not the bound: the Am29F200's data
+  sheets give 100,000 erase cycles (the A) or 1,000,000 (the B) a sector, and which is
+  fitted is *not known*. **Bit 6 of the first byte**, seen after tries that failed
+  before the erase, is not named by NefMoto and cannot be named from this image.
+- **What would settle it**, none of it planned: the answer to `1A 9C` logged at every
+  write from now on (tonight's log has the request and not the answer), so that a
+  count that stops, or wraps, is seen when it happens; the loader read — it is not in
+  anything `ecuflash` reads back, and a write session refuses a whole read (below).
+
 ### At the car — in this order
 
 **Since the bridge is in the black cable** (14/12, *the owner*, fixed
