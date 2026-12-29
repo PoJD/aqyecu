@@ -2,7 +2,7 @@
 
 ## [A028 · Release 17 before the write](A028-R17.md) · 2026-12-29
 
-[Replay](A028-replay.py) · Reviewed at `ec23e3c6`. Four findings for independent review.
+[Replay](A028-replay.py) · Reviewed at `ec23e3c6`. All four [accepted](../../engine-health/audit-responses.md#L4249-L4355). A028.1–3 remain open under C76. A028.4 is closed for documentation. [Follow-up on set 0](A028-response.md).
 
 - A028.1 · P1 · Verify the ignition read and coil output through a rapid load decrease at every refresh phase.
 - A028.2 · P1 · Resolve whether a threshold pulse while earlier terms persist must latch the guard.

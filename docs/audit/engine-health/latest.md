@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A028 follow-up](A028-response.md) · 2026-12-29 · R17 after the write · [Set comparison](A028-sets.py)
+
+All four findings were accepted. R17 was written before the review appeared. A028.4 is corrected in the release notes. The three firmware findings remain open under C76. In a separate public simulation, set 0 left the four terms at zero but still exceeded the timing allowance with sustained 6° retard.
+
+## Original A028 recommendation before confirmation of the write
+
 [A028](A028-R17.md) · 2026-12-29 · R17 before the write · [Replay](A028-replay.py) · [Four findings](disagreements.md)
 
 **Hold the reviewed R17 build.** After a simulated load drop, cylinder 1 still received three steps of advance at A6 = 105. The coil event moved by 2.20°. A threshold pulse during the transition cleared the terms without latching the guard in a separate routine test. Sustained retard exceeded the mean pass-time allowance in the public model. Repeat with the private desk configuration.

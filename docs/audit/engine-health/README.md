@@ -56,3 +56,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A026](A026-R14.md) · 2026-12-27 · R14 fault pairing, running timeouts and stale data across restarts · [Replay](A026-replay.py)
 - [A027](A027-R16.md) · 2026-12-28 · R16 before the write, spark guard, upshift checks and converter compatibility · [Replay](A027-replay.py)
 - [A028](A028-R17.md) · 2026-12-29 · R17 before the write, ignition on falling load, guard persistence, timing and map coverage · [Replay](A028-replay.py)
+- [A028 follow-up](A028-response.md) · 2026-12-29 · R17 response and timing on both sets · [Replay](A028-sets.py)
