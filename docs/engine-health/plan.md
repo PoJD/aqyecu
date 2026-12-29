@@ -820,7 +820,7 @@ accelerator the tool's figure is the touches' own (`evidence.md` S1, *Release 17
 idle*); the arrivals above are what is read of it. **The pulls are read on this capture
 alone**, not together with `156` and `157`: `156`'s knocks are cylinder 1's at +3.
 
-**The way back** is release 17 (the gate's three new checks are not asked of an image
+**The way back** is release 17 (the gate's checks from format 14 on are not asked of an image
 before version 8); a write empties what is kept over CAN.
 
 ## Release 17 — why, and how it is read

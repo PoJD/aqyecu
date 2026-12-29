@@ -88,14 +88,13 @@ holds each to a limit:
 | … the stack at its deepest, bytes | 30 | 36 | 32 | 36 | 99 |
 | **Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm and full throttle | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % |  |
 | … of its time in our own code, there | 0 | 3.0 % / 2.5 % | 3.1 % / 2.7 % | 3.0 % / 2.8 % | 4 % |
-| … a pass of the main loop at 4,500 rpm and a light load | 10.55 ms | 11.07 ms | 11.34 ms | 11.33 ms | 11.35 ms |
-| … a pass of the main loop at 6,150 rpm and full throttle, a retard held at 15.00 deg, its own tuning, the point nearest its limit | 11.19 ms | not weighed | not weighed | 11.98 ms | 11.99 ms |
+| … a pass of the main loop at 4,500 rpm and a light load, the point nearest its limit | 10.55 ms | 11.07 ms | 11.34 ms | 11.33 ms | 11.35 ms |
 | **Bus** — the ECU's frames a second, at the idle | 400 | 656 | 656 | 656 |  |
 | … their share of the bus's 500 kbit/s | 9.6 % | 15.7 % | 15.7 % | 15.7 % | the original's and 8 % |
 
-Weighed by the gate at the desk, each image beside the original, among its 68 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
+Weighed by the gate at the desk, each image beside the original, among its 71 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
 
-- **The processor is the budget nearest its limit.** All of our code runs in the main loop, which starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, in the original either, and a pass grows by what ours takes. Release 18's nearest stands 0.01 ms under what it may be. Spark and injection are the interrupts' and wait for no pass.
+- **The processor is the budget nearest its limit.** All of our code runs in the main loop, which starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, in the original either, and a pass grows by what ours takes. Release 18's nearest stands 0.02 ms under what it may be. Spark and injection are the interrupts' and wait for no pass.
 - **The bus**: every bit on the wire is counted, the stuffed ones too; release 18's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50. The car's other units take 12.2 % beside the ECU's, so with release 18 the bus stands at about 28 %. Ours have higher identifiers than any frame the car's units send, and so the lowest priority.
 - **The flash** is short only where a bank is full; the two fullest are named.
 

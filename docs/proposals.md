@@ -72,7 +72,6 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 |---|---|---|
 | F15 | the learnt engine: a whole drive at the desk; the kept models scored on new captures | a day or two, `lab/` |
 | F29 | the ECU's count of its flash writes: the patched `ecuflash` tried, then made the default | the laptop, the black cable, the owner's word |
-| F31 | the gate's held pass weighed on equal waits | with the next image |
 
 ## G. A new board
 
@@ -388,14 +387,6 @@ The patched `ecuflash`, which logs `1A 95`, `1A 9B` and `1A 9C`, is built beside
 use, and `flash_m59.py` reads the counts (`ecu/README.md`, *The count of writes*). Left on
 the laptop: it shown by `check` and a `probe`, then the default moved to it, on the owner's
 word. Until then every write says that no answer was logged.
-
-### F31. The gate's held pass weighed on equal waits
-
-The audit's A029. `preflash.in_time_held` lets the engine run 0.25 s more before the ramp
-where it asks for set 0, and the original not; equal waits move the figures by up to 0.1 ms
-(0.753 the most, 0.80 allowed). It would be: the wait the same for the three, the set read
-before it is weighed, the retard on all four slots, and "nothing to check" said by a field
-of its own (A030.5). A new format, so every image that is to stay writable is run anew.
 
 ## G. A new board — what one would carry, if ever made for another reason
 
