@@ -37,13 +37,19 @@ over a success line), 3 cancelled, 4 no verdict line.
           runs the image whole at the desk, this looks its SHA-256 up. The maintainer's
           session uses --recipe and --slow (CLAUDE.md, *The ECU write
           session at the car*).
+
+`write` and `probe` end with the ECU's own count of its flash writes, where
+ecuflash's output carries it (`counts_report()`; README, *The count of
+writes*): a report beside the verdict, never a part of it.
 """
 
 import argparse
 import codecs
 import datetime
 import hashlib
+import json
 import os
+import re
 import subprocess
 import sys
 
@@ -77,6 +83,104 @@ OFF_WAIT_S = 60
 # way the connection was opened (KWP2000Interface.WakeForFirstWakeFlash), so
 # --slow makes the 0x11 wake a slow init as well.
 SLOW_HELP = "ecuflash --slow: slow init for the connect and the write's wake"
+
+
+# The ECU's own count of its flash writes (README, *The count of writes*; the
+# owner, 29/12/2026): the answer to KWP2000 1A 9C, which ecuflash asks for at
+# every write and logs only with the change of `ecuflash-ident-answers.patch`
+# ("0x1A 0x9C answer: 9C ..."); `kwp info` in the write session has always
+# printed it ("Flash status 1A 9C: ..."). Four bytes by NefMoto's names: a
+# status, the attempts, the successful attempts, the preconditions.
+COUNT_LINES = (re.compile(r"0x1A 0x9C answer: (?P<all>.*?)\.?\s*$", re.M),
+               re.compile(r"Flash status 1A 9C: (?P<all>.*?)\s*$", re.M))
+COUNT_BYTES = re.compile(r"^(?:9C )?((?:[0-9A-F]{2} ){3}[0-9A-F]{2})(?: |$)")
+#: the request that starts the erase: an attempt is counted from there
+ERASE_ASKED = "First wake flash: erasing"
+#: every reading, a line each, beside the logs (the laptop's, in no repository)
+COUNTS_FILE = "flash-counts.jsonl"
+#: a count is one byte; what the ECU does at 255 is not known
+COUNT_NEAR_END = 240
+
+
+def counts_of(out):
+    """The flash status in ecuflash's output: None where no line carries it,
+    else `{"answer": text}` with `status`, `attempts`, `successful` and
+    `preconditions` where the answer holds its four bytes."""
+    for pat in COUNT_LINES:
+        found = pat.findall(out)
+        if found:
+            text = found[-1].strip()
+            got = {"answer": text}
+            m = COUNT_BYTES.match(text)
+            if m:
+                b = [int(x, 16) for x in m.group(1).split()]
+                got.update(status=b[0], attempts=b[1], successful=b[2],
+                           preconditions=b[3])
+            return got
+    return None
+
+
+def counts_report(out, out_dir, what, sha=None, erased=False, whole=False,
+                  now=None):
+    """What the ECU said of its count of writes, held to the last reading kept
+    in `out_dir`; the reading is appended there. Lines to print, never a
+    verdict: the answer comes before the erase, so the counts are those the
+    write began with."""
+    path = os.path.join(out_dir, COUNTS_FILE)
+    past = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    past.append(json.loads(line))
+                except ValueError:
+                    pass                    # a cut line: the rest still read
+    got = counts_of(out)
+    rec = {"when": (now or datetime.datetime.now()).strftime("%Y-%m-%d %H:%M:%S"),
+           "what": what, "sha256": sha, "erased": erased, "whole": whole}
+    rec.update(got or {})
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+    if got is None:
+        return ["the ECU's count of its writes: not in this ecuflash's output "
+                "(README, *The count of writes*)"]
+    if "attempts" not in got:
+        return [f"the ECU's count of its writes: not read, the ECU answered "
+                f"{got['answer']!r}"]
+    start = " at this write's start" if erased else ""
+    lines = [f"the ECU's count of its writes{start}: attempts {got['attempts']}, "
+             f"successful {got['successful']} (status 0x{got['status']:02X}, "
+             f"preconditions 0x{got['preconditions']:02X})"]
+    known = [i for i, r in enumerate(past) if "attempts" in r]
+    if known:
+        base = past[known[-1]]
+        since = past[known[-1]:]
+        want = (base["attempts"] + sum(1 for r in since if r.get("erased")),
+                base["successful"] + sum(1 for r in since if r.get("whole")))
+        said = (f"{base['attempts']} and {base['successful']} on {base['when']}, "
+                f"then {want[0] - base['attempts']} erased and "
+                f"{want[1] - base['successful']} whole by this directory's record")
+        if (got["attempts"], got["successful"]) == want:
+            lines.append(f"  as the last reading has it: {said}")
+        else:
+            lines.append(f"  COUNT MISMATCH: {want[0]} and {want[1]} were to be read "
+                         f"({said})")
+    else:
+        lines.append("  the first reading kept here: nothing to hold it to")
+    if max(got["attempts"], got["successful"]) >= COUNT_NEAR_END:
+        lines.append("  NEAR THE END OF ITS BYTE (255): what the ECU does there is "
+                     "not known (README, *The count of writes*)")
+    return lines
+
+
+def say_counts(*args, **kw):
+    """`counts_report()` printed; nothing it meets may reach the write's verdict."""
+    try:
+        print()
+        for line in counts_report(*args, **kw):
+            print(line)
+    except Exception as e:  # noqa: BLE001 -- a report, never a step of the write
+        print(f"the ECU's count of its writes: not reported ({type(e).__name__}: {e})")
 
 
 def find_exe(given):
@@ -189,6 +293,7 @@ def main(argv=None):
 
     if a.cmd == "probe":
         out = run(exe, ["kwp", "info", "-vv"] + slow + usb, log)
+        say_counts(out, a.out, "probe")
         print("\nRead the lines above: the ECU's answer in its write session "
               "(pin 43 at +12 V) differs from its normal ident. No answer at "
               "all: the switch, OBD 13, or the ignition order.")
@@ -267,6 +372,8 @@ def main(argv=None):
         ok = WRITE_OK in out
         failed = any(w in out for w in WRITE_FAIL)
         cancelled = CANCELLED in out
+        say_counts(out, a.out, what, sha=sha, erased=ERASE_ASKED in out,
+                   whole=ok and not failed and not cancelled)
         if failed:
             print("\nThe tool says the write FAILED"
                   + (" (and also printed a success line: trust the failure)"

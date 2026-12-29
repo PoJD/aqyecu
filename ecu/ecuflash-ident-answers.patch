@@ -1,0 +1,106 @@
+The answers to 1A 95, 1A 9B and 1A 9C in the log of every write (aqyecu,
+ecu/README.md, *The count of writes*; docs/proposals.md's F29, 29/12/2026).
+
+For NefMoto's ecuflash, https://github.com/NefMoto/NefMotoOpenSource, at its
+commit 96e110b -- the source the laptop's build is made from. GPL-3.0, as the
+source it changes. One line logged for each reply to the write's three ident
+requests, raw, and 1A 9C's four bytes in words (KWP2000FlashStatus.Format: the
+attempts and the successful attempts). No request is added, none moved, no
+wait changed: the line is printed where "requesting 0x1A 0x.." already is,
+between a reply and the next request. A refused, empty or short reply is
+logged as that and the write goes on as it did.
+
+    git -C ecuflash-f29 apply --check ecuflash-ident-answers.patch
+    git -C ecuflash-f29 apply ecuflash-ident-answers.patch
+
+Tried on Linux, .NET SDK 10.0.405: the source's own 381 tests pass with it,
+the new one among them. Not tried: a write. `flash_m59.py` reads the line
+(`counts_of()`).
+
+diff --git a/Communication/FirstWakeFlash.cs b/Communication/FirstWakeFlash.cs
+index b3ebeca..bb41ce8 100644
+--- a/Communication/FirstWakeFlash.cs
++++ b/Communication/FirstWakeFlash.cs
+@@ -49,6 +49,39 @@ public static class FirstWakeFlashCodec
+         public const byte TransferFormat = 0x11;
+         public static readonly byte[] TransferKey = System.Text.Encoding.ASCII.GetBytes("DISPOSITION");
+ 
++        // One line for the reply to a 0x1A ident request, as it came. 0x9C is
++        // the flash status: its four bytes are worded as KWP2000FlashStatus
++        // words them (attempts, successful attempts). A refused, empty or
++        // short reply is said as that.
++        public static string IdentReplyText(byte ident, byte[] data, bool negative, string refusal)
++        {
++            string lead = "First wake flash: 0x1A 0x" + ident.ToString("X2") + " answer: ";
++            if (negative)
++            {
++                return lead + "refused (" + (refusal ?? "no response code") + ").";
++            }
++
++            if ((data == null) || (data.Length == 0))
++            {
++                return lead + "no data.";
++            }
++
++            string bytes = BitConverter.ToString(data).Replace("-", " ");
++            if ((ident != 0x9C) || (data[0] != 0x9C))
++            {
++                return lead + bytes + ".";
++            }
++
++            if (data.Length < 5)
++            {
++                return lead + bytes + " (short: " + (data.Length - 1) + " of 4 status bytes).";
++            }
++
++            byte[] status = new byte[data.Length - 1];
++            Array.Copy(data, 1, status, 0, status.Length);
++            return lead + bytes + " (flash status " + KWP2000FlashStatus.Format(status) + ").";
++        }
++
+         public static uint Key(uint seed, uint polynomial)
+         {
+             uint key = seed;
+@@ -881,6 +914,8 @@ protected override bool MessageHandler(KWP2000Interface commInterface, KWP2000Me
+             switch (mStep)
+             {
+                 case Step.Ident:
++                    // The reply as it came. Logging it sends nothing and changes no step.
++                    DisplayStatusMessage(FirstWakeFlashCodec.IdentReplyText(Idents[mIdent], message.mData, negative, negative ? KWP2000CommInterface.GetResponseCodeString(responseCode) : null), StatusMessageType.USER);
+                     mIdent++;
+                     if (mIdent < Idents.Length)
+                     {
+diff --git a/Tests/FirstWakeFlashTests.cs b/Tests/FirstWakeFlashTests.cs
+index 832cd1a..1c3cb67 100644
+--- a/Tests/FirstWakeFlashTests.cs
++++ b/Tests/FirstWakeFlashTests.cs
+@@ -179,6 +179,29 @@ public void PrepareCalibration_patches_a_marked_file_without_filling()
+             Assert.False(FirstWakeFlashCodec.IdentMatches(block, "ZZZ"));
+         }
+ 
++        [Fact]
++        public void IdentReplyText_words_the_flash_status_and_says_what_is_missing()
++        {
++            Assert.Equal(
++                "First wake flash: 0x1A 0x9C answer: 9C 00 25 23 00 (flash status 00 25 23 00 (attempts 37, successful 35)).",
++                FirstWakeFlashCodec.IdentReplyText(0x9C, new byte[] { 0x9C, 0x00, 0x25, 0x23, 0x00 }, false, null));
++            Assert.Equal(
++                "First wake flash: 0x1A 0x9C answer: 9C 40 09 08 00 (flash status 40 09 08 00 (attempts 9, successful 8)).",
++                FirstWakeFlashCodec.IdentReplyText(0x9C, new byte[] { 0x9C, 0x40, 0x09, 0x08, 0x00 }, false, null));
++            Assert.Equal(
++                "First wake flash: 0x1A 0x9C answer: 9C 00 25 (short: 2 of 4 status bytes).",
++                FirstWakeFlashCodec.IdentReplyText(0x9C, new byte[] { 0x9C, 0x00, 0x25 }, false, null));
++            Assert.Equal(
++                "First wake flash: 0x1A 0x9B answer: 9B 30 36 41.",
++                FirstWakeFlashCodec.IdentReplyText(0x9B, new byte[] { 0x9B, 0x30, 0x36, 0x41 }, false, null));
++            Assert.Equal(
++                "First wake flash: 0x1A 0x95 answer: no data.",
++                FirstWakeFlashCodec.IdentReplyText(0x95, null, false, null));
++            Assert.Equal(
++                "First wake flash: 0x1A 0x9C answer: refused (RequestOutOfRange).",
++                FirstWakeFlashCodec.IdentReplyText(0x9C, new byte[] { 0x1A, 0x31 }, true, "RequestOutOfRange"));
++        }
++
+         [Fact]
+         public void PrepareCalibration_refuses_an_unmarked_calibration_file()
+         {

@@ -6,6 +6,7 @@ FAKE_ECU_IMAGE: what an ECU holding that image would return.
 """
 
 import hashlib
+import json
 import os
 import stat
 import sys
@@ -30,6 +31,12 @@ if args[:3] == ["kwp", "read", "cal"]:
     open(out, "wb").write(data)
     sys.stderr.write("Calibration read succeeded. 49152 bytes, 0x0000-0xBFFF.\n")
 elif args[:3] == ["kwp", "write", "full"]:
+    if os.environ.get("FAKE_COUNTS"):
+        sys.stderr.write("First wake flash: requesting 0x1A 0x9C.\n")
+        sys.stderr.write("First wake flash: 0x1A 0x9C answer: "
+                         + os.environ["FAKE_COUNTS"] + ".\n")
+    if mode in ("ok", "both", "won") or os.environ.get("FAKE_ERASED"):
+        sys.stderr.write("First wake flash: erasing 0 through 3FFFF.\n")
     if mode == "ok":
         sys.stderr.write("Writing ECU flash memory succeeded.\n")
     elif mode == "fail":
@@ -46,6 +53,8 @@ elif args[:3] == ["kwp", "write", "full"]:
     else:
         sys.stderr.write("Cancelled. Nothing was erased.\n")
         sys.exit(1)
+elif args[:2] == ["kwp", "info"] and os.environ.get("FAKE_COUNTS"):
+    sys.stderr.write("Flash status 1A 9C: " + os.environ["FAKE_COUNTS"] + "\n")
 else:
     sys.stderr.write("fake ecuflash\n")
 '''
@@ -79,6 +88,8 @@ class Flash(unittest.TestCase):
         os.environ["FAKE_LOG"] = self.calls
         os.environ["FAKE_ECU_IMAGE"] = self.origf
         os.environ["FAKE_MODE"] = "ok"
+        for k in ("FAKE_COUNTS", "FAKE_ERASED"):
+            os.environ.pop(k, None)
 
     def path(self, name, data):
         p = os.path.join(self.d, name)
@@ -182,6 +193,113 @@ class Flash(unittest.TestCase):
             self.assertEqual(self.flash("write", self.z4f, "--orig",
                                         self.origf, "--out", out), 1)
         self.assertEqual(self.called(), [])
+
+
+
+class Counts(Flash):
+    """The ECU's count of its flash writes, the answer to 1A 9C (README, *The
+    count of writes*): read from ecuflash's own lines, kept beside the logs,
+    held to the last reading, and never a part of the write's verdict."""
+
+    WRITE = ("First wake flash: requesting 0x1A 0x9C.\n"
+             "First wake flash: 0x1A 0x9C answer: 9C 00 25 23 00 (flash status "
+             "00 25 23 00 (attempts 37, successful 35)).\n")
+
+    def kept(self, out):
+        with open(os.path.join(out, flash_m59.COUNTS_FILE)) as f:
+            return [json.loads(line) for line in f]
+
+    def test_the_answer_is_read_in_both_of_the_tools_forms(self):
+        got = flash_m59.counts_of(self.WRITE)
+        self.assertEqual((got["status"], got["attempts"], got["successful"],
+                          got["preconditions"]), (0, 37, 35, 0))
+        got = flash_m59.counts_of("Flash status 1A 9C: 40 09 08 00 (attempts 9, successful 8)\n")
+        self.assertEqual((got["status"], got["attempts"], got["successful"]), (0x40, 9, 8))
+        # the last answer of an output with several
+        got = flash_m59.counts_of(self.WRITE + self.WRITE.replace("25 23", "26 24"))
+        self.assertEqual((got["attempts"], got["successful"]), (38, 36))
+
+    def test_a_refused_a_short_and_a_missing_answer_are_said_as_that(self):
+        for text in ("refused (RequestOutOfRange)", "9C 00 25 (short: 2 of 4 status bytes)",
+                     "no data"):
+            got = flash_m59.counts_of(f"First wake flash: 0x1A 0x9C answer: {text}.\n")
+            self.assertEqual(got, {"answer": text})
+            lines = flash_m59.counts_report(
+                f"First wake flash: 0x1A 0x9C answer: {text}.\n", self.d, "x")
+            self.assertIn("not read", lines[0])
+            self.assertIn(text, lines[0])
+        # an ecuflash that logs the request alone, as every one to 29/12/2026
+        self.assertIsNone(flash_m59.counts_of("First wake flash: requesting 0x1A 0x9C.\n"))
+        lines = flash_m59.counts_report("requesting 0x1A 0x9C.\n", self.d, "x")
+        self.assertIn("not in this ecuflash's output", lines[0])
+        # and none of those lines is one the write's watch takes for an error
+        import writewatch
+        self.assertIsNone(writewatch.ERROR.search(lines[0]))
+
+    def test_a_reading_is_held_to_the_last_one_and_what_was_written_since(self):
+        d = os.path.join(self.d, "c")
+        os.makedirs(d)
+        erase = "First wake flash: erasing 0 through 3FFFF.\n"
+        first = flash_m59.counts_report(self.WRITE + erase, d, "a", erased=True, whole=True)
+        self.assertIn("at this write's start: attempts 37, successful 35", first[0])
+        self.assertIn("the first reading kept here", first[1])
+        # a write that reached the erase and did not end whole, on an ecuflash
+        # that logs no answer: it still counts toward the next reading
+        flash_m59.counts_report(erase, d, "b", erased=True, whole=False)
+        nxt = self.WRITE.replace("25 23", "27 24")          # 39 and 36
+        lines = flash_m59.counts_report(nxt, d, "c", erased=True, whole=True)
+        self.assertIn("attempts 39, successful 36", lines[0])
+        self.assertIn("as the last reading has it", lines[1])
+        self.assertIn("then 2 erased and 1 whole", lines[1])
+        # a probe reads the same way, and a count that did not go up is said aloud
+        lines = flash_m59.counts_report(
+            "Flash status 1A 9C: 00 27 24 00 (attempts 39, successful 36)\n", d, "probe")
+        self.assertIn("COUNT MISMATCH: 40 and 37 were to be read", lines[1])
+        import writewatch
+        self.assertTrue(writewatch.ERROR.search(lines[1]))
+        self.assertEqual([r.get("attempts") for r in self.kept(d)], [37, None, 39, 39])
+
+    def test_a_count_near_the_end_of_its_byte_is_said(self):
+        lines = flash_m59.counts_report(
+            "Flash status 1A 9C: 00 F0 EE 00 (attempts 240, successful 238)\n", self.d, "probe")
+        self.assertIn("NEAR THE END OF ITS BYTE", lines[-1])
+        lines = flash_m59.counts_report(self.WRITE, os.path.join(self.d), "x")
+        self.assertNotIn("NEAR THE END", " ".join(lines))
+
+    def test_a_write_keeps_its_reading_and_its_verdict_is_its_own(self):
+        out = os.path.join(self.d, "o")
+        os.environ["FAKE_COUNTS"] = "9C 00 25 23 00 (flash status 00 25 23 00 (attempts 37, successful 35))"
+        self.assertEqual(self.flash("write", self.z4f, "--orig", self.origf,
+                                    "--out", out, "--yes"), 0)
+        os.environ["FAKE_MODE"] = "fail"                    # refused before the erase
+        self.assertEqual(self.flash("write", self.z4f, "--orig", self.origf,
+                                    "--out", out, "--yes"), 1)
+        os.environ["FAKE_ERASED"] = "1"                     # failed behind it
+        self.assertEqual(self.flash("write", self.z4f, "--orig", self.origf,
+                                    "--out", out, "--yes"), 1)
+        kept = self.kept(out)
+        self.assertEqual([(r["attempts"], r["erased"], r["whole"]) for r in kept],
+                         [(37, True, True), (37, False, False), (37, True, False)])
+        self.assertEqual(kept[0]["sha256"], hashlib.sha256(self.z4).hexdigest())
+        # the file gone bad, or the report itself failing: the verdict as it was
+        with open(os.path.join(out, flash_m59.COUNTS_FILE), "a") as f:
+            f.write("{cut\n")
+        os.environ["FAKE_MODE"] = "ok"
+        self.assertEqual(self.flash("write", self.z4f, "--orig", self.origf,
+                                    "--out", out, "--yes"), 0)
+        with mock.patch.object(flash_m59, "counts_report", side_effect=OSError("full")):
+            self.assertEqual(self.flash("write", self.z4f, "--orig", self.origf,
+                                        "--out", out, "--yes"), 0)
+            os.environ["FAKE_MODE"] = "fail"
+            self.assertEqual(self.flash("write", self.z4f, "--orig", self.origf,
+                                        "--out", out, "--yes"), 1)
+
+    def test_a_probe_reads_the_count_without_a_write(self):
+        out = os.path.join(self.d, "p")
+        os.environ["FAKE_COUNTS"] = "00 26 24 00 (attempts 38, successful 36)"
+        self.assertEqual(self.flash("probe", "--out", out), 0)
+        self.assertEqual([(r["what"], r["attempts"], r["successful"], r["erased"])
+                          for r in self.kept(out)], [("probe", 38, 36, False)])
 
 
 if __name__ == "__main__":

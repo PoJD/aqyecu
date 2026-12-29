@@ -27,7 +27,8 @@ SHA-256; every image is checked against it before use.
 | `cylfuel.py` | the fuel factor, a map for each cylinder: shows each cylinder's factor, holds the 27 bytes of code that give each its own map and runs them at the desk, fits what the warm stops have answered and reads a set of bytes ahead on it, makes a recipe from bytes named by cylinder (*A factor for each cylinder*, below), and replays a trim of the idle's four bytes by the ECU's own roughness (`trim`; *The idle's bytes trimmed by the ECU*); `cyl_recipes.json` holds what it stored |
 | [`changelog.md`](changelog.md) | **the release notes**: every image written or built, newest first, what changed in each, its SHA-256 and the day it went into the car |
 | `sparkmap.py` | the main spark map: shows it by engine speed and load, the spark along the full-throttle line, and makes a recipe from cells named that way (*The main spark map*, below); and the intake air's, the released pedal's, the overrun's fuel cut and the load's cap, each with a view of its own (`air`, `closed`, `cut`, `cap`); `spark_recipes.json`, when a recipe has been stored, holds what it made |
-| `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged |
+| `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged; at a `write` and a `probe` the ECU's own count of its flash writes, where the tool logs it (*The count of writes*) |
+| `ecuflash-ident-answers.patch` | the change to NefMoto's source that logs the ECU's answers to the write's three ident requests, the count among them; GPL-3.0 as that source, built on the laptop alone |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
@@ -9347,9 +9348,38 @@ writes have a limit? **Read in the original image, and the answer is not in it.*
   sheets give 100,000 erase cycles (the A) or 1,000,000 (the B) a sector, and which is
   fitted is *not known*. **Bit 6 of the first byte**, seen after tries that failed
   before the erase, is not named by NefMoto and cannot be named from this image.
-- **What would settle it**, none of it planned: the answer to `1A 9C` logged at every
-  write from now on (tonight's log has the request and not the answer), so that a
-  count that stops, or wraps, is seen when it happens; the loader read — it is not in
+- **The count in the log of every write** (*the owner*, 29/12/2026;
+  `docs/proposals.md`'s F29 keeps what is left). At every write `ecuflash` asks for `1A 95`, `1A 9B` and
+  `1A 9C` and, as built to that day, logs the three requests and none of the answers
+  (`Communication/FirstWakeFlash.cs`, `SendIdent()`, the reply taken under `case
+  Step.Ident`). **[`ecuflash-ident-answers.patch`](ecuflash-ident-answers.patch)**, for
+  NefMoto's source at `96e110b`, logs each reply as it came — `First wake flash: 0x1A
+  0x9C answer: 9C 00 25 23 00 (flash status 00 25 23 00 (attempts 37, successful
+  35)).` — a refused, empty or short one as that. One line printed where `requesting
+  0x1A 0x..` already is; no request added, none moved, no wait changed. Built in the
+  cloud (.NET SDK 10.0.405, Linux): the source's own 381 tests pass with it, the new
+  one among them. **Not tried: a write.**
+- **`flash_m59.py` reads it** (`counts_of()`, `counts_report()`): at a `write`, before
+  the verdict, the attempts and the successful ones the write began with — the answer
+  comes before the erase —, beside the last reading and what this directory's record
+  says was written since; **`COUNT MISMATCH` where they did not go up as they should**
+  (an attempt for every write that reached the erase, a success for every whole one),
+  a line where a count passes 240, and a line that says so where the tool logged no
+  answer. Every reading is appended to `flash-counts.jsonl` beside the logs (the
+  laptop's `--out`, in no repository). **Nothing of it reaches the verdict or the exit
+  code**: a report that fails is said in one line and the write's verdict stands.
+  **`probe` reads the count too, with the ecuflash already in use and no write**: `kwp
+  info` in the write session has always printed `Flash status 1A 9C: …` — where the
+  laptop's figures above came from.
+- **How the patched build gets to the laptop** — nothing of it done yet: a copy of the
+  laptop's own source tree (it carries the two changed defaults of *The ecuflash that
+  reads*, which a fresh clone lacks), the patch applied there (`git apply --check`,
+  then `git apply`), `dotnet publish ecuflash/ecuflash.csproj -c Release -r win-x64
+  --self-contained false -o C:\Cars\VW\ecuflash-f29` — **beside** the one in use.
+  It shows itself without a write by `flash_m59.py --exe
+  C:\Cars\VW\ecuflash-f29\ecuflash.exe check`, and at the car by a `probe` with it.
+  **`flash_m59.py`'s default is changed only on the owner's word for it**; the build in
+  use stays where it is, the way back. The loader itself stays unread — it is not in
   anything `ecuflash` reads back, and a write session refuses a whole read (below).
 
 ### At the car — in this order
