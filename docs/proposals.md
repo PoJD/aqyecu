@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C79, D3, E15, F31.
+- **A new number follows the highest ever used**: A8, C80, D3, E15, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -372,10 +372,12 @@ done and scored: [`lab/README.md`](../lab/README.md). **What is left**:
 - **The kept models scored** by the rules already written (`lab/README.md`, *The next
   round*, *Step 7*, *A small language model*) on captures after `146`: the lively cells
   until three captures have a voice, `154`'s touches, the transformer; the knock on
-  `148`–`154`, then the gaps between its cylinders taught anew. A model taught again (on
+  `148`–`154`, then the gaps between its cylinders taught anew — **and with the heat**: the
+  evening's full throttle, the oil and the load each foretell evenings left out where the kept
+  line's three do not (`refuted.md` D21, *The heat of a long drive*). A model taught again (on
   `136`–`138`, or `pull.py` with the road's slope) wants new captures of its own.
 - **Before a larger network**, what it has to beat is written first.
-- **Wanting**: seconds over 6,000 rpm; the scatter of one burn and the next off the idle; the desk's engine cold.
+- **Wanting**: a motorway drive captured, twenty minutes of full throttle on one setting (the heat apart from the settings: every step of 1 and 4 on file is one night's); seconds over 6,000 rpm; the scatter of one burn and the next off the idle; the desk's engine cold.
 
 It would not answer a rule never run better than the twin. It could give the engine off
 the idle without each mechanism reasoned, the falls' tail, and a second opinion. Nothing
@@ -472,6 +474,12 @@ that are not here were done or taken into the plan. The figures behind each:
 - **C37** the full-throttle spark by cylinder, and **C38** the ECU stepping it by its own
   knocks with a set for 95 (24/12) — C37's question came back as C72 and is in the ECU since
   release 16; C38 is much code for a spark found by driving, and he drives on 100.
+- **C80** the cylinders' added spark taken back by the ECU itself in a long, hot drive — by its
+  knocks or its own count of full throttle, back with the cooling (29/12, *the owner's* idea, and
+  his condition: only if it gains) — every way of setting the four lies within 0.4 % of torque
+  and a fixed later four knocks least; no room in bank 8 or in a pass either (C75)
+  (`refuted.md` D21, *The heat of a long drive*). C38's kin. Back if a captured motorway drive
+  shows a fixed four that is clean cold and over the limit hot.
 - **C52** the air let go more slowly at a release (27/12) — its model failed its one test; S31 is accepted.
 - **C57** time back in a pass at speed (27/12) — not needed then; C75 has it now.
 - **C59** the spark at 5,600 rpm a step back in cold air (27/12) — the knock as it is is

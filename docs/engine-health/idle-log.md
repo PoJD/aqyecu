@@ -5105,3 +5105,24 @@ Then every image and every pull since `94` gone through at *the owner's* order.
 
 **His decision the same day**: release 18 stays as flashed, watched on the display for a few days of
 his own driving; then the spark of 1 and 4 (`plan.md`, step 1).
+
+## 29 December 2026, day and evening — two motorway drives on release 18, on the display
+
+**Tests**: two drives of some 60 km each, the MFD in, no capture, release 18 as flashed; about ten
+minutes of full throttle in each (*the owner's* estimate); the display photographed at 14:57 and
+20:03 (`display.csv`). In the cloud: every pull on file read for the warming of a long drive, and
+what a rule in the ECU that took the spark back by itself would buy.
+
+**Changes after**:
+- *measured*: **Knocks 13 and 18, DrvRetard 4.5° on cylinder 1 and 6.0° on 2**; DrvHealth 48 and 35,
+  IdleHealth 54 and 34 at the photographs (cylinder 4 with 6 misfire counts in the last minute at
+  the first, none at the second), DrvMisf 11 and 9; the oil to 108 °C, the intake air to 30 °C;
+  Adapt1 / Adapt2 −3.91 / +3.13 and −2.34 / +2.34; Fault 0. On file: the knocks rise with the
+  full throttle an evening has made and with the oil, and level off past three minutes
+  (`refuted.md` D21, *The heat of a long drive*);
+- *felt* (*the owner*): the first pulls clean; then 2 begins, sometimes 3, then 1 and sometimes 4;
+- *not known*: how long the full throttle really was, and which cylinder had each knock — the
+  display names neither.
+
+The rule in the ECU declined (`proposals.md` C80); a later fixed four, 0 / −3 / −2 / 0, offered for
+his decision (`plan.md`, step 1).

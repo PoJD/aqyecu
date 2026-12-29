@@ -1988,6 +1988,11 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   18's seven predictions inside, set against `156`**. **Not shown**: a warm stop of 25
   minutes on 17 or 18, which none of their drives has.
 
+- **Behind the two motorway drives of 29/12** (the display, no capture): IdleHealth 54 with six
+  misfire counts on cylinder 4 in the last minute at the first photographs, 34 with three on 3 at
+  the second; DrvHealth 48 and 35. The first minute behind long pulls again, as far as two
+  photographs say.
+
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first

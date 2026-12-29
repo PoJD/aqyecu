@@ -110,10 +110,16 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   other evening's: the first 90 s of an evening knock a third as often (0.14 for 0.41 to release 15), and past
   them the total is what it was —, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
   over the limit of 0.3. No step of it shows in the torque the road weighs (under half a per
-  cent). **Decided 29/12 (*the owner*): release 18 stays as
-  flashed, watched on the display for a few days of his own driving; then 1 and 4 stay or go back
-  to the map's spark** (`plan.md`, step 1). He practically never makes the long pulls in 5th where most of it
-  knocks; 3rd has had 5 knocks in 360 s, none of it to speak of on the new spark yet. The step goes by
+  cent). **Release 18 stays as flashed until he decides** (*the owner*, 29/12; `plan.md`, step 1).
+  **His two motorway drives of 29/12 on it**, some ten minutes of full throttle each, the display:
+  Knocks 13 and 18, the largest retard 4.5° on 1 and 6° on 2, the first pulls clean, then 2 or 3,
+  then 1 and sometimes 4. **The warming of a long drive is on the bus** — 0.12 knocks a 10 s in an
+  evening's first 45 s of full throttle, 0.45 past three minutes, ×1.57 for 5 °C of oil —, **and a
+  rule in the ECU that took the spark back by itself would gain nothing**: every way of setting
+  the four lies within 0.4 % of torque, and a fixed later four knocks least (`refuted.md` D21,
+  *The heat of a long drive*). **Offered for his word: 1 and 4 back on the map's spark, 2 and 3
+  a step later, 0 / −3 / −2 / 0**, over CAN and kept. 3rd has had 5 knocks in 360 s, none of it
+  to speak of on the new spark yet. The step goes by
   the engine speed and the load together, from 3,280 rpm at full load, not at full throttle alone (A029.2, A030.1).
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
@@ -143,8 +149,8 @@ it stays closed until then. The unease felt at the idle behind pulls stays S1's:
 minute of a stop, in cool air, gone by the second (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **Release 18 as flashed, a few days on the display**, his own driving, no pulls and no image;
-   then the spark of 1 and 4 decided (*the owner*, 29/12).
+1. **The spark of the four decided** (*the owner*): release 18 as flashed has two motorway drives
+   on the display, Knocks 13 and 18; offered, 0 / −3 / −2 / 0 over CAN and kept, no image.
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights

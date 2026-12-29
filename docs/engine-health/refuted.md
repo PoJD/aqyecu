@@ -6771,6 +6771,78 @@ smaller.**
   fuel short for up to a second is far more than these steps give, though it came in one
   reopening of fourteen.
 
+**The heat of a long drive, and what a rule in the ECU that took the spark back by itself
+would buy** (29/12 evening. *The owner*: two motorway drives on release 18 as flashed, the MFD
+in, some 60 km and about ten minutes of full throttle each — "the first pulls fine; 2 begins,
+sometimes 3, then 1 and sometimes 4; on the way back 2 once at a retard of 6"; the display:
+**Knocks 13 and 18, DrvRetard 4.5° on cylinder 1 and 6.0° on 2**, the oil to 108 °C
+(`display.csv`). His questions: is the warming seen on the bus, and would code that takes the
+added spark back once a drive has knocked too much, with a limit for the cooling, gain anything
+real. `lab/pulls.py`'s rows at full throttle, 3,800 to 5,900 rpm, `91` to `161`, 3,410 s and
+122 knocks, each with the full throttle over 3,000 rpm its evening had made before it, the
+oil (0x420) and the ECU's modelled converter temperature; a scratch script; cylinders 1 / 2 /
+3 / 4; *measured*, the second table *foretold*.)
+
+- **The warming is on the bus.** With no cylinder's own step standing (to `147`), on one spark (21.3 to 22.1°) and in one
+  intake air (12 to 20 °C), by the full throttle an evening had already made:
+
+  | made before | seconds | knocks | a 10 s | the oil |
+  |---|---|---|---|---|
+  | under 45 s | 405 | 1 / 4 / 0 / 0 | 0.12 | 94 °C |
+  | 45 to 90 s | 374 | 0 / 5 / 3 / 0 | 0.21 | 100 |
+  | 90 to 180 s | 672 | 1 / 12 / 8 / 0 | 0.31 | 102 |
+  | 180 to 360 s | 462 | 0 / 11 / 10 / 0 | 0.45 | 104 |
+  | 360 to 720 s (two evenings) | 256 | 1 / 8 / 1 / 0 | 0.39 | 104 |
+
+  In one fit with the engine speed, the common spark, each cylinder's own and the intake
+  air: **×1.57 for 5 °C of oil** (z 3.7), ×1.64 for each e-fold of 1 + the seconds made / 30
+  (z 4.2); with an evening left out in turn the oil foretells it and the two hold together
+  (×1.34, z 2.1; ×1.48, z 3.0). **It levels off past some three minutes.** The coolant stands
+  at 95 to 99 °C and says little; the seconds into one pull ×1.2 a 10 s (z 3.5), on 2 and 3.
+  **On 2 and 3 it is plain (z 4); on 1 and 4 it cannot be told from their steps**, which stood
+  on one night alone, from its 426th second.
+- **Nothing the ECU reads says it beforehand.** The oil's temperature is the cluster's. The
+  knock sensor's level does not rise with it (−2 to +2 % for 5 °C of oil, by cylinder, for 2
+  to 3 % a degree of spark). The converter's modelled temperature (0x6B6's page 10, 1,354 s
+  on releases 16 to 18) follows the last two minutes' full throttle and says nothing of the
+  knocks (×0.95 for 50 °C, z −0.5). A rule in the ECU would have a count of its own full
+  throttle to go by, or its knocks.
+- **What each way would give**: a drive with 600 s of full throttle in 4th and 5th from a
+  cold evening, its rows drawn from releases 11 to 16's (15 °C of intake air), the knocks by
+  the fit (a degree of a cylinder's own spark ×3.5 on 2 and 3, ×2.4 on 1 and 4; one slope for
+  the heat — in brackets the heat apart for 1 and 4 and one slope for the spark); the spark
+  as it reaches the cylinders, the knock control's retard taken off, against the map's; the
+  torque at 0.13 to 0.4 % a degree (the crank's own reading of a retard, and the ECU's
+  curve):
+
+  | the cylinders' own steps | knocks in 600 s | the four's mean spark | the torque |
+  |---|---|---|---|
+  | the map alone, release 15's | 20 (17) | 0 | 0 |
+  | release 18 as flashed, +2 / −2 / −1 / +2 | 9 (9) | +0.3° | +0.05 to +0.14 % |
+  | 1 and 4 back on the map, 0 / −2 / −1 / 0 | 5 (7) | −0.4° | −0.05 to −0.17 % |
+  | and 2 and 3 a step later, 0 / −3 / −2 / 0 | 3 (4) | −0.7° | −0.1 to −0.3 % |
+  | release 18, each knock its cylinder a step back for the drive | 5 (6) | −0.1° | −0.01 to −0.06 % |
+  | release 18 for the first 90 s of full throttle, then 0 / −3 / −2 / 0 | 3 (4) | −0.6° | −0.07 to −0.24 % |
+
+  In a drive's first 60 s every row has under one knock (0.1 to 0.9).
+- **So a rule in the ECU gains nothing.** The six lie within 0.4 % of torque, half a newton
+  metre of 150, where one pull stands 6.6 Nm from the next. A rule that steps back on its
+  knocks ends where a fixed four a step or two later begins, and has to knock to get there;
+  **what parts the rows is the knocks alone, and the fixed fours have the fewest.** Nor is
+  there room for it (`../proposals.md` C75: 9 bytes left in bank 8, the pass at the gate's
+  limit). **Declined as C80, on his own condition** ("if the gain is practically nought we
+  drop it and go for a more conservative setting").
+- **Held to the two drives**: release 18's row foretells 9 knocks in 600 s (5 to 13 in eight
+  drives of ten); the display counted 13 and 18 — on his estimate of the minutes, and on the
+  converter's count, which names no cylinder. The fit does not overstate the knock. That the first pulls are clean and 2
+  or 3 begin is its order as well: the first knock's median second 180 to 220 on 2 and 3, 300
+  to 340 on 1 and 4 (the heat apart).
+- **Not held**: 2 at −3 and 3 at −2 were never driven; 1 and 4 at their steps in an
+  evening's first 90 s; a fit on 122 knocks. **One such motorway drive captured** — twenty
+  minutes of full throttle on one setting, a third again of all the seconds on file — would
+  part the heat from the settings.
+- **Offered for the decision of `plan.md`'s step 1**: 0 / −3 / −2 / 0 over CAN and kept, no image.
+
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
 `147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2

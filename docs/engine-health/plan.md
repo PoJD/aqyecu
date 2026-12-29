@@ -118,9 +118,17 @@ any day, no pull made for this**, the MFD in, no laptop.
   4 back on the map's — a request moves a cell by one step, so four of them and a KEEP: `python
   tools/ecutune.py --cell "cyl 1=1" --confirm --release 18`, then `"cyl 1=0"`, `"cyl 4=1"`,
   `"cyl 4=0"`, then `--keep --persistent --confirm`, each on his word at the car.
+- **Read 29/12 evening on two motorway drives** (Knocks 13 and 18). **Offered in the place of
+  "1 and 4 back", for his word: 1 / 2 / 3 / 4 at 0 / −3 / −2 / 0** — six requests and a KEEP, each
+  on his word at the car, the engine at the idle or still: `--cell "cyl 1=1"`, `"cyl 1=0"`,
+  `"cyl 4=1"`, `"cyl 4=0"`, `"cyl 2=-3"`, `"cyl 3=-2"`, then `--keep --persistent --confirm`; after
+  the next key `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-3, cyl 3=-2, cyl 4=0" --release 18`.
+  **Then one drive with pulls captured** (the protocol: a change that can move full throttle),
+  the longer under full throttle the better. `ecutune.py --load 1` and a KEEP undo it.
 - **Said to the session at once**: P0301 to P0304 or the lamp.
 
-Part 2, *Release 18*, *What the days on the display are read for*.
+Part 2, *Release 18*, *What the days on the display are read for*, *The two motorway drives, and
+the later four*.
 
 ## 2. The coast-downs — a quarter of an hour, only on a dry road and in calm air
 
@@ -698,6 +706,29 @@ knock**: his drives are what will show it.
   D21, *What the spark of each cylinder's own bought*); `--load 1` undoes it.
 - Whether D21 is reopened is decided with it; until then it stays closed and watched. The unease
   behind pulls stays S1's.
+
+**The two motorway drives, and the later four** (29/12 evening; `refuted.md` D21, *The heat of a
+long drive*). Two drives of some 60 km with about ten minutes of full throttle each, on the
+display: **Knocks 13 and 18, DrvRetard 4.5° (cylinder 1) and 6.0° (cylinder 2)**, DrvHealth 48 and
+35, Fault 0 — over the "0 to 7" written above, which was written for drives without long pulls;
+these had them in 5th, so they are no reading of "what speaks for taking 1 and 4 back" by its
+letter. *The owner*: the first pulls clean, then 2 or 3, then 1 and sometimes 4 — the engine
+warmed through, he suspects. **It is on the bus** (the knocks by the evening's full throttle and
+by the oil), and **a rule in the ECU that took the spark back by itself would gain nothing**
+(`proposals.md`, C80 declined): he goes for a later, fixed setting.
+- **Why 0 / −3 / −2 / 0**: 1 and 4 knock only for the spark they were given (one knock between
+  them in 2,200 s each on the map's); 2 and 3 are the ones the heat brings on, and a step is a
+  fifth of a per cent of torque at the most. The four's mean spark 1° later than release 18's:
+  −0.15 to −0.45 % of torque by the ECU's curve and the crank's, not to be weighed on the road.
+- **Foretold** (before any drive on it): in 600 s of full throttle in 4th and 5th 3 to 4 knocks for
+  release 18's 9 by the same fit — and the fit read the two drives low, 9 for 13 and 18, so on such a
+  drive's display **Knocks 4 to 9, DrvRetard 4.5° at the most**; no knock on 1 or 4 in an evening's
+  first 90 s of full throttle. On a capture (no `--expect` holds the knock: `ecuframe.py --knocks`,
+  `lab/knock.py weigh`): under 0.15 a 10 s at 3,800 to 5,900 rpm past the first 90 s (0.48 there on releases 16 to 18),
+  no cylinder at three in 100 s (`tunestep.py --spark --release 18`). The idle: nothing of it is
+  touched (the steps begin at 3,280 rpm).
+- **Not held by any drive**: 2 at −3 and 3 at −2. If 2 or 3 still knock most on the capture, the
+  common spark's step at 5,000 rpm is next (`full 5000=-1`), not more of their own.
 
 **Cylinder 1 at +2.** Release 17 took the four as the search over CAN left them, +3 / −2
 / −1 / +2, each found alone; together, on the first drive at them (`156`, eight pulls,
