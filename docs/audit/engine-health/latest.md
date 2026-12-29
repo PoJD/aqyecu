@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29 · [One P3 documentation correction](disagreements.md)
+
+**Both A032 findings are resolved.** All 25 legacy idle histories agree before and after the fix. On capture 138 the probe estimate of −13.5 describes minutes 20–25. The final five minutes give −11.1. The conclusion about variation within the stop stands.
+
+## R18 after the A031 response
+
 [A032 · R18 after the A031 response](A032-R18.md) · 2026-12-29 · [Two P3 follow-ups](disagreements.md)
 
 **All three A031 findings are resolved.** Two of 70 intact idle histories changed, as reported. The filter delivers comparable sample counts in about a fifth of the time. Early and later mixture estimates can still differ. The remaining idle case concerns legacy A/C frames only.

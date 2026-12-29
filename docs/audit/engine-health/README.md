@@ -61,3 +61,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A030](A030-R18.md) · 2026-12-29 · A029 response, R18 correction boundaries and reader checks · [Load](A030-load.py) · [Speed](A030-speed.py) · [Readers](A030-replay.py) · [Idle](A030-idle.py)
 - [A031](A031-R18.md) · 2026-12-29 · A030 response, missed pedal touch, exposure totals and ignition timing · [Idle](A031-idle.py) · [Exposure](A031-exposure.py) · [Speed](A031-speed.py) · [Readers](A031-replay.py)
 - [A032](A032-R18.md) · 2026-12-29 · A031 response, 70 idle histories and front probe sampling · [Census](A032-census.py) · [Idle](A032-idle.py) · [A/C](A032-ac.py) · [Probe](A032-probe.py)
+- [A033](A033-R18.md) · 2026-12-29 · A032 response, legacy A/C interruptions and time windows on 138 and 144 · [Idle](A033-ac.py) · [Windows](A033-windows.py)

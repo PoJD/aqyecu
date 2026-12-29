@@ -1,8 +1,14 @@
 # Review questions
 
+## [A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29
+
+Reviewed at `2dfad2a3`. Open for independent verification.
+
+- A033.1 · P3 · [Probe windows](A033-windows.py) · Label −13.5 on 138 as minutes 20–25. The last five minutes give −11.1.
+
 ## [A032 · R18 after the A031 response](A032-R18.md) · 2026-12-29
 
-Reviewed at `f9c35751`. Open for independent verification.
+Reviewed at `f9c35751`. [Both accepted](../../engine-health/audit-responses.md#L4556-L4570). [Retest and remaining work](A033-R18.md). [Legacy reader](A033-ac.py)
 
 - A032.1 · P3 · [Front probe](A032-probe.py) · Separate the gain in usable samples from agreement between short and long stops. Label the pair and ring estimates consistently.
 - A032.2 · P3 · [Legacy A/C](A032-ac.py) · End idle qualification on an A/C-on observation from 0x6B1 page 1 even if page 2 is missing.
