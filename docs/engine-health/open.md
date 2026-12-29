@@ -40,19 +40,20 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ## Where it stands — 29 December 2026
 
-**The car.** **Release 16 is in the ECU since 28/12, 20:53**,
-`cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`
-(`133934aa…4428`; what is in it and in those before it: `../../ecu/changelog.md`):
-release 15 with the lambda controller held at nought at full load, a spark of each
-cylinder's own there, the common spark a step earlier at 4,000 and 4,600 rpm, and the
-converter's test on a page. The idle is release 15's: its own four 129 / 127 / 138 /
-130 on cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either
-way, its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-**Kept in it over CAN since 29/12, 00:05, the spark found by driving that night**:
-the common one a further step earlier at 4,000 and 5,000 rpm, **cylinders 1 / 2 / 3 /
-4 at +3 / −2 / −1 / +2 steps of 0.75°** at full load (below). The converter is on 9.1.
-The fault memory is empty; 032 relearns from the write's nought, −5.5 / +4.7 % at the
-night's end.
+**The car.** **Release 17 is in the ECU since 29/12, 02:29**,
+`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`
+(`0c3e0858…3b32`; what is in it and in those before it: `../../ecu/changelog.md`):
+release 16 with the spark found over CAN the night of 28–29/12 its own — the common
+one a further step earlier at 4,000 and 5,000 rpm in the main spark map, **cylinders
+1 / 2 / 3 / 4 at +3 / −2 / −1 / +2 steps of 0.75°** at full load as the image's
+default (below). The idle is release 15's: its own four 129 / 127 / 138 / 130 on
+cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
+its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
+The converter is on 9.1. The write reset every adaptation; **its first drive, `155`,
+is not read yet**. **The audit's A028 on the image came after the write** — a
+cylinder's step earlier outliving the load by up to three passes, and two things
+round it: accepted, nothing in it a reason to take the image out in this reading,
+the mending the next image's (`audit-responses.md`, A028; `../proposals.md`, C76).
 
 **The idle.**
 - **Release 15's idle has its three warm stops, and reads 23 and 24**: the third, on
@@ -104,8 +105,9 @@ night's end.
   spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
   later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
   their first knocks** (1 at +5 and +4 steps, 4 at +4 and +3), with the common spark
-  a step up at 4,000 and 5,000 rpm besides. **The kept four have not been driven
-  together**, and 1's step stands on 65 s of full throttle. No step of it shows in
+  a step up at 4,000 and 5,000 rpm besides. **The four are release 17's own since 29/12 and are
+  driven together for the first time on `155`, not read yet**; 1's step stands on 65 s
+  of full throttle. No step of it shows in
   the torque the road weighs, as foretold (under half a per cent).
 - **The converter's test passed on the first drive after the write** (16 minutes in,
   170 s in its window), **and its own figure is on the bus now: 0.02 at the report
@@ -130,11 +132,9 @@ watched.
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **Next** (`plan.md` Part 1):
-1. **Release 17** (*the owner*, 29/12: the values of the spark hardwired; **built
-   29/12 and through the gate, not written**): release 16 with the found spark its own
-   — the common steps in the main spark map, the cylinders' four the image's default,
-   the guard read before the common step is added, the cylinders' bytes in one pass of
-   four. The write, then pulls: the first of the four together.
+1. **Release 17's first drive read** (`155`; written 29/12, 02:12–02:29): the pulls,
+   the first of the four cylinders' steps together — a cylinder with three knocks in
+   100 s goes one step back over CAN.
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights

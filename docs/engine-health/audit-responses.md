@@ -4245,3 +4245,111 @@ b1 carries the step and the rule reads it as a retard — a knock that was none.
 (`test_the_gears_say_so_first_too`); on such a capture the knock is
 `ecuframe.py --knocks`'s, the ECU's own four retards, as the tool's line says.
 `aftercapture.py` runs both.
+
+## A028 — Release 17 (the audit's [`A028-R17.md`](../audit/engine-health/A028-R17.md), four findings; reviewed at `ec23e3c`; answered 29/12/2026)
+
+**The review reached the tree after the write**: release 17 went into the ECU on
+29/12/2026, 02:12–02:29, and the review was committed at 02:54. Its "hold" could not
+be kept, and by the project's own rule an image that has been in the car is not built
+anew — **what it finds is release 18's to mend, and that image is the owner's to
+order** (`docs/proposals.md`, C76). Its replay run read-only on the reviewed tree
+with the owner's original, on the public model as it asks: every line as the review
+says — the two SHA-256, 1,679 bytes, the 19 cells, the 480 threshold cases, the nine
+passes with and without the pulse, the coil 2.202° apart. **And each of the first
+three run again with the owner's side file, which the review could not**: all four
+findings are accepted. **Nothing in them is a reason to take the image out of the car
+in this reading** — two sparks of a cylinder at most, at a load just under full, with
+the knock control on every one of them; the owner decides. The way to have none of it
+without a write is one request, `ecutune.py --load 0 --confirm --release 17` (the
+maps without the cylinders' four), on his word.
+
+### A028.1 — The ignition reads a step earlier under the load's foot: **accepted**
+
+*Checked*: by design the four bytes are written in one pass of four (`CYL_EVERY`), so
+a byte is up to three passes old when the ignition reads it; what was not said, nor
+held by any check, is what that does when the load leaves the cells' reach. On the
+whole board with the side file (a scratch script on the gate's own engine,
+`preflash.on_maps(own=True)`, the stop at `CYL_READ`): full throttle, then the load
+let fall at eight moments of a pass 1.5 ms apart, every read of a slot's byte by the
+ignition counted with the load it was made at. **At 4,600 rpm, to a load of 17: up to
+three reads of a step earlier with A6 under 110, the last 32 ms behind the first read
+under 110; to a load of 60, three reads over 26 ms. At 5,600 rpm two reads over
+11 ms, or one.** Three reads are cylinders 1 and 4 between them: **two sparks of
+cylinder 1 at 2.25° earlier and one or two of cylinder 4 at 1.5° earlier than the
+image's maps say at that load**, once after each fall from full load; the review's
+paired coil event (2.20°) is one of them. The main spark map is itself four steps earlier at a
+load of 105 than at 140 at 4,600 rpm, and eight at 5,000, so the stale step stands on a
+spark it was never tried on. The knock control reads every one of those sparks, and a
+retard at 6 °CA still takes the bytes out in its own pass (the review's 480 cases;
+the gate's `guarded`). The rise is the same lag the harmless way: the step comes up
+to three passes late.
+*Applied now*: `ecu/README.md`, *Release 17*, says the lag and its measure, and the
+changelog's section; no code — the image is in the car. *For release 18*
+(`docs/proposals.md`, C76): the bytes put to nought in the pass that finds the demand
+gone, and a check of the gate on both edges of both fades at every moment of the
+four passes, which is what the review asks for.
+
+### A028.2 — A retard at the guard in those passes clears the bytes and does not seal the guard: **accepted**
+
+*Checked*: read in the code at `ec23e3c` and at `main` (`ecu/m59tune.py`, `emit_cyl`,
+`y_guard` and `y_judge`): the verdict reads whether a step earlier *is wanted now* —
+bit 1 of F7, from the new demand — and the common step last given; under the cells'
+reach nothing is wanted, so a retard at 6 °CA found there writes four noughts
+(`y_out`) and leaves the guard standing, though the bytes it cleared still held a
+step earlier. The replay's nine passes reproduce it: `fd01fe02` for two passes at a
+load of 105, the pulse, noughts, `FELL` false, and the step back at the next whole
+refresh at 140. The guard's contract (`ecu/README.md`, *Its guards*) is "once a
+cylinder's knock retard reaches 6 °CA while spark is being added": in those passes it
+was being added. The window is A028.1's, three passes after a fall, and the retard
+has to cross 6 °CA inside it; where it crosses at full load the guard falls as it
+should (the gate, 24 runs).
+*Applied now*: the same two documents. *For release 18* (C76): the verdict taken on
+the bytes as the pass found them as well — a step earlier still standing in any of
+the four counts as one wanted —, and the gate's check with the pulse in each of the
+stale passes; the case with no step earlier standing or wanted stays as it is.
+
+### A028.3 — A retard held at the guard takes a pass over the gate's limit: **accepted**
+
+*Checked* with the side file, the gate's own ramp (`preflash.in_time`) and the same
+with one cylinder's retard held from before the settling (a scratch script; the
+review's `period()` is the same thing on the public model):
+
+| a pass, ms | original | release 16 | release 17 | the limit |
+|---|---|---|---|---|
+| 6,150 rpm, no retard | 11.23 | 11.91 (+0.68) | 12.01 (+0.78) | +0.80 |
+| 6,150 rpm, a retard at 6 °CA | 11.20 | 11.89 (+0.69) | **12.20 (+1.00)** | +0.80 |
+| 6,150 rpm, a retard at 15 °CA | 11.19 | 11.85 (+0.66) | **12.11 (+0.92)** | +0.80 |
+| 5,250 rpm, no retard | 10.16 | 10.75 (+0.59) | 10.79 (+0.63) | +0.80 |
+| 5,250 rpm, a retard at 6 °CA | 10.14 | 10.73 (+0.59) | **10.98 (+0.84)** | +0.80 |
+| 5,250 rpm, a retard at 15 °CA | 10.16 | 10.71 (+0.56) | 10.94 (+0.79) | +0.80 |
+
+The review's figure stands, and is larger on the private configuration (+1.00 for its
++0.94). The cause is as it reads it: `step` calls bank 9 in every pass that reads a
+retard at the guard, **the guard fallen or not** — with it fallen the bytes are
+nought and stay so, and the call does nothing but cost. Release 16, with its cells at
+nought, is not touched. What the car has already carried: release 16 with the found
+four kept ran its passes at 12.28 ms at 5,200 to 7,000 rpm through `154`
+(`bursttime.py`), longer than any figure here.
+The gate's ceiling is the project's own margin, and the gate did not hold this state
+to it.
+*Applied now*: the documents; **the gate is not changed in this commit** — a check
+release 17 fails would only refuse an image that is already in the car, and the ways
+back would each want their half hour again; it comes with the image it is to pass
+(C76: no call at once after the guard has fallen, nor where no step earlier stands in
+the bytes; the pass's time held with a retard at the guard, sustained and as a pulse,
+on every slot).
+
+### A028.4 — "Every moved cell stood on" said more than the gate found: **accepted**
+
+*Checked*: the stored verdict's own words for the four parts of the main spark map —
+11 of 12, 10 of 11, 10 of 16, 6 of 7: **37 of 46 stood on, nine "as near as the ECU
+goes"**, each with the cell's share in what the maps gave. Of release 17's 19 new
+cells four are among the nine, the whole column at a load of 180: shares 0.00 at
+3,600 rpm, 0.05 at 3,800, 0.40 at 4,000 and 0.30 at 5,000 — the ECU's load does not
+go there at the desk's full throttle. The other five are older cells (4,600 rpm at
+180; 6,520 rpm at 110 to 140). The changelog's line was wrong, and so was the same
+line of release 16's section (34 of 41 by its stored verdict).
+*Applied*: both sections of `ecu/changelog.md` give the count and name the cells
+read only beside; the bytes of every moved cell are held by the gate's first check,
+the image against its recipe, as before. A share of 0.00 is no reading of that cell,
+as the review says: 3,600 rpm at 180 is held by its byte alone.

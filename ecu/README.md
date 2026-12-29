@@ -8177,8 +8177,8 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
 
 *The owner*, 29/12/2026 (`docs/engine-health/plan.md`, *Release 17*: why, on what
 seconds each value stands, and what is predicted): release 16 with the spark found
-over CAN the night of 28–29/12 hardwired, **built at the desk and through the gate, not
-written** — release 16 is the image in the ECU.
+over CAN the night of 28–29/12 hardwired, **built at the desk, through the gate, and written
+29/12/2026, 02:12–02:29: the image in the ECU**.
 **`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`**,
 **release 17**, SHA-256
 `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`; 1,679 bytes from
@@ -8248,6 +8248,21 @@ Cylinders 1 / 2 / 3 / 4 below, a step 0.75 °CA.
   itself on its set, the maps with the tuning at nought, the common step and the
   guard). `tools/firstlook.py --release 17` wants the record on set 1 with the four and
   every other cell at nought, kind DEFAULT, before the first start.
+
+**What one pass of four leaves open** (the audit's A028, 29/12/2026, after the write;
+`docs/engine-health/audit-responses.md`). A byte of the four is up to three passes old
+when the ignition reads it. **After a fall from full load** the ignition reads up to
+three bytes that still hold a step earlier with the load already under the cells' foot
+(A6 110): at 4,600 rpm over 26 to 32 ms, at 5,600 rpm over 11 — two sparks of cylinder
+1 at 2.25° earlier and one or two of cylinder 4 at 1.5° earlier than the maps say there
+(the gate's engine with the side file, the load let fall at eight moments of a pass).
+**A retard that reaches 6 °CA in those passes** clears the four at once and does not
+seal the guard: the verdict reads what is wanted now, which is nothing. **With a retard
+held at the guard a pass costs more than the gate allows**: 12.20 ms at 6,150 rpm and
+10.98 at 5,250, 1.00 and 0.84 over the original's for 0.80 — `step` calls bank 9 in
+every such pass, the guard fallen or not. None of the three was held by a check of
+format 13; none is mended in release 17, which was in the car when the review came.
+What would mend them is `docs/proposals.md`'s C76.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 

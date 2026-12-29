@@ -66,9 +66,10 @@ drive*, below): what that drive asked for in one image. **Release 14 was in the 
 from 27/12, 21:28, to 28/12, 00:55, and read** (*Release 14 ordered*, *Read on release
 14's first evening*, below; its first write stopped at 20 %, and it was built anew the
 same evening on the audit's A023.3). **Release 15 was in the car
-28/12, 01:10 to 20:36** (the trim's target; *Read on release 15's first drive*, below), **and
-release 16 is since** (*Read on release 16's first evening*, below); **release 17, built
-29/12 and not written, is the next** (`engine-health/plan.md`, *Release 17*). **No
+28/12, 01:10 to 20:36** (the trim's target; *Read on release 15's first drive*, below), **release 16
+from then to 29/12, 02:12** (*Read on release 16's first evening*, below), **and release 17
+is since** (`engine-health/plan.md`, *Release 17*; the audit's A028 on it came after the
+write: C76). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
 review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
@@ -687,6 +688,31 @@ traced to a long pass — but nothing more that runs with every pass fits under 
   drive. The phase of the measurement moves a figure by some 0.05 ms from build to
   build (a routine called in one pass of 8 read 12.00 ms, in one of 16 11.91), so a
   gain under 0.1 ms is not one.
+
+### C76. The cylinders' spark at the edges — what the audit's A028 found in release 17
+
+New 29/12/2026, from the review that came after the write
+(`engine-health/audit-responses.md`, A028; `../ecu/README.md`, *Release 17*, *What one
+pass of four leaves open*). **For the next image, if he orders one**; three changes of
+our own code and three checks of the gate, nothing of a map:
+- **the four bytes put to nought in the pass that finds their demand gone** — the load
+  under 110 or the engine under 3,000 rpm with a step still standing in them —, so no
+  spark is read on a stale step earlier (today up to three reads, some 30 ms after a
+  fall from full load);
+- **the guard sealed on what stands as well as on what is wanted**: a retard at 6 °CA
+  found while any of the four still holds a step earlier trips it;
+- **no call into bank 9 at once where it has nothing to do** — the guard fallen
+  already, or no step earlier standing in the bytes —, which is what takes a pass with
+  a retard held at the guard 1.00 ms over the original's (0.80 allowed);
+- **the gate**: both edges of both fades at every moment of the four passes, the read
+  at the ignition held to the demand at that load; a retard's pulse in each of the
+  stale passes; the pass's time with a retard at the guard, held and as a pulse, on
+  each slot.
+Bank 8 has 30 bytes left: the first and third want a byte of state kept by bank 9
+("a step earlier stands") and a test of it in `step`, some 20 bytes; C75 is the room
+if that does not fit. **Until then** the way to have none of it is `ecutune.py --load
+0`, the maps without the cylinders' four — at the price of what the four were found
+for.
 
 ## D. A record of every drive
 

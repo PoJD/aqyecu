@@ -20,7 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | not written (built 29/12/2026) | |
+| **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (its first drive; not read yet) |
 | **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
 | **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
 | **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
@@ -87,13 +87,17 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 16 is the image in the car** since 28/12/2026, 20:53, with the spark found
-over CAN kept in it. **Release 17 is built and not written.** Until release 17 is in the car whatever comes next
-joins it, built anew under the same number.
+**Release 17 is the image in the car** since 29/12/2026, 02:29. Nothing is built
+behind it; what the audit's A028 found in it is the next image's, if one is ordered
+(`docs/proposals.md`, C76).
 
 ---
 
-## Release 17 — built 29/12/2026, not written
+## Release 17 — built and written 29/12/2026
+
+**Written 29/12/2026, 02:12–02:29** (`--slow`, the checksum matched; `firstlook.py
+--release 17` GO at 02:33, the tuning's record on the image's own set). Its first
+drive is `155`, not read as this is written.
 
 SHA-256 `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`; 1,679 bytes
 from release 16 — 19 cells of the main spark map, the tuning's set and its default,
@@ -146,14 +150,27 @@ setting, the trim, its target and centre —, the fuel and every other map are r
 - **The gate** (format 13; the checks taught an image that begins on a set of its own):
   62 of 62 at the desk, release 16 as the image in the car — **by itself, nothing
   asked, each cylinder's coil within 0.12° of its step at 4,600 rpm and full throttle
-  and nothing at half**; the maps read with the tuning at nought, every moved cell of
-  the spark map stood on; **the common step with a retard at 6 °CA from before the
+  and nothing at half**; the maps read with the tuning at nought, 37 of the spark map's
+  46 moved cells stood on and nine read only beside (the audit's A028.4: of this
+  release's 19 the four at a load of 180, where the desk's full throttle does not go —
+  those are held by their bytes alone); **the common step with a retard at 6 °CA from before the
   load, each slot, 20 runs: not once added by the spark's sum, the four coils within
   0.10° of where they stand with no step, the guard fallen in the record**, and one
   count under it the step whole; the cylinders' own as release 16's, 24 runs and 2,404
   of the ignition's reads; our frames 6.1 % of the bus's bits (8 the ceiling), our code
   3.1 % of the processor at the idle and 2.7 % at 6,150 rpm (4 the ceiling); bank 8 has
   30 bytes left under its bound, bank 7 19.
+- **Found by the audit after the write** (A028, 29/12/2026;
+  `docs/engine-health/audit-responses.md`): **a cylinder's step earlier outlives the
+  load by up to three passes** — the four bytes are written in one pass of four, and
+  after a fall from full load the ignition reads up to three stale ones under a load of
+  110, some 30 ms: two sparks of cylinder 1 at 2.25° earlier and one or two of cylinder
+  4 at 1.5°; a retard that reaches 6 °CA in just those passes clears the bytes without
+  sealing the guard; and with a retard held at 6 °CA a pass at 6,150 rpm takes 12.20 ms,
+  1.00 over the original's where the gate allows 0.80 (the gate did not try that
+  state). The knock control reads every spark throughout. **Not mended in this image**,
+  which was in the car before the review came; `ecutune.py --load 0` is the maps
+  without the cylinders' four. For the next image: `docs/proposals.md`, C76.
 - **The ways back**: release 16 (`133934aa…4428`) — **with it the kept spark is gone**,
   a write empties the kept RAM and release 16 begins at nought —, 15 and 14; each has
   its verdict at format 13.
@@ -223,7 +240,7 @@ it is: nothing of the converter's reads a byte this image moves (below).
 - **The gate** (format 12; three checks new with this image): 62 of 62 at the desk,
   release 15 as the image in the car — **the guard on the whole board: a cylinder's
   step earlier neither written nor read by the ignition with a retard at 6 °CA from
-  before the load, 24 runs and 2,404 of the ignition's reads**; every moved cell of the spark map stood on; each
+  before the load, 24 runs and 2,404 of the ignition's reads**; 34 of the spark map's 41 moved cells stood on, seven read only beside (the audit's A028.4); each
   cylinder's cell two steps off at 4,600 rpm and full throttle moves that cylinder's coil
   by 1.5° and the other three by under 0.4°, nothing at part throttle; the plate opened
   on a controller at +8 to +18 %, at nought within 7.5 ms of the full-load flag, where

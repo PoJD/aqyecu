@@ -5053,3 +5053,18 @@ On release 15, the same day by daylight, two drives on the display (12:05, 13:13
 15's target for the trim, read on its third stop: met, and no fewer counts by it
 (`evidence.md` S3). The spark: `refuted.md` D21, *The spark by cylinder, found over CAN*.
 **His word the same night**: the values into the image, release 17 (`plan.md`).
+
+## 29 December 2026, night — release 17 written
+
+**Repairs**: the ECU written with release 17, `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`
+(`0c3e0858…3b32`; 02:12–02:29, the black cable, `--slow`, the checksum matched): release
+16 with the spark found over CAN the night before its own — the common step at 4,000
+and 5,000 rpm in the main spark map, cylinders 1 / 2 / 3 / 4 at +3 / −2 / −1 / +2 steps
+of 0.75° at full load as the image's default. Every adaptation reset by the write.
+
+**Tests**: the look before the first start, GO at 02:33, the tuning's record on the
+image's own set; the first drive recorded (`155`), not read yet.
+
+The independent audit's review of the image, A028, reached the tree at 02:54, after
+the write: four findings, all accepted, none mended in this image
+(`audit-responses.md`, A028; `../proposals.md`, C76).
