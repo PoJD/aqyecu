@@ -123,6 +123,9 @@ any day, no pull made for this**, the MFD in, no laptop.
   on his word at the car, the engine at the idle or still: `--cell "cyl 1=1"`, `"cyl 1=0"`,
   `"cyl 4=1"`, `"cyl 4=0"`, `"cyl 2=-3"`, `"cyl 3=-2"`, then `--keep --persistent --confirm`; after
   the next key `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-3, cyl 3=-2, cyl 4=0" --release 18`.
+  **Or by the place** (he, the same evening: 1 and 4 knock round 4,600 rpm): 1 / 2 / 3 / 4 at
+  +1 / −2 / −1 / +1 and the common spark's row of 4,600 two steps back — `"cyl 1=1"`, `"cyl 4=1"`,
+  `"full 4600=-1"`, `"full 4600=-2"`, a KEEP; `--expect "cyl 1=1, cyl 2=-2, cyl 3=-1, cyl 4=1, full 4600=-2"`.
   **Then one drive with pulls captured** (the protocol: a change that can move full throttle),
   the longer under full throttle the better. `ecutune.py --load 1` and a KEEP undo it.
 - **Said to the session at once**: P0301 to P0304 or the lamp.
@@ -727,6 +730,11 @@ by the oil), and **a rule in the ECU that took the spark back by itself would ga
   `lab/knock.py weigh`): under 0.15 a 10 s at 3,800 to 5,900 rpm past the first 90 s (0.48 there on releases 16 to 18),
   no cylinder at three in 100 s (`tunestep.py --spark --release 18`). The idle: nothing of it is
   touched (the steps begin at 3,280 rpm).
+- **By the place instead** (`refuted.md` D21, *Where each cylinder knocks*): +1 / −2 / −1 / +1 with
+  `full 4600` at −2 is foretold 11 knocks in 600 s for release 18's 17 and the later four's 10, at
+  −0.1 to −0.3 % of torque for −0.15 to −0.45; it keeps 1 and 4's spark from 5,300 rpm, where they
+  have not knocked. On a capture: 4,400 to 4,700 rpm under 0.4 a 10 s (0.98 on `148`–`161`), no knock
+  of 1 or 4 from 5,300 rpm. Never driven: `full 4600` under nought with the four standing.
 - **Not held by any drive**: 2 at −3 and 3 at −2. If 2 or 3 still knock most on the capture, the
   common spark's step at 5,000 rpm is next (`full 5000=-1`), not more of their own.
 
