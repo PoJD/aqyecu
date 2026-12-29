@@ -6599,6 +6599,35 @@ stood on a step and its own knocks there:
   (`lab/README.md`, *The road's slope from a phone*) — under half a per cent, as
   foretold.
 
+**What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
+livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in
+4th and 5th from `91` on, the road's torque by `lab/slope.py`, 0x280's b7; a scratch
+script; *measured*). **Not to be told from nought, and the fall over 4,500 rpm is no
+smaller.**
+
+| full throttle, 4th and 5th | releases 11 to 15 (`132`–`146`) | release 16's search (`148`–`154`) |
+|---|---|---|
+| the spark the cylinders were given, their mean, at 4,000 / 4,500 / 5,000 / 5,500 rpm and up | 19.3 / 20.4 / 21.6 / 25.3° | 21.0 / 21.8 / 22.0 / 25.1° |
+| b7, the ECU's own torque, there | 168 / 161 / 155 / 148 Nm | 166 / 161 / 154 / 147 Nm |
+| the air a stroke | 528 / 515 / 503 / 483 mg | 518 / 511 / 497 / 481 mg |
+| inside one pull, from 4,000–4,600 to 5,000–5,700 rpm: b7 | −12.1 ± 0.6 Nm | −12.8 ± 0.3 Nm |
+| the same by the road, taken as level | −13.5 ± 4.8 Nm | −20.6 ± 2.1 Nm (−19.8 ± 1.0 with the slope and the wind) |
+
+- **On the night itself**, the slope and the wind in it: −1.9 ± 1.3 Nm a degree of the
+  cylinders' mean spark over steps of 0 to 1.7° — no gain in sight, and one of more
+  than about a newton metre a degree does not fit.
+- **By the ECU's own curve** the kept steps bring 0.5 to 0.8 % at 4,000 to 5,400 rpm on
+  release 15's maps, about 1 Nm of 150 (`../../ecu/README.md`, *How far the spark stands
+  from the ECU's own best*). One pull stands 6.6 Nm from the next: some 350 pulls each
+  way would show it. **No drive is asked for it.**
+- **b7 cannot decide it**: it carries the driver's wish from the air and the maps' spark,
+  none of the cylinders' own steps, and its fall is the air's.
+- **Where the feeling can come from** (*reasoned*): the spark's gain lies at 3,500 to
+  4,800 rpm, 1.4 to 1.7° there for 0.4° at 5,000 and none at 5,500; and the lambda
+  controller is no longer carried lean into a pull (D29) — a quarter of the
+  fuel short for up to a second is far more than these steps give, though it came in one
+  reopening of fourteen.
+
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
 `147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2

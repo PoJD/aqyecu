@@ -5040,7 +5040,11 @@ for the wind.
   ECU's misfires 1.0 a minute; no reopening of 41 carried lean; the converter's test
   passed before the stand, its figure 0.02 against a limit of 0.45, the fault memory
   empty all night; cylinder 1 knocks from +4 steps, 4 from +3, 2 and 3 where they stood;
-- *felt*: nothing said;
+- *felt* (*owner*, 29/12): slightly livelier, above all the power not falling so much over
+  4,500 rpm; the hesitation after an upshift gone (S32 closed); no worse idle noticed on
+  the day's two drives;
+- *measured* of the first: nothing — the torque over 4,500 rpm falls as before
+  (`refuted.md` D21, *What the spark found is worth in torque*);
 - *not known*: how the four kept steps knock together — they have not been driven so;
   any of it in warm air (12 to 19 °C that night).
 

@@ -36,7 +36,7 @@ before it: canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/c
 ## Where it stands, drive by drive — to 27 December 2026
 
 *History: the state as each drive and image left it, the newest first, written until the
-split of 27/12/2026. **Today's is [`open.md`, *Where it stands*](open.md#where-it-stands--27-december-2026)**; nothing
+split of 27/12/2026. **Today's is [`open.md`, *Where it stands*](open.md#where-it-stands--29-december-2026)**; nothing
 is added here, and a new day's work goes to `idle-log.md` and under its symptom below.*
 
 *Only the current state. What was done and measured, day by day, is
