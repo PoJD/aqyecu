@@ -714,6 +714,64 @@ if that does not fit. **Until then** the way to have none of it is `ecutune.py -
 0`, the maps without the cylinders' four — at the price of what the four were found
 for.
 
+### C77. The learnt idle air's reset value at what this engine wants
+
+*The owner*, 29/12/2026: could the value the idle's air starts from after a write be
+nearer what the engine really needs, so that the learning has less far to go and the
+speed hangs and swings less until it has; **analysis asked for, nothing ordered**. The
+same byte was named on 24/12 beside C45 and left (*Declined, settled or tried*: "a
+value nobody learnt"); six writes later it has been learnt six times over.
+
+- **Where it is** (*read*, `../ecu/README.md`, *The learnt idle air*): the start-up
+  that finds the kept memory lost loads `#8000` once (`0x0C40E`) and stores it to the
+  working word `C4CE` (055.3), to the four kept cells it is copied from — `C4D2` and
+  `C4D6` with the A/C off, `C4DA` and `C4DE` with it on — and to `CE9E`, where an idle
+  began. **One byte, `0x0C410`, `80` → `78`, moves all six to −2,048 counts, −1.1 g/s:
+  four of the ECU's own steps of 512**; the checksum's balance besides. No code, no
+  room, nothing in a pass.
+- **What the engine wants** (54 judged warm stops on `133` to `154`, six writes):
+  the learnt word where it had settled **−1.04 to −1.55 g/s, median −1.30** (33
+  stops); the air wanted 20 s into a stop −0.99 to −1.57 between its tenths, median
+  −1.31. −1.1 is the least of what it settles at: **one step or none left to learn,
+  for four to six**, and the surplus an arrival has to work off 0 to 0.45 g/s for 1.0
+  to 1.5.
+- **What it would give**: the first stops after a write like every other day's — the
+  hang of 50 to 270 rpm and the swing of ± 20 to 27 rpm come of that surplus —; the
+  air learnt at the first or second warm stop, so the stand of *After every write*
+  down to one idle; a first drive after a write that can be read on its idle from its
+  first stop; and on the road, where the regulator stands at nought and the
+  positioner gives the learnt word alone, the same air behind a released pedal as on
+  any other day.
+- **Side effects, looked for**:
+  - *The A/C*: with it on the code floors the working word at `8000` in every pass
+    (`0x1DB0A`), so a cell begun at `7800` reads `8000` there as today. Nothing
+    changes with the A/C on.
+  - *Too little air in the place of too much, if the engine's want moves*: after work
+    on the throttle body or the intake, or a leak mended, the engine may want nought
+    again, and a fresh ECU would then arrive 1.1 g/s short where today it arrives
+    right. The regulator adds 150 counts a second and the word learns up a step an
+    idle, as it does down. **It is the state the ECU would be in after such a repair
+    without any write**, the learnt word kept — no state the car cannot already
+    reach; and −1.1 is the cautious end of the range for that reason.
+  - *The cold start and loads*: the learnt word is not learnt cold but is used cold,
+    every day at −1.0 to −1.55; a stop with the fan or a load on wants −0.5 to −0.8
+    and is met by the regulator from −1.3 today. Nothing new.
+  - *The battery off* resets the same way: the same gain there.
+  - *The limits and the fault*: ± 5,120 counts about `8000`, absolute (`0x716A`,
+    `0x716C`; the fault's check `0x1DB8B`): untouched.
+  - *What can no longer be told*: 055.3 at exactly nought as the sign of a lost
+    memory. `tools/idleair.py`, the live page and **the converter's Learn digit** take
+    "the word on its reset value" for "not learnt": the tool takes a value by release
+    in an hour; the converter (9.1) would call the air learnt from the first stop
+    after a write, right within a step — or a converter for it, which he has not
+    wanted for a default. `firstlook.py` and the gate hold the word at rest to
+    nought: both by release.
+- **Not tried**: nothing run at the desk. First, if it is ordered: the byte in a
+  build, `m59loop.py` and the gate's idle beside the image before; then the first
+  stops after its write beside release 17's.
+- **Where it would go**: one more byte of the next image (C76's, if that is built);
+  no image for it alone.
+
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
