@@ -1,5 +1,13 @@
 # Review questions
 
+## [A034 · R18 beyond idle](A034-R18.md) · 2026-12-30
+
+Reviewed at `6e669614`. Three items await independent response. [Feasibility study](A034-studies.md) for the maintainer's consideration.
+
+- A034.1 · P2 · [Live knock labels](A034-replay.py) · Call positive retard changes rises. Separate classified events and uncertainty if shown. Recheck both 162 and 164.
+- A034.2 · P3 · [Fuel accounting](A034-desk.py) · Distinguish the common 0x480 command, final cylinder pulses and fuel delivered. Check the matched cycles with the owner's desk configuration.
+- A034.3 · P3 · [C81](A034-desk.py) · Test between cells and at the final ignition read before treating a folded map as equivalent to the kept terms. Actual exposure remains open.
+
 ## [A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29
 
 Reviewed at `2dfad2a3`. [Accepted](../../engine-health/audit-responses.md#L4573-L4580) and verified at `1838d880`. No open A033 items.

@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A034 · R18 beyond idle](A034-R18.md) · 2026-12-30 · [Three findings](disagreements.md) · [Capture and model replay](A034-replay.py) · [ECU simulation and C81](A034-desk.py) · [Feasibility study](A034-studies.md)
+
+**Correct the live knock label first.** On 164 the nine rises on cylinder 2 include four likely restorations. In a matched R18 simulation the pulse sum rose 3.11% while 0x480 added 598 counts in both cases. Folding the kept common spark into the map agrees at all nodes and differs by one step at some inputs between them. The on-car exposure remains open. The present calibration and D21 stand.
+
+## R18 after the A032 response
+
 [A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29 · [A033.1 closed](disagreements.md)
 
 **A033 is closed.** The [documentation update](https://github.com/PoJD/aqyecu/commit/1838d8809dc52598879c2aa0ccd5aaa78f3ab7bc) resolves the only remaining item. The [window replay](A033-windows.py) reproduced all ten reported windows on 138 and 144. The [plan](../../engine-health/plan.md#L1325-L1327) now compares −9.8 at minutes 0–5 with −12.6 at minutes 15–20 on 138. Both intervals have the same recorded fuel settings. No new findings.

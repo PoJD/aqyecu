@@ -62,3 +62,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A031](A031-R18.md) · 2026-12-29 · A030 response, missed pedal touch, exposure totals and ignition timing · [Idle](A031-idle.py) · [Exposure](A031-exposure.py) · [Speed](A031-speed.py) · [Readers](A031-replay.py)
 - [A032](A032-R18.md) · 2026-12-29 · A031 response, 70 idle histories and front probe sampling · [Census](A032-census.py) · [Idle](A032-idle.py) · [A/C](A032-ac.py) · [Probe](A032-probe.py)
 - [A033](A033-R18.md) · 2026-12-29 · A032 response, legacy A/C interruptions and time windows on 138 and 144 · [Idle](A033-ac.py) · [Windows](A033-windows.py) · [Closed at 1838d880](../../engine-health/audit-responses.md#L4573-L4580)
+- [A034](A034-R18.md) · 2026-12-30 · R18 beyond idle, the live knock count, the fuel counter and C81 · [Replay](A034-replay.py) · [Desk check](A034-desk.py) · [Feasibility study](A034-studies.md)
