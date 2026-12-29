@@ -78,24 +78,24 @@ holds each to a limit:
 
 <!-- budgets:begin -->
 
-|  | the original | release 15 | release 16 | release 17 | the limit the gate holds |
+|  | the original | release 16 | release 17 | release 18 | the limit the gate holds |
 |---|---|---|---|---|---|
-| **Program memory** — flash in use, of 262,144 bytes | 169,753 | 178,328 | 178,819 | 178,911 |  |
-| … erased flash left | 92,391 | 83,816 | 83,325 | 83,233 |  |
-| … bytes that differ from the original, maps and code | — | 8,888 | 9,400 | 9,484 | the recipe's and no other |
-| … the least room left under a bank's bound, bytes | — | 0 in bank 8, 7 in bank 7 | 2 in bank 8, 19 in bank 7 | 19 in bank 7, 30 in bank 8 | none at or past the bound |
+| **Program memory** — flash in use, of 262,144 bytes | 169,753 | 178,819 | 178,911 | 179,215 |  |
+| … erased flash left | 92,391 | 83,325 | 83,233 | 82,929 |  |
+| … bytes that differ from the original, maps and code | — | 9,400 | 9,484 | 9,836 | the recipe's and no other |
+| … the least room left under a bank's bound, bytes | — | 2 in bank 8, 19 in bank 7 | 19 in bank 7, 30 in bank 8 | 9 in bank 8, 19 in bank 7 | none at or past the bound |
 | **RAM** — the kept window's bytes laid out for our cells, of 128 | 0 | 71 | 71 | 71 | no other byte of it given a value |
-| … the stack at its deepest, bytes | 30 | 30 | 36 | 32 | 99 |
+| … the stack at its deepest, bytes | 30 | 36 | 32 | 36 | 99 |
 | **Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm and full throttle | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % |  |
-| … of its time in our own code, there | 0 | 2.8 % / 2.3 % | 3.0 % / 2.5 % | 3.1 % / 2.7 % | 4 % |
-| … a pass of the main loop at 4,500 rpm and a light load, the point nearest its limit | 10.55 ms | 11.15 ms | 11.07 ms | 11.34 ms | 11.35 ms |
+| … of its time in our own code, there | 0 | 3.0 % / 2.5 % | 3.1 % / 2.7 % | 3.0 % / 2.8 % | 4 % |
+| … a pass of the main loop at 6,150 rpm and full throttle, a retard held at 15.00 deg, its own tuning, the point nearest its limit | 11.19 ms | 10 ms | 10 ms | 11.98 ms | 11.99 ms |
 | **Bus** — the ECU's frames a second, at the idle | 400 | 656 | 656 | 656 |  |
 | … their share of the bus's 500 kbit/s | 9.6 % | 15.7 % | 15.7 % | 15.7 % | the original's and 8 % |
 
-Weighed by the gate at the desk, each image beside the original, among its 62 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
+Weighed by the gate at the desk, each image beside the original, among its 68 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
 
-- **The processor is the budget nearest its limit.** All of our code runs in the main loop, which starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, in the original either, and a pass grows by what ours takes. Release 17's nearest stands 0.01 ms under what it may be. Spark and injection are the interrupts' and wait for no pass.
-- **The bus**: every bit on the wire is counted, the stuffed ones too; release 17's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50. The car's other units take 12.2 % beside the ECU's, so with release 17 the bus stands at about 28 %. Ours have higher identifiers than any frame the car's units send, and so the lowest priority.
+- **The processor is the budget nearest its limit.** All of our code runs in the main loop, which starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, in the original either, and a pass grows by what ours takes. Release 18's nearest stands 0.01 ms under what it may be. Spark and injection are the interrupts' and wait for no pass.
+- **The bus**: every bit on the wire is counted, the stuffed ones too; release 18's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50. The car's other units take 12.2 % beside the ECU's, so with release 18 the bus stands at about 28 %. Ours have higher identifiers than any frame the car's units send, and so the lowest priority.
 - **The flash** is short only where a bank is full; the two fullest are named.
 
 How each figure is weighed and why the limits are what they are: [`ecu/README.md`](ecu/README.md), *What an image costs*. Written by `python3 ecu/budgets.py --write` from the verdicts in `ecu/preflash.json`, and checked in CI: a new release has to put its figures here. Do not edit by hand.
