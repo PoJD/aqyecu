@@ -142,7 +142,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A030.2 | accepted | 29/12/2026 | `../proposals.md` C79; `ecu/README.md` *Release 18* |
 | A030.3 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
 | A030.4 | accepted | 29/12/2026 | `tools/idleair.py` (`GAP_S`), `tools/test_idleair.py` |
-| A030.5 | accepted | 29/12/2026 | `ecu/preflash.py` (`NOT_RUN`), `ecu/test_preflash.py` |
+| A030.5 | accepted | 29/12/2026 | `ecu/preflash.py` (`nothing_for`), `ecu/test_preflash.py` |
 | A031.1 | accepted; two captures as recorded move too — added here | 29/12/2026 | `tools/idleair.py` (`Track._left`), `tools/test_idleair.py` |
 | A031.2 | accepted | 29/12/2026 | `refuted.md` D21 |
 | A031.3 | accepted | 29/12/2026 | `../proposals.md` C79 |
@@ -4492,7 +4492,8 @@ middle, the last and all but the last of another set. `155` and `158` GO on both
 
 - **Five of release 17's 68 checks did not run on it**, the image being older than what they ask. Agreed: `preflash.py --verdict` names each
   such check now, for every image.
-- **The held pass on unequal waits**: reproduced, 50 runs, 0.753 ms the most, none over 0.800. `../proposals.md` F31, with the next image's format.
+- **The held pass on unequal waits**: reproduced, 50 runs, 0.753 ms the most, none over 0.800. Weighed on equal waits from the gate's
+  format 15 (29/12/2026; `../../ecu/README.md`, *The gate before a write*), on every cylinder's slot at 6,150 rpm.
 
 ## A030 — The A029 response read again (the audit's [`A030-R18.md`](../audit/engine-health/A030-R18.md), five findings; reviewed at `4d2d606`; answered 29/12/2026)
 
@@ -4529,8 +4530,8 @@ seconds, so a hole there only lengthens its wait.
 ### A030.5 — Two checks not run and not named: **accepted**
 
 Reproduced on releases 14 and 15. The words are now one list, and a test reads every early return of `preflash.py` against it, so a new one cannot
-be left out; releases 14, 15, 16, 17 and 18 name 5 / 5 / 0 / 5 / 0. A field of its own in the verdict belongs to the next
-format, with F31.
+be left out; releases 14, 15, 16, 17 and 18 name 5 / 5 / 0 / 5 / 0. **A field of its own in the verdict since
+format 15** (`run`, the same day; `nothing_for`), and the list of words is gone: a test reads that every early return gives it.
 
 ## A031 — The A030 response read again (the audit's [`A031-R18.md`](../audit/engine-health/A031-R18.md), three findings, all P3; reviewed at `15d6377`; answered 29/12/2026)
 
