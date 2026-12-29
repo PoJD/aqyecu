@@ -993,6 +993,14 @@ class State:
         return {"digits": [None if v is None else 2 if v else 1 for v in digits],
                 "air_judged": bool(air and air["basis"] in ("idle", "fresh"))}
 
+    def _given(self):
+        """The step the tuning gave the spark, as 0x6B6's page 0 has it --
+        nought where the byte is `m59tune.WITHHELD`: from the code's
+        version 7 the spark's sum leaves that for the one pass in which it
+        held a step earlier back on a retard at the guard."""
+        step = self.f1.get("spark_tune")
+        return 0 if step == m59tune.WITHHELD else step
+
     def tuning(self, now):
         """What the page shows of the tuning over CAN; None on an image
         without it. The step in each cylinder's fuel is not sent: it is
@@ -1009,7 +1017,7 @@ class State:
                "full_rpm": [v * m59tune.RPM for v in m59tune.FULL_AXIS],
                "part_rpm": [v * m59tune.RPM for v in m59tune.PART_AXIS],
                "spark_load": [m59tune.SPARK_FROM, m59tune.SPARK_FROM + m59tune.SPARK_SPAN],
-               "step": self.f1.get("spark_tune"), "spark": None,
+               "step": self._given(), "spark": None,
                "factor": [self.f1.get(f"factor{c}") for c in CYLS],
                "fuel_step": [None] * 4, "at_work": None, "band": False,
                "cyl": bool(self.status and (self.status.get("release") or 0) >= m59tune.CYL_FROM)}

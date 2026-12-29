@@ -146,6 +146,13 @@ counter mod 4 + 1.
   b7    C8C7     cat_model      and the model's: what a converter at the limit would let through
 ```
 
+**Page 0's b7 from release 17** (the code's version 7): the step the spark's own sum
+last added, as before — **and 0x40 where it held a step earlier back on a retard at
+6 °CA** (`m59tune.WITHHELD`; `README.md`, *Release 17*). The pass's own part takes
+that as the guard's fall and puts the cell back to nought before it sends, so a frame
+shows it only where the sum ran between the two; a reader takes it as nought, never as
+64 steps (`tools/livepage.py` does).
+
 **Page 6, the fault memory**, is `0x6B1`'s page 5 as it was: b1 the records,
 b2 which record and which part of it, the part's cells; the code looked up in
 the ECU's own table — the one value here that is not a cell. A record is

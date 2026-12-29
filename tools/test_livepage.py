@@ -334,6 +334,17 @@ class TheTuning(unittest.TestCase):
         self.assertTrue(put(cells, m59tune.KEPT, num)["on"])
         self.assertTrue(put([0] * m59tune.CELLS, m59tune.TEMP, 0)["on"])      # nought is a set asked for there
 
+    def test_a_step_the_sparks_sum_held_back_reads_nought(self):
+        """From the code's version 7 the byte is `WITHHELD` for the one pass
+        in which a step earlier was held back at the guard: never 64 steps."""
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (129, 138, 130, 127), m59tel.SRC_IMAGE, 17, 0, True))), self.t)
+        self.record(release=17)
+        self.put(m59bus.REST, page=0, spark_tune=1)
+        self.assertEqual(self.shown()["step"], 1)
+        self.put(m59bus.REST, page=0, spark_tune=m59tune.WITHHELD)
+        self.assertEqual(self.shown()["step"], 0)
+
     def test_the_range_asked_for_is_green_on_the_driving_view(self):
         """The owner, 27/12/2026: seen without looking at the laptop."""
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:

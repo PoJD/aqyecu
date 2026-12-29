@@ -664,6 +664,30 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
+### C75. Room in a pass — the tuning's part out of the passes that need none of it
+
+New 29/12/2026, from release 17's build. **The processor is the budget at its limit**:
+release 17's pass stands 0.02 ms under the gate's limit at 6,150 rpm and full throttle
+(12.01 of 12.03) and 0.01 ms under it at 4,500 rpm at a light load (11.34 of 11.35),
+where release 16 at nought stood 0.12 and 0.28 under. The limit is a margin of the
+gate's own, 0.8 ms over the original's pass, and no reset or lost frame has been
+traced to a long pass — but nothing more that runs with every pass fits under it.
+
+- **What would give room**, cheapest first: the way into bank 9 for the cylinders'
+  bytes left out under the cells' reach by one compare in bank 8 (under 3,000 rpm or
+  a load of 110 the bytes are nought already: a flag in the tuning's room says so; 30
+  bytes are free in bank 8) — at a light load it is taken in one pass of four for
+  nothing; the tuning's CRC over its record every sixteenth pass spread over two; the
+  trim's part looked at where the car moves (*What an image costs* in
+  `../ecu/README.md` has each part's share).
+- **What it is for**: any next thing in the ECU that runs with the pass. Not needed
+  for release 17 as it is.
+- **First**: `python3 ecu/preflash.py IMAGE ORIG --only "a pass in time" --only
+  "speeds"` on a build with the compare, beside release 17's figures — at the desk, no
+  drive. The phase of the measurement moves a figure by some 0.05 ms from build to
+  build (a routine called in one pass of 8 read 12.00 ms, in one of 16 11.91), so a
+  gain under 0.1 ms is not one.
+
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
