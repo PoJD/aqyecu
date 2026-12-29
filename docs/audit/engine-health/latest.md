@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A029 · Release 18 after the write](A029-R18.md) · 2026-12-29 · [Six findings](disagreements.md) · [Drives](A029-drives.md) · [Spark](A029-spark.md) · [Idle](A029-idle.md)
+
+**Revisit D21.** The three cylinder 1 events on 154 were at +4 steps. The published comparison labels them +3. On 161 the model gives full correction below the pull classifier's throttle cutoff. A quiet display alone cannot settle the effect of the advance. The R18 rebuild matches. The A028 load-drop and latch examples pass, with a separate speed-transition case remaining. The Learn digit can precede idle confirmation. Both actual first-key captures pass a stronger record check than the reader requires.
+
+## R17 after the write
+
 [A028 follow-up](A028-response.md) · 2026-12-29 · R17 after the write · [Set comparison](A028-sets.py)
 
 All four findings were accepted. R17 was written before the review appeared. A028.4 is corrected in the release notes. The three firmware findings remain open under C76. In a separate public simulation, set 0 left the four terms at zero but still exceeded the timing allowance with sustained 6° retard.

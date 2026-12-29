@@ -1,8 +1,19 @@
 # Review questions
 
+## [A029 · Release 18 after the write](A029-R18.md) · 2026-12-29
+
+Reviewed at `154af1ea`. Open for independent verification. [Rebuild and timing](A029-replay.py)
+
+- A029.1 · P2 · [D21](A029-drives.md) · Recompute cylinder groups in steps, retaining the weighted degrees separately.
+- A029.2 · P2 · [Display decision](A029-drives.md) · Account for time with active corrections below the throttle cutoff and the lack of early exposure.
+- A029.3 · P2 · [Speed fade](A029-spark.md) · Bound the speed-axis delay and check the coil output through the transition.
+- A029.4 · P2 · [E14](A029-idle.md) · Keep the R18 reset value distinct from confirmed learning.
+- A029.5 · P3 · [Idle forecast](A029-idle.md) · Score the 512-count endpoint criterion separately from the absolute range.
+- A029.6 · P2 · [First-key reader](A029-firstlook.py) · Require consistent tuning records throughout the measured window.
+
 ## [A028 · Release 17 before the write](A028-R17.md) · 2026-12-29
 
-[Replay](A028-replay.py) · Reviewed at `ec23e3c6`. All four [accepted](../../engine-health/audit-responses.md#L4249-L4355). A028.1–3 remain open under C76. A028.4 is closed for documentation. [Follow-up on set 0](A028-response.md).
+[Replay](A028-replay.py) · Reviewed at `ec23e3c6`. All four [accepted](../../engine-health/audit-responses.md#L4249-L4355). A028.1–3 were addressed in [R18](../../engine-health/audit-responses.md#L4358-L4401). See [A029](A029-R18.md) for the scope of the retest. A028.4 is closed for documentation. [Follow-up on set 0](A028-response.md).
 
 - A028.1 · P1 · Verify the ignition read and coil output through a rapid load decrease at every refresh phase.
 - A028.2 · P1 · Resolve whether a threshold pulse while earlier terms persist must latch the guard.
