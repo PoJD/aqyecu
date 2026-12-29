@@ -1319,7 +1319,13 @@ filter is used, at the price of those. **A drive so recorded goes to
 `raw-captures` as it is, `_kept_` in its name in `_unfiltered_`'s place**; the
 unfiltered way stood until the check had said WHOLE at the car. **What it won, on the
 two drives: 0.18 and 0.19 % of 0x6B4 lost** where the unfiltered captures of the night
-before lost 20 to 35 % (`147` to `154`), 0x6B6 97 % caught.
+before lost 20 to 35 % (`147` to `154`), 0x6B6 97 % caught. **What that is worth** (29/12, *the owner* asked; `157` and `159` to `161`
+read whole and again with the losses of `147` put into them at random): the knocks by cylinder, the pulls, the weak
+strokes and `IdleHealth` come out the same — no reading of the nights before was wrong for the losses. Won: **the front probe's
+ring in a fifth of the time** (33,000 samples of whole cycles in `157`'s 5.6 minutes, 30,000 in the 26 of `137` to `142`), so a stop of five minutes says of
+the mixture by cylinder what the long one did; no silence of 0x6B6's pages over 1.2 s at an idle (to 7.6 s on `147`); the pedals, the lamp and the
+fuel of 0x480 four times as often. And one fault of a tool's own, which losses had hidden (`evidence.md` S1, *The pairs of the front probe's
+ripple*).
 
 ## Release 15 — why, and how it is read
 

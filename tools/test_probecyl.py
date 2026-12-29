@@ -5,6 +5,7 @@ import io
 import math
 import os
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -704,6 +705,28 @@ class Ring(unittest.TestCase):
         import contextlib
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             pc.main(["x_z1.txt", "--cold", "--write"])
+
+
+class APassInFour(unittest.TestCase):
+    """A `-tel9` image sends the probe every 10 ms: the pairs of `ripple()` are 40 ms
+    apart, and until 29/12/2026 a capture without a loss had none."""
+
+    @staticmethod
+    def rows(step, turn, drop=()):
+        return [types.SimpleNamespace(t=n * step, counter=n * turn % 16, fields={"front": n % 200})
+                for n in range(4000) if n not in drop]
+
+    def test_whole_and_with_losses_the_samples_are_40_ms_apart(self):
+        for drop in ((), set(range(0, 4000, 7))):
+            got = pc.one_in_four(self.rows(0.01, 1, drop), "front")
+            gaps = [b[0] - a[0] for a, b in zip(got, got[1:])]
+            in_pairs = sum(pc.PAIR_S[0] < g < pc.PAIR_S[1] for g in gaps)
+            self.assertGreater(in_pairs, 700)
+            self.assertGreater(min(gaps), pc.PAIR_S[0])
+
+    def test_the_older_frames_page_is_taken_as_it_comes(self):
+        self.assertEqual(len(pc.one_in_four(self.rows(0.04, 4), "front")), 4000)
+        self.assertEqual(pc.one_in_four([], "front"), [])
 
 
 class TheRingOnTheCar(unittest.TestCase):

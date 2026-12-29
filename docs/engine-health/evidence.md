@@ -1501,8 +1501,8 @@ with nothing touched, `tooth48`, the trim running, the intake air to 52 °C.
   stood on releases 10 and 11, but **2 at its reach for the stop's last 24 minutes: the
   miss as it was written** (ten minutes together).
 - **The mixture inside the pairs by the front probe** (`probecyl.py --windows 5`, in
-  steps of the fuel factor, 1 less 4 / 2 less 3): −12.2 / −10.0 in the first stop, −7.4 /
-  −4.6 in the second, −6.6 / −5.3 on `137`, −3.5 / −9.1 on `138`. The four level by the
+  steps of the fuel factor, 1 less 4 / 2 less 3): −11.6 / −9.7 in the first stop, −7.9 /
+  −3.5 in the second, −7.5 / −7.1 on `137`, −5.3 / −11.0 on `138` (read again 29/12: *the pairs*, below). The four level by the
   crank are not level by the probe, as before.
 - 2.35 of the ECU's misfires a minute, no yardstick across the law (S3).
 
@@ -1619,8 +1619,8 @@ same stop going on, 50 minutes more, an order in each.
   trend 0.68 % for 0.77. The slow swing of the engine speed 3.60 rpm for 3.04, then 2.72
   and 2.49: the 8 % the twin gave the smaller jump is not to be seen in one stop.
 - **The mixture inside the pairs by the front probe** (`probecyl.py --windows 5`, steps
-  of the fuel factor, 1 less 4 / 2 less 3, by the probe alone, the bytes moving): −5.0 /
-  −9.0 on `140`, −2.7 / −9.8 on `141`, +4.1 / −15.4 on `142`. Level by the crank is not
+  of the fuel factor, 1 less 4 / 2 less 3, by the probe alone, the bytes moving): −4.9 /
+  −8.3 on `140`, −1.9 / −13.0 on `141`, +3.4 / −15.6 on `142` (read again 29/12). Level by the crank is not
   level by the probe, as before; 2 less 3 further apart than on release 12.
 - **The supply falls through a long stop**: 13.5 V at the warm stop's start, 13.1 at its
   end, 12.9 V after 75 minutes standing, the intake air at 66 °C, the lights on. Every
@@ -1845,8 +1845,8 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   barely. It is also why 2 stood at its reach on the display's night (CylConfig 8158)
   and in release 13's stand after its write. *What it is* is not known — the two
   cylinders' charge or mixture parting as the manifold warms, or the ECU's measure of
-  them (*reasoned*); the front probe's ripple on `144` has 1 less 4 at −8.8 and 2
-  less 3 at −13.1 mV.
+  them (*reasoned*); the front probe's ripple on `144` has 1 less 4 at −9.3 and 2
+  less 3 at −12.2 steps of the fuel factor (read again 29/12).
 - **The trim's first window after an arrival steps on what is gone twenty seconds
   later.** Twice on `144`: at the stand (above), the right way for the cool stop that
   followed, and at the drive's last stop (4,241 s, the intake air 12 °C, cylinder 2 at
@@ -1993,6 +1993,15 @@ first key on, the regulator **−0.64 at the first judged second** (foretold wit
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first
 stand, for the third to the fifth stand of before; −1.49 at the drive's end, inside the
 −1.6 to −1.0 foretold but 707 counts from where it began, for the one step of 512 foretold as well (A029.5). The speed hung over its target at no arrival, for 5.9 s at `156`'s first.
+
+**The pairs of the front probe's ripple on releases 10 to 18** (29/12, found on *the owner's* question what the
+adapter's filter had won). `probecyl.py` reads the ripple off pairs of samples 40 ms apart, 0x6B0's own step; a `-tel9` image sends the probe
+every 10 ms, and the pairs there were the few hundred that losses had left 40 ms apart — a stop's reading some eight times
+coarser than its samples allow (−3.5 ± 1.0 for −5.3 on `138`), and on the filtered captures, which lose nothing, none: `156`, `157` and
+`160` read "no warm named stop". It takes a pass in four now. **The ring's line beside it was right all along** and agrees to half a step on every
+stop; `probe-cylinders.csv`, which the gain is fitted on, ends with `114` and holds none of it. The quoted figures of `136` to `144` are
+put right where they stand; no conclusion turns. By it, 1 less 4 / 2 less 3 on release 17's and 18's stops: −6.4 / −2.3 (`156`),
+−3.9 / −3.8 (`157`), −2.0 / −4.3 (`160`).
 
 **Release 17's idle** (`156` and `157`, 29/12 night; nothing of the idle changed from
 release 15 and no warm stop of 25 minutes asked for; `aftercapture.py`, `changecheck.py`;

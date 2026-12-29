@@ -674,10 +674,7 @@ def read_all(path, cold=False):
     frames = canlog.parse_file(path)
     data = cylscan.read(path, frames)
     rows, _, _ = ecuframe.read_both(path, frames)
-    front = [(r.t, m59tel.scaled("front", r.fields["front"]))
-             for r in rows if "front" in r.fields]
-    rear = [(r.t, m59tel.scaled("rear", r.fields["rear"]))
-            for r in rows if "rear" in r.fields]
+    front, rear = (one_in_four([r for r in rows if name in r.fields], name) for name in ("front", "rear"))
     runs = [run for run in cylscan.idle_runs(data)
             if run.named and run.T[-1] - run.T[1] >= MIN_STOP_S
             and (cold or (cylscan.oil_at(data["oil"], run.T[1]) or 0.0)
@@ -691,6 +688,19 @@ def read_all(path, cold=False):
     _RING.clear()
     _RING[os.path.abspath(path)] = ring
     return runs, front, rear, ring
+
+
+def one_in_four(rows, name):
+    """[(t, volts)] of a probe as 0x6B0's page 2 has it, a pass in four, 40 ms
+    apart -- what `ripple()`'s pairs (`PAIR_S`) are made of. On a `-tel9` image
+    the probe comes with every pass, 10 ms apart: **until 29/12/2026 the pairs
+    there were only those the adapter's losses had left 40 ms apart by chance**,
+    a few hundred for some 33,000 a stop, and none on a capture nothing was lost
+    of (`157`: "no warm named stop"). The frame's own counter picks the pass."""
+    gaps = sorted(b.t - a.t for a, b in zip(rows, rows[1:]))
+    if gaps and gaps[len(gaps) // 2] < PAIR_S[0]:
+        rows = [r for r in rows if r.counter % 4 == 0]
+    return [(r.t, m59tel.scaled(name, r.fields[name])) for r in rows]
 
 
 #: The ring of the capture `read_all()` read last, by its path: `read()`
