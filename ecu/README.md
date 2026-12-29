@@ -8973,6 +8973,24 @@ back, was run anew on it the same day: 61 of 61** (the two new checks have nothi
 hold in an image without the switch and the hold, and say so). An earlier release
 gone back to is run again first, as before.
 
+**Format 15** (29/12/2026, `docs/proposals.md`'s F31, from the audit's A029 and A030.5):
+**the pass with a retard held is weighed alike in all its runs**, three checks more, 71.
+- The original, the image on its own tuning and the image with it at nought wait the same
+  0.25 s before the ramp. Only the last had waited, for its request to be taken, and the
+  difference moved the figures by up to 0.1 ms.
+- What the tuning stands on is read behind the ramp, before the retard: a set asked for
+  and not taken fails the check by name and is not weighed as something else.
+- At 6,150 rpm, where a pass is nearest its limit, the retard is held on each cylinder in
+  turn, 3 alone until then. **Release 18: 0.61 to 0.73 ms over the original's in the 20
+  figures, 0.80 allowed**, the most with 2's retard at 6 °CA; no cylinder stands apart.
+- A check with nothing to run on says so in a field of the verdict, `run` false
+  (`nothing_for`); `--verdict` names those. Its words alone told it before.
+
+**Releases 18, 17 and 16 have passed it, 71 of 71 each** (29/12/2026, one after the
+other); on 17 and 16 eight checks have nothing to run on, the code's version 8 being
+theirs. **An earlier release is run on it before it is written**: `flash_m59.py` refuses
+a verdict of an older format.
+
 **Format 14** (29/12/2026, with release 18): **the cylinders' spark at its edges** — the
 three things the audit's A028 found in release 17 that no check of format 13 held —
 **and the learnt idle air's reset**, six checks more (the table), 68. **Release 17 fails

@@ -123,8 +123,18 @@ any day, no pull made for this**, the MFD in, no laptop.
   on his word at the car, the engine at the idle or still: `--cell "cyl 1=1"`, `"cyl 1=0"`,
   `"cyl 4=1"`, `"cyl 4=0"`, `"cyl 2=-3"`, `"cyl 3=-2"`, then `--keep --persistent --confirm`; after
   the next key `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-3, cyl 3=-2, cyl 4=0" --release 18`.
-  **Then one drive with pulls captured** (the protocol: a change that can move full throttle),
-  the longer under full throttle the better. `ecutune.py --load 1` and a KEEP undo it.
+  **Or by the place** (he, the same evening: 1 and 4 knock round 4,600 rpm): 1 / 2 / 3 / 4 at
+  +1 / −2 / −1 / +1 and the common spark's row of 4,600 two steps back — `"cyl 1=1"`, `"cyl 4=1"`,
+  `"full 4600=-1"`, `"full 4600=-2"`, a KEEP; `--expect "cyl 1=1, cyl 2=-2, cyl 3=-1, cyl 4=1, full 4600=-2"`.
+  **He would begin with the least of it** (29/12 night: three steps at once on 1 and 4 at 4,600
+  rpm too much): **the row of 4,600 one step back, the four as they are** — one request and a
+  KEEP, `python tools/ecutune.py --cell "full 4600=-1" --confirm --release 18`, then `--keep
+  --persistent --confirm`; after the next key `--expect "cyl 1=2, cyl 2=-2, cyl 3=-1, cyl 4=2,
+  full 4600=-1" --release 18`.
+  **Then one drive with pulls captured** (the protocol: a change that can move full throttle):
+  **300 s of full throttle and more, 200 at the very least, in two long pulls or more in 4th
+  and 5th through 4,300 to 4,800 rpm**, the more of it behind the evening's first three minutes
+  of full throttle the better. `ecutune.py --load 1` and a KEEP undo it.
 - **Said to the session at once**: P0301 to P0304 or the lamp.
 
 Part 2, *Release 18*, *What the days on the display are read for*, *The two motorway drives, and
@@ -727,6 +737,19 @@ by the oil), and **a rule in the ECU that took the spark back by itself would ga
   `lab/knock.py weigh`): under 0.15 a 10 s at 3,800 to 5,900 rpm past the first 90 s (0.48 there on releases 16 to 18),
   no cylinder at three in 100 s (`tunestep.py --spark --release 18`). The idle: nothing of it is
   touched (the steps begin at 3,280 rpm).
+- **By the place instead** (`refuted.md` D21, *Where each cylinder knocks*): +1 / −2 / −1 / +1 with
+  `full 4600` at −2 is foretold 11 knocks in 600 s for release 18's 17 and the later four's 10, at
+  −0.1 to −0.3 % of torque for −0.15 to −0.45; it keeps 1 and 4's spark from 5,300 rpm, where they
+  have not knocked. On a capture: 4,400 to 4,700 rpm under 0.4 a 10 s (0.98 on `148`–`161`), no knock
+  of 1 or 4 from 5,300 rpm. Never driven: `full 4600` under nought with the four standing.
+- **The row a step back alone, his first step** (`refuted.md` D21, *The row of 4,600 a step back
+  first*): release 15's row, still 1.5 to 3° over the factory's. Foretold 15 (12) knocks in
+  600 s for release 18's 17 (14), 1 and 4 at 4,300 to 4,800 rpm 3.5 for 4.9; −0.03 to −0.10 % of
+  torque. **No drive parts that from no change** (under a knock in 200 s), so the capture holds
+  it to the limit alone: **all four at 0.3 a 10 s or under — 6 knocks in 200 s, 9 in 300 s —
+  and 1 and 4 with no more than three between them at 4,300 to 4,800 rpm in 300 s**. Over either, the
+  next is 1 and 4's own cells at +1 (they have not knocked at nought on either row), not a
+  second step of the row.
 - **Not held by any drive**: 2 at −3 and 3 at −2. If 2 or 3 still knock most on the capture, the
   common spark's step at 5,000 rpm is next (`full 5000=-1`), not more of their own.
 
@@ -788,7 +811,7 @@ accelerator the tool's figure is the touches' own (`evidence.md` S1, *Release 17
 idle*); the arrivals above are what is read of it. **The pulls are read on this capture
 alone**, not together with `156` and `157`: `156`'s knocks are cylinder 1's at +3.
 
-**The way back** is release 17 (the gate's three new checks are not asked of an image
+**The way back** is release 17 (the gate's checks from format 14 on are not asked of an image
 before version 8); a write empties what is kept over CAN.
 
 ## Release 17 — why, and how it is read
