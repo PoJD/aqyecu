@@ -6694,19 +6694,32 @@ the price of the spark those two were given.**
   next evening's 588, and 94 % of releases 16 to 18's seconds lie past the first 90.** So the
   four's total is no higher than before at the same point of an evening (0.44 for 0.41), and the rise by
   release above is the evening's, not the images'; **what is the images' is whose knocks they are**: past the first
-  90 s 1 / 2 / 3 / 4 had 2 / 29 / 19 / 0 to release 15, and 20 / 13 / 11 / 11 since. The heat the engine
+  90 s 1 / 2 / 3 / 4 had 2 / 29 / 19 / 0 to release 15, and 20 / 13 / 11 / 11 since. **On that night no
+  step earlier of 1 or 4 stood in the first 90 s** (the first at 426 s; A029.2): how the new spark does on the
+  first pulls of a cold evening is not on file. The heat the engine
   has taken up is the plain reason (*reasoned*; the coolant and the intake air do not show it).
-- **Why 1 and 4 took more on the first pulls of the search** (*the owner's* question, the same
-  day; 4,300 to 5,900 rpm, by the full throttle already made that night). **Cylinder 1 at +2 and +3 had not
-  a knock in 190 s, 430 to 790 s into the night** (`150`, `151`, `153`); at +3 again in `154`, at some 800 s, 3 in
-  38 s; from then on, at +1 and +2, 9 in some 450 s (`156` to `160`). At that later rate 190 s without one come up
-  about one time in fifty. It began on `154`, on release 16, before release 17's write, so no image did it. In one
-  fit over 1 and 4 with the step, the common spark, the air and the speed: ×5 for 500 s more of full throttle, z 2.8
-  — one night, where whatever else changed with the hours goes with it. **Cylinder 4 shows no such turn**: 3 in 65 s at +3,
-  then at +2 about one in 100 s all along, 8 in some 660 s; its 57 s of silence at the first +2
-  were short luck (a rate of one in 100 s gives none in 57 s more often than not). **What the search was blind to**: a
-  step was judged on 40 s and more, and at 2 knocks in 100 s forty seconds pass in silence 45 times
-  in 100; and the limits it found are a night's middle, not its end.
+- **Why 1 and 4 seemed to take more on the first pulls of the search** (*the owner's* question, the same
+  day; put right on the audit's A029.1: the first answer took `lab/pulls.py`'s `own1` to `own4`, crank
+  degrees, for steps of 0.75°, and called the +4 of `154` +3). Full throttle at 4,300 to 5,900 rpm, seconds
+  and the cylinder's own knocks at each step, in the order driven:
+
+  | | `150` | `151` | `152` | `153` | `154` | `156` | `157` | `159` | `160` | `161` |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | cylinder 1 | +2: 57 s, 0 | +3: 65, 0 | +5: 93, 4 | +4: 68, 0 | +4: 40, **3** | +3: 153, 2 | +2: 121, 0 | +2: 127, **4** | +1: 52, 2 | +2: 27, 0 |
+  | cylinder 4 | +2: 57 s, 0 | +4: 65, 3 | +3: 96, 1 | +3: 69, 1 | +2: 43, 0 | +2: 156, 1 | +2: 121, 1 | +2: 127, 1 | +2: 52, 3 | +2: 27, 2 |
+
+  Seconds at a step between two are left out (under 19 s, one knock of 1's). **Cylinder 1 had none at +2 and +3 in 125 s on `150` to
+  `153`, and 7 at +1 and +2 in 305 s on `156` to `160`; at +4 none in 68 s and then 3 in 40 s, both on release
+  16.** That is the way a warming engine would go, and it is also what chance gives about one time in ten (0.09
+  and 0.05, were every knock on its own; they come in clusters, so oftener). **So: not shown**, nor that
+  it began before release 17's write. In one fit with the step, the common spark, the air and the speed the night
+  itself reads ×5 for 500 s more of full throttle, z 2.8, on one night in which the settings changed with the hours. **Cylinder 4
+  shows no turn.** **What the search was blind to** stands: a step was judged on 40 s and more, and at 2 knocks
+  in 100 s forty seconds pass in silence 45 times in 100.
+- **The step stands under the pull's floor too** (A029.2): it goes by the engine speed and the load, from 3,400
+  rpm at `A6` 120, whole from some 3,800 rpm at 138 — not by the pedal. On `161` cylinder 1 knocked at 4,498 rpm, `A6`
+  147, 0x280's throttle at 192 to 204 for the seconds round it, the four's steps standing whole; on `160` six more such,
+  1 / 1 / 2 / 2, in 91 s. The tables here count the pedal at 205 and over.
 - **`161`, the way home on the image's four**, came after this table: 0 / 1 / 0 / 2 in 28 s at
   4,300 to 5,300 rpm. With it `tunestep.py --spark --release 18` reads cylinder 1 at +2 with 6
   knocks of its own in 157 s and 4 at +2 with 8 in 210 s, and names both to go back; 2 and 3

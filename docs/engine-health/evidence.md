@@ -1992,7 +1992,7 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first
 stand, for the third to the fifth stand of before; −1.49 at the drive's end, inside the
-foretold. The speed hung over its target at no arrival, for 5.9 s at `156`'s first.
+−1.6 to −1.0 foretold but 707 counts from where it began, for the one step of 512 foretold as well (A029.5). The speed hung over its target at no arrival, for 5.9 s at `156`'s first.
 
 **Release 17's idle** (`156` and `157`, 29/12 night; nothing of the idle changed from
 release 15 and no warm stop of 25 minutes asked for; `aftercapture.py`, `changecheck.py`;

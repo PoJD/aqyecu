@@ -469,20 +469,33 @@ def own_state(look, path, frames, second, release, t0, t1, moved=False):
               + ("" if len(states) == 1 or moved else f"; {len(states)} states in {len(whole)} statuses")
               + ("" if right or own is None or last["source"] != "IMAGE" else "; the recipe's are "
                  + ", ".join(f"{c}={own[m59bus.place_of(c)]}" for c in (1, 2, 3, 4))))
-    records = [r for t, r in busframes.tuning_records(second, release) if t0 <= t < t1]
+    records = [(t, r) for t, r in busframes.tuning_records(second, release) if t0 <= t < t1]
     if len(records) < 2:
         look.line(None, "the tuning", "its record was not seen twice")
     else:
-        r = records[-1]
+        r = records[-1][1]
+        torn = [t for t, x in records if not x["whole"]]
+        records = [(t, x) for t, x in records if x["whole"]]
         # the image's own record: nought to release 16; from release 17 the recipe's default
         # set -- each cylinder's own spark -- begun by the image itself, not kept nor asked for
         num, cells = m59img.own_tune(release) or (0, (0,) * m59tune.CELLS)
-        right = (r["whole"] and tuple(r["cells"]) == cells and not r["fell"] and not r["refused"]
-                 and (not num or r["set"] == num and r["kind"] == "DEFAULT"))
+        # every whole record, not the last alone: one that agreed hid 54 that did not (A029.6);
+        # one that is not whole counts against the image where it is the last, else it is said
+        off = [(t, x) for t, x in records if not (
+            tuple(x["cells"]) == cells and not x["fell"] and not x["refused"]
+            and (not num or x["set"] == num and x["kind"] == "DEFAULT"))]
+        among = ""
+        if off:
+            r = off[-1][1]
+            among = (f"; {len(off)} of {len(records)} records so, from {off[0][0]:.1f} to {off[-1][0]:.1f} s"
+                     if len(off) < len(records) else "")
+        if torn:
+            among += f"; {len(torn)} not whole, the last at {torn[-1]:.1f} s"
+        right = (False if off or not r["whole"] else None if len(records) < 2 else True)
         look.line(right, "the tuning", m59tune.words(r) + ("" if right or not r["whole"] else
                   "; the image's own is set " + str(num) + ": " + (", ".join(
                       f"{n} {v:+d}" for n, v in zip(m59tune.cell_names(release), cells) if v)
-                      or "every cell at nought")))
+                      or "every cell at nought")) + among)
     n, held = ecuframe.fault_memory([r for r in second if t0 <= r.t < t1])
     look.line(None if n is None else True, "fault page",
               "not read twice alike" if n is None else "the memory empty" if not n else

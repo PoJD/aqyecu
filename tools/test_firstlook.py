@@ -226,6 +226,30 @@ class BeforeTheStart(unittest.TestCase):
         self.assertEqual((code, [w[:2] for w in wrong]), (1, [["the", "tuning"]]), text)
         self.assertIn("the image's own is set 1: cyl 1 +2, cyl 2 -2, cyl 3 -1, cyl 4 +2", text)
 
+    def test_every_record_of_the_tuning_has_to_be_the_images_own(self):
+        """The audit's A029.6: the last record alone agreed with release 18, the 54
+        before it carried release 17's cylinder 1, and the look said GO."""
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(18)))
+        cells = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "idle_learnt": 0x7800,
+                 "trial_now": firstlook.m59img.own_setting(18)}
+
+        def lines(release):
+            num, tune = firstlook.m59img.own_tune(release)
+            return capture(cells=cells, release=18, tune=list(tune), base=num)
+        other, right = lines(17), lines(18)
+        self.assertEqual(len(other), len(right))
+        last = max(i for i, (a, b) in enumerate(zip(other, right)) if a != b)
+        third = len(right) // 3
+        for what, mixed, want in (("all right", right, 0), ("the last alone right", other[:last] + right[last:], 1),
+                                  ("all of the other", other, 1),
+                                  ("the last alone wrong", right[:last - 5] + other[last - 5:], 1),
+                                  ("the middle wrong", right[:third] + other[third:2 * third] + right[2 * third:], 1)):
+            with self.subTest(what):
+                code, text, wrong = look(mixed, release=18)
+                self.assertEqual(code, want, text)
+                self.assertEqual([w[:2] for w in wrong], [["the", "tuning"]] if want else [], text)
+        self.assertIn("54 of 55 records so, from ", look(other[:last] + right[last:], release=18)[1])
+
     def test_the_first_key_takes_the_images_own_four_alone(self):
         """The audit's A023.1: SAVED holds the trim off though the numbers be
         the image's, and four a step off are not what a write leaves."""

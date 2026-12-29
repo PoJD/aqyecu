@@ -981,7 +981,9 @@ class State:
         learnt, the idle's air learnt, the ECU's trim on, the last tooth's
         law in force -- 2 yes, 1 no, and None where the display would say 1
         for want of the frame. The air's is 2 before anything is judged,
-        as the converter's; `air_judged` says which."""
+        as the converter's (to its 9.1 that has 2 on release 18's own word
+        behind a write as well, where this says 1 until an idle has borne
+        it out: idleair.py); `air_judged` says which."""
         st, air = self.status, None if self.air.at is None else self.air.state()
         trim = None
         if st and st.get("version") == 6 and self.status_ran <= ecuframe.STATUS_LOST_S:

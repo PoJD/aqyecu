@@ -427,7 +427,7 @@ function airText(a) {
   const judged = a.basis == "idle" || a.basis == "fresh";
   const verdict = !judged ? `<span class="dim">${T.airnone}</span>`
     : `<span class="${a.learnt ? "ok" : "warn"}" style="font-weight:700">${a.learnt ? T.airyes : T.airno}</span>`
-      + (a.basis == "fresh" && !a.word ? ` <span class="dim">(${T.airfresh})</span>` : "");
+      + (a.basis == "fresh" && a.reset ? ` <span class="dim">(${T.airfresh})</span>` : "");
   const inband = a.reg != null && Math.abs(a.reg) <= a.band;
   let out = `<span class="dim">${T.airl}:</span> ${verdict} · ${T.airreg} `
     + `<span class="${a.hold ? "dim" : inband ? "ok" : "warn"}">${sg(a.reg)} g/s</span>`

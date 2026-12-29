@@ -667,6 +667,17 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
+### C79. The cylinders' spark followed down the engine speed as well
+
+New 29/12/2026, the audit's A029.3. Release 18 makes the cylinders' four bytes anew at once on a
+fall of the load; on a fall of the engine speed at a standing load they wait for the pass of four. **At the
+owner's desk**, over the places in the speed's fade where a step ends (some 3,300 and 3,800 rpm), a
+fall of one count and of three, with and without the load a twentieth down: **one step, 0.75°, too early for one or two
+of the ignition's reads, up to 25 ms behind the ECU's own new speed**, never two steps. Nothing on file knocks
+for it. **What it would be**: the bound written down as it is — one step, a pass of four —
+and a check of the gate for it; or the speed in `LIVE`'s comparison, which wants room in bank 8
+(9 bytes left) and the pass weighed again. *The first is enough*; no reason for an image.
+
 ### C75. Room in a pass — the tuning's part out of the passes that need none of it
 
 New 29/12/2026, from release 17's build; **release 18 gave some of it back** (its
@@ -902,13 +913,12 @@ New 29/12/2026, of release 18 (`engine-health/plan.md`, *Release 18*, *The learn
 air*; was a side effect named in C77). The converter's Learn — and `tools/idleair.py`
 and the live page, which `test_idleair.py` holds to it — take "the learnt word on
 `8000`" for "not learnt, at once". Release 18 leaves `7800` behind a write, so all
-three call the air learnt from the first idle and wait for an idle to say otherwise
-(60 s more than 0.55 g/s under nought), which behind such a write it does not: true to
-within one of the ECU's steps. **What it would be**: the reset word by the release
-0x6B2 names (`m59img.own_air()` has it for the tools), "not learnt" on it until the
-regulator has stood within 0.2 g/s for 10 s, as today. **Worth it only if** the first
-drive behind release 18's write shows the digit saying learnt while the regulator
-still works something off; a converter's version for it, and the two tools with it.
+three called the air learnt from the first idle. **It happened on the first drive** (`159`;
+the audit's A029.4): the regulator at −0.64 g/s with the digit at 2, borne out 100 s into the stand. **The two
+tools are mended** (29/12): the word by the release 0x6B2 names, "not learnt" on it until the
+regulator has stood within 0.2 g/s for 10 s. **What is left is the converter's**: the same in its
+Learn, a version for it. It shows only behind a write of release 18 or a battery off, for a stand's
+first minutes, and the live page says it right at the car: with a converter's version made for another reason.
 
 ## F. The tools
 
@@ -1183,6 +1193,15 @@ built on the laptop since 29/12**, in a directory of its own beside the one in u
 left is the laptop's**: it shown by `check` and a `probe` with the black cable, and `flash_m59.py`'s default moved to it — on the owner's word.
 Until then every write says that the tool logged no answer, and a `probe` reads the
 count with the build in use.
+
+### F31. The gate's held pass weighed on equal waits
+
+New 29/12/2026, from the audit's A029: `preflash.in_time_held` lets the engine run 0.25 s more before the ramp
+where it asks for set 0, and the original beside it not. With the wait equal the figures move by up to 0.1 ms either
+way (0.753 ms the most of twenty on the public desk, 0.80 allowed); the retard is held on one cylinder's
+slot, where all four could be. **What it would be**: the wait the same for the three, the set in force read
+before it is weighed, the four slots at 6,150 rpm: a new format, so every image that is to stay writable run anew. With
+the next image, not before.
 
 ### F30. The slow swing of a stand with touches read clear of them
 

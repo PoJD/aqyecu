@@ -28,6 +28,13 @@ digit there, the second of four from 9.0):
 * **Fresh**: the learnt word exactly on its reset value (`RESET`), at the
   second page of an idle and later -- **not learnt**, whatever the
   regulator does. Only a write (or kept memory lost) leaves it there.
+* **On an image that leaves another word behind a write** (release 18:
+  `7800`, -1.1 g/s; `m59img.own_air()`, by the release 0x6B2 names) that
+  word is **not learnt until an idle bears it out** (the audit's A029.4;
+  the converter's Learn, to 9.1, calls it learnt at once): it may be right
+  for the engine, so the ten seconds within the band are read on it as on
+  any other word, and until they have run -- the word moved meanwhile or
+  not -- the verdict is *not learnt*.
 * **Settled and warm**: the idle has stood `SETTLE_S` (the ECU's own wait
   before it learns, 1,000 passes of 20 ms) and the coolant is at
   `WARM_RAW` or more (85.5 degC: the ECU learns above its byte 177).
@@ -73,6 +80,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(HERE, "..", "ecu"))
 import busframes  # noqa: E402
 import canlog  # noqa: E402
+import m59img  # noqa: E402
 import m59tel  # noqa: E402
 
 RESET = 0x8000            # the learnt word after a write, and the regulator at rest
@@ -108,7 +116,8 @@ class Track:
     """The verdict, page by page. `learnt` is what the converter's Learn
     carries; `basis` says what it rests on: None nothing yet (no idle with
     the A/C off in this drive), "word" a learnt word off its reset value,
-    "fresh" one on it, "idle" a settled warm idle's regulator."""
+    "fresh" one on it or on the word the image leaves behind a write,
+    "idle" a settled warm idle's regulator."""
 
     def __init__(self):
         self.rpm_q4 = 0
@@ -118,6 +127,7 @@ class Track:
         self.c5 = None                # 0x6B1 carries it on another page than the words
         self.learnt = True
         self.basis = None
+        self.own = RESET              # the word this image leaves behind a write (0x6B2's release)
         self.since = None             # this idle's first page
         self.inside = None            # the first page of the regulator's run within LEARNT_BAND
         self.below = None             # ... and of its run under -UNLEARNT_BAND
@@ -139,6 +149,9 @@ class Track:
 
     def states(self, c5):
         self.c5 = c5
+
+    def image(self, release):
+        self.own = m59img.own_air(release) or RESET
 
     # -- the rule
     def _set(self, learnt, basis, t):
@@ -174,7 +187,10 @@ class Track:
             if not first:
                 self._set(False, "fresh", t)
             return self._unread("settling")
-        if self.basis is None:
+        if word == self.own and self.basis in (None, "word"):
+            if not first:
+                self._set(False, "fresh", t)    # the image's own word: not borne out yet
+        elif self.basis is None:
             self._set(self.learnt, "word", t)
         if t - self.since < SETTLE_S:
             return self._unread("settling")
@@ -213,11 +229,13 @@ class Track:
 
     def state(self):
         """What a page shows: the verdict and its basis, the regulator and
-        the learnt word in g/s, why the idle is not being read (`hold`),
+        the learnt word in g/s, whether that word is the one a write leaves
+        (`reset`), why the idle is not being read (`hold`),
         the steps left by the settled regulator (None where it is not
         being read)."""
         mean = self.settled()
         return {"learnt": self.learnt, "basis": self.basis, "hold": self.hold,
+                "reset": self.word is not None and self.word + RESET in (RESET, self.own),
                 "reg": None if self.reg is None else round(g_s(self.reg), 2),
                 "word": None if self.word is None else round(g_s(self.word), 2),
                 "settled": None if mean is None else round(g_s(mean), 2),
@@ -236,6 +254,10 @@ def feed(track, t, f):
             track.speed((d[2] | d[3] << 8) * 5)
     elif cid == 0x288 and len(d) >= 2:
         track.temperature(d[1])
+    elif cid == m59tel.CAN_ID3 and len(d) == 8:
+        said = m59tel.status6(d)
+        if said and said["whole"]:
+            track.image(said["release"])
     elif cid == busframes.REST and len(d) == 8:
         if d[0] >> 4 == 2:              # the page with the idle's cells
             two = busframes.fields_of(cid, d)[3]
@@ -310,7 +332,7 @@ LINE = {
     "en": {"none": "no page of the idle's cells in the capture",
            None: " (nothing read yet: no idle with the A/C off)",
            "word": " (not judged at an idle yet: the learnt word has moved)",
-           "fresh": " (the learnt word was on its reset value)",
+           "fresh": " (the learnt word was the one a write leaves)",
            "now": "; regulator {reg:+.2f} g/s, learnt {word:+.2f} g/s",
            "steps": "; settled {settled:+.2f} g/s, {steps} step(s) of {step:.2f} g/s left",
            "hold": "; not being read ({hold})",
@@ -319,7 +341,7 @@ LINE = {
     "cs": {"none": "v záznamu není žádná stránka s buňkami volnoběhu",
            None: " (zatím nic nečteno: žádný volnoběh s vypnutou klimou)",
            "word": " (na volnoběhu zatím neposouzeno: naučená hodnota už není nulová)",
-           "fresh": " (naučená hodnota byla po zápisu na nule)",
+           "fresh": " (naučená hodnota byla ta, kterou nechává zápis)",
            "now": "; regulátor {reg:+.2f} g/s, naučená hodnota {word:+.2f} g/s",
            "steps": "; ustáleno {settled:+.2f} g/s, zbývá kroků po {step:.2f} g/s: {steps}",
            "hold": "; nečte se ({hold})",

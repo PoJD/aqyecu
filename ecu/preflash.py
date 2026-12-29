@@ -3255,6 +3255,9 @@ def main(argv=None):
     if a.verdict:
         v = verdicts().get(a.verdict)
         print(json.dumps(v, indent=1) if v else "none stored")
+        for c in v["checks"] if v else ():
+            if c["passed"] and c["words"].startswith("the image has no "):    # the audit's A029: 68 of 68, five not run
+                print(f"not run on this image: {c['check']} -- {c['words']}")
         why = refusal(a.verdict)
         print(f"REFUSED: {why}" if why else "may be written")
         return 1 if why else 0

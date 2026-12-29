@@ -128,6 +128,16 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A027.4 | accepted; one last line for the whole record | 28/12/2026 | `tools/tunestep.py` (`judge_cyls`, `keep`), `tools/test_tunestep.py` |
 | A027.5 | accepted; the clock moves no count; **"carried" and LEAN are the controller's own seconds now — added here** (release 15 at 3 of 40 by it, release 16 at 0) | 28/12/2026 | `ecu/m59replay.py` (`replay`, `CARRY_S`), `tools/tipinscan.py` (`low_for`), their tests; `ecu/README.md` *The ECU at the desk driven by a recording* |
 | A027.6 | accepted | 28/12/2026 | `tools/knockbus.py`, `tools/test_knockbus.py` |
+| A028.1 | accepted | 29/12/2026 | release 18: `ecu/m59tune.py` (`LIVE`), `ecu/preflash.py` (format 14); `ecu/README.md` *Release 17*, *Release 18* |
+| A028.2 | accepted | 29/12/2026 | release 18, the same |
+| A028.3 | accepted | 29/12/2026 | release 18, the same |
+| A028.4 | accepted | 29/12/2026 | `ecu/changelog.md` |
+| A029.1 | accepted | 29/12/2026 | `refuted.md` D21 *What the spark of each cylinder's own bought* |
+| A029.2 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for*; `refuted.md` D21; `open.md` |
+| A029.3 | accepted; no image for it | 29/12/2026 | `../proposals.md` C79; `ecu/README.md` *Release 18* |
+| A029.4 | accepted | 29/12/2026 | `tools/idleair.py`, `tools/livepage.html`, `tools/test_idleair.py`; `../proposals.md` E14 (the converter's part) |
+| A029.5 | accepted | 29/12/2026 | `plan.md` Part 2 *Release 18*, *Read*; `evidence.md` S1 |
+| A029.6 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
 
 ---
 
@@ -4406,3 +4416,68 @@ takes the four steps away, and with them A028.1 and A028.2, not A028.3.
   writes a byte.
 - **What a project's threshold does not say**, as it closes: agreed — 0.8 ms is a
   margin of the gate's own, and no reset or lost frame has been traced to a long pass.
+
+## A029 — Release 18 after the write (the audit's [`A029-R18.md`](../audit/engine-health/A029-R18.md), six findings; reviewed at `154af1e`; answered 29/12/2026)
+
+All five of its scripts run read-only from the repository's root, `A029-drives.py` with `--history`, `A029-replay.py`
+with `--timing`: every figure as the review prints it. **All six accepted.** None asks for an image or a request over CAN,
+and none is made; *the owner's* decision of 29/12 (release 18 watched as flashed) stands, with what
+A029.2 says of it written beside.
+
+### A029.1 — D21 took degrees for steps: **accepted**
+
+The error is mine and was in the answer given to *the owner* the same morning. `lab/pulls.py` keeps `own1` to `own4` in
+crank degrees; the scratch script behind *Why 1 and 4 took more* printed them rounded, as if they were steps, so
++2.25 stood as +2 and +3.00 as +3. Read again from the captures with the degrees divided by 0.75: the three knocks of `154` and
+the three of cylinder 4 on `151` are at **+4**, cylinder 1 at +2 and +3 on `150` to `153` 0 in 125.5 s and at +1 and +2 on
+`156` to `160` 7 in 304.5 s — the review's figures, by my own grouping. "One time in fifty" falls with it, and so does "it began before
+release 17's write": what is left is +4 clean on `153` and not on `154`, on one release and few seconds. **Not touched by it**: the
+table by cylinder in the same section, which asks only whether a step stood, the fit there (its script divided by 0.75), and
+the fits' z, which no factor on a column moves.
+*Applied*: that bullet of D21 written anew with every step by capture; *the owner* told.
+
+### A029.2 — The display's days assume an exposure nobody sees: **accepted**
+
+The step goes by the engine speed and `A6`, not by the pedal: from 3,400 rpm at `A6` 120, whole from some 3,800 at 138
+(`m59tune.cyl_step` on the image's set). "Works at full load alone, so a drive without full throttle runs none of it" was
+wrong as written. Weighed over 15 drives as release 18's four would stand: 0 to 5 s a drive under the pull's floor on most,
+14 s on `159`, 21 on `161`, 29 on `136`, 96 on `160`; the knocks there as the review has them. And the first 90 s of the night of 28–29/12
+had no step earlier on 1 or 4 — so "the first pulls are cleaner" is of the maps before, and what it says of the new spark is open.
+*Applied*: the plan's step 1 asks for a word on the revs and the pedal, not on full throttle alone; Part 2 says what the count can and cannot
+say and names the one thing that would settle it, an ordinary drive captured, *the owner's* to want; D21 and `open.md` the same.
+
+### A029.3 — A step earlier outlives a fall of the engine speed: **accepted; no image for it**
+
+Reproduced as printed (18.3 ms between the two reads, 0.683° at the coil), and swept on the owner's desk with the side file: at each speed
+where a step of the set ends under full load, one count down, and three down with the load a twentieth less, six moments of the pass. **One step at the
+most, one or two reads, up to 25 ms behind the ECU's own new speed**; five counts down at 4,000 and 3,700 rpm give none. The mend of
+A028.1 was for a load that falls from full to nothing in a pass; an engine in gear does not change its speed so, and one step of 0.75° at
+3,300 rpm is under where anything on file knocks.
+*Applied*: `../proposals.md` C79, the bound written down and a check for the next image's gate; `ecu/README.md`, *Release 18*.
+
+### A029.4 — Learn says learnt while the regulator still works: **accepted**
+
+E14's own condition, met on the first drive: on `159` the regulator stood at −0.64 g/s in the first judged second and was borne out at
+721.6 s, the digit at 2 throughout. `idleair.py` now takes the word a write of *this* image leaves (`m59img.own_air()`, by 0x6B2's
+release) for not learnt until the regulator has stood ten seconds in the band, on that very word too; `158` reads not learnt to its end, `159`
+learnt from 721.6 s, `155` to `157` as before. Tests: the four captures' cases, a word standing on `7800`
+in the band, moved before it was borne out, the A/C on between, release 17 on the same word, the page of 400 ms.
+*Applied* in the tool, the live page and their tests. **The converter's Learn still says 2** there: E14 keeps that part,
+with a version made for another reason.
+
+### A029.5 — Two limits, one of them missed: **accepted**
+
+−2,755 counts is inside −1.6 to −1.0 g/s and 707 from `7800`, over the 512 foretold beside it. The limit of a step is an idle's, and the
+drive had three. *Applied*: `plan.md`, *Release 18*, *Read*, and `evidence.md`: that part missed.
+
+### A029.6 — One right record hides 54 wrong ones: **accepted**
+
+Reproduced (54 of release 17's set, then one of 18's: GO). `firstlook.py` now holds every whole record of the stretch to the image's own and
+says how many were not and between which seconds; the last one torn is NO GO as before, an earlier one is said. New test with the first, the
+middle, the last and all but the last of another set. `155` and `158` GO on both halves.
+
+### What the review says beside its findings
+
+- **Five of release 17's 68 checks did not run on it**, the image being older than what they ask. Agreed: `preflash.py --verdict` names each
+  such check now, for every image.
+- **The held pass on unequal waits**: reproduced, 50 runs, 0.753 ms the most, none over 0.800. `../proposals.md` F31, with the next image's format.

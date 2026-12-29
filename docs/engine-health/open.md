@@ -113,7 +113,8 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   cent). **Decided 29/12 (*the owner*): release 18 stays as
   flashed, watched on the display for a few days of his own driving; then 1 and 4 stay or go back
   to the map's spark** (`plan.md`, step 1). He practically never makes the long pulls in 5th where most of it
-  knocks; 3rd has had 5 knocks in 360 s, none of it to speak of on the new spark yet.
+  knocks; 3rd has had 5 knocks in 360 s, none of it to speak of on the new spark yet. The step stands
+  from 3,400 rpm with the pedal nearly down, not at full throttle alone (A029.2).
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has

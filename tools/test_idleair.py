@@ -86,6 +86,32 @@ class TheRule(unittest.TestCase):
         self.assertEqual((i.track.learnt, i.track.basis), (False, "fresh"))
         self.assertEqual(len(i.track.changes), 1)
 
+    def test_the_images_own_word_waits_for_an_idle(self):
+        """Release 18's 7800 (A029.4): not learnt until the regulator has stood in the band
+        for ten seconds, and learnt then though the word never moved; an older image's
+        -2048 is any word; the A/C on in between judges nothing."""
+        for release, first in ((18, (False, "fresh")), (17, (True, "word"))):
+            with self.subTest(release=release):
+                idle = Idle()
+                idle.track.image(release)
+                idle.pages(5, -100, word=-2048)
+                self.assertEqual((idle.track.learnt, idle.track.basis), first)
+                self.assertEqual(idle.track.state()["reset"], release == 18)
+                idle.pages(5, -100, word=0, c5=C5_AC)
+                self.assertEqual((idle.track.learnt, idle.track.basis), first)
+                idle.pages(idleair.SETTLE_S + 4, -100, word=-2048)
+                self.assertEqual((idle.track.learnt, idle.track.basis), first)
+                idle.pages(idleair.LEARNT_S, -100, word=-2048)
+                self.assertEqual((idle.track.learnt, idle.track.basis), (True, "idle"))
+                idle.touch()
+                idle.pages(5, -100, word=-2048)
+                self.assertEqual((idle.track.learnt, idle.track.basis), (True, "idle"))
+        idle = Idle()                                       # moved before an idle bore it out
+        idle.track.image(18)
+        idle.pages(idleair.SETTLE_S + 5, -1200, word=-2048)
+        idle.pages(5, -600, word=-2331)
+        self.assertEqual((idle.track.learnt, idle.track.basis), (False, "fresh"))
+
     def test_learnt_after_ten_seconds_within_the_band(self):
         i = Idle()
         i.pages(2, -2400, word=0)                       # after a write
@@ -255,7 +281,7 @@ class OnTheCar(unittest.TestCase):
         self.assertLess(idleair.g_s(track.reg), -1.0)
         out = io.StringIO()
         idleair.report(fixture("119_tel9r10idle1_z1.txt"), out)
-        self.assertIn("at the end: learning (the learnt word was on its reset value)",
+        self.assertIn("at the end: learning (the learnt word was the one a write leaves)",
                       out.getvalue())
 
     def test_release_6s_first_idle_from_the_older_frame(self):
@@ -263,6 +289,22 @@ class OnTheCar(unittest.TestCase):
         track, _, pages = idleair.walk(fixture("105_tel8r6idle_z1.txt"))
         self.assertGreater(pages, 100)
         self.assertEqual((track.learnt, track.basis), (False, "fresh"))
+
+    def test_release_18s_first_stand_after_its_write(self):
+        """The audit's A029.4. `158`: the image's own word, 7800, on every page and no
+        idle warm enough -- not learnt, for all that the word is not 8000; `159`: not
+        learnt through the first judged stretch (-0.64 g/s left), learnt at 721.6 s."""
+        track, stops, _ = idleair.walk(fixture("158_tel9r18first_z1.txt"))
+        self.assertEqual((track.learnt, track.basis, track.word, stops), (False, "fresh", -2048, []))
+        self.assertTrue(track.state()["reset"])
+        track, stops, _ = idleair.walk(fixture("159_tel9r18drive_z1.txt"))
+        self.assertEqual([(s.learnt, s.basis) for s in stops], [(False, "fresh"), (True, "idle"), (True, "idle")])
+        self.assertEqual([(round(t, 1), ok, basis) for t, ok, basis, *_ in track.changes if basis == "idle"],
+                         [(721.6, True, "idle")])
+
+    def test_release_17s_word_is_judged_as_before(self):
+        track, _, _ = idleair.walk(fixture("157_tel9r17tune1_z1.txt"))
+        self.assertEqual([c[1:3] for c in track.changes], [(True, "word"), (True, "idle")])
 
     def test_an_engine_never_started_says_nothing(self):
         track, stops, pages = idleair.walk(fixture("131_tel9r11first_z1.txt"))
@@ -292,6 +334,14 @@ class TheConvertersRule(unittest.TestCase):
                                (idledips.AIR_IN_PAGES, idleair.LEARNT_S),
                                (idledips.AIR_OUT_PAGES, idleair.UNLEARNT_S)):
             self.assertLess(abs(pages * PAGE_S - seconds), PAGE_S, (pages, seconds))
+
+    def test_its_pages_at_release_16s_400_ms(self):
+        """The page comes every 400 ms from release 16 (frames.md): the converter's counted
+        waits are a ninth longer there than this tool's seconds, never shorter (A029.4)."""
+        for pages, seconds in ((idledips.AIR_WAIT + 1, idleair.SETTLE_S),
+                               (idledips.AIR_IN_PAGES, idleair.LEARNT_S),
+                               (idledips.AIR_OUT_PAGES, idleair.UNLEARNT_S)):
+            self.assertTrue(seconds <= pages * 0.4 <= 1.15 * seconds, (pages, seconds))
 
     def test_the_same_verdict_on_the_capture(self):
         for name in ("119_tel9r10idle1_z1.txt", "131_tel9r11first_z1.txt"):
