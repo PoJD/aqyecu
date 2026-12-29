@@ -118,23 +118,25 @@ any day, no pull made for this**, the MFD in, no laptop.
   4 back on the map's — a request moves a cell by one step, so four of them and a KEEP: `python
   tools/ecutune.py --cell "cyl 1=1" --confirm --release 18`, then `"cyl 1=0"`, `"cyl 4=1"`,
   `"cyl 4=0"`, then `--keep --persistent --confirm`, each on his word at the car.
-- **Read 29/12 evening on two motorway drives** (Knocks 13 and 18). **Offered in the place of
-  "1 and 4 back", for his word: 1 / 2 / 3 / 4 at 0 / −3 / −2 / 0** — six requests and a KEEP, each
-  on his word at the car, the engine at the idle or still: `--cell "cyl 1=1"`, `"cyl 1=0"`,
-  `"cyl 4=1"`, `"cyl 4=0"`, `"cyl 2=-3"`, `"cyl 3=-2"`, then `--keep --persistent --confirm`; after
-  the next key `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-3, cyl 3=-2, cyl 4=0" --release 18`.
-  **Or by the place** (he, the same evening: 1 and 4 knock round 4,600 rpm): 1 / 2 / 3 / 4 at
-  +1 / −2 / −1 / +1 and the common spark's row of 4,600 two steps back — `"cyl 1=1"`, `"cyl 4=1"`,
-  `"full 4600=-1"`, `"full 4600=-2"`, a KEEP; `--expect "cyl 1=1, cyl 2=-2, cyl 3=-1, cyl 4=1, full 4600=-2"`.
-  **He would begin with the least of it** (29/12 night: three steps at once on 1 and 4 at 4,600
-  rpm too much): **the row of 4,600 one step back, the four as they are** — one request and a
-  KEEP, `python tools/ecutune.py --cell "full 4600=-1" --confirm --release 18`, then `--keep
-  --persistent --confirm`; after the next key `--expect "cyl 1=2, cyl 2=-2, cyl 3=-1, cyl 4=2,
-  full 4600=-1" --release 18`.
+- **Read 29/12 evening on two motorway drives** (Knocks 13 and 18): the spark is to come down.
+  **Which way is his word**; each is requests at the car, one step each and each on his word, the
+  engine at the idle or still, then `--keep --persistent --confirm`, and the `--expect` after the
+  next key (`python tools/ecutune.py --expect "..." --release 18`). `--load 1` and a KEEP undo any.
+  - **Recommended — release 15's spark with 2 and 3 later** (his thought, 29/12 night): 1 / 2 / 3 / 4
+    at 0 / −2 / −1 / 0 and the common rows as release 15 had them. Eight requests: `--cell "cyl 1=1"`,
+    `"cyl 1=0"`, `"cyl 4=1"`, `"cyl 4=0"`, `"full 4000=-1"`, `"full 4000=-2"`, `"full 4600=-1"`,
+    `"full 5000=-1"`; `--expect "cyl 1=0, cyl 2=-2, cyl 3=-1, cyl 4=0, full 4000=-2, full 4600=-1, full 5000=-1"`.
+  - *The least of it* (his, the same night): `"full 4600=-1"` alone;
+    `--expect "cyl 1=2, cyl 2=-2, cyl 3=-1, cyl 4=2, full 4600=-1"`.
+  - *The four alone*, 0 / −3 / −2 / 0: `"cyl 1=1"`, `"cyl 1=0"`, `"cyl 4=1"`, `"cyl 4=0"`, `"cyl 2=-3"`,
+    `"cyl 3=-2"`; `--expect "cyl 1=0, cyl 2=-3, cyl 3=-2, cyl 4=0"`.
+  - *By the place*, +1 / −2 / −1 / +1: `"cyl 1=1"`, `"cyl 4=1"`, `"full 4600=-1"`, `"full 4600=-2"`;
+    `--expect "cyl 1=1, cyl 2=-2, cyl 3=-1, cyl 4=1, full 4600=-2"`.
+
   **Then one drive with pulls captured** (the protocol: a change that can move full throttle):
   **300 s of full throttle and more, 200 at the very least, in two long pulls or more in 4th
   and 5th through 4,300 to 4,800 rpm**, the more of it behind the evening's first three minutes
-  of full throttle the better. `ecutune.py --load 1` and a KEEP undo it.
+  of full throttle the better.
 - **Said to the session at once**: P0301 to P0304 or the lamp.
 
 Part 2, *Release 18*, *What the days on the display are read for*, *The two motorway drives, and
@@ -742,6 +744,13 @@ by the oil), and **a rule in the ECU that took the spark back by itself would ga
   −0.1 to −0.3 % of torque for −0.15 to −0.45; it keeps 1 and 4's spark from 5,300 rpm, where they
   have not knocked. On a capture: 4,400 to 4,700 rpm under 0.4 a 10 s (0.98 on `148`–`161`), no knock
   of 1 or 4 from 5,300 rpm. Never driven: `full 4600` under nought with the four standing.
+- **Release 15's spark with 2 and 3 later, 0 / −2 / −1 / 0** (*recommended*; `refuted.md` D21,
+  *Release 15's knock*): each cylinder on the most it has been driven on nearly clean. Foretold
+  9 (7) knocks in 600 s for release 18's 17 (14), 1 and 4 two of them; −0.2 to −0.6 % of torque.
+  On the capture: **no more than 0.2 a 10 s of the four together at 3,800 to 5,900 rpm — 6 knocks
+  in 300 s — and no more than one of 1 and 4**. Over it, whichever of 2 and 3 knocks goes a step
+  later; both of them from 5,300 rpm alone, the common row of 5,600 does (`full 5600=-1`). Release 15's rows have never been driven past the
+  evening's 220 s of full throttle: that is what the drive is for.
 - **The row a step back alone, his first step** (`refuted.md` D21, *The row of 4,600 a step back
   first*): release 15's row, still 1.5 to 3° over the factory's. Foretold 15 (12) knocks in
   600 s for release 18's 17 (14), 1 and 4 at 4,300 to 4,800 rpm 3.5 for 4.9; −0.03 to −0.10 % of

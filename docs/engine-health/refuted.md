@@ -6925,6 +6925,31 @@ all, if memory serves"; *measured* from the recipes and the same rows, the last 
   fewer in 200 s come of a true 0.5 a 10 s one time in eight, nine or fewer in 300 s one time
   in fourteen. And the first three minutes of an evening's full throttle knock least.
 
+**Release 15's knock, and its spark with 2 and 3 later** (29/12 night, *the owner*: "how did
+release 15 knock? if we went back to it, 1 and 4 at nought and 2 and 3 left at −2 / −1, that is a
+golden mean, isn't it? 15 did not knock, I think, that is why we added"; the same rows, full
+throttle, *measured*; the last bullet *foretold*). Its full-throttle spark is release 13's and
+14's as well: `139` to `146`, 384 s, `146` alone 128 s on release 15.
+
+| rpm | release 13–15's rows: s, knocks 1 / 2 / 3 / 4, a 10 s | release 15 alone (`146`) |
+|---|---|---|
+| 3,800–4,300 | 35, none | 4 s, none |
+| 4,300–4,800 | 56, none | 18 s, none |
+| 4,800–5,300 | 148, 0 / 0 / 1 / 0, 0.07 | 74 s, none |
+| 5,300–5,900 | 145, 0 / 3 / 2 / 0, 0.34 | 32 s, 0 / 2 / 0 / 0, 0.62 |
+| all | 384, 0 / 3 / 3 / 0, **0.16** | 128 s, 0.16 |
+
+- **He is nearly right**: none under 4,800 rpm and none ever of 1 or 4, six of 2 and 3, five of
+  them from 5,300 rpm. That is what release 16's step at 4,000 and 4,600 rpm was put on.
+- **But it was not driven hot**: 220 s of full throttle at the most on any evening, where the
+  two motorway drives had some 600 s each. Releases 11 and 12, a step more at 5,000 rpm and the
+  evenings to 587 s, knocked 0.34 a 10 s — again 2 and 3, one of 1.
+- **Release 15's rows with 0 / −2 / −1 / 0 — foretold**: 9 (7) knocks in 600 s for release 18's
+  17 (14), release 15 whole 16 (17); 1 / 2 / 3 / 4 at 1.3 / 3.7 / 3.1 / 0.9. The four's mean
+  spark 1.5° under release 18's, −0.2 to −0.6 % of torque. **Not the mean of the settings but the
+  latest of them**, half a degree under release 15; it knocks as little as 0 / −3 / −2 / 0 and
+  keeps nothing that has knocked on 1 or 4.
+
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
 `147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2

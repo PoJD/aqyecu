@@ -119,11 +119,10 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   the four lies within 0.4 % of torque, and a fixed later four knocks least (`refuted.md` D21,
   *The heat of a long drive*). **Where it knocks**: 1 and 4 at 4,400 to 4,800 rpm, 2 and 3 on the
   map's spark at 5,000 to 5,600; 4,400 to 4,700 rpm has six times the knocks it had (*Where each
-  cylinder knocks*). **Offered for his word, over CAN and kept**: the four later over the whole
-  range (0 / −3 / −2 / 0), or the common spark's row of 4,600 two steps back with 1 and 4 at +1;
-  **he would begin with that row one step back alone** — release 15's row, 1.5 to 3° over the
-  factory's still; 1 and 4 have not knocked with their own cells at nought on either row (*The row
-  of 4,600 a step back first*). 3rd has had 5 knocks in 360 s, none of it
+  cylinder knocks*). **Recommended, for his word, over CAN and kept: release 15's
+  spark with 2 and 3 later, 0 / −2 / −1 / 0** — on release 15's rows 1 and 4 have never knocked and
+  2 and 3 six times in 384 s, no evening hot (*Release 15's knock*); the lesser steps are in
+  `plan.md`. 3rd has had 5 knocks in 360 s, none of it
   to speak of on the new spark yet. The step goes by
   the engine speed and the load together, from 3,280 rpm at full load, not at full throttle alone (A029.2, A030.1).
 - **The converter's test passed on the first drive after each of the last three writes**
@@ -155,9 +154,8 @@ minute of a stop, in cool air, gone by the second (S1, *The idle behind the pull
 
 **Next** (`plan.md` Part 1):
 1. **The spark of the four decided** (*the owner*): release 18 as flashed has two motorway drives
-   on the display, Knocks 13 and 18; offered, 0 / −3 / −2 / 0 or the row of 4,600 two steps back
-   with 1 and 4 at +1, over CAN and kept, no image; he would begin with the row one step back
-   alone (`full 4600=-1`) and a captured drive of 300 s of full throttle.
+   on the display, Knocks 13 and 18; recommended, release 15's spark with 2 and 3 later
+   (0 / −2 / −1 / 0), over CAN and kept, no image; then a captured drive of 300 s of full throttle.
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
