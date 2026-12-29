@@ -313,6 +313,27 @@ class TheTuning(unittest.TestCase):
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
             self.assertIn('s.tune && s.tune.on ? "tune" : "drive"', fh.read())
 
+    def test_release_17_s_own_set_is_no_tuning_that_stands(self):
+        """Each cylinder's own spark is the image's default there: the driving
+        view on it, the tuning's as soon as a cell is another or it is kept."""
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (129, 138, 130, 127), m59tel.SRC_IMAGE, 17, 0, True))), self.t)
+        num, cells = livepage.m59img.own_tune(17)
+
+        def put(cells, kind, base):
+            rec = m59tune.record(list(cells), kind=kind, release=17, number=0, base=base)
+            for page in (7, 8):
+                self.put(m59bus.REST, page=page, **{f"tune{k}": rec[k] for k in range(14)})
+            return self.shown()
+        got = put(cells, m59tune.DEFAULT, num)
+        self.assertEqual((got["record"]["set"], got["on"]), (1, False))
+        self.assertEqual(got["each"]["own"], [3, -2, -1, 2])
+        back = list(cells)
+        back[m59tune.cell_of("cyl", 1)] -= 1
+        self.assertTrue(put(back, m59tune.TEMP, num)["on"])
+        self.assertTrue(put(cells, m59tune.KEPT, num)["on"])
+        self.assertTrue(put([0] * m59tune.CELLS, m59tune.TEMP, 0)["on"])      # nought is a set asked for there
+
     def test_the_range_asked_for_is_green_on_the_driving_view(self):
         """The owner, 27/12/2026: seen without looking at the laptop."""
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:

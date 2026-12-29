@@ -15,6 +15,7 @@ request on 0x6B8, listens again and says what the ECU made of it.
     python tools/ecutune.py --load 0 --confirm --release 10      # back to nought
     python tools/ecutune.py --keep --confirm --persistent --release 10   # for every later start
     python tools/ecutune.py --expect "full 4000=-1" --release 10    # exit 1 unless it stands so
+    python tools/ecutune.py --expect own --release 17               # ... unless the image's own stands
 
 **The cells** (`m59tune.cell_names()`): `full 3000` ... `full 6200` and
 `part 2000` ... `part 5000`, the spark at full and at part throttle by the
@@ -38,7 +39,11 @@ running, **the car standing and the engine at the idle or still**; else it
 refuses, and says so. With the engine running this tool wants `--running`
 besides. A CELL and a LOAD hold for this key cycle alone; **a KEEP makes
 what stands every later start's**, and needs `--persistent`; to take one
-back: `--load 0`, then a KEEP of that.
+back: `--load 0`, then a KEEP of that. **From release 17 the image begins
+on a numbered set of its own, not on nought** (set 1: each cylinder's own
+spark at full load, +3 / -2 / -1 / +2 for cylinders 1 / 2 / 3 / 4): there
+`--load 1` is the way back to the image's own, `--load 0` is the maps
+without those four, and `--expect own` holds the record to the image's.
 
 **Accepted** only where the last two records after the frame are alike,
 whole for the release 0x6B2 names, carry the request's number, are not
@@ -88,6 +93,19 @@ def parse_cells(text, release=None):
                              "and its step behind an =")
         out[names.index(name)] = int(step)
     return out
+
+
+def own_cells(release):
+    """{cell's number: step} of the set an image of `release` begins on by
+    itself -- its recipe's default: nought to release 16, from release 17
+    each cylinder's own spark --; None for an image that is not here."""
+    sets = numbered_sets(release)
+    try:
+        with open(RECIPES, encoding="utf-8") as f:
+            default = next(e.get("default", 0) for e in json.load(f).values() if e["release"] == release)
+    except (OSError, ValueError, KeyError, StopIteration):
+        return None
+    return None if sets is None else {i: v for i, v in enumerate(sets[default]) if v}
 
 
 def numbered_sets(release):
@@ -370,8 +388,9 @@ def main(argv=None):
     what.add_argument("--keep", action="store_true",
                       help="what stands now for every later start (needs --persistent)")
     what.add_argument("--expect", metavar="CELLS",
-                      help='listening alone: exit 1 unless these cells stand, "NAME=STEP, ..." '
-                           'or "nought"')
+                      help='listening alone: exit 1 unless these cells stand, "NAME=STEP, ...", '
+                           '"nought", or "own": what the image of --release begins on by itself '
+                           "(release 17: each cylinder's own spark)")
     ap.add_argument("--persistent", action="store_true", help="--keep: meant so")
     options(ap)
     a = ap.parse_args(argv)
@@ -386,6 +405,10 @@ def main(argv=None):
             ask = ("load", a.load)
         elif a.keep:
             ask = ("keep",)
+        elif a.expect and a.expect.strip() == "own":
+            expect = own_cells(a.release)
+            if expect is None:
+                raise ValueError("--expect own: say which image, --release N, one whose recipe is here")
         elif a.expect:
             expect = parse_cells(a.expect, a.release)
     except ValueError as e:

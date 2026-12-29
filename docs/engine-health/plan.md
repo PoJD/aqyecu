@@ -109,9 +109,12 @@ steps in this file at
 ## 1. Release 17 — what the search found, in the image
 
 *The owner*, 29/12/2026: the spark found over CAN the night of 28–29/12 hardwired.
-**Not built yet — release 16 is the image in the ECU, with the found spark kept in it
-over CAN (*Between the sessions*), and every line at the car carries `--release 16`
-until the write.** Release 16's recipe with (Part 2, *Release 17*):
+**Built 29/12/2026 and through the gate (format 13, 62 of 62), not written** —
+`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`,
+SHA-256 `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`. **Release 16
+is the image in the ECU, with the found spark kept in it over CAN (*Between the
+sessions*), and every line at the car carries `--release 16` until the write.** Release
+16's recipe with (Part 2, *Release 17*):
 - **the common spark at full load**: `full 4000 +1` and `full 5000 +1` folded into the
   main spark map, one step (0.75 °CA) earlier at the rows of 4,000 and 5,000 rpm; the
   row of 4,600 rpm as release 16 has it;
@@ -119,29 +122,32 @@ until the write.** Release 16's recipe with (Part 2, *Release 17*):
   at **+3 / −2 / −1 / +2** steps (2.25° earlier, 1.5° later, 0.75° later, 1.5°
   earlier) — a numbered set of the image's made its default, the cells over CAN on top
   of it as they are;
-- **the guard read before the common step is added** (was C74).
+- **the guard read before the common step is added** (was C74);
+- **the cylinders' four bytes written in one pass of four** (found at the build: written
+  every pass, as release 16 does with the four kept, a pass at full throttle runs past
+  the gate's limit).
 
 Nothing of the idle, the trim or the fuel is moved. **The converter stays 9.1.**
-1. **The build, in the cloud**: the recipe, the tools taught the image's own four
-   (`firstlook.py` holds `cyl 1` to `cyl 4` to +3 / −2 / −1 / +2 on release 17, where
-   release 16's have to be nought), the gate, the changelog. Its SHA-256 goes here.
-2. **The write**: as every write (*After every write*; release 16's SHA-256,
+1. **The write**: as every write (*After every write*; release 16's SHA-256,
    `133934aa…4428`, is the way back — **with it the kept spark is gone**: a write
    empties the kept RAM, and release 16 starts at nought again). `firstlook.py
-   --release 17` on its own capture, to GO.
-3. **The drive's capture started, then the engine.** `firstlook.py --idle --release
+   --release 17` on its own capture, to GO: the tuning's record on the image's set 1,
+   `cyl 1 +3, cyl 2 -2, cyl 3 -1, cyl 4 +2`, every other cell at nought.
+2. **The drive's capture started, then the engine.** `firstlook.py --idle --release
    17` on the first idle; the drive to *The first stand of a drive*'s GO, the stand of
    *After every write*.
-4. **The pulls — the first of the four cylinders' steps together**: in 5th wherever
+3. **The pulls — the first of the four cylinders' steps together**: in 5th wherever
    the road allows, 4th for the top; **100 s and more of full throttle at 4,300 to
    5,900 rpm, and 40 s at 3,000 to 4,300**, counted in seconds, never in pulls. A
    phone recording GPS and the barometer beside it, as on 28/12, where he has it at
    hand (`lab/slope.py`): not asked for.
-5. **Read on the capture as it is written**: `python tools/tunestep.py CAPTURE --spark
-   --release 17`. **Where the four together pass 0.3 knocks a 10 s, or one cylinder
-   knocks again and again**: that cylinder one step back over CAN (`ecutune.py --cell
-   "cyl 1=-1" --confirm --release 17`, on his word, the car standing) and a KEEP — no
-   new image for a step.
+4. **Read on the capture as it is written**: `python tools/tunestep.py CAPTURE --spark
+   --release 17`, which names the cell. **Where the four together pass 0.3 knocks a
+   10 s on 100 s and more, or one cylinder knocks three times and more in 100 s**: that
+   cylinder one step back over CAN — a cell is asked for by the step it is to stand at,
+   so cylinder 1 from its +3 is `ecutune.py --cell "cyl 1=2" --confirm --release 17`, on
+   his word, the car standing — and a KEEP; no new image for a step. `ecutune.py --load
+   1` is the way back to the image's own four, `--load 0` the maps without them.
 
 No warm stop of 25 minutes is owed: the idle is release 15's, read on three.
 
@@ -671,7 +677,8 @@ before a warm stop has always brought it first (`94` to `144`).
 
 *The owner*, 29/12/2026: "release 17, where we hardwire those values of the spark" —
 with the reading of release 16's drives (`147` to `154`) asked for in the same breath.
-**Not built yet.** What the search found is in `refuted.md` D21, *The spark by
+**Built 29/12/2026** (`../../ecu/README.md`, *Release 17*; `../../ecu/changelog.md`),
+the code's version 7, through the gate at its format 13, 62 of 62. What the search found is in `refuted.md` D21, *The spark by
 cylinder, found over CAN*; cylinders 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
 
 **Why an image and not the KEEP alone.** What is kept over CAN lives in the ECU's kept
@@ -717,6 +724,20 @@ with `--spark --release 16`; the seconds are full throttle in 4th and 5th):
 - **The guard's order** (below, *The guard read before the common step is added*)
   comes with it: from release 17 a step earlier is a part of every pull, no longer a
   cell asked for in a search.
+
+**What the build found: the cylinders' bytes cost a pass its time.** Release 16
+writes the ECU's four bytes in every pass once a cell stands off nought — and the gate
+weighed it with the cells at nought, as it was written. With the found four asked for,
+a pass at full throttle takes 11.40 ms at 5,250 rpm and 12.87 ms at 6,150 rpm at the
+desk, where the gate allows 10.96 and 12.03 (0.8 ms over the original's); **on the car
+the same: the ECU's burst every 11.88 ms on `147`, the four at nought, and every 12.28
+ms on `154`, the four kept, at 5,200 to 7,000 rpm** (`python tools/bursttime.py`). That
+is the image in the car until the write. Release 17 reads the four retards every pass,
+as before, and writes the four bytes in one pass of four — at once in any pass that
+finds a retard at 6 °CA —: **10.79 and 12.01 ms at the gate**
+(`../../ecu/README.md`, *Release 17*). `tunestep.py --spark --release 17` reads a
+found image: no step is searched, a cylinder with three knocks and more in 100 s goes
+one step back.
 
 **What is not known, said before it is driven**:
 - **the four together have never been driven** — each stands on rounds in which
@@ -806,8 +827,8 @@ in it:**
   smallest side effect). **Not taken**: one byte, and the same lift cured at the desk
   — but it takes the loop from every released pedal above 1,160 rpm at any load, the
   light held pedal's turns of the idle switch with it, where the hold of C71 B acts
-  only with the plate wide open from 4,200 rpm. It stays in `../proposals.md`, read
-  again once release 16's reopenings are on file.
+  only with the plate wide open from 4,200 rpm. **Closed by him 29/12** on release
+  16's reopenings, none LEAN in 41 (`../proposals.md`, *Declined, settled or tried*).
 
 **What is read first, and the `--expect`** (written with the built image, before any
 of it is driven): `--before 146 --expect grade= common_all= rpm= fuel_lh= air= advance=

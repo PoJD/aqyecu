@@ -130,6 +130,7 @@ import framecheck  # noqa: E402
 import idleair  # noqa: E402
 import idledips  # noqa: E402
 import m59bus  # noqa: E402
+import m59img  # noqa: E402
 import m59tel  # noqa: E402
 import m59try  # noqa: E402
 import m59tune  # noqa: E402
@@ -1038,8 +1039,12 @@ class State:
                 "fuel": [r["cells"][10 + 3 * k:13 + 3 * k] for k in range(4)]}
             if out["cyl"]:
                 out["each"] = self._each(r, speed, load)
-            # a tuning stands: a step, a set, a kept one or the guard's fall
-            out["on"] = bool(out["lost"] or r["kind"] != "DEFAULT" or r["set"] or r["fell"] or any(r["cells"]))
+            # a tuning stands: a step, a set, a kept one or the guard's fall -- anything but the
+            # record the image begins on by itself (nought to release 16; release 17's default
+            # set, each cylinder's own spark, is the image's own and no tuning that stands)
+            own = m59img.own_tune(r["release"]) or (0, (0,) * m59tune.CELLS)
+            out["on"] = bool(out["lost"] or r["kind"] != "DEFAULT" or r["fell"]
+                             or (r["set"], tuple(r["cells"])) != own)
             if out["at_work"]:
                 out["fuel_step"] = [
                     round(m59tune.fuel_word(128 << 8, r["cells"], c, speed, load) / 256 - 128, 2)

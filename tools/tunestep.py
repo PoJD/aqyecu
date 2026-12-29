@@ -100,6 +100,20 @@ wherever its added spark acted and anywhere in the stretch at full throttle.
   stretch at what stands now, or the guard has fallen: nothing more is asked.
 A step later than nought is left as it is.
 
+**On an image whose own four are that search's end** (release 17: its
+default set, `m59img.own_tune()`; `plan.md`, *Release 17*) **no step earlier
+is named**, a cylinder's or the common spark's -- a stretch at nought reads
+DONE, the image's own. All four cylinders are read where they stand, each on
+`FOUND_S` of full throttle in the same stretch:
+* `FOUND_KNOCKS` knocks of its own at `FOUND_KNOCKS` a `FOUND_S` and more --
+  a cylinder that knocks again and again: **go back**, one step, then a KEEP;
+* the four together over `KNOCK_RATE` on `FOUND_S` and more: the cylinder
+  with the most of its own goes back, of two alike the one standing earlier;
+* under `FOUND_S`: not enough yet; then it stands.
+The last line: nothing to keep while the image's own stand; a record with a
+step taken back and nothing earlier than the image's may be kept as soon as
+no step back is still asked for.
+
 **Each step it names is a request of its own, on the owner's word for that
 one** (CLAUDE.md): this prints the cell and its value, `ecutune.py` asks.
 
@@ -125,6 +139,7 @@ import m59tel  # noqa: E402
 import probedrive  # noqa: E402
 import tipinscan  # noqa: E402
 from busframes import m59tune  # noqa: E402
+import m59img  # noqa: E402  (ecu/ is on the path from busframes)
 
 #: (a step's ripple of 1 less 4, volts; the probe's lag; the way). The way is
 #: `probedrive.fit()`'s on `102`, `103`, `107`, `109`, `115` and `116` with the
@@ -166,6 +181,11 @@ CYL_RPM = (4300, 5900)            # where a cylinder's own spark is searched
 CYL_S, CYL_TOP_S = 40.0, 100.0    # without a knock of its own: go on; at the last step: it stands
 CYL_BACK = 2                      # steps back from its first knock
 CYL_ORDER = (4, 1)                # searched in this order; 2 and 3 stay the map's
+FOUND_S = 100.0                   # on an image whose own four are a search's end (release 17: its
+FOUND_KNOCKS = 3                  # default set; plan.md, *Release 17*) a step is read on so many
+#                                   seconds: so many knocks of a cylinder's own in them, or the four
+#                                   together over the limit on them, take one cylinder a step back --
+#                                   and no step earlier is ever named
 FULL_CELLS = len(m59tune.SPARK_FULL_RPM)
 
 TEXT = {
@@ -225,6 +245,18 @@ TEXT = {
         "c_four": "the four together over 0.3 knocks a 10 s at {a:,}-{b:,} rpm ({n} in {s:.0f} s): "
                   "nothing more asked for, the cloud reads it first",
         "c_fell": "the guard has fallen: no step earlier acts until the next key",
+        "c_again": "{n} knocks of its own in {s:.0f} s: one step back, then a KEEP",
+        "c_most": "the four together over 0.3 knocks a 10 s ({n} in {s:.0f} s), the most of them its own: "
+                  "one step back, then a KEEP",
+        "c_stands": "it stands: {s:.0f} s, {n} of its own knocks",
+        "c_sofar": "{s:.0f} s more ({n} of its own knocks so far)",
+        "c_floor": "{n} knocks of its own in {s:.0f} s, and the ECU takes no step later",
+        "s_found": "the image's own, found on release 16: no step earlier is asked for",
+        "found": "(the image's own four, cylinders 1 / 2 / 3 / 4: {f}; a step is read on {s:.0f} s, and none "
+                 "earlier is named)",
+        "found_same": "The image's own spark stands: nothing to keep.",
+        "keep_back": "WHAT STANDS MAY BE KEPT: nothing in it is earlier than the image's own",
+        "k_back": "a step back is still to be asked for",
         "k_fell": "the guard has fallen", "k_cyl": "cylinder {c}'s own step is not done",
         "keep_cyl": "THE SPARK AS IT STANDS MAY BE KEPT: each cylinder's own step is done",
         "keep_and": "; each cylinder's own step is done",
@@ -285,6 +317,18 @@ TEXT = {
         "c_four": "všechny čtyři dohromady přes 0,3 klepnutí za 10 s na {a:,}-{b:,} ot. ({n} za {s:.0f} s): "
                   "nic dalšího se nežádá, nejdřív to přečte cloud",
         "c_fell": "pojistka spadla: do dalšího klíče nepůsobí žádný krok dřív",
+        "c_again": "{n} vlastní klepnutí za {s:.0f} s: o krok zpět, potom KEEP",
+        "c_most": "všechny čtyři dohromady přes 0,3 klepnutí za 10 s ({n} za {s:.0f} s), nejvíc jich má on: "
+                  "o krok zpět, potom KEEP",
+        "c_stands": "stojí: {s:.0f} s, vlastních klepnutí {n}",
+        "c_sofar": "ještě {s:.0f} s (vlastních klepnutí zatím {n})",
+        "c_floor": "{n} vlastní klepnutí za {s:.0f} s a pozdější krok už jednotka nebere",
+        "s_found": "vlastní obrazu, nalezeno na verzi 16: žádný krok dřív se nežádá",
+        "found": "(vlastní čtveřice obrazu, válce 1 / 2 / 3 / 4: {f}; krok se čte na {s:.0f} s a žádný "
+                 "dřívější se nejmenuje)",
+        "found_same": "Stojí vlastní předstih obrazu: není co ukládat.",
+        "keep_back": "CO STOJÍ, SE MŮŽE ULOŽIT: nic v tom není dřív než vlastní předstih obrazu",
+        "k_back": "ještě je potřeba vyžádat krok zpět",
         "k_fell": "pojistka spadla", "k_cyl": "vlastní krok válce {c} není hotový",
         "keep_cyl": "PŘEDSTIH, JAK STOJÍ, SE MŮŽE ULOŽIT: vlastní krok každého válce je hotový",
         "keep_and": "; vlastní krok každého válce je hotový",
@@ -522,17 +566,57 @@ def judge_cyl(c, step, full, secs, own, tx):
     return Verdict("more", tx["c_more"].format(s=CYL_S - s), None)
 
 
-def judge_cyls(cells, fell, states, tx):
+def judge_found(c, step, full, secs, own, tx):
+    """The verdict on cylinder `c` standing at `step` on an image whose own
+    four are a search's end (`found_of()`): `FOUND_KNOCKS` of its own knocks
+    at `FOUND_KNOCKS` a `FOUND_S` and more -- "a cylinder that knocks again
+    and again" -- take it one step back; under `FOUND_S` more is asked for;
+    then it stands. Never a step earlier."""
+    s, n = secs.get((c, step, full), 0.0), own.get((c, step, full), 0)
+    if n >= FOUND_KNOCKS and n * FOUND_S >= FOUND_KNOCKS * s:
+        if step - 1 < m59tune.limits(m59tune.cell_of("cyl", c))[0]:
+            return Verdict("stop", tx["c_floor"].format(n=n, s=s), None)
+        return Verdict("back", tx["c_again"].format(n=n, s=s), step - 1)
+    if s < FOUND_S:
+        return Verdict("more", tx["c_sofar"].format(s=FOUND_S - s, n=n), None)
+    return Verdict("done", tx["c_stands"].format(s=s, n=n), None)
+
+
+def found_of(release):
+    """The four cylinders' own steps, 1 to 4, of an image whose tuning
+    begins on a numbered set of its own (release 17: what the search on
+    release 16 found); None for any other."""
+    own = m59img.own_tune(release) if release is not None else None
+    if not own or not own[0]:
+        return None
+    return tuple(own[1][m59tune.cell_of("cyl", c)] for c in (1, 2, 3, 4))
+
+
+def judge_cyls(cells, fell, states, tx, found=None):
     """{cylinder: Verdict} for what stands: those of `CYL_ORDER` in their
     turn, and any other whose cell is off nought. STOP for all of them
     where the four together are over the limit at this state, or the guard
     has fallen -- for a cylinder's step or for the common one (the audit's
     A027.4: with the common step alone added and the guard fallen cylinder
-    4 was still told GO ON)."""
+    4 was still told GO ON).
+
+    `found` (`found_of()`): the image's own four are a search's end. All
+    four are read by `judge_found()`; where the four together are over the
+    limit on `FOUND_S` and more, the cylinder with the most knocks of its
+    own -- of two alike the one standing earlier -- goes one step back."""
     secs, own, four = states
     steps, full = cyl_state(cells, False)
     s, n = four.get((steps, full), (0.0, 0))
     out = {}
+    if found is not None:
+        for c in (1, 2, 3, 4):
+            out[c] = (Verdict("stop", tx["c_fell"], None) if fell
+                      else judge_found(c, steps[c - 1], full, secs, own, tx))
+        if not fell and n > KNOCK_RATE * max(s, FOUND_S) and not any(v.word == "back" for v in out.values()):
+            c = max((1, 2, 3, 4), key=lambda c: (own.get((c, steps[c - 1], full), 0), steps[c - 1], -c))
+            if steps[c - 1] - 1 >= m59tune.limits(m59tune.cell_of("cyl", c))[0]:
+                out[c] = Verdict("back", tx["c_most"].format(n=n, s=s), steps[c - 1] - 1)
+        return out
     for c in sorted(set(CYL_ORDER) | {c for c in (1, 2, 3, 4) if steps[c - 1]}, key=lambda c: (
             CYL_ORDER.index(c) if c in CYL_ORDER else len(CYL_ORDER), c)):
         if fell:                              # whichever step it fell for, the common one included
@@ -773,6 +857,7 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
                           (", ".join(f"{n} {v:+d}" for n, v in zip(m59tune.cell_names(last.release), cells) if v)
                            or tx["nought"]) + f" ({tx['kind'][last.kind]})"))
     got, asks = {}, []
+    found = found_of(last.release)
     if fuel:
         states, four = fuel_states(rounds), part_cells(cells)
         head = tx["fuel"].format(a=FUEL_RPM[0], b=FUEL_RPM[1], c=FUEL_LOAD[0], d=FUEL_LOAD[1])
@@ -824,6 +909,8 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
                 if w and any(now) and (w[4] or over(sum(w[1].values()), w[0])):
                     v = Verdict("back", tx["s_over"] + num(" (5,300-5,900)"),
                                 tuple(x - 1 for x in now))
+            if found is not None and v.word == "go":   # the search is over: no step earlier is named
+                v = Verdict("done", tx["s_found"], None)
             got[b] = v
             say(f"      {tx[v.word]} -- {num(v.why)}")
             if v.asks and not fell_now:
@@ -846,8 +933,10 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
         if states is not None:
             steps, full = cyl_state(cells, False)
             say(num(tx["cyl"].format(a=CYL_RPM[0], b=CYL_RPM[1])))
+            if found is not None:
+                say(tx["found"].format(f=" / ".join(f"{v:+d}" for v in found), s=FOUND_S))
             say(tx["ccols"])
-            verdicts = judge_cyls(cells, fell_now, states, tx)
+            verdicts = judge_cyls(cells, fell_now, states, tx, found)
             for c, v in verdicts.items():
                 for k in sorted({k for (cc, k, f) in set(states[0]) | set(states[1]) if cc == c and f == full}
                                 | {steps[c - 1]}):
@@ -867,10 +956,30 @@ def report(rounds, lang="en", fuel=True, spark=True, out=sys.stdout):
         say(tx["nothing"].format(w=tx["all_done" if all(v.word == "done" for v in got.values())
                                       else "drive"]))
     if spark:
-        line = keep(cells, reads, got, tx, num, fell_now, own)
+        line = (keep(cells, reads, got, tx, num, fell_now, own) if found is None
+                else keep_found(cells, m59img.own_tune(last.release)[1], reads, got, tx, num, fell_now, own))
         if line:
             say(line)
     return got
+
+
+def keep_found(cells, image, reads, got, tx, num, fell, own):
+    """`keep()`'s line on an image whose own four are a search's end:
+    nothing to keep while the image's own cells stand; a record with a
+    step taken back and none earlier than the image's may be kept as soon
+    as no step back is still asked for (plan.md, *Release 17*: "one step
+    back over CAN and a KEEP"); one with anything earlier than the image's
+    is a search again, and `keep()`'s rule."""
+    if tuple(cells) == tuple(image):
+        return tx["found_same"]
+    if fell:
+        return tx["keep_no"].format(x=tx["k_fell"])
+    if any(v.word in ("back", "stop") for v in got.values()):
+        return tx["keep_no"].format(x=tx["k_back"])
+    spark = set(range(FULL_CELLS)) | {m59tune.cell_of("cyl", c) for c in (1, 2, 3, 4)}
+    if any(cells[i] > image[i] for i in spark):
+        return keep(cells, reads, got, tx, num, fell, own)
+    return tx["keep_back"]
 
 
 def way_up(cells):

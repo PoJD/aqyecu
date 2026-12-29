@@ -308,7 +308,8 @@ controller carried lean into the pull (**S32 reopened for it** at his word; **C7
 what the ECU could do about it, written at his asking and built into release 16 as
 its variant B; `tipinscan.py` reads it now; read at the desk
 the same day, F27, and **C73** left of it: the loop barred through a lift by one byte —
-weighed against C71 B at the build and not taken, below; **release 16 built anew the
+weighed against C71 B at the build and not taken, and closed by him 29/12 (*Declined,
+settled or tried*); **release 16 built anew the
 same evening on the audit's A027.1**, the cylinders' step out of the pass that finds
 the guard fallen — the common step's same order, found beside it (was C74),
 is the next image's at his word: `engine-health/plan.md`, *The next image*);
@@ -653,33 +654,8 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
-### C73. The lambda loop barred through a lift by the calibration
-
-*New 28/12*, from F27's reading (`../ecu/README.md`, *Who closes the loop, and when*,
-*The ECU at the desk driven by a recording*). With the pedal released the ECU bars the
-loop only once the load is under 22 (`0x71F7`), and a lift from a pull closes it in the
-tenths of a second before that. C71 B, in release 16, takes the harm out in the pull;
-this would take the closing out.
-
-- **What it would be**: that byte raised — to 255 the loop closed at none of sixteen
-  moments of `146`'s felt lift at the desk, in the lift or in the pull. One byte of a
-  recipe, no code.
-- **Weighed against C71 B at release 16's build, and not taken** (28/12; *the owner*
-  left the choice to the session: no fall after a lift in a pull, the smallest side
-  effect). **The built image carries the controller into the pull at none of forty
-  moments of that lift without it** (release 15 at three; at −5 % and under behind the
-  plate for 0.04 s at the most). The hold acts with the plate wide open from 4,200
-  rpm and nowhere else; this byte acts on every released pedal above 1,160 rpm at any
-  load — the light held pedal at which the idle switch turns (S12's ground), a roll
-  in gear with the A/C on, the second before every overrun's cut — and the mixture
-  there with the loop open is not read.
-- **Not read**: that, and a smaller figure than 255 (the load 0.01 s behind the switch
-  was 52).
-- **What would bring it back**: a reopening still LEAN above 4,200 rpm on release
-  16's drives (`tipinscan.py`), or one carried under it. Otherwise it is declined once
-  those drives are read.
-- **Cost**: the reading on the captures (`enginemap.py`'s cells with the flag set), a
-  recipe key, with an image made for something else.
+**No proposal for the ECU is open** (29/12/2026: C73, the last, closed by the owner —
+*Declined, settled or tried*). What release 17 takes is `engine-health/plan.md`'s.
 
 ## D. A record of every drive
 
@@ -1173,6 +1149,24 @@ is ever made for another reason**, by what it would give:
 ---
 
 ## Declined, settled or tried — not to be proposed again
+
+**Closed by the owner, 29/12/2026** (at release 17's planning, on the list of what was
+open for the ECU: "close C73"):
+
+- **The lambda loop barred through a lift by the calibration** (was C73, new 28/12 from
+  F27's reading: with the pedal released the ECU bars the loop only once the load is
+  under 22, `0x71F7`, and a lift from a pull closes it in the tenths of a second before
+  that; the byte raised to 255 closed the loop at none of sixteen moments of `146`'s
+  felt lift at the desk). Weighed against C71 B at release 16's build and not taken:
+  the hold acts with the plate wide open from 4,200 rpm and nowhere else, this byte on
+  every released pedal above 1,160 rpm at any load — the light held pedal at which the
+  idle switch turns, a roll in gear with the A/C on, the second before every overrun's
+  cut —, and the mixture there with the loop open is not read. **Its own rule closed
+  it**: back only for a reopening still LEAN above 4,200 rpm on release 16's drives, or
+  one carried under it — **41 reopenings in 3rd and up on `147` to `154`, none LEAN**
+  (`tools/tipinscan.py`; `engine-health/plan.md`, *Release 16*, *Read*). Back only on
+  his word, or on a reopening that reads LEAN on an image with C71 B.
+  `../ecu/README.md`, *Who closes the loop, and when*.
 
 **Closed by the owner, 28/12/2026**:
 

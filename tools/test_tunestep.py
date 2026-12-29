@@ -348,6 +348,80 @@ class TheCylinders(unittest.TestCase):
         for lang in ts.TEXT:
             self.assertIn("cyl 4=3", said(r, fuel=False, lang=lang)[1])
 
+    OWN17 = cells(cyl_1=3, cyl_2=-2, cyl_3=-1, cyl_4=2)      # release 17's own four
+
+    def found(self, stood, secs=None, own=None, four=(0.0, 0), fell=False):
+        got = ts.judge_cyls(stood, fell, self.states(stood, secs, own, four), EN, ts.found_of(17))
+        return {c: (v.word, v.asks) for c, v in got.items()}
+
+    def test_release_17_s_own_four_are_the_search_s_end(self):
+        """plan.md, *Release 17*: the four found on release 16 are the image's
+        default set; a step is read on 100 s, three knocks of a cylinder's own
+        in them take it one step back, and no step earlier is ever named."""
+        self.assertEqual(ts.found_of(17), (3, -2, -1, 2))
+        self.assertEqual(tuple(ts.m59img.own_tune(17)[1]), self.OWN17)
+        self.assertIsNone(ts.found_of(16))
+        self.assertIsNone(ts.found_of(None))
+        every = {c: 100.0 for c in (1, 2, 3, 4)}
+        self.assertEqual(self.found(self.OWN17), {c: ("more", None) for c in (1, 2, 3, 4)})
+        self.assertEqual(self.found(self.OWN17, {c: 99.0 for c in (1, 2, 3, 4)}, four=(99.0, 0)),
+                         {c: ("more", None) for c in (1, 2, 3, 4)})
+        self.assertEqual(self.found(self.OWN17, every, four=(100.0, 0)),
+                         {c: ("done", None) for c in (1, 2, 3, 4)})
+        # nought on release 16 goes on; here cylinder 3, later than the map, is read like the others
+        self.assertEqual(self.found(self.OWN17, every, {(1, 3): 2, (3, -1): 1}, four=(100.0, 3)),
+                         {c: ("done", None) for c in (1, 2, 3, 4)})
+
+    def test_on_release_17_a_cylinder_that_knocks_again_and_again_goes_a_step_back(self):
+        every = {c: 100.0 for c in (1, 2, 3, 4)}
+        got = self.found(self.OWN17, every, {(1, 3): 3}, four=(100.0, 3))
+        self.assertEqual(got, {1: ("back", 2), 2: ("done", None), 3: ("done", None), 4: ("done", None)})
+        got = self.found(self.OWN17, {c: 30.0 for c in (1, 2, 3, 4)}, {(2, -2): 3}, four=(30.0, 3))
+        self.assertEqual(got[2], ("back", -3))                         # three at once: not waited for
+        self.assertEqual(got[1], ("more", None))
+        long = {c: 300.0 for c in (1, 2, 3, 4)}                        # three in 300 s are 0.1 a 10 s
+        self.assertEqual(self.found(self.OWN17, long, {(2, -2): 3}, four=(300.0, 3))[2], ("done", None))
+        # the four together over 0.3 a 10 s on a hundred seconds: the one with the most of its own
+        got = self.found(self.OWN17, every, {(2, -2): 2, (1, 3): 1, (3, -1): 1}, four=(100.0, 4))
+        self.assertEqual(got, {1: ("done", None), 2: ("back", -3), 3: ("done", None), 4: ("done", None)})
+        got = self.found(self.OWN17, every, {(2, -2): 2, (1, 3): 2}, four=(100.0, 4))
+        self.assertEqual((got[1], got[2]), (("back", 2), ("done", None)))   # of two alike the earlier one
+        got = self.found(self.OWN17, {c: 50.0 for c in (1, 2, 3, 4)}, {(2, -2): 2, (1, 3): 1}, four=(50.0, 3))
+        self.assertEqual({w for w, _ in got.values()}, {"more"})        # three in 50 s: a hundred first
+        self.assertEqual({w for w, _ in self.found(self.OWN17, every, fell=True).values()}, {"stop"})
+        floor = cells(cyl_1=3, cyl_2=m59tune.SPARK_LEAST, cyl_3=-1, cyl_4=2)
+        self.assertEqual(self.found(floor, every, {(2, m59tune.SPARK_LEAST): 4}, four=(100.0, 4))[2],
+                         ("stop", None))
+
+    def test_the_report_on_release_17(self):
+        def round_(stood, kind, own=None, four=0):
+            state = ts.cyl_state(stood, False)
+            return made(stood=stood, pull={(4300, (0,), False): 120.0, (4800, (0,), False): 120.0,
+                                           (3000, (0,), False): 60.0})._replace(
+                release=17, kind=kind, cyl=({(c, state[0][c - 1], state[1]): 120.0 for c in (1, 2, 3, 4)},
+                                            {(c, state[0][c - 1], state[1]): n for c, n in (own or {}).items()},
+                                            {state: [120.0, four]}))
+        got, text = said(round_(self.OWN17, "DEFAULT"), fuel=False)
+        self.assertEqual({got["cyl", c].word for c in (1, 2, 3, 4)}, {"done"})
+        self.assertEqual({got[b].word for b in ts.ROWS if ts.ROWS[b]}, {"done"})   # nought goes on on release 16
+        self.assertIn("the image's own four, cylinders 1 / 2 / 3 / 4: +3 / -2 / -1 / +2", text)
+        self.assertNotIn("--cell", text)
+        self.assertEqual(text.splitlines()[-1], "The image's own spark stands: nothing to keep.")
+        got, text = said(round_(self.OWN17, "DEFAULT", {1: 4}, 4), fuel=False)
+        self.assertEqual(got["cyl", 1].word, "back")
+        self.assertIn('--cell "cyl 1=2"', text)
+        self.assertNotIn('--cell "full', text)
+        back = cells(cyl_1=2, cyl_2=-2, cyl_3=-1, cyl_4=2)
+        got, text = said(round_(back, "TEMP"), fuel=False)
+        self.assertEqual(text.splitlines()[-1],
+                         "WHAT STANDS MAY BE KEPT: nothing in it is earlier than the image's own")
+        got, text = said(round_(back, "TEMP", {2: 5}, 5), fuel=False)
+        self.assertEqual(text.splitlines()[-1], "NOT TO BE KEPT YET: a step back is still to be asked for")
+        for lang in ts.TEXT:
+            self.assertIn("cyl 2=-3", said(round_(back, "TEMP", {2: 5}, 5), fuel=False, lang=lang)[1])
+            self.assertEqual(sum(w in said(round_(back, "TEMP"), fuel=False, lang=lang)[1]
+                                 for w in ("KEPT", "ULOŽIT")), 1)
+
     def test_the_state_under_a_fallen_guard_adds_nothing(self):
         stood = cells(cyl_4=2, cyl_1=-1, full_4600=1, full_5000=-2)
         self.assertEqual(ts.cyl_state(stood, False)[0], (-1, 0, 0, 2))

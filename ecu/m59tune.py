@@ -104,6 +104,11 @@ CYL_SWITCH = 0x0F0D0              # bank 3: JBC 8B,2 -- the test of a switch thi
 CYL_SWITCH_OLD = bytes.fromhex("328B2D")   # never turns, left out: the term added always
 CYL_SWITCH_NEW = b"\xfd\xfd\xfd"
 CYL_FALLS, CYL_STANDS = 1, 2          # bank 9's verdict on the guard, to `step` (`emit_cyl`)
+CYL_EVERY = 4                     # the passes between two writes of the ECU's four bytes with no retard
+#                                   at the guard (a power of two: `TICK`'s low bits), version 7 on
+WITHHELD = 0x40                   # `APPLIED` from the spark's hook to `step` (version 7 on): a
+#                                   step earlier wanted and not added, a retard at the guard
+GUARD_FIRST = 17                  # the first release whose common step reads the guard before it is added
 CYL_SCALE = (32, 175)             # the two weights' product, 0 to 700, as 0 to 128
 
 # ---- the places
@@ -417,11 +422,13 @@ def build(sel=None):
         a.jne(no)
 
     # ---- the spark, every pass: F0 the sum so far
+    a.label("k_quit")                    # (before the entry: a short jump's reach)
+    a.ret()
     a.label("spark")
     a.sub_imm(F0, 0x001E)                # the ECU's own instruction
     a.ldb_mem(FA, t.OURS)
     a.cmpb_imm(FA, t.OURS_KEY)
-    a.jne("k_out")
+    a.jne("k_quit")
     a.ldb_mem(FA, TUNE + CELLS_AT)
     for k in range(1, 5):
         a.orb_mem(FA, TUNE + CELLS_AT + k)
@@ -443,16 +450,27 @@ def build(sel=None):
     a.add_imm(E4, 8)
     a.shr(E4, 4)
     a.sub_imm(E4, 8)                     # the steps, signed
-    a.jbs(E4, 7, "k_add")
-    a.ldb_mem(FA, TUNE)
-    a.jbc(FA, 3, "k_add")
-    a.clr(E4)                            # the guard fell: nothing added
+    a.je("k_add")                        # none,
+    a.jbs(E4, 7, "k_add")                # or a step later: as it stands
+    a.ldb_mem(FA, TUNE)                  # a step earlier: the guard is read here, before it
+    a.jbs(FA, 3, "k_drop")               # is added (from version 7; to version 6 `step`
+    a.ldb_imm(FA, GUARD - 1)             # read the four retards behind this sum, and a step
+    for k in range(3):                   # stood in one computation of the spark with a
+        a.cmpb_mem(FA, 0xCDF7 + 2 * k)   # retard at 6 degCA from before)
+        a.jnc("k_held")                  # a borrow: 6 degCA or more
+    a.cmpb_mem(FA, 0xCDF7 + 6)
+    a.jc("k_add")
+    a.label("k_held")
+    a.ldb_imm(FA, WITHHELD)              # nothing added, and `step` told: it seals the guard
+    a.clr(E4)                            # in this pass
+    a.sjmp("k_none")
+    a.label("k_drop")
+    a.clr(E4)                            # the guard fell before: nothing added
     a.label("k_add")
     a.add(F0, E4)
     a.ldb(FA, E4)
     a.label("k_none")
     a.stb_mem(FA, APPLIED)
-    a.label("k_out")
     a.ret()
     # ---- a row of the spark by the engine speed (1C): 1A its axis, FA its
     #      first cell, FB how many -> E4 in 16ths of a step, 128 nought
@@ -584,31 +602,28 @@ def build(sel=None):
     a.label("step")
     ours("n_out")                        # the RET just above
     a.lcall(every)                       # the idle's order, while one runs
-    for k, (at, high) in enumerate(_cyl_slots()):        # each cylinder's own spark: the
-        a.ldb_mem(F7 if k else F5, TUNE + CELLS_AT + at)     # four cells at nought, the
-        a.andb_imm(F7 if k else F5, 0xF0 if high else 0x0F)  # ECU's four bytes nought, and
-        if k:                            # nothing more
-            a.orb(F5, F7)
-    a.jne("s_cyl")
+    # Each cylinder's own spark, bank 9's part (`emit_cyl`): the ECU's four bytes written
+    # from the cells. **Called in one pass of `CYL_EVERY`** -- the cells' two weights move
+    # slowly, and called every pass (version 6, and the first build of 7) it took a pass at
+    # full throttle past what the gate allows over the original's --, **and in any pass
+    # that reads a retard at the guard, or in which the spark's hook held its step back**:
+    # the four retards are read here every pass, so a step earlier leaves the four bytes in
+    # the very pass that finds the retard, as before. F5 `CYL_FALLS`: the guard falls.
+    a.ldb_mem(F6, APPLIED)
+    a.cmpb_imm(F6, WITHHELD)
+    a.je("s_call")
+    a.ldb_imm(F7, GUARD - 1)
     for k in range(4):
-        a.stb_mem(0x00, CYL_TERM + k)
-    a.sjmp("s_common")
-    a.label("s_cyl")                     # one that is not: bank 9's part, which reads the four
-    a.ldb_imm(F7, m59try.CYL_CALL)       # retards once, before it writes, and judges the guard
-    a.lcall(m59try.TRAMP9)               # on that one reading for the common step too (the
-    a.cmpb_imm(F5, CYL_FALLS)            # audit's A027.1): F5 `CYL_FALLS`, `CYL_STANDS`, or
-    a.je("s_fell")                       # nought where it wrote four noughts and read nothing
-    a.jh("s_crc")
-    a.label("s_common")
-    a.ldb_mem(F7, APPLIED)
-    a.jbs(F7, 7, "s_crc")                # spark taken away
-    a.cmpb_imm(F7, 0)
-    a.je("s_crc")
-    a.label("s_guard")
-    for k in range(4):
-        a.ldb_mem(F7, 0xCDF7 + 2 * k)
-        a.cmpb_imm(F7, GUARD)
-        a.jc("s_fell")                   # no borrow: 6 degCA or more
+        a.cmpb_mem(F7, 0xCDF7 + 2 * k)
+        a.jnc("s_call")                  # a borrow: 6 degCA or more
+    a.ldb_mem(F7, TICK)
+    a.andb_imm(F7, CYL_EVERY - 1)
+    a.jne("s_crc")
+    a.label("s_call")
+    a.ldb_imm(F7, m59try.CYL_CALL)
+    a.lcall(m59try.TRAMP9)
+    a.cmpb_imm(F5, CYL_FALLS)
+    a.je("s_fell")
     a.label("s_crc")
     a.ldb_mem(F7, TICK)
     a.incb(F7)
@@ -869,42 +884,89 @@ def _cyl_slots():
 
 def emit_cyl(a):
     """Bank 9's part for each cylinder's own spark (`m59try.build_order`'s
-    `cyl`; from the tuning's `step`, once a pass while one of the four
-    cells is not nought, the window ours): `CYL_TERM`'s four bytes by
-    `cyl_step`, and the guard's verdict in F5.
+    `cyl`; from the tuning's `step`, the window ours -- in one pass of
+    `CYL_EVERY`, and in every pass with a retard at the guard or the
+    spark's step held back): `CYL_TERM`'s four bytes by `cyl_step`, and
+    the guard's verdict in F5.
 
     **The four retards are read here, once, before a byte is written**
     (the audit's A027.1; to the build of 28/12/2026 evening `step` read
     them behind this part, so that a step earlier stood in the ECU's four
     bytes for the pass that found the guard fallen -- on its first pass
     at full load too, the retard at 6 degCA from before): with the guard
-    fallen, or any retard at `GUARD` on this reading, no step earlier is
-    written; a step later is, as ever. F5 then `CYL_FALLS` where a retard
-    stood at `GUARD`, the guard had not fallen and a step earlier was
+    fallen, or any retard at `GUARD` on this reading, or the spark's hook
+    having held its step back in this pass (`WITHHELD`), no step earlier
+    is written; a step later is, as ever. Under the cells' reach -- the
+    engine speed or the load -- four noughts are written.
+
+    **F5 `CYL_FALLS`** where a retard stood at `GUARD` (or the hook held
+    its step back), the guard had not fallen and a step earlier was
     wanted -- a cylinder's own here, or the common one as the spark's
-    hook last gave it (`APPLIED`) --, else `CYL_STANDS`; nought where the
-    engine speed or the load is under the cells' reach, four noughts
-    written and nothing read: the common step's guard is `step`'s own
-    there. Uses F0-F7; the way back (`TRAMP9`) restores F6 and F7."""
+    hook last gave it (`APPLIED`), in the cylinders' reach and under it
+    alike (to version 6 `step` judged the common one itself there) --,
+    else `CYL_STANDS`. A step the hook held back is taken out of
+    `APPLIED` here: the step given reads nought.
+
+    **With both weights whole** -- from 4,000 rpm at a load of 138 and
+    over, where a pass has the least time -- a byte is its cell and
+    nothing is multiplied. Uses F0-F7; the way back (`TRAMP9`) restores
+    F6 and F7."""
     b = TUNE + CELLS_AT
     slots = _cyl_slots()
     a.label("y_none")                    # (before the entry: a short jump's reach)
     for k in range(4):
         a.stb_mem(0x00, CYL_TERM + k)
-    a.clrb(F5)
+    a.label("y_judge")
+    a.ldb_imm(F5, CYL_STANDS)
+    a.jbc(F7, 6, "y_done")               # no retard at the guard, or it fell before
+    a.ldb_mem(F6, APPLIED)
+    a.cmpb_imm(F6, WITHHELD)
+    a.jne("y_given")
+    a.stb_mem(0x00, APPLIED)             # the hook held its step back: the step given is
+    a.sjmp("y_falls")                    # nought, and the guard falls
+    a.label("y_given")
+    a.jbs(F7, 1, "y_falls")              # a cylinder's own step earlier was wanted
+    a.jbs(F6, 7, "y_done")               # or the common one given: later, or none, is not
+    a.cmpb_imm(F6, 0)
+    a.je("y_done")
+    a.label("y_falls")
+    a.ldb_imm(F5, CYL_FALLS)
+    a.label("y_done")
     a.ret()
-    a.label("cyl")
+    a.label("y_guard")                   # ---- F7 from the one reading. Uses F6
     a.clrb(F7)                           # bit 7: no step earlier to be written; 6: for a retard
-    a.ldbze(F4, t.X_REG)                 # read now; 1: one was wanted. The engine speed's
-    a.sub_imm(F4, FUEL_LOW)              # weight, 0 to `FUEL_SPAN`
-    a.jnc("y_none")                      # a borrow: under 3,000 rpm
-    a.cmp_imm(F4, FUEL_SPAN)
-    a.jnc("y_speed")                     # a borrow: on the way to 4,000
-    a.ld_imm(F4, FUEL_SPAN)
-    a.label("y_speed")
+    a.ldb_mem(F6, TUNE)                  # read now; 1: one was wanted
+    a.jbs(F6, 3, "y_held")               # the guard fell before
+    a.ldb_mem(F6, APPLIED)               # the spark's hook held its step back in this pass, a
+    a.cmpb_imm(F6, WITHHELD)             # retard at the guard as it read them: this pass's
+    a.je("y_high")                       # reading for the four bytes too
+    a.ldb_imm(F6, GUARD - 1)
+    for k in range(4):
+        a.cmpb_mem(F6, 0xCDF7 + 2 * k)
+        a.jnc("y_high")                  # a borrow: 6 degCA or more
+    a.ret()
+    a.label("y_high")
+    a.orb_imm(F7, 0x40)
+    a.label("y_held")
+    a.orb_imm(F7, 0x80)
+    a.ret()
+    a.label("y_out")                     # under the cells' reach: four noughts, and the
+    a.call("y_guard")                    # common step's guard judged all the same
+    a.jump("y_none")
+    a.label("cyl")
+    a.ldbze(F4, t.X_REG)                 # the engine speed's weight, 0 to `FUEL_SPAN`
+    a.sub_imm(F4, FUEL_LOW)
+    a.jnc("y_out")                       # a borrow: under 3,000 rpm
     a.ldbze(F2, t.Y_REG)                 # the load's, 0 to `SPARK_SPAN`
     a.sub_imm(F2, SPARK_FROM)
-    a.jnc("y_none")
+    a.jnc("y_out")
+    a.cmp_imm(F4, FUEL_SPAN)
+    a.jnc("y_part")                      # a borrow: on the way to 4,000
+    a.cmp_imm(F2, SPARK_SPAN)
+    a.jc("y_whole")                      # both whole: a byte is its cell
+    a.ld_imm(F4, FUEL_SPAN)
+    a.sjmp("y_load")
+    a.label("y_part")
     a.cmp_imm(F2, SPARK_SPAN)
     a.jnc("y_load")
     a.ld_imm(F2, SPARK_SPAN)
@@ -913,35 +975,39 @@ def emit_cyl(a):
     a.shl(F4, CYL_SCALE[0].bit_length() - 1)
     a.ld_imm(F2, CYL_SCALE[1])
     a.divu(F4, F2)                       # (the remainder, in F6, is under 175)
-    a.ldb_mem(F6, TUNE)
-    a.jbs(F6, 3, "y_held")               # the guard fell before
-    for k in range(4):
-        a.ldb_mem(F6, 0xCDF7 + 2 * k)
-        a.cmpb_imm(F6, GUARD)
-        a.jc("y_high")                   # no borrow: 6 degCA or more
-    a.sjmp("y_read")
-    a.label("y_high")
-    a.orb_imm(F7, 0x40)
-    a.label("y_held")
-    a.orb_imm(F7, 0x80)
-    a.label("y_read")
+    a.call("y_guard")                    # behind the division, which uses F6 and F7
     for k, (at, high) in enumerate(slots):
         a.ldb_mem(F0, b + at)
         if high:
             a.shrb(F0, 4)
         a.call("y_one")
         a.stb_mem(F0, CYL_TERM + k)
-    a.ldb_imm(F5, CYL_STANDS)
-    a.jbc(F7, 6, "y_done")               # no retard at the guard, or it fell before
-    a.jbs(F7, 1, "y_falls")              # a cylinder's own step earlier was wanted
-    a.ldb_mem(F6, APPLIED)               # or the common one given: later, or none, is not
-    a.jbs(F6, 7, "y_done")
-    a.cmpb_imm(F6, 0)
-    a.je("y_done")
-    a.label("y_falls")
-    a.ldb_imm(F5, CYL_FALLS)
-    a.label("y_done")
-    a.ret()
+    a.jump("y_judge")
+    a.label("y_whole")                   # ---- both weights whole: the byte is the cell, negated
+    a.call("y_guard")
+    for k, (at, high) in enumerate(slots):
+        a.ldb_mem(F0, b + at)
+        if high:
+            a.shrb(F0, 4)
+        else:
+            a.andb_imm(F0, 0x0F)
+        a.jbs(F0, 3, f"w_later{k}")
+        a.cmpb_imm(F0, 0)
+        a.je(f"w_put{k}")
+        a.orb_imm(F7, 0x02)              # a step earlier: wanted,
+        a.jbs(F7, 7, f"w_drop{k}")       # and not written with the guard fallen or falling
+        a.xorb_imm(F0, 0xFF)             # earlier: a negative byte
+        a.incb(F0)
+        a.sjmp(f"w_put{k}")
+        a.label(f"w_drop{k}")
+        a.clrb(F0)
+        a.sjmp(f"w_put{k}")
+        a.label(f"w_later{k}")           # a step later: its size, 16 less the half
+        a.xorb_imm(F0, 0x0F)
+        a.incb(F0)
+        a.label(f"w_put{k}")
+        a.stb_mem(F0, CYL_TERM + k)
+    a.jump("y_judge")
     a.label("y_one")                     # F0's low half, a cell -> F0 the slot's byte. Uses
     a.andb_imm(F0, 0x0F)                 # F1-F3 and F6; F7's bit 1 set where a step earlier
     a.clrb(F1)                           # is wanted
@@ -1011,9 +1077,9 @@ class Desk:
             self.ecu.burst(cells=cells, frame=f)
         return self.read()
 
-    def spark(self, speed, load, start=0x8040):
+    def spark(self, speed, load, start=0x8040, cells=None):
         """The spark's hook run once: (the steps it added, instructions)."""
-        data = t._data6(self.flash, {**self.ecu._cells({}), t.LATCH + 1: 0x38,
+        data = t._data6(self.flash, {**self.ecu._cells(cells or {}), t.LATCH + 1: 0x38,
                                      t.X_REG: speed, t.Y_REG: load}, self.ecu.kam)
         cpu = t._Banked(data, self.flash)
         cpu.ww(F0, start)
@@ -1025,10 +1091,13 @@ class Desk:
         return (cpu.rw(F0) - (start - 0x1E) + 0x8000 & 0xFFFF) - 0x8000, n
 
 
-    def cyl(self, speed, load, cells=None, burst=1):
+    def cyl(self, speed, load, cells=None, burst=1, tick=0):
         """A pass of the running engine at an engine speed and a load:
         (the four bytes the code left in `CYL_TERM`, by slot -- None for
-        one it did not write --, how many times it wrote there)."""
+        one it did not write --, how many times it wrote there). `tick`:
+        `step`'s count of the passes as this one finds it; the bytes are
+        written where its low bits are nought (`CYL_EVERY`)."""
+        self.ecu.kam[TICK - t.KAM[0]] = tick
         self.ecu.run(burst=burst, cells={t.X_REG: speed, t.Y_REG: load, **(cells or {})})
         w = [x for x in self.ecu.last9 if CYL_TERM <= x[0] < CYL_TERM + 4]
         last = dict(w)
@@ -1251,6 +1320,50 @@ def checks(img=None):
                     "nor where the tuning takes spark away; off the bus as on it",
                     off and added == 2 and not no and fell["fell"] and fell["whole"]
                     and after == (0, -2) and not y.read()["fell"]))
+        # the guard read before the common step is added (version 7; was C74): the retard
+        # at the guard from before the load, the hook's first computation
+        early, n = [], 0
+        for source in range(4):
+            for own in (0, 2, -2):               # a cylinder's cell at nought, earlier, later
+                for speed, load in ((125, 140), (70, 140)):      # in the cylinders' reach, under it
+                    cells = [0] * CELLS
+                    cells[cell_of("full", 5000)] = 2
+                    cells[cell_of("full", 3000)] = 2
+                    cells[cell_of("cyl", 1 + source)] = own
+                    x = Desk()
+                    x.ecu.burst()
+                    x.ecu.crank = True
+                    x.ecu.run(burst=1)
+                    x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
+                    at = lambda v: {0xCDF7 + 2 * j: v if j == source else 0 for j in range(4)}
+                    want = spark_step(cells, speed, load)
+                    near = x.spark(speed, load, cells=at(GUARD - 1))[0]
+                    x.ecu.run(burst=2, cells={t.X_REG: speed, t.Y_REG: load, **at(GUARD - 1)})
+                    still = x.read()["fell"]
+                    first = x.spark(speed, load, cells=at(GUARD))[0]
+                    said = x.ecu.kam[APPLIED - t.KAM[0]]
+                    x.ecu.run(burst=3, cells={t.X_REG: speed, t.Y_REG: load, **at(GUARD)})
+                    r = x.read()
+                    after = x.spark(speed, load, cells=at(0))[0], x.ecu.kam[APPLIED - t.KAM[0]]
+                    n += 1
+                    if (want < 1 or near != want or still or first != 0 or said != WITHHELD
+                            or not (r["fell"] and r["whole"]) or after != (0, 0)):
+                        early.append((source, own, speed, want, near, still, first, said, r, after))
+        cells = [0] * CELLS
+        cells[cell_of("full", 5000)] = -2
+        x = Desk()
+        x.ecu.burst()
+        x.ecu.crank = True
+        x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
+        later = x.spark(125, 140, cells={0xCDF9: 20})[0], x.ecu.kam[APPLIED - t.KAM[0]]
+        x.ecu.run(burst=2, cells={0xCDF9: 20})
+        out.append((f"the guard read before the common step is added: a retard at 6 degCA from "
+                    f"before the load, each cylinder's, a cylinder's own cell at nought, earlier "
+                    f"or later, in the cylinders' reach and under it, {n} cases -- the hook's "
+                    f"first computation adds nothing and says so, the pass seals the guard and "
+                    f"the step given reads nought, none added after it; at 5.25 the step whole "
+                    f"and no guard; a step later added whatever the retards, and no guard",
+                    not early and later == (-2, 0xFE) and not x.read()["fell"]))
         # ---- each cylinder's own spark
         good, n = True, 0
         for k in range(24):
@@ -1275,8 +1388,8 @@ def checks(img=None):
         gone = not any(cyl_step(only(c, v), c, s, load)
                        for c in (1, 2, 3, 4) for v in (-8, 7)
                        for s, load in [(s, 255) for s in range(76)] + [(170, a) for a in range(111)])
-        out.append((f"each cylinder's own spark: the ECU's four bytes written every pass are "
-                    f"`cyl_bytes`, {n} points of 24 records, a step earlier dropped where the "
+        out.append((f"each cylinder's own spark: the ECU's four bytes as the pass of four writes "
+                    f"them are `cyl_bytes`, {n} points of 24 records, a step earlier dropped where the "
                     f"guard fell; the cell whole from 4,000 rpm at a load of 138 and over, "
                     f"nought to 3,000 rpm and to a load of 110", good and whole and gone))
         cells = [0] * CELLS
@@ -1303,6 +1416,25 @@ def checks(img=None):
                     nought and on == (0, 0, 0xFD, 2) and part == ((0, 0, 0, 0), False)
                     and near == ((0, 0, 0xFD, 2), False) and trip == (0, 0, 0, 2)
                     and fell["fell"] and fell["whole"] and after == (0, 0, 0, 2)))
+        # version 7: the four bytes written in one pass of `CYL_EVERY`, and at once in any
+        # pass that reads a retard at the guard
+        rest, trips = [], []
+        for tick in range(1, 2 * CYL_EVERY):
+            x = Desk()
+            x.ecu.burst()
+            x.ecu.crank = True
+            x.ecu.run(burst=1)
+            x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
+            first = x.cyl(125, 160, quiet, burst=2)
+            rest.append((first, x.cyl(125, 160, quiet, burst=3, tick=tick), x.read()["fell"]))
+            trips.append((x.cyl(125, 160, {**quiet, 0xCDF9: GUARD}, burst=4, tick=tick), x.read()["fell"]))
+        wrote = ((0, 0, 0xFD, 2), 4)
+        out.append((f"the four bytes are written in one pass of {CYL_EVERY} -- in the others, with no "
+                    f"retard at the guard, not a byte of them -- and at once, in any pass, with a "
+                    f"retard at 6 degCA: the step earlier gone in that pass and the guard fallen",
+                    all(r == (wrote, wrote if not k % CYL_EVERY else ((None,) * 4, 0), False)
+                        for k, r in enumerate(rest, 1))
+                    and all(r == (((0, 0, 0, 2), 4), True) for r in trips)))
         # the audit's A027.1: the retard at the guard from before the load, and the common
         # step's guard judged on the same one reading while a cylinder's cell is off nought
         late, n = [], 0

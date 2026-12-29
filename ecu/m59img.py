@@ -2289,6 +2289,18 @@ def own_setting(release):
     return None
 
 
+def own_tune(release):
+    """(the numbered set, its 22 cells) a released `...-tel9` image starts
+    on with nothing kept over CAN -- its recipe's `default` (`m59tune.py`;
+    release 17's is set 1, each cylinder's own spark at full load, where
+    every image before it starts at nought) --, by its number on 0x6B2;
+    None for a number no recipe has or an image without the tuning."""
+    for r in RECIPES.values():
+        if r.get("fuelsave") == release and r.get("tune"):
+            return r["tune"]["default"], tuple(r["tune"]["sets"][r["tune"]["default"]])
+    return None
+
+
 # --------------------------------------------------------------- checks
 
 def ident(img):

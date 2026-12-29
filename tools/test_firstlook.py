@@ -35,12 +35,13 @@ def fault_page(k, thrown=0):
 
 
 def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune=None,
-            four=None, source=None, pages=None, older=False, every=1, start=0.0, turns=True, thrown=0):
+            four=None, source=None, pages=None, older=False, every=1, start=0.0, turns=True, thrown=0,
+            base=0, kind=m59tune.DEFAULT):
     """The lines of `seconds` at 100 passes a second: `start` of them with
     the engine stopped, then at `rpm`."""
     last = m59bus.last_page(release)
     pages = range(last + 1) if pages is None else pages
-    record = m59tune.record(tune or [0] * m59tune.CELLS, m59tune.DEFAULT, release, 0, 0, False)
+    record = m59tune.record(tune or [0] * m59tune.CELLS, kind, release, 0, base, False)
     out, turn, ignitions = [], 0, 0.0
     for k in range(int(seconds * 100)):
         ms, running = 1000 + 10 * k, rpm and k >= start * 100
@@ -180,6 +181,29 @@ class BeforeTheStart(unittest.TestCase):
         code, text, wrong = look(capture(cells=good, release=16, tune=step), release=16)
         self.assertEqual(code, 1, text)
         self.assertIn("cyl 4 +1", text)
+
+    def test_release_17_stands_on_its_own_set_before_the_first_start(self):
+        """Each cylinder's own spark is the image's default there: the record has to be
+        that numbered set, the image's own and no other -- nought is no GO, as a cell
+        off nought is on release 16, and so is the same four asked for over CAN."""
+        num, cells = firstlook.m59img.own_tune(17)
+        self.assertEqual((num, {n: v for n, v in zip(m59tune.cell_names(17), cells) if v}),
+                         (1, {"cyl 1": 3, "cyl 2": -2, "cyl 3": -1, "cyl 4": 2}))
+        self.assertEqual(firstlook.m59img.own_tune(16), (0, (0,) * m59tune.CELLS))
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(17)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(17)}
+        code, text, wrong = look(capture(cells=good, release=17, tune=list(cells), base=num), release=17)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("cyl 1 +3", text)
+        off = list(cells)
+        off[m59tune.cell_of("cyl", 4)] += 1
+        for what, kw in (("nought", {}), ("set 0", dict(tune=list(cells))), ("a step off", dict(tune=off, base=num)),
+                         ("asked for", dict(tune=list(cells), base=num, kind=m59tune.TEMP)),
+                         ("kept", dict(tune=list(cells), base=num, kind=m59tune.KEPT))):
+            with self.subTest(what):
+                code, text, wrong = look(capture(cells=good, release=17, **kw), release=17)
+                self.assertEqual((code, [w[:2] for w in wrong]), (1, [["the", "tuning"]]), text)
+                self.assertIn("the image's own is set 1: cyl 1 +3, cyl 2 -2, cyl 3 -1, cyl 4 +2", text)
 
     def test_the_first_key_takes_the_images_own_four_alone(self):
         """The audit's A023.1: SAVED holds the trim off though the numbers be

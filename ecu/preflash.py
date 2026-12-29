@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 12                         # raised when a check is added or made harder: an older
+FORMAT = 13                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -817,16 +817,21 @@ def asked(image, before, arg):
             if (not r["whole"] or r["kind"] != kind or r["refused"] != refused
                     or {i: v for i, v in enumerate(r["cells"]) if v} != cells):
                 bad.append(f"{what}: {r}")
-        tuned("the tuning at the start", bytes(8), "DEFAULT", {})
-        tuned("a CELL", tune.request(tune.OP_CELL, 9, 1, -1), "TEMP", {1: -1})
-        tuned("two steps at once", tune.request(tune.OP_CELL, 10, 1, -3), "TEMP", {1: -1}, True)
+        begun = own_cells(image)                    # the image's own set: nought to release 16
+        moved = {**begun, 1: -1}
+        tuned("the tuning at the start", bytes(8), "DEFAULT", begun)
+        tuned("a CELL", tune.request(tune.OP_CELL, 9, 1, -1), "TEMP", moved)
+        tuned("two steps at once", tune.request(tune.OP_CELL, 10, 1, -3), "TEMP", moved, True)
         x = bytearray(tune.request(tune.OP_CELL, 11, 2, -1))
         x[7] ^= 0x80
         ask(e, x)
-        tuned("a CELL with a wrong CRC", x, "TEMP", {1: -1}, True)
-        tuned("a KEEP", tune.request(tune.OP_KEEP, 12), "KEPT", {1: -1})
+        tuned("a CELL with a wrong CRC", x, "TEMP", moved, True)
+        tuned("a KEEP", tune.request(tune.OP_KEEP, 12), "KEPT", moved)
         e = engine(image.img, kept=e.ram(), wait=0.05)
-        tuned("the next start after a KEEP", bytes(8), "KEPT", {1: -1})
+        tuned("the next start after a KEEP", bytes(8), "KEPT", moved)
+        if begun:                                   # set 0 is one request away, and the image's own another
+            tuned("a LOAD of set 0", tune.request(tune.OP_LOAD, 13, 0), "TEMP", {})
+            tuned("a LOAD of the image's own set", tune.request(tune.OP_LOAD, 14, own_set(image.img)), "TEMP", begun)
     cleared = ""
     if tunes(image):
         # the clearing's frame on the same identifier (`m59tel._clear`): whole it runs the
@@ -896,7 +901,8 @@ def damaged(image, before, arg):
         if tunes(image):
             r = record(e, image)
             cells = {j: v for j, v in enumerate(r["cells"]) if v}
-            if r["whole"] and cells not in ({}, {1: -1}):
+            # the kept one, or nought behind a fault; the image's own where nothing kept is taken
+            if r["whole"] and cells not in ({}, own_cells(image), {**own_cells(image), 1: -1}):
                 bad.append(f"bit {b} of {t.KAM[0] + i:04X}: the tuning {cells}")
         if tries(image):
             # something foreign in the window: 0, and 0x6B2 says FALLBACK; its own pair not whole:
@@ -972,8 +978,8 @@ def cut_at(image, arg, restore):
         elif arg:
             r = record(e, image)
             cells = {j: v for j, v in enumerate(r["cells"]) if v}
-            seen["with it" if cells else "without"] += 1
-            if not r["whole"] or cells not in ({}, {1: -1}):
+            seen["with it" if cells.get(1) else "without"] += 1
+            if not r["whole"] or cells not in ({}, own_cells(image), {**own_cells(image), 1: -1}):
                 bad.append(f"cut {i}: the tuning {r}")
         elif s:
             seen[s["source"]] += 1
@@ -1154,9 +1160,12 @@ def in_words(e, at):
     return f"P{code:04X}, {faultwords.words(code)}"
 
 
-def on_maps(img, **sensors):
+def on_maps(img, own=False, **sensors):
     """The engine the maps are read on, at 1,000 rpm, **the lambda controller
-    held at one**. The front probe stands at one reading here: some ten
+    held at one** and **the tuning at nought**: an image whose tuning begins
+    on a numbered set of its own (`own_set`; release 17) has set 0 asked for
+    first, as `bare` asks the idle's setting away -- what its own set does at
+    the coils is `each`'s to read, with `own`. The front probe stands at one reading here: some ten
     seconds on the loop closes on it, runs the controller to its end, 1.25,
     and opens again, in each image at moments of its own -- 18 to 20 % of
     injection between two images whose maps said none. Held at the write
@@ -1168,7 +1177,35 @@ def on_maps(img, **sensors):
     e.hold(LAMBDA, 0x00)
     e.hold(LAMBDA + 1, 0x80)
     e.known = filed(e)
+    if not own and own_set(img):
+        ask(e, tune.request(tune.OP_LOAD, number(e), 0))
+        e.run(0.25)
+        if e.m[tune.TUNE] >> 4 or any(e.m[tune.TUNE + tune.CELLS_AT:tune.TUNE + tune.CRC_AT]):
+            raise OffThePoint("the tuning did not go to nought")
     return e
+
+
+def own_set(img):
+    """The numbered set an image's tuning begins on by itself where that
+    is not nought (release 17 on: each cylinder's own spark the image's
+    default), else 0: by the image's own bytes, its code at the tuning's
+    place and the default in its common area."""
+    if _original is None or bytes(img[tune.CODE:tune.CODE + 2]) == bytes(_original[tune.CODE:tune.CODE + 2]):
+        return 0
+    return img[tune.DEFAULT_AT] if 0 < img[tune.DEFAULT_AT] < img[tune.COUNT_AT] <= tune.MOST_SETS else 0
+
+
+def number(e):
+    """A request's number the tuning takes next: one past the last taken."""
+    return e.m[tune.TUNE + 1] % 255 + 1
+
+
+def own_cells(image):
+    """{cell: step} of the set the image's tuning begins on by itself
+    (`own_set`), as its own bytes have it: {} to release 16."""
+    num = own_set(image.img)
+    at = tune.SETS_AT + tune.CELL_BYTES * num
+    return {i: v for i, v in enumerate(tune.unpack(image.img[at:at + tune.CELL_BYTES])) if v} if num else {}
 
 
 def beside_the_maps(point):
@@ -1271,13 +1308,18 @@ def reading(e, seconds):
     why = off_the_maps(e, retards)
     if why:
         raise OffThePoint(f"{40 * e.m[0xA4]} rpm at a load of {e.m[0xA6]}: {why}")
+    return by_turn(e.coils), tuple(e.pulses()), e.m[0xA6], e.m[0x9A], at
+
+
+def by_turn(coils):
+    """Each half turn's mean spark by the coils, the crank's degrees from the
+    half turn's start: four where every cylinder fired."""
     spark, was = collections.defaultdict(list), None
-    for _, v, a in e.coils:
+    for _, v, a in coils:
         if was is not None and v & ~was & 3:
             spark[int((a + 60) % 720 // 180)].append(a % 180)
         was = v
-    return (tuple(sum(s) / len(s) for _, s in sorted(spark.items())),
-            tuple(e.pulses()), e.m[0xA6], e.m[0x9A], at)
+    return tuple(sum(s) / len(s) for _, s in sorted(spark.items()))
 
 
 def fired(img, points):
@@ -1661,11 +1703,9 @@ def tuning(image, before, arg):
 
     def run(cells):
         e = on_maps(image.img)
-        n = 0
         for name, steps in cells:
             for _ in range(abs(steps)):
-                n += 1
-                ask(e, tune.request(tune.OP_CELL, n, names.index(name),
+                ask(e, tune.request(tune.OP_CELL, number(e), names.index(name),
                                     record(e, image)["cells"][names.index(name)] + (1 if steps > 0 else -1)))
                 e.run(0.25)
         r = record(e, image)
@@ -1709,13 +1749,11 @@ def each(image, before, arg):
     names = tune.cell_names(image.release)
     points = [(4600, full(4600), OPEN), (2500, 50, HALF)]
 
-    def run(cells):
-        e = on_maps(image.img)
-        n = 0
+    def run(cells, own=False):
+        e = on_maps(image.img, own)
         for name, steps in cells:
             for _ in range(abs(steps)):
-                n += 1
-                ask(e, tune.request(tune.OP_CELL, n, names.index(name),
+                ask(e, tune.request(tune.OP_CELL, number(e), names.index(name),
                                     record(e, image)["cells"][names.index(name)] + (1 if steps > 0 else -1)))
                 e.run(0.25)
         r, out = record(e, image), []
@@ -1762,11 +1800,38 @@ def each(image, before, arg):
             said.append(f"{c} {d[far[0]]:+.2f}")
     if not bad and len(set(moved.values())) != 4:
         bad.append(f"the four cylinders' cells moved the coils' turns {moved}: not one each")
+    num, itself = own_set(image.img), ""
+    if num and not bad:
+        # the set the image begins on, with nothing asked: the record, the four bytes, the coils
+        at = tune.SETS_AT + tune.CELL_BYTES * num
+        cells = tune.unpack(image.img[at:at + tune.CELL_BYTES])
+        r, got = run([], own=True)
+        (coils, term, want, _, load), (coils2, term2, _, _, load2) = got
+        steps = [tune.cyl_step(cells, c, FULL_AT // 40, load) for c in (1, 2, 3, 4)]
+        com = [tune.spark_step(cells, q[0] // 40, a) for q, a in zip(points, (load, load2))]
+        d = [coils[moved[c]] - zero[0][0][moved[c]] + STEP_DEG * (v + com[0]) for c, v in zip((1, 2, 3, 4), steps)]
+        d2 = [b - a + STEP_DEG * com[1] for a, b in zip(zero[1][0], coils2)]
+        if r["cells"] != cells or r["set"] != num or r["kind"] != "DEFAULT" or not r["whole"] or r["fell"] \
+                or r["refused"]:
+            bad.append(f"by itself the image stands on the record {r}, its set {num} is {cells}")
+        elif term != want or steps != [cells[names.index(f"cyl {c}")] for c in (1, 2, 3, 4)]:
+            bad.append(f"by itself, at full throttle (load {load}): the ECU's four bytes {term.hex()}, the rule's "
+                       f"{want.hex()}, the cylinders' steps {steps}")
+        elif max(map(abs, d)) > 0.3:
+            bad.append(f"by itself the four coils stand {[round(x, 2) for x in d]} deg off its set's steps, "
+                       f"cylinders 1, 2, 3, 4")
+        elif term2 != bytes(4) or max(map(abs, d2)) > SPARK_LIMIT:
+            bad.append(f"by itself at half throttle: the bytes {term2.hex()}, the coils "
+                       f"{[round(x, 2) for x in d2]} deg")
+        else:
+            itself = ("; **by itself, nothing asked, the image stands on its set {}**: cylinders 1 / 2 / 3 / 4 at "
+                      "{} steps, each coil within {:.2f} deg of them at full throttle, nothing at half"
+                      ).format(num, " / ".join(f"{v:+d}" for v in steps), max(map(abs, d)))
     return not bad, "; ".join(bad) or (
         f"a cylinder's cell two steps earlier (and 2's two later) at 4,600 rpm and full throttle (load "
         f"{zero[0][4]}), deg at that cylinder's coil: {', '.join(said)}; the other three within {SPARK_LIMIT}, "
         f"the ECU's own four bytes the rule's and its sum by slot moved by the steps; nothing at 2,500 rpm and "
-        f"half throttle; with the four at nought the bytes nought")
+        f"half throttle; with the four at nought the bytes nought" + itself)
 
 
 RETARDS = tuple(0xCDF7 + 2 * k for k in range(4))   # the knock control's retard by slot, 0.75 deg a count
@@ -1817,9 +1882,9 @@ def guarded(image, before, arg):
     for c in (4, 1, 2, 3):
         other = 2 if c != 2 else 3
         e = on_maps(image.img)
-        for n, (name, d) in enumerate(((f"cyl {c}", 1), (f"cyl {c}", 1), (f"cyl {other}", -1), (f"cyl {other}", -1)), 1):
+        for name, d in ((f"cyl {c}", 1), (f"cyl {c}", 1), (f"cyl {other}", -1), (f"cyl {other}", -1)):
             i = names.index(name)
-            ask(e, tune.request(tune.OP_CELL, n, i, record(e, image)["cells"][i] + d))
+            ask(e, tune.request(tune.OP_CELL, number(e), i, record(e, image)["cells"][i] + d))
             e.run(0.25)
         r = record(e, image)
         slot, late = t.FIRING.index(c), t.FIRING.index(other)
@@ -1877,12 +1942,126 @@ def guarded(image, before, arg):
                            f"{(last - rise) * 1000:.1f} ms behind the rise, the record {r}")
             elif not any(s == late and v == 2 for _, s, v in seen[-40:]):
                 bad.append(f"cylinder {c}: the step later not read behind the guard's fall")
+    common = ""
+    if image.release >= tune.GUARD_FIRST:
+        more, common = common_guard(image, names)
+        bad += more
     return not bad, "; ".join(bad[:4]) or (
         f"a cylinder's cell two steps earlier and another's two later at {FULL_AT:,} rpm and full throttle, each "
         f"cylinder, three moments of the pass, {runs} runs, {reads_n} reads by the ignition: with a retard at 6 deg "
         f"from before the load no step earlier written nor read; with it rising under the step none written again "
         f"from the first pass on and none read more than {PASS_S * 1000:.0f} ms behind; the guard fallen in the "
-        f"record, the step later whole and read")
+        f"record, the step later whole and read" + common)
+
+
+SETTLE_S = 1.0                    # behind `common_guard`'s 0.8 s of the turn itself, before a coil is read
+
+
+def common_guard(image, names):
+    """**The common step and the guard** (format 13; release 17, the code's
+    version 7): the four's step at full throttle a step earlier, and what
+    the spark's own sum adds of it -- every write to `m59tune.APPLIED` --
+    and the coils, beside the same engine with no step asked.
+
+    - **A retard at 6 degCA from before the load**, on each slot in turn,
+      the plate opened at three moments of the pass: not once a step
+      earlier added, the four coils where they stand with no step, the
+      guard fallen in the record. To version 6 the sum added the step and
+      `step` read the retards behind it: one computation of the spark
+      stood a step earlier on a retard at the guard.
+    - **The same at a count under the guard**: the step whole at all four
+      coils, the guard standing.
+    - **The retard rising with the step acting**: not one sum adds the
+      step again more than a pass behind the rise.
+
+    -> (what is wrong, the words for what is right)."""
+    cell = names.index(f"full {FULL_AT}")
+    wrong, runs, most = [], 0, 0.0
+
+    def wide(e):
+        e.load, e.analog[PLATE] = full(FULL_AT), OPEN
+        e.drive(FULL_AT / 40)
+        e.crank(centred(FULL_AT))
+
+    def opened(e, was, source, held, k):
+        """The plate opened on a retard of `held` on `source`: the steps the
+        sum added through the turn, the four coils behind it, the record."""
+        e.back(was)
+        for a in RETARDS:
+            e.hold(a, 0)
+        outputs(e, 2500, 50, HALF)
+        e.run(0.0037 * k)
+        for j, a in enumerate(RETARDS):
+            e.hold(a, held if j == source else 0)
+        wide(e)
+        e.watch()
+        e.run(0.8)
+        added = [v for a, v, _ in e.writes if a == tune.APPLIED]
+        e.watch(False)
+        e.run(SETTLE_S)                  # the ECU's own spark behind a load's rise, some 2 deg
+        e.coils.clear()                  # earlier at first and back within a second and a half
+        e.run(1.0)
+        return added, by_turn(e.coils), record(e, image)
+
+    plain = on_maps(image.img)
+    was0 = plain.save()
+    e = on_maps(image.img)
+    ask(e, tune.request(tune.OP_CELL, number(e), cell, 1))
+    e.run(0.25)
+    r = record(e, image)
+    if {names[i]: v for i, v in enumerate(r["cells"]) if v} != {f"full {FULL_AT}": 1}:
+        return [f"the common step: the record {r}"], ""
+    was = e.save()
+    for source in range(4):
+        k = source % 3
+        for held in (tune.GUARD, tune.GUARD - 1):
+            _, base, _ = opened(plain, was0, source, held, k)
+            added, coils, r = opened(e, was, source, held, k)
+            runs += 2
+            where = f"the common step, a retard of {held} on slot {source} from before the load, moment {k}"
+            if len(base) != 4 or len(coils) != 4:
+                wrong.append(f"{where}: not four cylinders' spark")
+                continue
+            d = [b - a for a, b in zip(base, coils)]
+            early = sum(1 for v in added if 0 < v < tune.WITHHELD)
+            if held == tune.GUARD:
+                if early or max(map(abs, d)) > SPARK_LIMIT:
+                    wrong.append(f"{where}: a step earlier added {early} times of {len(added)} sums, the coils "
+                                 f"{[round(-x, 2) for x in d]} deg earlier than with no step")
+                elif not r["fell"] or not r["whole"]:
+                    wrong.append(f"{where}: the record {r}")
+                most = max(most, *map(abs, d))
+            elif r["fell"] or not all(STEP_DEG - 0.3 <= -x <= STEP_DEG + 0.3 for x in d):
+                wrong.append(f"{where}: the step not whole under the guard, the coils "
+                             f"{[round(-x, 2) for x in d]} deg earlier, the record {r}")
+        # the retard rising with the step acting
+        e.back(was)
+        for a in RETARDS:
+            e.hold(a, 0)
+        wide(e)
+        e.run(1.0 + 0.0037 * k)
+        acting = e.m[tune.APPLIED] == 1
+        e.watch()
+        rise = e.time
+        e.hold(RETARDS[source], tune.GUARD)
+        late, end = [], e.time + 0.5
+        while e.time < end - 1e-6:
+            n = len(e.writes)
+            e.run(min(0.001, end - e.time))
+            late += [e.time - rise for a, v, _ in e.writes[n:] if a == tune.APPLIED and 0 < v < tune.WITHHELD]
+        e.watch(False)
+        r = record(e, image)
+        runs += 1
+        if not acting:
+            wrong.append(f"the common step not added at full throttle (slot {source}): nothing to take away")
+        elif any(x > PASS_S for x in late) or not r["fell"]:
+            wrong.append(f"the common step, the retard rising on slot {source}, moment {k}: a step earlier added to "
+                         f"{1000 * max(late, default=0):.1f} ms behind the rise, the record {r}")
+    return wrong, (
+        f"; **the common step, a step earlier at {FULL_AT:,} rpm** ({runs} runs): with a retard at 6 deg from "
+        f"before the load, on each slot, not once added by the spark's sum, the four coils within {most:.2f} deg "
+        f"of where they stand with no step, the guard fallen in the record; a count under the guard the step whole "
+        f"at all four; with the retard rising under it none added more than {PASS_S * 1000:.0f} ms behind")
 
 
 LOOP_STATE, FULL_FLAG = 0xC804, y.FULL_LOAD

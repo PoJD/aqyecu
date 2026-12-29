@@ -310,13 +310,25 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   **every line at the car carries `--release 16`**;
                   `ecu/README.md`, *Release 16*,
                   `docs/engine-health/plan.md`, *Release 16*; **release
-                  17, not built: release 16 with that spark its own**
-                  (*the maintainer*, 29/12/2026: the values hardwired —
-                  the common steps folded into the main spark map, the
-                  cylinders' four a numbered set made the image's
-                  default, the guard read before the common step is
-                  added; **built anew under its number until it is in
-                  the car**; `docs/engine-health/plan.md`, *Release 17*)
+                  17, `…-wot8-…-warm-light-hold-each2-tel9`, built
+                  29/12/2026 and through the gate, not written: release
+                  16 with that spark its own** (*the maintainer*,
+                  29/12/2026: the values hardwired — the common steps
+                  folded into the main spark map, the cylinders' four the
+                  image's set 1 and its default (`m59img.own_tune(release)`;
+                  `ecutune.py --load 0` the maps without them, `--load 1`
+                  back, `--expect own`), the guard read before the common
+                  step is added, the cylinders' four bytes written in one
+                  pass of four — every pass, as release 16 with the four
+                  kept, ran a pass at full throttle past the gate's
+                  limit; the code version 7, the gate's format 13, which
+                  reads the maps with the tuning at nought and the set by
+                  itself; `firstlook.py --release 17` GO only on set 1,
+                  `tunestep.py --spark --release 17` reads a found image:
+                  a cylinder with three knocks in 100 s one step back;
+                  **built anew under its number until it is in the
+                  car**; `ecu/README.md`, *Release 17*,
+                  `docs/engine-health/plan.md`, *Release 17*)
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine

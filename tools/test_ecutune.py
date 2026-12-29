@@ -214,6 +214,15 @@ class TheRequests(unittest.TestCase):
         self.assertEqual(run(Port(), confirm=False, expect=ecutune.parse_cells("nought"))[0], 0)
         self.assertEqual(port.sent, [])
 
+
+    def test_the_images_own_set_is_its_recipes_default(self):
+        """Release 17 begins on set 1, each cylinder's own spark; to release 16 on nought."""
+        names = m59tune.cell_names(17)
+        self.assertEqual({names[i]: v for i, v in ecutune.own_cells(17).items()},
+                         {"cyl 1": 3, "cyl 2": -2, "cyl 3": -1, "cyl 4": 2})
+        self.assertEqual(ecutune.own_cells(16), {})
+        self.assertIsNone(ecutune.own_cells(99))
+        self.assertEqual(len(ecutune.numbered_sets(17)), 2)
     def test_a_cylinders_own_spark_is_release_16s_cell(self):
         """The cell between a cylinder's two of fuel: `cyl C` from release 16, `fuel C low`
         before it -- a name the image heard calls otherwise is not sent."""

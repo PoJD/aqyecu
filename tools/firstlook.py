@@ -19,7 +19,9 @@ beside them; 0x6B2 is whole, of this release, **says IMAGE in every status
 and carries the very four of the image's recipe** (the audit's A023.1: a
 write empties the kept RAM, so on the first key nothing else is right -- a
 SAVE's four hold the trim off though the numbers be the same); the
-tuning's record is whole and nought; the idle's setting (release 12 on) is
+tuning's record is whole and the image's own -- nought to release 16, from
+release 17 the recipe's default set, each cylinder's own spark at full load
+(`m59img.own_tune`), nothing kept or asked for --; the idle's setting (release 12 on) is
 the image's own by its recipe and none is kept, or, with `--setting`, the
 one kept since the write; the fault page reads; and **every cell
 stands where it does with the engine stopped**. Those values are not
@@ -472,8 +474,15 @@ def own_state(look, path, frames, second, release, t0, t1, moved=False):
         look.line(None, "the tuning", "its record was not seen twice")
     else:
         r = records[-1]
-        look.line(r["whole"] and not any(r["cells"]) and not r["fell"] and not r["refused"],
-                  "the tuning", m59tune.words(r))
+        # the image's own record: nought to release 16; from release 17 the recipe's default
+        # set -- each cylinder's own spark -- begun by the image itself, not kept nor asked for
+        num, cells = m59img.own_tune(release) or (0, (0,) * m59tune.CELLS)
+        right = (r["whole"] and tuple(r["cells"]) == cells and not r["fell"] and not r["refused"]
+                 and (not num or r["set"] == num and r["kind"] == "DEFAULT"))
+        look.line(right, "the tuning", m59tune.words(r) + ("" if right or not r["whole"] else
+                  "; the image's own is set " + str(num) + ": " + (", ".join(
+                      f"{n} {v:+d}" for n, v in zip(m59tune.cell_names(release), cells) if v)
+                      or "every cell at nought")))
     n, held = ecuframe.fault_memory([r for r in second if t0 <= r.t < t1])
     look.line(None if n is None else True, "fault page",
               "not read twice alike" if n is None else "the memory empty" if not n else

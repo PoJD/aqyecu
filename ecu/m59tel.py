@@ -6011,8 +6011,14 @@ def checks_tel8(img=None, mode=None):
                         and len(w7.lines) == len(w8.lines) and len(other) == 4))
 
         def mine(ecu):
-            """The last pass's writes but the ring's own (object 14)."""
-            return [(a, v) for a, v in ecu.last if not OBJ6 <= a < OBJ6 + 16]
+            """The last pass's writes but the ring's own (object 14) -- and,
+            on `...-tel9`, the bank's latch: the tuning's way into bank 9
+            for the cylinders' four bytes names that bank and puts the
+            latch back (from the code's version 7 in one pass of four; to
+            6 never with the four cells at nought, as these runs have
+            them)."""
+            return [(a, v) for a, v in ecu.last
+                    if not OBJ6 <= a < OBJ6 + 16 and not (_TEL9 and a == LATCH)]
 
         def started(kam=None, image=None, extra=None):
             """An ECU with the engine running: the boot, a burst with the
