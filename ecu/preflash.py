@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 14                         # raised when a check is added or made harder: an older
+FORMAT = 15                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -291,7 +291,15 @@ def ask(e, data):
 
 
 # ------------------------------------------------------------ the checks
-# each: f(image, before, arg) -> (passed, words)
+# each: f(image, before, arg) -> (passed, words), with its figures third
+# where it measures
+
+def nothing_for(words):
+    """What a check gives an image that has nothing for it to run on: passed,
+    and in the verdict `run` false (format 15; the audit's A030.5) -- to
+    format 14 its words alone told it."""
+    return True, words, {"not_run": True}
+
 
 def erased(img):
     """The bytes of an image that are erased flash: `FF` in runs of sixteen
@@ -626,7 +634,7 @@ def traced(image, before, arg):
     bad = []
     if arg == "settings":
         if not tries(image):
-            return True, "the idle has one setting"
+            return nothing_for("the idle has one setting")
         e = at_idle(image)
         rough(e)
         asks = [(y.OP_TRY, 5, 25, 1, 2), (y.OP_STAND, 25), (y.OP_STAND, 0)]
@@ -837,7 +845,7 @@ def asked(image, before, arg):
     """Good requests taken, bad ones not, a SAVE kept over the key; the
     engine stopped."""
     if not image.sends:
-        return True, "the image takes none"
+        return nothing_for("the image takes none")
     own, good = four_of(image), (128, 136, 132, 130)
     e = engine(image.img, wait=0.3, kept=image.kept)
     bad, n = [], 0
@@ -920,7 +928,7 @@ def record(e, image):
 def damaged(image, before, arg):
     """The kept RAM damaged a bit at a time between two starts: `arg` of 4."""
     if not image.sends:
-        return True, "the image keeps nothing"
+        return nothing_for("the image keeps nothing")
     own, saved = four_of(image), (128, 136, 132, 130)
     e = engine(image.img, wait=0.3, kept=image.kept)
     ask(e, t.request6(t.OP_SAVE, saved, 1))
@@ -980,7 +988,7 @@ def cut(image, before, arg):
     STAND over another one (2) -- and, in an image that has it, of the
     RESTORE that drops a kept one."""
     if not image.sends or (arg and not (tunes if arg == 1 else tries)(image)):
-        return True, "nothing of the kind in the image"
+        return nothing_for("nothing of the kind in the image")
     ok, words = cut_at(image, arg, False)
     if ok and arg == 2 and restores(image):
         ok, more = cut_at(image, arg, True)
@@ -1115,7 +1123,7 @@ def trimmed(image, before, arg):
     release 11, of three from release 13, whose window is a quarter as long
     and is looked at as often."""
     if not image.sends or not trims(image):
-        return True, "the image does not trim"
+        return nothing_for("the image does not trim")
     own = four_of(image)
     rule = t.trim_rule(image.release)
     most = 1 + len(rule.far) if image.release >= m59bus.OWN_RELEASE else 1
@@ -1713,7 +1721,7 @@ def cells(image, before, arg):
     places = sorted(c for c in now | moved_cells(image.img, image.orig)[which] if c[0] >= 800)    # under it: the start
     walks = walks_of(places, which == "air")[part::CELL_PARTS[which]]
     if not walks:
-        return True, "none moved" if not places else f"none of the {len(places)} moved cells falls to this part"
+        return nothing_for("none moved" if not places else f"none of the {len(places)} moved cells falls to this part")
     rows, columns = {"spark": (s.RPM, s.LOAD), "air": (s.AIR_RPM, s.AIR_C), "fuel": (cylfuel.RPM, cylfuel.LOAD)}[which]
     bad, most, said, near, twice = [], [0.0, 0.0], [0.0, 0.0], [], []
     places = [c for w in walks for c in w]
@@ -1752,7 +1760,7 @@ def tuning(image, before, arg):
     """The correction asked for reaches the coils and the injectors, where
     it should and nowhere else."""
     if not image.sends or not tunes(image):
-        return True, "the image has no tuning over CAN"
+        return nothing_for("the image has no tuning over CAN")
     points = [(3000, 138, OPEN), (2500, 50, HALF), (1500, 35, HALF + 150)]
     names = tune.cell_names()
 
@@ -1800,7 +1808,7 @@ def each(image, before, arg):
     at part throttle; with the four at nought the ECU's four bytes are
     nought."""
     if not image.sends or not tunes(image) or not cyls(image):
-        return True, "the image has no spark of each cylinder's own"
+        return nothing_for("the image has no spark of each cylinder's own")
     names = tune.cell_names(image.release)
     points = [(4600, full(4600), OPEN), (2500, 50, HALF)]
 
@@ -1913,7 +1921,7 @@ def guarded(image, before, arg):
     The ECU sends its frames or not as it does on the car: the passes
     with a burst and those without are both in every run."""
     if not image.sends or not tunes(image) or not cyls(image):
-        return True, "the image has no spark of each cylinder's own"
+        return nothing_for("the image has no spark of each cylinder's own")
     names = tune.cell_names(image.release)
     at = m96dis.logical(CYL_READ) + 5               # behind the read: F0 the term, E0 the slot
 
@@ -2064,7 +2072,7 @@ def fallen(image, before, rpm):
       one pass of four, inside `CYL_SLACK`), and the guard has not fallen
       for it."""
     if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
-        return True, "the image has no spark of each cylinder's own made at once on a fall of the load"
+        return nothing_for("the image has no spark of each cylinder's own made at once on a fall of the load")
     names = tune.cell_names(image.release)
     rd, hook = m96dis.logical(CYL_READ) + 5, m96dis.logical(tune.SPARK_HOOK)
     e, cells = _edge_engine(image, names)
@@ -2150,7 +2158,7 @@ def pulsed(image, before, arg):
     - **With no step in the set** (set 0) nothing falls and the four bytes
       stay nought."""
     if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
-        return True, "the image has no spark of each cylinder's own sealed on what stands"
+        return nothing_for("the image has no spark of each cylinder's own sealed on what stands")
     names = tune.cell_names(image.release)
     rd = m96dis.logical(CYL_READ) + 5
 
@@ -2406,7 +2414,7 @@ def fullload(image, before, arg):
             out.append((first, up * 0.0025, off * 0.0025, late * 0.0025))
         return out, len(own_reset(e))
     if not holds(image):
-        return True, "the image leaves the controller at full load to the slow loop's verdict"
+        return nothing_for("the image leaves the controller at full load to the slow loop's verdict")
     got = run(image.img)
     if got is None:
         return False, "the loop did not close at 2,500 rpm and half throttle in 30 s: nothing shown"
@@ -2538,7 +2546,7 @@ def law(image, before, arg):
     1,024 rpm up release 11's law. At the end once slower than the car, the
     interrupt so late that the ring's newest tooth is no longer the mark's."""
     if not tries(image):
-        return True, "the idle has one setting"
+        return nothing_for("the idle has one setting")
     e, n, bad, words = at_idle(image), 0, [], []
     Crank(e)
 
@@ -2604,7 +2612,7 @@ def order(image, before, arg):
     each of its ends, refused where it should be; one kept over the key, 0 as
     well, against the one the image runs by itself; a kept one damaged."""
     if not tries(image):
-        return True, "the idle has one setting"
+        return nothing_for("the idle has one setting")
     bad, n = [], 0
 
     def step(what, op, a=(), wait=0.3, number=None, **want):
@@ -2716,13 +2724,13 @@ def lived(image, before, arg):
     and a stall with a setting kept, beside the same at 0; `arg`: the setting
     and the supply."""
     if not tries(image):
-        return True, "the idle has one setting"
+        return nothing_for("the idle has one setting")
     k = engine(image.img, wait=0.3, kept=image.kept)
     runs, (setting, volts) = [], arg
     if setting is None:                         # the one the image runs by itself
         setting = by_itself(image.img)
         if setting in (0, 1):
-            return True, f"the image's own is {y.words(setting)}: run above, or the 0 it is set beside"
+            return nothing_for(f"the image's own is {y.words(setting)}: run above, or the 0 it is set beside")
     for s in (0, setting):
         ask(k, tune.request(y.OP_STAND, 1 + s, s))
         k.run(0.2)
@@ -2780,7 +2788,7 @@ def richer(image, before, arg):
     the two thresholds kept beside it. The mixture's mean a little richer
     with each, the loop still turning, the idle where it was."""
     if not richens(image):
-        return True, "the idle's settings have no threshold of the probe's"
+        return nothing_for("the idle's settings have no threshold of the probe's")
     import m59loop
     head, own = m59loop.HEAD, by_itself(image.img) & ~(y.RICH | y.HALF)
     runs, bad = [], []
@@ -2869,54 +2877,67 @@ def in_time(image, before, rpm):
 
 
 HELD_AT = (tune.GUARD, 20)           # a retard at the guard, and well over it (6 and 15 degCA)
+HELD_WAIT = 0.25                     # s at 1,000 rpm before the ramp, in which set 0 is taken
+#: engine speed and slot: every cylinder's where a pass is nearest its limit
+HELD_ON = [(5250, 1)] + [(6150, k) for k in range(4)]
 
 
-def in_time_held(image, before, rpm):
+def in_time_held(image, before, arg):
     """The same **with a cylinder's retard held at the guard and over it**,
     on the image's own tuning and with it at nought (format 14; the audit's
     A028.3 and its follow-up): to version 7 of the code a retard at 6 degCA
     called the cylinders' part in every pass, whatever there was to take
     away, and a pass at 6,150 rpm took a millisecond more than the
-    original's. The original runs with the same retard held. **An image
-    before version 8 is not weighed so**: release 17 is known not to hold it
-    (12.20 ms, 1.00 over the original's; the audit's A028.3) and release 16
-    as written stands at nought -- each is in the car or was, weighed as it
-    was written."""
+    original's. The original runs with the same retard held. `arg`: the
+    engine speed and the retard's slot. **The three are weighed alike**
+    (format 15; the audit's A029): the wait set 0 is asked for in is every
+    run's, and what the tuning stands on is read behind the ramp, before the
+    retard. **An image before version 8 is not weighed so**: release 17 is
+    known not to hold it (12.20 ms, 1.00 over the original's; the audit's
+    A028.3) and release 16 as written stands at nought -- each is in the car
+    or was, weighed as it was written."""
     if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
-        return True, "the image has no spark of each cylinder's own called only with something to take away"
+        return nothing_for("the image has no spark of each cylinder's own called only with something to take away")
+    rpm, slot = arg
+    own = own_cells(image)
 
-    def period(img, retard, nought):
+    def period(img, retard, want):
+        """`want`: the tuning's cells off nought to weigh it on; None: the
+        original, which has none."""
         e = engine(img, 1000)
-        if nought:
+        if want is not None and want != own:
             ask(e, tune.request(tune.OP_LOAD, number(e), 0))
-            e.run(0.25)
+        e.run(HELD_WAIT)
         e.drive(rpm / 40)
         e.analog[PLATE] = OPEN
         for r in list(range(1500, rpm, 750)) + [rpm]:
             e.load = full(r)
             e.crank(r)
             e.run(0.1)
-        e.hold(RETARDS[1], retard)
+        if want is not None:
+            r = record(e, image)
+            if not r["whole"] or r["fell"] or {i: v for i, v in enumerate(r["cells"]) if v} != want:
+                raise OffThePoint(f"the tuning before the retard: {tune.words(r)}")
+        e.hold(RETARDS[slot], retard)
         e.run(0.4)
         since = e.time
         e.run(2.0)
         return passes(e, since), len(own_reset(e))
-    sets = (False, True) if own_set(image.img) else (False,)
     bad, said, figures = [], [], []
     for retard in HELD_AT:
-        was, _ = period(image.orig, retard, False)
-        for nought in sets:
-            now, resets = period(image.img, retard, nought)
-            which = "the tuning at nought" if nought else "its own tuning"
+        was, _ = period(image.orig, retard, None)
+        for want in (own, {}) if own else ({},):
+            now, resets = period(image.img, retard, want)
+            which = "its own tuning" if want or not own else "the tuning at nought"
             said.append(f"{now:.2f} ms ({which}, the original's {was:.2f})")
-            figures.append(weighed(rpm, f"full throttle, a retard held at {0.75 * retard:.2f} deg, {which}",
-                                   now, was, was + PASS_LIMIT))
+            figures.append(weighed(rpm, f"full throttle, a retard held at {0.75 * retard:.2f} deg on cylinder "
+                                   f"{t.FIRING[slot]}, {which}", now, was, was + PASS_LIMIT))
             if resets or now > was + PASS_LIMIT:
                 bad.append(f"a retard held at {0.75 * retard:.2f} deg, {which}: a pass {now:.2f} ms at {rpm:,} rpm, "
                            f"the original's {was:.2f}; {resets} resets")
     return not bad, "; ".join(bad) or (
-        f"a pass at {rpm:,} rpm with a retard held at {' and '.join(f'{0.75 * r:.2f}' for r in HELD_AT)} deg: "
-        + ", ".join(said)), {"passes": figures}
+        f"a pass at {rpm:,} rpm with cylinder {t.FIRING[slot]}'s retard held at "
+        f"{' and '.join(f'{0.75 * r:.2f}' for r in HELD_AT)} deg: " + ", ".join(said)), {"passes": figures}
 
 
 def rates(sent):
@@ -3161,7 +3182,7 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
               ("the same with the image's own setting", (None, 13.6)),
               (f"the same with the image's own setting at {WEAK:.0f} V", (None, WEAK)))]
           + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
-          + [(f"a pass in time at {r:,} rpm, a retard held", in_time_held, r) for r in (5250, 6150)]
+          + [(f"a pass in time at {r:,} rpm, cylinder {t.FIRING[k]}'s retard held", in_time_held, (r, k)) for r, k in HELD_ON]
           + [("the bus and the processor under their ceilings", budget, None)]
           + [(f"an upshift, the altitude factor {f}", upshift, f) for f in ("reset", "learnt")])
 #: the slowest first, so that four processors end together
@@ -3215,15 +3236,6 @@ def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None, re
 
 # ------------------------------------------------------------ the verdicts
 
-#: The words of a check that passed because the image has nothing for it to
-#: run on (`--verdict` names them; the audit's A030.5): every constant a check
-#: returns early with, which `test_preflash.py` reads out of this file.
-NOT_RUN = ("the image has no ", "the idle has one setting", "the image takes none", "the image keeps nothing",
-           "nothing of the kind in the image", "the image does not trim",
-           "the image leaves the controller at full load to the slow loop's verdict",
-           "the idle's settings have no threshold of the probe's")
-
-
 def verdicts(path=VERDICTS):
     try:
         with open(path, encoding="utf-8") as f:
@@ -3241,6 +3253,8 @@ def refusal(sha, path=VERDICTS):
         return f"its verdict is of the checks' format {v.get('format')}, not {FORMAT}: run them again"
     if v.get("passed") is not True or not v.get("checks") or not all(c["passed"] for c in v["checks"]):
         return "preflash.py did not pass it"
+    if not all(isinstance(c.get("run"), bool) for c in v["checks"]):
+        return "its verdict does not say which checks were run"
     if {c["check"] for c in v["checks"]} != {n for n, _, _ in CHECKS}:
         return "its verdict leaves checks out"
     return None
@@ -3265,7 +3279,7 @@ def main(argv=None):
         v = verdicts().get(a.verdict)
         print(json.dumps(v, indent=1) if v else "none stored")
         for c in v["checks"] if v else ():
-            if c["passed"] and c["words"].startswith(NOT_RUN):       # the audit's A029: 68 of 68, five not run
+            if c.get("run") is False:       # the audit's A029: 68 of 68, five not run
                 print(f"not run on this image: {c['check']} -- {c['words']}")
         why = refusal(a.verdict)
         print(f"REFUSED: {why}" if why else "may be written")
@@ -3302,7 +3316,8 @@ def main(argv=None):
         all_[sha] = {"format": FORMAT, "passed": ok, "date": datetime.date.today().strftime("%d/%m/%Y"),
                      "recipe": a.recipe, "before": before and hashlib.sha256(before).hexdigest(),
                      "changes": a.changes, "pace": m59ecu.CAR_WAIT, "budget": summary(figures),
-                     "checks": [{"check": n, "passed": p, "words": w} for n, p, w in got]}
+                     "checks": [{"check": n, "passed": p, "run": not figures.get(n, {}).get("not_run", False),
+                                 "words": w} for n, p, w in got]}
         with open(VERDICTS, "w", encoding="utf-8") as f:
             json.dump(all_, f, indent=1)
             f.write("\n")
