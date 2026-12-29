@@ -3215,6 +3215,15 @@ def judge(img, orig, before=None, changes=(), only=None, jobs=None, say=None, re
 
 # ------------------------------------------------------------ the verdicts
 
+#: The words of a check that passed because the image has nothing for it to
+#: run on (`--verdict` names them; the audit's A030.5): every constant a check
+#: returns early with, which `test_preflash.py` reads out of this file.
+NOT_RUN = ("the image has no ", "the idle has one setting", "the image takes none", "the image keeps nothing",
+           "nothing of the kind in the image", "the image does not trim",
+           "the image leaves the controller at full load to the slow loop's verdict",
+           "the idle's settings have no threshold of the probe's")
+
+
 def verdicts(path=VERDICTS):
     try:
         with open(path, encoding="utf-8") as f:
@@ -3256,7 +3265,7 @@ def main(argv=None):
         v = verdicts().get(a.verdict)
         print(json.dumps(v, indent=1) if v else "none stored")
         for c in v["checks"] if v else ():
-            if c["passed"] and c["words"].startswith("the image has no "):    # the audit's A029: 68 of 68, five not run
+            if c["passed"] and c["words"].startswith(NOT_RUN):       # the audit's A029: 68 of 68, five not run
                 print(f"not run on this image: {c['check']} -- {c['words']}")
         why = refusal(a.verdict)
         print(f"REFUSED: {why}" if why else "may be written")

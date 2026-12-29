@@ -6716,8 +6716,16 @@ the price of the spark those two were given.**
   itself reads ×5 for 500 s more of full throttle, z 2.8, on one night in which the settings changed with the hours. **Cylinder 4
   shows no turn.** **What the search was blind to** stands: a step was judged on 40 s and more, and at 2 knocks
   in 100 s forty seconds pass in silence 45 times in 100.
-- **The step stands under the pull's floor too** (A029.2): it goes by the engine speed and the load, from 3,400
-  rpm at `A6` 120, whole from some 3,800 rpm at 138 — not by the pedal. On `161` cylinder 1 knocked at 4,498 rpm, `A6`
+- **The step stands under the pull's floor too** (A029.2, A030.1): it goes by the engine speed and the load together,
+  not by the pedal, and no line of either alone bounds it. Cylinder 1's first step on release 18's four, by `m59tune.cyl_step`:
+
+  | rpm | 3,240 | 3,280 | 3,360 | 3,400 | 3,600 | 3,760 | 3,800 | 4,000 |
+  |---|---|---|---|---|---|---|---|---|
+  | +1 from `A6` | none | 135 | 130 | 128 | 122 | 120 | 119 | 117 |
+  | +2 from `A6` | none | none | none | none | none | 138 | 137 | 131 |
+
+  On `156` to `161` some step stood for 785 s: 7.5 s of it under 3,400 rpm, 3 s under `A6` 120, 131 s with the pedal under the pull's floor, 15 s with 0x280's
+  throttle under 150; the knocks of the first two and of the last: none. On `161` cylinder 1 knocked at 4,498 rpm, `A6`
   147, 0x280's throttle at 192 to 204 for the seconds round it, the four's steps standing whole; on `160` six more such,
   1 / 1 / 2 / 2, in 91 s. The tables here count the pedal at 205 and over.
 - **`161`, the way home on the image's four**, came after this table: 0 / 1 / 0 / 2 in 28 s at

@@ -112,6 +112,28 @@ class TheRule(unittest.TestCase):
         idle.pages(5, -600, word=-2331)
         self.assertEqual((idle.track.learnt, idle.track.basis), (False, "fresh"))
 
+    def test_a_silence_is_no_evidence(self):
+        """The audit's A030.4: two pages in the band ten seconds apart confirmed the word.
+        A short hole, as the adapter leaves them, is passed over; a long one begins the run anew."""
+        for hole, learnt in ((idleair.GAP_S - 0.5, True), (idleair.GAP_S + 0.5, False)):
+            with self.subTest(hole=hole):
+                idle = Idle()
+                idle.pages(idleair.SETTLE_S + 1, -1200, word=idleair.m59img.own_air(18) - idleair.RESET)
+                idle.track._set(False, "fresh", idle.t)
+                idle.pages(3, -100)
+                idle.t += hole - PAGE_S
+                idle.pages(idleair.LEARNT_S - 3 - hole + 2, -100)
+                self.assertEqual(idle.track.learnt, learnt)
+                idle.pages(idleair.LEARNT_S, -100)
+                self.assertTrue(idle.track.learnt)
+        idle = Idle()                                       # and the other run, a minute under the band
+        idle.pages(idleair.SETTLE_S + idleair.UNLEARNT_S - 5, -2400)
+        idle.t += idleair.GAP_S + 1
+        idle.pages(idleair.UNLEARNT_S - 5, -2400)
+        self.assertTrue(idle.track.learnt)
+        idle.pages(10, -2400)
+        self.assertFalse(idle.track.learnt)
+
     def test_learnt_after_ten_seconds_within_the_band(self):
         i = Idle()
         i.pages(2, -2400, word=0)                       # after a write

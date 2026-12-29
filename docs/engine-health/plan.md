@@ -112,8 +112,8 @@ steps in this file at
 over CAN: cylinders 1 / 2 / 3 / 4 at the image's own +2 / −2 / −1 / +2. **The car driven as on
 any day, no pull made for this**, the MFD in, no laptop.
 - After each drive the display's pages photographed into its album: **Knocks (page 5), DrvRetard,
-  DrvHealth and DrvMisfIdle (page 7), DrvMisf (page 4)**, with a word if the drive went over 3,400 rpm
-  with the pedal nearly or quite down, and in which gear.
+  DrvHealth and DrvMisfIdle (page 7), DrvMisf (page 4)**, with a word if the drive went over 3,300 rpm
+  under load, whatever the pedal, and in which gear.
 - **In a few days he decides, with the photographs read**: the spark left as it is, or cylinders 1 and
   4 back on the map's — a request moves a cell by one step, so four of them and a KEEP: `python
   tools/ecutune.py --cell "cyl 1=1" --confirm --release 18`, then `"cyl 1=0"`, `"cyl 4=1"`,
@@ -671,9 +671,10 @@ of 68; **written 29/12, 04:28–04:45**. Cylinders 1 / 2 / 3 / 4 throughout, a s
 **What the days on the display are read for** (*the owner*, 29/12: "I practically never drive at such speeds
 in 5th, and in 3rd and below it almost never knocks; most of my drives have no pulls, or then
 in 2nd and 3rd"). The cylinders' own spark goes by the engine speed and the
-load: nothing of it under 3,400 rpm or `A6` 120, the whole of it from some 3,800 rpm with the pedal nearly down —
-**not at full throttle alone** (the audit's A029.2). In captures under the pull's floor it stood 0 to 5 s a
-drive as a rule, 21 to 96 s on three with long hard stretches in 5th; an everyday drive under 3,400 rpm has none of it. What is on file, full throttle from 3,000 rpm, `94` to `160`,
+load: none under 3,280 rpm at any load, the first step there at full load and at 4,000 rpm from
+`A6` 117, which half a pedal can make —
+**not at full throttle alone** (the audit's A029.2, A030.1; the table is in `refuted.md` D21). In captures under the pull's floor it stood 0 to 5 s a
+drive as a rule, 21 to 96 s on three with long hard stretches in 5th; an everyday drive under 3,280 rpm has none of it. What is on file, full throttle from 3,000 rpm, `94` to `160`,
 1 / 2 / 3 / 4: 2nd 1 / 3 / 2 / 0 in 122 s, **3rd 2 / 1 / 2 / 0 in 360 s (0.14 a 10 s)**, 4th 4 / 15 / 7
 / 2 in 1,356 s (0.21), 5th 16 / 40 / 27 / 9 in 2,224 s (0.41). **So he is right of 3rd; but on
 releases 16 to 18, with 1 and 4 earlier, 2nd and 3rd have six seconds each on file, one
@@ -685,8 +686,9 @@ knock**: his drives are what will show it.
 - **Expected**: as the drives before release 16 — Knocks 0 to 7 a drive, DrvRetard 0 to 3°
   (9 once), DrvHealth 35 to 54, DrvMisfIdle 0.8 to 2.5 (4.9 once, over five minutes of idle).
 - **What the display can say and what it cannot** (A029.2): the figures below are a reason to look at a drive, no verdict
-  on the four. A low count says something only of a drive that went over 3,400 rpm with the pedal nearly down: **his word on that goes
-  with the photographs**. Neither count names a cylinder. What would: one of his ordinary drives captured, read by cylinder,
+  on the four. A low count says something only of a drive in which the step stood, and only a
+  capture shows for how long: **his word on the revs picks the drive to look at, it rules nothing out**; without a capture the time at the step
+  is not known, never nought. Neither count names a cylinder. What would: one of his ordinary drives captured, read by cylinder,
   step, speed and load — his to want or not.
 - **What speaks for taking 1 and 4 back**: Knocks over 7, or DrvRetard at 4.5° and more, on two
   drives with no pull in 4th or 5th. The display does not name the cylinder that knocked; a

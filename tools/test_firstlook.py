@@ -250,6 +250,28 @@ class BeforeTheStart(unittest.TestCase):
                 self.assertEqual([w[:2] for w in wrong], [["the", "tuning"]] if want else [], text)
         self.assertIn("54 of 55 records so, from ", look(other[:last] + right[last:], release=18)[1])
 
+    def test_every_status_has_to_name_the_release(self):
+        """The audit's A030.3: releases 17 and 18 share the idle's four, so 136 statuses of
+        the one with a last one of the other said GO."""
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(18)))
+        cells = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "idle_learnt": 0x7800,
+                 "trial_now": firstlook.m59img.own_setting(18)}
+        num, tune = firstlook.m59img.own_tune(18)
+        lines = capture(cells=cells, release=18, tune=list(tune), base=num)
+        spoken = capture(release=17)
+        at = [i for i, line in enumerate(lines) if line.startswith("t6B2")]
+        self.assertTrue(all(spoken[i].startswith("t6B2") for i in at))
+        for what, which, want in (("none", [], 0), ("all but the last", at[:-1], 1), ("the last", at[-1:], 1),
+                                  ("one in the middle", at[len(at) // 2:len(at) // 2 + 1], 1), ("all", at, 1)):
+            with self.subTest(what):
+                mixed = list(lines)
+                for i in which:
+                    mixed[i] = spoken[i]
+                code, text, wrong = look(mixed, release=18)
+                self.assertEqual(code, want, text)
+                self.assertEqual([w[:2] for w in wrong], [["0x6B2", "release"]] if want else [], text)
+                self.assertEqual("statuses of another, the first 17 at " in text, 0 < len(which) < len(at))
+
     def test_the_first_key_takes_the_images_own_four_alone(self):
         """The audit's A023.1: SAVED holds the trim off though the numbers be
         the image's, and four a step off are not what a write leaves."""

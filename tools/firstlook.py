@@ -447,14 +447,19 @@ def own_state(look, path, frames, second, release, t0, t1, moved=False):
     """0x6B2, the tuning's record, the fault page. Returns the four.
     `moved`: the car has idled on this image, so the trim may have."""
     status = [(t, s) for t, s in ecuframe.fuel_status(path, frames) if t0 <= t < t1]
-    whole = [s for _, s in status if s.get("version") == 6 and s["whole"]]
+    timed = [(t, s) for t, s in status if s.get("version") == 6 and s["whole"]]
+    whole = [s for _, s in timed]
     if not whole:
         look.line(False if status else None, "0x6B2", "no whole status")
         return {}
     last = whole[-1]
     four = {c: last["bytes"][m59bus.place_of(c)] for c in (1, 2, 3, 4)}
     look.line(len(whole) == len(status), "0x6B2 whole", f"{len(whole)} of {len(status)} statuses")
-    look.line(last["release"] == release, "0x6B2 release", f"{last['release']}, asked for {release}")
+    # every whole status, not the last alone (the audit's A030.3)
+    other = [(t, s["release"]) for t, s in timed if s["release"] != release]
+    look.line(not other, "0x6B2 release", f"{last['release']}, asked for {release}"
+              + ("" if not other or len(other) == len(whole) else
+                 f"; {len(other)} of {len(whole)} statuses of another, the first {other[0][1]} at {other[0][0]:.1f} s"))
     own = m59img.own_idle(release)              # the firing order, as the status has them
     states = {(s["source"], tuple(s["bytes"])) for s in whole}
     right = own is not None and all(

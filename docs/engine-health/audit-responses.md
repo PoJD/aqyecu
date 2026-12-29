@@ -138,6 +138,11 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A029.4 | accepted | 29/12/2026 | `tools/idleair.py`, `tools/livepage.html`, `tools/test_idleair.py`; `../proposals.md` E14 (the converter's part) |
 | A029.5 | accepted | 29/12/2026 | `plan.md` Part 2 *Release 18*, *Read*; `evidence.md` S1 |
 | A029.6 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
+| A030.1 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for*; `refuted.md` D21 (the table); `open.md` |
+| A030.2 | accepted | 29/12/2026 | `../proposals.md` C79; `ecu/README.md` *Release 18* |
+| A030.3 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
+| A030.4 | accepted | 29/12/2026 | `tools/idleair.py` (`GAP_S`), `tools/test_idleair.py` |
+| A030.5 | accepted | 29/12/2026 | `ecu/preflash.py` (`NOT_RUN`), `ecu/test_preflash.py` |
 
 ---
 
@@ -4438,7 +4443,8 @@ the fits' z, which no factor on a column moves.
 
 ### A029.2 — The display's days assume an exposure nobody sees: **accepted**
 
-The step goes by the engine speed and `A6`, not by the pedal: from 3,400 rpm at `A6` 120, whole from some 3,800 at 138
+The step goes by the engine speed and `A6` together, not by the pedal (the two bounds first given here, 3,400 rpm and `A6` 120, were
+wrong as bounds of either alone: A030.1)
 (`m59tune.cyl_step` on the image's set). "Works at full load alone, so a drive without full throttle runs none of it" was
 wrong as written. Weighed over 15 drives as release 18's four would stand: 0 to 5 s a drive under the pull's floor on most,
 14 s on `159`, 21 on `161`, 29 on `136`, 96 on `160`; the knocks there as the review has them. And the first 90 s of the night of 28–29/12
@@ -4450,7 +4456,7 @@ say and names the one thing that would settle it, an ordinary drive captured, *t
 
 Reproduced as printed (18.3 ms between the two reads, 0.683° at the coil), and swept on the owner's desk with the side file: at each speed
 where a step of the set ends under full load, one count down, and three down with the load a twentieth less, six moments of the pass. **One step at the
-most, one or two reads, up to 25 ms behind the ECU's own new speed**; five counts down at 4,000 and 3,700 rpm give none. The mend of
+most, one or two reads, 24.6 ms at the most behind the first read that found the lower speed** (the clock: A030.2); five counts down at 4,000 and 3,700 rpm give none. The mend of
 A028.1 was for a load that falls from full to nothing in a pass; an engine in gear does not change its speed so, and one step of 0.75° at
 3,300 rpm is under where anything on file knocks.
 *Applied*: `../proposals.md` C79, the bound written down and a check for the next image's gate; `ecu/README.md`, *Release 18*.
@@ -4481,3 +4487,41 @@ middle, the last and all but the last of another set. `155` and `158` GO on both
 - **Five of release 17's 68 checks did not run on it**, the image being older than what they ask. Agreed: `preflash.py --verdict` names each
   such check now, for every image.
 - **The held pass on unequal waits**: reproduced, 50 runs, 0.753 ms the most, none over 0.800. `../proposals.md` F31, with the next image's format.
+
+## A030 — The A029 response read again (the audit's [`A030-R18.md`](../audit/engine-health/A030-R18.md), five findings; reviewed at `4d2d606`; answered 29/12/2026)
+
+Its four scripts run read-only on the reviewed tree, `A030-speed.py` with the owner's original on the public desk: every figure as
+printed. **All five accepted.** No image, no request over CAN; *the owner's* decision stands. `A030-replay.py` and `A030-idle.py` hold the
+readers to what they did before this answer and fail on the mended ones, as A029's two do.
+
+### A030.1 — No line of speed or load alone bounds the step: **accepted**
+
+`m59tune.cyl_step` on release 18's four gives the table as the review has it, and at 3,400 rpm with `A6` 120 nothing: I had put the two ends of a
+curve together as a corner. Weighed on `156` to `161` (`lab/pulls.py`'s rows): of 785 s with a step standing 7.5 s lie under
+3,400 rpm and 3 s under `A6` 120, without a knock — little, and still not nothing, and the plan used the corner to rule a drive out.
+*Applied*: the table in D21; the plan asks for a word on 3,300 rpm under load at any pedal, says that word picks a drive and rules nothing out, and that
+the time at the step without a capture is not known.
+
+### A030.2 — Which clock the 25 ms are on: **accepted**
+
+Mine started at the first ignition read that found the lower speed, at six moments of the pass: 24.6 ms. The review's by the same kind of clock is
+24.7 over sixteen, and 26.1 from the first sight of `A4`. They agree; neither bounds anything. *Applied*: C79 and the
+README say the clock, the moments and that it is what was found.
+
+### A030.3 — One right status hides 136 of another release: **accepted**
+
+Reproduced. `firstlook.py` holds the release in every whole 0x6B2 of the stretch, and says how many named another and when the first did. Tests: all but the
+last, the last alone, one in the middle, all, none. `155` and `158` GO on both halves as before.
+
+### A030.4 — A silence counted as evidence: **accepted**
+
+Reproduced: two pages ten seconds apart confirmed the word. Behind more than 4 s without a page (ten of them at 400 ms) both of the rule's runs,
+the ten seconds in the band and the minute under it, begin anew. On `92` to `161` there are 23 such silences in 278,000 pages at a standing idle, in 9 of 70
+captures; one verdict moves, `148` learnt at 37.4 s for 30.6; `159` stays at 721.6 s. The converter counts pages it receives and not
+seconds, so a hole there only lengthens its wait.
+
+### A030.5 — Two checks not run and not named: **accepted**
+
+Reproduced on releases 14 and 15. The words are now one list, and a test reads every early return of `preflash.py` against it, so a new one cannot
+be left out; releases 14, 15, 16, 17 and 18 name 5 / 5 / 0 / 5 / 0. A field of its own in the verdict belongs to the next
+format, with F31.

@@ -673,8 +673,11 @@ New 29/12/2026, the audit's A029.3. Release 18 makes the cylinders' four bytes a
 fall of the load; on a fall of the engine speed at a standing load they wait for the pass of four. **At the
 owner's desk**, over the places in the speed's fade where a step ends (some 3,300 and 3,800 rpm), a
 fall of one count and of three, with and without the load a twentieth down: **one step, 0.75°, too early for one or two
-of the ignition's reads, up to 25 ms behind the ECU's own new speed**, never two steps. Nothing on file knocks
-for it. **What it would be**: the bound written down as it is — one step, a pass of four —
+of the ignition's reads, 24.6 ms at the most behind the first of them that found the lower speed** (6 moments of the pass), never two
+steps. *The audit's sweep* (A030.2; the public desk, 16 moments, 48 falls of one count): 24 with such a read, 24.7 ms by that
+clock, 26.1 from the first sight of the lower `A4` at every 50 µs. Both clocks start behind the change: what was found, no bound.
+A check measures from the write of `A4` itself. Nothing on file knocks
+for it. **What it would be**: what it does written down as it is — one step, a pass of four —
 and a check of the gate for it; or the speed in `LIVE`'s comparison, which wants room in bank 8
 (9 bytes left) and the pass weighed again. *The first is enough*; no reason for an image.
 
@@ -1200,7 +1203,8 @@ New 29/12/2026, from the audit's A029: `preflash.in_time_held` lets the engine r
 where it asks for set 0, and the original beside it not. With the wait equal the figures move by up to 0.1 ms either
 way (0.753 ms the most of twenty on the public desk, 0.80 allowed); the retard is held on one cylinder's
 slot, where all four could be. **What it would be**: the wait the same for the three, the set in force read
-before it is weighed, the four slots at 6,150 rpm: a new format, so every image that is to stay writable run anew. With
+before it is weighed, the four slots at 6,150 rpm; and a check that the image has nothing for said so by a field of its own, not by its words
+(A030.5): a new format, so every image that is to stay writable run anew. With
 the next image, not before.
 
 ### F30. The slow swing of a stand with touches read clear of them

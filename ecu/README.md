@@ -8330,7 +8330,8 @@ version 7. Cylinders 1 / 2 / 3 / 4 below, a step 0.75 °CA.
   leaves.
 - **On a fall of the engine speed at a standing load** the four bytes still wait for the
   pass of four (the audit's A029.3): in the speed's fade, about 3,300 and 3,800 rpm, one step
-  earlier than the cells give for one or two reads, up to 25 ms (`docs/proposals.md` C79).
+  earlier than the cells give for one or two reads, seen to 26 ms behind the lower speed (by
+  which clock, and at how many moments: `docs/proposals.md` C79).
 - **Bank 8** has 9 bytes left under its bound (30 in release 17), bank 9 7,811, bank 7
   19.
 - **What stays as release 17's**: every map, the idle's setting, the trim, the fuel, the

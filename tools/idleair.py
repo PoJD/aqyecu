@@ -41,7 +41,9 @@ digit there, the second of four from 9.0):
   There the regulator reads what is left to learn, because the actuator
   takes the learnt word and the regulator in equal parts.
 * **Learnt** once the regulator has stood within `LEARNT_BAND` of nought
-  (0.20 g/s, the owner's figure) for `LEARNT_S`.
+  (0.20 g/s, the owner's figure) for `LEARNT_S`. **A silence is no
+  evidence** (the audit's A030.4): behind more than `GAP_S` without a page
+  both runs, this one and the next, begin anew.
 * **Not learnt again** only once it has stood more than `UNLEARNT_BAND`
   **below** nought (0.55 g/s, two of the ECU's steps) for `UNLEARNT_S` of
   one idle. Below only: a load on the engine -- the clutch taking up, the
@@ -83,6 +85,9 @@ import canlog  # noqa: E402
 import m59img  # noqa: E402
 import m59tel  # noqa: E402
 
+#: ten pages of 400 ms: `92` to `161` have 23 longer silences in 278,000 pages at a standing idle, and
+#: one verdict moves by them (`148`: learnt 7 s later)
+GAP_S = 4.0
 RESET = 0x8000            # the learnt word after a write, and the regulator at rest
 G_S = 0.00054             # g/s a count, as VCDS shows 055.2 and 055.3 (m59tel._gs_signed)
 STEP = 512                # what one idle adds to the learnt word at most (the image's word at 0x716E)
@@ -169,6 +174,8 @@ class Track:
         True where the page was read at a settled warm idle."""
         if c5 is not None:
             self.c5 = c5
+        if self.at is not None and t - self.at > GAP_S:
+            self.inside = self.below = None         # nothing was heard: neither run goes on through it
         self.reg, self.word, self.at = reg - RESET, word - RESET, t
         hold = ("stopped" if self.rpm_q4 == 0 else
                 "moving" if self.speed_mmh > STANDSTILL_MMH else

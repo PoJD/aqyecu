@@ -3,6 +3,7 @@
 write*): the verdicts kept and what refuses one. No ECU image: the checks
 themselves need the owner's, and are run on the very image to be written."""
 
+import ast
 import contextlib
 import hashlib
 import io
@@ -140,6 +141,22 @@ class TheVerdict(unittest.TestCase):
         v = verdict()
         v["checks"].pop()
         self.assertIn("leaves checks out", self.why(v))
+
+
+class TheChecksNotRun(unittest.TestCase):
+    def test_every_early_return_of_a_check_is_named(self):
+        """The audit's A030.5: `--verdict` missed two of the five an older image was not run
+        on. Each `return True, "words"` of one constant in preflash.py is in `NOT_RUN`."""
+        with open(p.__file__, encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        words = [n.value.elts[1].value for n in ast.walk(tree)
+                 if isinstance(n, ast.Return) and isinstance(n.value, ast.Tuple) and len(n.value.elts) == 2
+                 and isinstance(n.value.elts[0], ast.Constant) and n.value.elts[0].value is True
+                 and isinstance(n.value.elts[1], ast.Constant)]
+        self.assertGreater(len(words), 10)
+        self.assertEqual([w for w in words if not w.startswith(p.NOT_RUN)], [])
+        for said in p.NOT_RUN:
+            self.assertTrue(any(w.startswith(said) for w in words), said)
 
 
 class TheStored(unittest.TestCase):
