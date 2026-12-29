@@ -5124,5 +5124,5 @@ what a rule in the ECU that took the spark back by itself would buy.
 - *not known*: how long the full throttle really was, and which cylinder had each knock — the
   display names neither.
 
-The rule in the ECU declined (`proposals.md` C80); a later fixed four, 0 / −3 / −2 / 0, offered for
-his decision (`plan.md`, step 1).
+The rule in the ECU declined (`proposals.md` C80); he chose release 15's spark at
+full throttle with 2 and 3 later, 0 / −2 / −1 / 0, over CAN (`plan.md`, step 1).

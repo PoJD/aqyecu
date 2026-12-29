@@ -6740,7 +6740,7 @@ the price of the spark those two were given.**
   CAN, no image. **Decided 29/12** (*the owner*): release 18 stays as flashed for a few days, read off
   the display on his own driving, then the decision (`plan.md`, step 1).
 - **It meets this symptom's own revival** (above: "a knock … on 1 or 4"): said to him 29/12;
-  reopened only by him, and decided with the same days on the display.
+  reopened only by him, and decided on the drive of `plan.md`'s step 1.
 
 **What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
 livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in
@@ -6841,7 +6841,8 @@ oil (0x420) and the ECU's modelled converter temperature; a scratch script; cyli
   evening's first 90 s; a fit on 122 knocks. **One such motorway drive captured** — twenty
   minutes of full throttle on one setting, a third again of all the seconds on file — would
   part the heat from the settings.
-- **Offered for the decision of `plan.md`'s step 1**: 0 / −3 / −2 / 0 over CAN and kept, no image.
+- **Offered for the decision of `plan.md`'s step 1**: 0 / −3 / −2 / 0 over CAN and kept, no image
+  (he chose release 15's rows with 0 / −2 / −1 / 0 the same night: *Release 15's knock*, below).
 
 **Where each cylinder knocks, by the engine speed — a row of the common spark against a
 cylinder's own cell** (29/12 late evening, *the owner*: "1 and 4, I think, knocked somewhere
@@ -6925,6 +6926,12 @@ all, if memory serves"; *measured* from the recipes and the same rows, the last 
   fewer in 200 s come of a true 0.5 a 10 s one time in eight, nine or fewer in 300 s one time
   in fourteen. And the first three minutes of an evening's full throttle knock least.
 
+**The knock by gear** (29/12, full throttle from 3,000 rpm, `94` to `160`, 1 / 2 / 3 / 4, *measured*;
+*the owner*: in 3rd and below it almost never knocks, and most of his drives have no pulls or those):
+2nd 1 / 3 / 2 / 0 in 122 s, 3rd 2 / 1 / 2 / 0 in 360 s (0.14 a 10 s), 4th 4 / 15 / 7 / 2 in 1,356 s
+(0.21), 5th 16 / 40 / 27 / 9 in 2,224 s (0.41). He is right of 3rd; on releases 16 to 18 2nd and
+3rd have six seconds each on file, one knock.
+
 **Release 15's knock, and its spark with 2 and 3 later** (29/12 night, *the owner*: "how did
 release 15 knock? if we went back to it, 1 and 4 at nought and 2 and 3 left at −2 / −1, that is a
 golden mean, isn't it? 15 did not knock, I think, that is why we added"; the same rows, full
@@ -6948,7 +6955,8 @@ throttle, *measured*; the last bullet *foretold*). Its full-throttle spark is re
   17 (14), release 15 whole 16 (17); 1 / 2 / 3 / 4 at 1.3 / 3.7 / 3.1 / 0.9. The four's mean
   spark 1.5° under release 18's, −0.2 to −0.6 % of torque. **Not the mean of the settings but the
   latest of them**, half a degree under release 15; it knocks as little as 0 / −3 / −2 / 0 and
-  keeps nothing that has knocked on 1 or 4.
+  keeps nothing that has knocked on 1 or 4. **Chosen by *the owner*, 29/12 night** (`plan.md`,
+  step 1).
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —

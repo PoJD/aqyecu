@@ -110,7 +110,8 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   other evening's: the first 90 s of an evening knock a third as often (0.14 for 0.41 to release 15), and past
   them the total is what it was —, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
   over the limit of 0.3. No step of it shows in the torque the road weighs (under half a per
-  cent). **Release 18 stays as flashed until he decides** (*the owner*, 29/12; `plan.md`, step 1).
+  cent). **Decided 29/12, night: its spark at full throttle goes back to release 15's over CAN, 2 and 3
+  later** (`plan.md`, step 1).
   **His two motorway drives of 29/12 on it**, some ten minutes of full throttle each, the display:
   Knocks 13 and 18, the largest retard 4.5° on 1 and 6° on 2, the first pulls clean, then 2 or 3,
   then 1 and sometimes 4. **The warming of a long drive is on the bus** — 0.12 knocks a 10 s in an
@@ -119,10 +120,9 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   the four lies within 0.4 % of torque, and a fixed later four knocks least (`refuted.md` D21,
   *The heat of a long drive*). **Where it knocks**: 1 and 4 at 4,400 to 4,800 rpm, 2 and 3 on the
   map's spark at 5,000 to 5,600; 4,400 to 4,700 rpm has six times the knocks it had (*Where each
-  cylinder knocks*). **Recommended, for his word, over CAN and kept: release 15's
+  cylinder knocks*). **His choice, over CAN and kept: release 15's
   spark with 2 and 3 later, 0 / −2 / −1 / 0** — on release 15's rows 1 and 4 have never knocked and
-  2 and 3 six times in 384 s, no evening hot (*Release 15's knock*); the lesser steps are in
-  `plan.md`. 3rd has had 5 knocks in 360 s, none of it
+  2 and 3 six times in 384 s, no evening hot (*Release 15's knock*); 9 knocks foretold in 600 s for release 18's 17. 3rd has had 5 knocks in 360 s, none of it
   to speak of on the new spark yet. The step goes by
   the engine speed and the load together, from 3,280 rpm at full load, not at full throttle alone (A029.2, A030.1).
 - **The converter's test passed on the first drive after each of the last three writes**
@@ -148,14 +148,14 @@ watched.
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
-**Whether D21 (the knock) is reopened**, 1 and 4 knocking in the pulls, is decided with that;
-it stays closed until then. The unease felt at the idle behind pulls stays S1's: the first
+**Whether D21 (the knock) is reopened**, 1 and 4 knocking in the pulls, is decided on the drive below
+(*Next*, 1); it stays closed until then. The unease felt at the idle behind pulls stays S1's: the first
 minute of a stop, in cool air, gone by the second (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **The spark of the four decided** (*the owner*): release 18 as flashed has two motorway drives
-   on the display, Knocks 13 and 18; recommended, release 15's spark with 2 and 3 later
-   (0 / −2 / −1 / 0), over CAN and kept, no image; then a captured drive of 300 s of full throttle.
+1. **The spark at full throttle back to release 15's with 2 and 3 later** (0 / −2 / −1 / 0), eight
+   requests over CAN and a KEEP at the car, no image; then a captured drive of 300 s of full
+   throttle.
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights

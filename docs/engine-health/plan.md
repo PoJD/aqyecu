@@ -106,41 +106,33 @@ steps in this file at
 
 # Part 1 — what to do
 
-## 1. Release 18 as it was flashed, watched on the display for a few days — then the decision
+## 1. The spark at full throttle back to release 15's, 2 and 3 later — over CAN, then one captured drive
 
-**Decided by *the owner* 29/12/2026.** The ECU keeps release 18 as written, nothing asked for
-over CAN: cylinders 1 / 2 / 3 / 4 at the image's own +2 / −2 / −1 / +2. **The car driven as on
-any day, no pull made for this**, the MFD in, no laptop.
-- After each drive the display's pages photographed into its album: **Knocks (page 5), DrvRetard,
-  DrvHealth and DrvMisfIdle (page 7), DrvMisf (page 4)**, with a word if the drive went over 3,300 rpm
-  under load, whatever the pedal, and in which gear.
-- **In a few days he decides, with the photographs read**: the spark left as it is, or cylinders 1 and
-  4 back on the map's — a request moves a cell by one step, so four of them and a KEEP: `python
-  tools/ecutune.py --cell "cyl 1=1" --confirm --release 18`, then `"cyl 1=0"`, `"cyl 4=1"`,
-  `"cyl 4=0"`, then `--keep --persistent --confirm`, each on his word at the car.
-- **Read 29/12 evening on two motorway drives** (Knocks 13 and 18): the spark is to come down.
-  **Which way is his word**; each is requests at the car, one step each and each on his word, the
-  engine at the idle or still, then `--keep --persistent --confirm`, and the `--expect` after the
-  next key (`python tools/ecutune.py --expect "..." --release 18`). `--load 1` and a KEEP undo any.
-  - **Recommended — release 15's spark with 2 and 3 later** (his thought, 29/12 night): 1 / 2 / 3 / 4
-    at 0 / −2 / −1 / 0 and the common rows as release 15 had them. Eight requests: `--cell "cyl 1=1"`,
-    `"cyl 1=0"`, `"cyl 4=1"`, `"cyl 4=0"`, `"full 4000=-1"`, `"full 4000=-2"`, `"full 4600=-1"`,
-    `"full 5000=-1"`; `--expect "cyl 1=0, cyl 2=-2, cyl 3=-1, cyl 4=0, full 4000=-2, full 4600=-1, full 5000=-1"`.
-  - *The least of it* (his, the same night): `"full 4600=-1"` alone;
-    `--expect "cyl 1=2, cyl 2=-2, cyl 3=-1, cyl 4=2, full 4600=-1"`.
-  - *The four alone*, 0 / −3 / −2 / 0: `"cyl 1=1"`, `"cyl 1=0"`, `"cyl 4=1"`, `"cyl 4=0"`, `"cyl 2=-3"`,
-    `"cyl 3=-2"`; `--expect "cyl 1=0, cyl 2=-3, cyl 3=-2, cyl 4=0"`.
-  - *By the place*, +1 / −2 / −1 / +1: `"cyl 1=1"`, `"cyl 4=1"`, `"full 4600=-1"`, `"full 4600=-2"`;
-    `--expect "cyl 1=1, cyl 2=-2, cyl 3=-1, cyl 4=1, full 4600=-2"`.
+**Decided by *the owner* 29/12/2026, night; at the car with the USBtin the same night.**
+Release 18 stays in the ECU, no image is written. Cylinders 1 / 2 / 3 / 4 at 0 / −2 / −1 / 0, the
+common spark's rows as release 15 had them.
 
-  **Then one drive with pulls captured** (the protocol: a change that can move full throttle):
-  **300 s of full throttle and more, 200 at the very least, in two long pulls or more in 4th
-  and 5th through 4,300 to 4,800 rpm**, the more of it behind the evening's first three minutes
-  of full throttle the better.
-- **Said to the session at once**: P0301 to P0304 or the lamp.
+1. **Both repositories to their `main`.** The USBtin in, the MFD out. The ignition on, **the engine
+   not started, no capture running** (the port is one program's).
+2. `python tools/ecutune.py --release 18` listening: `cyl 1=2, cyl 2=-2, cyl 3=-1, cyl 4=2`, the rest
+   at nought. Anything else: stop, and say it.
+3. **Eight requests, in this order, each on his "ano"** — `python tools/ecutune.py --cell "..."
+   --confirm --release 18`, the next only once the last said accepted:
+   `"cyl 1=1"`, `"cyl 1=0"`, `"cyl 4=1"`, `"cyl 4=0"`, `"full 4000=-1"`, `"full 4000=-2"`,
+   `"full 4600=-1"`, `"full 5000=-1"`.
+4. **The KEEP, on his "ano"**: `python tools/ecutune.py --keep --persistent --confirm --release 18`.
+5. **The ignition off and on**, then `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-2, cyl 3=-1,
+   cyl 4=0, full 4000=-2, full 4600=-1, full 5000=-1" --release 18`: exit 0, else no drive on it.
+6. **The capture started, then the engine**; `framecheck.py` behind its first minute, the live page.
+7. **The drive** (the pulls alone; no 25-minute stop, the idle is not touched): from the oil's 90 °C
+   full throttle in 4th and 5th through 4,300 to 4,800 rpm and on to 5,600, **300 s of it in all and
+   more, 200 at the very least**, in as many pulls as the road gives; what counts most is what comes
+   behind the first three minutes of it.
+8. **"Konec"**: the capture to GitHub as always, the lines of the requests in the commit's message.
+- **Back to release 18's own spark**: `--load 1` and a KEEP, each on his "ano".
+- **Said to him at once**: P0301 to P0304 or the lamp.
 
-Part 2, *Release 18*, *What the days on the display are read for*, *The two motorway drives, and
-the later four*.
+Part 2, *The two motorway drives, and release 15's spark*.
 
 ## 2. The coast-downs — a quarter of an hour, only on a dry road and in calm air
 
@@ -688,79 +680,42 @@ of 68; **written 29/12, 04:28–04:45**. Cylinders 1 / 2 / 3 / 4 throughout, a s
   1.25 on `156` and `157`.
 - **The idle: seven of seven inside**, the grade 25 and 29.
 
-**What the days on the display are read for** (*the owner*, 29/12: "I practically never drive at such speeds
-in 5th, and in 3rd and below it almost never knocks; most of my drives have no pulls, or then
-in 2nd and 3rd"). The cylinders' own spark goes by the engine speed and the
-load: none under 3,280 rpm at any load, the first step there at full load and at 4,000 rpm from
-`A6` 117, which half a pedal can make —
-**not at full throttle alone** (the audit's A029.2, A030.1; the table is in `refuted.md` D21). In captures under the pull's floor it stood 0 to 5 s a
-drive as a rule, 21 to 96 s on three with long hard stretches in 5th; an everyday drive under 3,280 rpm has none of it. What is on file, full throttle from 3,000 rpm, `94` to `160`,
-1 / 2 / 3 / 4: 2nd 1 / 3 / 2 / 0 in 122 s, **3rd 2 / 1 / 2 / 0 in 360 s (0.14 a 10 s)**, 4th 4 / 15 / 7
-/ 2 in 1,356 s (0.21), 5th 16 / 40 / 27 / 9 in 2,224 s (0.41). **So he is right of 3rd; but on
-releases 16 to 18, with 1 and 4 earlier, 2nd and 3rd have six seconds each on file, one
-knock**: his drives are what will show it.
-- **And the first pulls are cleaner** (*the owner*; measured: the first 90 s of full throttle of an evening 0.14
-  knocks a 10 s, past them 0.41, to release 15): the night of 28–29/12, 25 minutes of it, says little of a day's
-  one or two pulls. How 1 and 4 do at their new spark on the first pulls of an evening has never been
-  driven: that night it stood only from 426 s of full throttle on (A029.2).
-- **Expected**: as the drives before release 16 — Knocks 0 to 7 a drive, DrvRetard 0 to 3°
-  (9 once), DrvHealth 35 to 54, DrvMisfIdle 0.8 to 2.5 (4.9 once, over five minutes of idle).
-- **What the display can say and what it cannot** (A029.2): the figures below are a reason to look at a drive, no verdict
-  on the four. A low count says something only of a drive in which the step stood, and only a
-  capture shows for how long: **his word on the revs picks the drive to look at, it rules nothing out**; without a capture the time at the step
-  is not known, never nought. Neither count names a cylinder. What would: one of his ordinary drives captured, read by cylinder,
-  step, speed and load — his to want or not.
-- **What speaks for taking 1 and 4 back**: Knocks over 7, or DrvRetard at 4.5° and more, on two
-  drives with no pull in 4th or 5th. The display does not name the cylinder that knocked; a
-  capture would. *Against it*: the figures as expected — then the spark matters
-  only in the long pulls he does not make.
-- What is foretold of the step back: about 0.15 knocks a 10 s in pulls for 0.45 (`refuted.md`
-  D21, *What the spark of each cylinder's own bought*); `--load 1` undoes it.
-- Whether D21 is reopened is decided with it; until then it stays closed and watched. The unease
-  behind pulls stays S1's.
+**The two motorway drives, and release 15's spark** (29/12 evening and night; `refuted.md` D21, *The
+heat of a long drive* to *Release 15's knock*). Two drives of some 60 km with about ten minutes of
+full throttle each, on the display: **Knocks 13 and 18, DrvRetard 4.5° (cylinder 1) and 6.0°
+(cylinder 2)**, DrvHealth 48 and 35, Fault 0 — for the 0 to 7 foretold of ordinary drives
+without long pulls. *The owner*: the first pulls clean, then 2 or 3, then 1 and
+sometimes 4 — the engine warmed through, he suspects. **It is on the bus**, and **a rule in the ECU
+that took the spark back by itself would gain nothing** (`proposals.md`, C80 declined): he goes for
+a later, fixed setting.
+- **Why this one** (his): on release 15's rows (`139` to `146`, 384 s of full throttle) 1 and 4 never
+  knocked, 2 and 3 six times — so 1 and 4 go back to where they were clean, and 2 and 3 stay under
+  where they were not. In steps of 0.75° over release 15's map, cylinders 1 / 2 / 3 / 4:
 
-**The two motorway drives, and the later four** (29/12 evening; `refuted.md` D21, *The heat of a
-long drive*). Two drives of some 60 km with about ten minutes of full throttle each, on the
-display: **Knocks 13 and 18, DrvRetard 4.5° (cylinder 1) and 6.0° (cylinder 2)**, DrvHealth 48 and
-35, Fault 0 — over the "0 to 7" written above, which was written for drives without long pulls;
-these had them in 5th, so they are no reading of "what speaks for taking 1 and 4 back" by its
-letter. *The owner*: the first pulls clean, then 2 or 3, then 1 and sometimes 4 — the engine
-warmed through, he suspects. **It is on the bus** (the knocks by the evening's full throttle and
-by the oil), and **a rule in the ECU that took the spark back by itself would gain nothing**
-(`proposals.md`, C80 declined): he goes for a later, fixed setting.
-- **Why 0 / −3 / −2 / 0**: 1 and 4 knock only for the spark they were given (one knock between
-  them in 2,200 s each on the map's); 2 and 3 are the ones the heat brings on, and a step is a
-  fifth of a per cent of torque at the most. The four's mean spark 1° later than release 18's:
-  −0.15 to −0.45 % of torque by the ECU's curve and the crank's, not to be weighed on the road.
-- **Foretold** (before any drive on it): in 600 s of full throttle in 4th and 5th 3 to 4 knocks for
-  release 18's 9 by the same fit — and the fit read the two drives low, 9 for 13 and 18, so on such a
-  drive's display **Knocks 4 to 9, DrvRetard 4.5° at the most**; no knock on 1 or 4 in an evening's
-  first 90 s of full throttle. On a capture (no `--expect` holds the knock: `ecuframe.py --knocks`,
-  `lab/knock.py weigh`): under 0.15 a 10 s at 3,800 to 5,900 rpm past the first 90 s (0.48 there on releases 16 to 18),
-  no cylinder at three in 100 s (`tunestep.py --spark --release 18`). The idle: nothing of it is
-  touched (the steps begin at 3,280 rpm).
-- **By the place instead** (`refuted.md` D21, *Where each cylinder knocks*): +1 / −2 / −1 / +1 with
-  `full 4600` at −2 is foretold 11 knocks in 600 s for release 18's 17 and the later four's 10, at
-  −0.1 to −0.3 % of torque for −0.15 to −0.45; it keeps 1 and 4's spark from 5,300 rpm, where they
-  have not knocked. On a capture: 4,400 to 4,700 rpm under 0.4 a 10 s (0.98 on `148`–`161`), no knock
-  of 1 or 4 from 5,300 rpm. Never driven: `full 4600` under nought with the four standing.
-- **Release 15's spark with 2 and 3 later, 0 / −2 / −1 / 0** (*recommended*; `refuted.md` D21,
-  *Release 15's knock*): each cylinder on the most it has been driven on nearly clean. Foretold
-  9 (7) knocks in 600 s for release 18's 17 (14), 1 and 4 two of them; −0.2 to −0.6 % of torque.
-  On the capture: **no more than 0.2 a 10 s of the four together at 3,800 to 5,900 rpm — 6 knocks
-  in 300 s — and no more than one of 1 and 4**. Over it, whichever of 2 and 3 knocks goes a step
-  later; both of them from 5,300 rpm alone, the common row of 5,600 does (`full 5600=-1`). Release 15's rows have never been driven past the
-  evening's 220 s of full throttle: that is what the drive is for.
-- **The row a step back alone, his first step** (`refuted.md` D21, *The row of 4,600 a step back
-  first*): release 15's row, still 1.5 to 3° over the factory's. Foretold 15 (12) knocks in
-  600 s for release 18's 17 (14), 1 and 4 at 4,300 to 4,800 rpm 3.5 for 4.9; −0.03 to −0.10 % of
-  torque. **No drive parts that from no change** (under a knock in 200 s), so the capture holds
-  it to the limit alone: **all four at 0.3 a 10 s or under — 6 knocks in 200 s, 9 in 300 s —
-  and 1 and 4 with no more than three between them at 4,300 to 4,800 rpm in 300 s**. Over either, the
-  next is 1 and 4's own cells at +1 (they have not knocked at nought on either row), not a
-  second step of the row.
-- **Not held by any drive**: 2 at −3 and 3 at −2. If 2 or 3 still knock most on the capture, the
-  common spark's step at 5,000 rpm is next (`full 5000=-1`), not more of their own.
+  | | 4,000 | 4,600 | 5,000 | 5,600 rpm | knocks in 600 s, foretold |
+  |---|---|---|---|---|---|
+  | release 15 | 0 / 0 / 0 / 0 | the same | the same | the same | 16 (17) |
+  | release 18's own | +4 / 0 / +1 / +4 | +3 / −1 / 0 / +3 | +3 / −1 / 0 / +3 | +2 / −2 / −1 / +2 | 17 (14) |
+  | **chosen** | 0 / −2 / −1 / 0 | the same | the same | the same | **9 (7)** |
+  | the row of 4,600 a step back alone | +4 / 0 / +1 / +4 | +2 / −2 / −1 / +2 | +3 / −1 / 0 / +3 | +2 / −2 / −1 / +2 | 15 (12) |
+  | the four alone, 0 / −3 / −2 / 0 | +2 / −1 / 0 / +2 | +1 / −2 / −1 / +1 | +1 / −2 / −1 / +1 | 0 / −3 / −2 / 0 | 10 (5) |
+  | the row of 4,600 two back, 1 and 4 at +1 | +3 / 0 / +1 / +3 | 0 / −3 / −2 / 0 | +2 / −1 / 0 / +2 | +1 / −2 / −1 / +1 | 11 (8) |
+
+- **Its price**: the four's mean spark 1.5° under release 18's, −0.2 to −0.6 % of torque, not to be
+  weighed on the road.
+- **Foretold for the capture** (no `--expect` holds the knock: `ecuframe.py --knocks`,
+  `lab/knock.py weigh`): **no more than 0.2 a 10 s of the four together at 3,800 to 5,900 rpm — 6
+  knocks in 300 s — and no more than one of 1 and 4**; 0.48 past an evening's first 90 s on releases
+  16 to 18. The idle: nothing of it is touched (the steps begin at 3,280 rpm).
+- **What it cannot say**: 200 s do not part this from a setting a step away; it is held to the limit.
+  And release 15's rows have never been driven past an evening's 220 s of full throttle — that is
+  what the drive is for.
+- **Over it**: 2 or 3 round 4,600 rpm, the common row there a step more (`full 4600=-2`); from
+  5,300 rpm, `full 5600=-1`; one of them everywhere, its own cell. **Held**: the next image takes
+  it into its maps and its set, at his word.
+- **Whether D21 is reopened** is decided on this drive; until then it stays closed and watched.
+- **The first capture's event**: `--event-en "the spark at full throttle back to release 15's, 2 and 3
+  later, over CAN"`, `--event-cs "jiskra při plném plynu zpět na release 15, 2 a 3 níž, přes CAN"`.
 
 **Cylinder 1 at +2.** Release 17 took the four as the search over CAN left them, +3 / −2
 / −1 / +2, each found alone; together, on the first drive at them (`156`, eight pulls,

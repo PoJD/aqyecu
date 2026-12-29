@@ -133,12 +133,12 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A028.3 | accepted | 29/12/2026 | release 18, the same |
 | A028.4 | accepted | 29/12/2026 | `ecu/changelog.md` |
 | A029.1 | accepted | 29/12/2026 | `refuted.md` D21 *What the spark of each cylinder's own bought* |
-| A029.2 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for*; `refuted.md` D21; `open.md` |
+| A029.2 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for* (both at `d300a11`; the step done 29/12); `refuted.md` D21; `open.md` |
 | A029.3 | accepted; no image for it | 29/12/2026 | `../proposals.md` C79; `ecu/README.md` *Release 18* |
 | A029.4 | accepted | 29/12/2026 | `tools/idleair.py`, `tools/livepage.html`, `tools/test_idleair.py`; `../proposals.md` E14 (the converter's part) |
 | A029.5 | accepted | 29/12/2026 | `plan.md` Part 2 *Release 18*, *Read*; `evidence.md` S1 |
 | A029.6 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
-| A030.1 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for*; `refuted.md` D21 (the table); `open.md` |
+| A030.1 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for* (both at `d300a11`; the step done 29/12); `refuted.md` D21 (the table); `open.md` |
 | A030.2 | accepted | 29/12/2026 | `../proposals.md` C79; `ecu/README.md` *Release 18* |
 | A030.3 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
 | A030.4 | accepted | 29/12/2026 | `tools/idleair.py` (`GAP_S`), `tools/test_idleair.py` |
