@@ -6724,8 +6724,8 @@ the price of the spark those two were given.**
   | +1 from `A6` | none | 135 | 130 | 128 | 122 | 120 | 119 | 117 |
   | +2 from `A6` | none | none | none | none | none | 138 | 137 | 131 |
 
-  On `156` to `161` some step stood for 785 s: 7.5 s of it under 3,400 rpm, 3 s under `A6` 120, 131 s with the pedal under the pull's floor, 15 s with 0x280's
-  throttle under 150; the knocks of the first two and of the last: none. On `161` cylinder 1 knocked at 4,498 rpm, `A6`
+  On `156` to `161` a step stood on some cylinder for 792 s, on cylinder 1 for 784.5 (A031.2; half-second rows in gear): 9.5 s of the 792 under 3,400 rpm, 3 s
+  under `A6` 120, 136.5 s with 0x280's throttle at some moment of the row under the pull's floor, 15.5 s with it under 150; the knocks of the first two and of the last: none. On `161` cylinder 1 knocked at 4,498 rpm, `A6`
   147, 0x280's throttle at 192 to 204 for the seconds round it, the four's steps standing whole; on `160` six more such,
   1 / 1 / 2 / 2, in 91 s. The tables here count the pedal at 205 and over.
 - **`161`, the way home on the image's four**, came after this table: 0 / 1 / 0 / 2 in 28 s at

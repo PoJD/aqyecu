@@ -23,7 +23,8 @@ digit there, the second of four from 9.0):
   turning -- **with the A/C switched off** (`AC_ON`, the bit the ECU itself
   chooses its learnt cell by: with the A/C on the frame carries another
   cell, one that cannot go below its reset value, and the regulator then
-  stands about -1.1 g/s off whatever was learnt). Everything below is read
+  stands about -1.1 g/s off whatever was learnt). The idle ends at the frame that says so, not at the
+  next page (the audit's A031.1). Everything below is read
   at such an idle alone; anywhere else the verdict stands as it was.
 * **Fresh**: the learnt word exactly on its reset value (`RESET`), at the
   second page of an idle and later -- **not learnt**, whatever the
@@ -145,9 +146,13 @@ class Track:
     # -- the bus
     def engine(self, rpm_q4, throttle):
         self.rpm_q4, self.throttle = rpm_q4, throttle
+        if rpm_q4 == 0 or throttle > THROTTLE_REST:
+            self._left("stopped" if rpm_q4 == 0 else "pedal")
 
     def speed(self, mmh):
         self.speed_mmh = mmh
+        if mmh > STANDSTILL_MMH:
+            self._left("moving")
 
     def temperature(self, raw):
         self.coolant = None if raw == 0xFF else raw
@@ -163,6 +168,14 @@ class Track:
         if learnt != self.learnt or basis != self.basis:
             self.changes.append((t, learnt, basis, self.reg, self.word))
         self.learnt, self.basis = learnt, basis
+
+    def _left(self, hold):
+        """The idle is over at the frame that says so, whether or not a page is
+        heard before the next idle: a touch of the pedal between two pages, or
+        in a hole of them, was not seen (the audit's A031.1). The verdict stays."""
+        self.since = None
+        self.recent.clear()
+        self._unread(hold)
 
     def _unread(self, hold):
         self.hold, self.inside, self.below = hold, None, None
@@ -182,9 +195,8 @@ class Track:
                 "pedal" if self.throttle > THROTTLE_REST else
                 "ac" if self.c5 is None or self.c5 & AC_ON else None)
         if hold:
-            self.since = None
-            self.recent.clear()
-            return self._unread(hold)
+            self._left(hold)
+            return False
         first = self.since is None
         if first:
             self.since = t

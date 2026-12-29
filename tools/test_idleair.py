@@ -134,6 +134,28 @@ class TheRule(unittest.TestCase):
         idle.pages(10, -2400)
         self.assertFalse(idle.track.learnt)
 
+    def test_a_touch_between_two_pages_ends_the_idle(self):
+        """The audit's A031.1: the pedal up and down again before the next page left
+        the settling running. The verdict stays; the 20 s and the 10 s begin anew."""
+        for hole in (PAGE_S, idleair.GAP_S - 1, idleair.GAP_S + 1):
+            for left in (lambda t: t.engine(1500 * 4, 60), lambda t: t.speed(idleair.STANDSTILL_MMH + 1),
+                         lambda t: t.engine(0, 30)):
+                with self.subTest(hole=hole):
+                    idle = Idle()
+                    idle.track.image(18)
+                    word = idleair.m59img.own_air(18) - idleair.RESET
+                    idle.pages(idleair.SETTLE_S + 1, -1200, word=word)
+                    left(idle.track)
+                    self.assertIsNone(idle.track.since)
+                    self.assertEqual((idle.track.learnt, idle.track.basis), (False, "fresh"))
+                    idle.track.engine(800 * 4, 30)
+                    idle.track.speed(0)
+                    idle.t += hole - PAGE_S
+                    idle.pages(idleair.SETTLE_S + idleair.LEARNT_S - 2, -100, word=word)
+                    self.assertFalse(idle.track.learnt)
+                    idle.pages(4, -100, word=word)
+                    self.assertTrue(idle.track.learnt)
+
     def test_learnt_after_ten_seconds_within_the_band(self):
         i = Idle()
         i.pages(2, -2400, word=0)                       # after a write

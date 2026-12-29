@@ -674,8 +674,9 @@ fall of the load; on a fall of the engine speed at a standing load they wait for
 owner's desk**, over the places in the speed's fade where a step ends (some 3,300 and 3,800 rpm), a
 fall of one count and of three, with and without the load a twentieth down: **one step, 0.75°, too early for one or two
 of the ignition's reads, 24.6 ms at the most behind the first of them that found the lower speed** (6 moments of the pass), never two
-steps. *The audit's sweep* (A030.2; the public desk, 16 moments, 48 falls of one count): 24 with such a read, 24.7 ms by that
-clock, 26.1 from the first sight of the lower `A4` at every 50 µs. Both clocks start behind the change: what was found, no bound.
+steps. *The audit's sweep* (A030.2, A031.3; the public desk, 16 moments, 48 falls of one count): 24 with such a read, **24.1 ms by that
+clock**, 24.7 from the first of the spark's hook and the ignition's read, 26.1 from the first sight of the lower `A4` at every 50 µs.
+Every clock starts behind the change: what was found, no bound.
 A check measures from the write of `A4` itself. Nothing on file knocks
 for it. **What it would be**: what it does written down as it is — one step, a pass of four —
 and a check of the gate for it; or the speed in `LIVE`'s comparison, which wants room in bank 8

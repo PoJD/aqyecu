@@ -143,6 +143,9 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A030.3 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
 | A030.4 | accepted | 29/12/2026 | `tools/idleair.py` (`GAP_S`), `tools/test_idleair.py` |
 | A030.5 | accepted | 29/12/2026 | `ecu/preflash.py` (`NOT_RUN`), `ecu/test_preflash.py` |
+| A031.1 | accepted; two captures as recorded move too — added here | 29/12/2026 | `tools/idleair.py` (`Track._left`), `tools/test_idleair.py` |
+| A031.2 | accepted | 29/12/2026 | `refuted.md` D21 |
+| A031.3 | accepted | 29/12/2026 | `../proposals.md` C79 |
 
 ---
 
@@ -4497,15 +4500,15 @@ readers to what they did before this answer and fail on the mended ones, as A029
 ### A030.1 — No line of speed or load alone bounds the step: **accepted**
 
 `m59tune.cyl_step` on release 18's four gives the table as the review has it, and at 3,400 rpm with `A6` 120 nothing: I had put the two ends of a
-curve together as a corner. Weighed on `156` to `161` (`lab/pulls.py`'s rows): of 785 s with a step standing 7.5 s lie under
+curve together as a corner. Weighed on `156` to `161` (`lab/pulls.py`'s rows): of 785 s with a step standing on cylinder 1 (792 on any: A031.2) 7.5 s lie under
 3,400 rpm and 3 s under `A6` 120, without a knock — little, and still not nothing, and the plan used the corner to rule a drive out.
 *Applied*: the table in D21; the plan asks for a word on 3,300 rpm under load at any pedal, says that word picks a drive and rules nothing out, and that
 the time at the step without a capture is not known.
 
 ### A030.2 — Which clock the 25 ms are on: **accepted**
 
-Mine started at the first ignition read that found the lower speed, at six moments of the pass: 24.6 ms. The review's by the same kind of clock is
-24.7 over sixteen, and 26.1 from the first sight of `A4`. They agree; neither bounds anything. *Applied*: C79 and the
+Mine started at the first ignition read that found the lower speed, at six moments of the pass: 24.6 ms. The review's by the same clock is
+24.1 over sixteen (24.7, first given here for it, starts at the spark's hook as well: A031.3), and 26.1 from the first sight of `A4`. They agree; neither bounds anything. *Applied*: C79 and the
 README say the clock, the moments and that it is what was found.
 
 ### A030.3 — One right status hides 136 of another release: **accepted**
@@ -4525,3 +4528,25 @@ seconds, so a hole there only lengthens its wait.
 Reproduced on releases 14 and 15. The words are now one list, and a test reads every early return of `preflash.py` against it, so a new one cannot
 be left out; releases 14, 15, 16, 17 and 18 name 5 / 5 / 0 / 5 / 0. A field of its own in the verdict belongs to the next
 format, with F31.
+
+## A031 — The A030 response read again (the audit's [`A031-R18.md`](../audit/engine-health/A031-R18.md), three findings, all P3; reviewed at `15d6377`; answered 29/12/2026)
+
+Its exposure, idle and speed scripts run read-only at `8da9964`, the last with the owner's original on the public desk: every figure as printed. **All three
+accepted.** No image, no request over CAN.
+
+### A031.1 — A touch of the pedal between two pages was not seen: **accepted**
+
+Reproduced (705.65 s for 721.65 with one page gone). The idle now ends at the very frame that says so — the pedal over its rest, the car moving, the engine
+stopped —, the verdict kept. **It was not only a lost page's**: on the 70 captures as recorded two verdicts move,
+both on images whose page came every 360 ms or slower through the adapter's losses: `134` learnt at 1,500.7 s for 1,435.6, `144` at 780.9 for 763.6; `159` stays at 721.6.
+Tests: a touch, a roll and a stop, each with no page lost, a short hole and a long one.
+
+### A031.2 — Whose exposure the 785 s are: **accepted**
+
+They are cylinder 1's (784.5); on any cylinder 792, the difference on `160`, where 1 stood at +1 and began later than 4. *Applied*: D21 names
+both and gives the bands of the 792.
+
+### A031.3 — Two clocks under one name: **accepted**
+
+24.7 ms starts at the spark's hook or the ignition's read, whichever comes first; mine at the ignition's read alone, for which the public sweep gives
+24.1 beside my 24.6. *Applied*: C79 says the three.
