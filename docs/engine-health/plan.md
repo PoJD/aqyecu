@@ -136,8 +136,8 @@ stays 9.1.**
 2. **The write**: `python ecu/flash_m59.py write IMAGE --orig original.bin --out DIR
    --recipe cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9
    --slow`, its output to a file, `ecu/writewatch.py FILE` on it; then as every write
-   (*After every write*). **The way back is release 17** (`0c3e0858…3b32`; its verdict
-   at the gate's format 14 follows this commit — `--verdict` says whether it is in) —
+   (*After every write*). **The way back is release 17** (`0c3e0858…3b32`; it
+   has passed the gate at its format 14 too, 29/12) —
    **with a write the four kept over CAN are gone**,
    and release 17 begins on its own +3 / −2 / −1 / +2 again: cylinder 1 one step back
    over CAN then, as on 29/12.
@@ -293,8 +293,8 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 13 since release
-  17, 29/12: releases 16, 15 and 14 have passed it; an earlier one is run anew in the cloud
+  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 14 since release
+  18, 29/12: release 17 has passed it; an earlier one is run anew in the cloud
   first — one that has not been says so), every line then with its own
   `--release` — **release 16** (the spark at nought again: its cells are asked for over
   CAN, and nothing is kept behind a write), SHA-256

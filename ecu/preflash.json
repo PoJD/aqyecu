@@ -3196,7 +3196,7 @@
   ]
  },
  "0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32": {
-  "format": 13,
+  "format": 14,
   "passed": true,
   "date": "29/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9",
@@ -3351,6 +3351,11 @@
     "check": "start, the RAM noise 3",
     "passed": true,
     "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own; the idle at tooth48+early30, none kept"
+   },
+   {
+    "check": "the learnt idle air at its reset",
+    "passed": true,
+    "words": "the reset word 8000, the factory's: after a power on with the RAM all 00, all FF and noise the working word, where an idle began and the two cells of the A/C off stand on it, the A/C's two on 8000, the remainders at nought, as the original's stand on 8000; after half a minute of a warm idle the word at 8000, no fault the original does not file"
    },
    {
     "check": "speeds, a light load",
@@ -3563,6 +3568,21 @@
     "words": "a cylinder's cell two steps earlier and another's two later at 4,600 rpm and full throttle, each cylinder, three moments of the pass, 24 runs, 2404 reads by the ignition: with a retard at 6 deg from before the load no step earlier written nor read; with it rising under the step none written again from the first pass on and none read more than 12 ms behind; the guard fallen in the record, the step later whole and read; **the common step, a step earlier at 4,600 rpm** (20 runs): with a retard at 6 deg from before the load, on each slot, not once added by the spark's sum, the four coils within 0.10 deg of where they stand with no step, the guard fallen in the record; a count under the guard the step whole at all four; with the retard rising under it none added more than 12 ms behind"
    },
    {
+    "check": "each cylinder's own spark behind a fall of the load, 4,600 rpm",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own made at once on a fall of the load"
+   },
+   {
+    "check": "each cylinder's own spark behind a fall of the load, 5,600 rpm",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own made at once on a fall of the load"
+   },
+   {
+    "check": "each cylinder's own spark, a retard about the fall",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own sealed on what stands"
+   },
+   {
     "check": "the lambda controller at full load",
     "passed": true,
     "words": "the plate opened at 4,600 rpm from a controller at +8.5, +13.0, +17.6 %: off nought with the full-load flag up for 7.5, 7.5, 7.5 ms, never later than 7.5 ms behind the flag, which stood 1.49 s and more; the image before off nought for 0.01, 0.01, 0.01 s"
@@ -3616,6 +3636,16 @@
     "check": "a pass in time at 6,150 rpm",
     "passed": true,
     "words": "a pass 12.01 ms at 6,150 rpm, the original's 11.23; 0 resets"
+   },
+   {
+    "check": "a pass in time at 5,250 rpm, a retard held",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own called only with something to take away"
+   },
+   {
+    "check": "a pass in time at 6,150 rpm, a retard held",
+    "passed": true,
+    "words": "the image has no spark of each cylinder's own called only with something to take away"
    },
    {
     "check": "the bus and the processor under their ceilings",
