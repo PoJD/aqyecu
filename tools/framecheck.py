@@ -32,6 +32,18 @@ CLEAN (exit 0) when every count is nil; DAMAGED (exit 1) otherwise, with the
 first few lines of each kind and what to check: the USBtin's GND lead to the
 MFD's connector B, else the laptop off its charger. A capture's key-off at
 its end shows a burst the same way and is left out with it.
+
+    python tools/framecheck.py FILTERED --against UNFILTERED
+
+*Is anything missing with a filter set in the adapter?* (*the owner*,
+29/12/2026, before `usbtin_capture.py --filter kept` is taken on a drive;
+docs/engine-health/plan.md, *F2*): two captures of a minute at one standing
+idle, the same loads on, one behind the other. Every identifier a fixture
+keeps (KEEPS) that the unfiltered one holds has to be in the filtered one,
+and as often a second, SHARE of it at the least -- but the odometer's 0x520,
+which has only to be there: it says the kilometres and nothing else.
+WHOLE (exit 0), MISSING (1) with the identifiers, and 1 as well where either
+capture is damaged.
 """
 import argparse
 import os
@@ -49,6 +61,10 @@ BUS_IDS = frozenset({
     "6B3",                 # the front probe at every conversion (`...-tel7`)
     "6B4", "6B5", "6B6",   # the frames made anew (`...-tel9`, with 0x6B2)
 })
+# What a fixture keeps (CLAUDE.md, *After every captured session*).
+KEEPS = ("1A0", "280", "288", "320", "420", "480", "520", "6B0", "6B1", "6B2", "6B3", "6B4", "6B5", "6B6")
+SELDOM = ("520",)     # enough that it comes: the odometer
+SHARE = 0.95          # of the unfiltered capture's frames a second
 FRAME = re.compile(r"^t([0-9A-F]{3})([0-8])")
 STAMP_WRAP = canlog.TIMESTAMP_WRAP_MS   # one clock with the decoder's (the audit's D01.1)
 SILENCE_S = 1.0   # a gap between two frames that is the bus stopped: the key
@@ -160,6 +176,29 @@ def check(lines, skip=3.0, seconds=None, keys=True, carry=None):
     return out
 
 
+def rates(lines, skip=3.0, seconds=None):
+    """{identifier: frames a second} of a capture, and its seconds."""
+    lines = [ln.rstrip("\r\n") for ln in lines]
+    lines = [ln for ln in lines if ln and not ln.startswith("#")]
+    times, _ = _times(lines, skip)
+    end = min(times[-1] if times else 0.0, skip + seconds if seconds is not None else float("inf"))
+    seen = {}
+    for line, t in zip(lines, times):
+        m = FRAME.match(line)
+        if m and skip <= t <= end:
+            seen[m.group(1)] = seen.get(m.group(1), 0) + 1
+    span = end - skip
+    return ({k: n / span for k, n in seen.items()} if span > 0 else {}), max(span, 0.0)
+
+
+def against(filtered, unfiltered):
+    """[(identifier, a second filtered, unfiltered, whole)] of what a
+    fixture keeps, by two captures' rates()."""
+    return [(k, filtered.get(k, 0.0), unfiltered[k],
+             filtered.get(k, 0.0) > 0 if k in SELDOM else filtered.get(k, 0.0) >= SHARE * unfiltered[k])
+            for k in KEEPS if unfiltered.get(k)]
+
+
 def damaged(r):
     return bool(r["malformed"] or r["rRT"] or r["twice"] or r["odd"])
 
@@ -190,13 +229,36 @@ def main(argv=None):
                     help="seconds of frames left out at the start (default 3)")
     ap.add_argument("--seconds", type=float,
                     help="read only this many seconds after --skip")
+    ap.add_argument("--against", metavar="UNFILTERED",
+                    help="CAPTURE was recorded with a filter in the adapter: hold it to this one, recorded without")
     a = ap.parse_args(argv)
+    if a.against:
+        if len(a.capture) != 1:
+            ap.error("--against holds one capture to another")
+        a.capture.append(a.against)
     bad = False
     for p in a.capture:
         with open(p, encoding="latin-1") as f:
             r = check(f, a.skip, a.seconds)
         report(p, r)
         bad |= damaged(r)
+    if a.against:
+        got = []
+        for p in a.capture:
+            with open(p, encoding="latin-1") as f:
+                got.append(rates(f, a.skip, a.seconds))
+        (new, n_s), (old, o_s) = got
+        rows = against(new, old)
+        if min(n_s, o_s) < 30 or not rows:
+            print(f"NOT ENOUGH: {n_s:.0f} s with the filter, {o_s:.0f} s without; half a minute of each at the least")
+            return 1
+        print("frames a second, with the filter and without:")
+        for k, n, o, ok in rows:
+            print(f"   0x{k}  {n:6.1f}  {o:6.1f}  {'' if ok else 'MISSING' if not n else 'FEWER'}".rstrip())
+        short = [k for k, _, _, ok in rows if not ok]
+        print("MISSING -- " + ", ".join("0x" + k for k in short) + ": the drive is recorded without the filter"
+              if short else "WHOLE -- everything a fixture keeps is there, as often as without the filter or more")
+        bad |= bool(short)
     return 1 if bad else 0
 
 

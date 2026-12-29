@@ -49,8 +49,8 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 (S12, closed 23/12); the jerk as the pedal is released stayed, and is closed as
 accepted 27/12 (S31, `engine-health/refuted.md` D28).
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
-engine after an upshift no more (S32, closed for it 24/12; open again from 28/12 for
-the lambda controller carried into a pull, which release 16 holds); **the fuel at part throttle was
+engine after an upshift no more (S32, closed for it 24/12; and 29/12 for the
+lambda controller carried into a pull, which release 16 holds); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11** (written 24/12, 03:38, `132` its first drive) has both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
@@ -317,7 +317,7 @@ is release 17's at his word: `engine-health/plan.md`, *Release 17*);
 and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
 
 **Read on release 16's first evening, 28/12** (`147`–`154`; `engine-health/evidence.md` S1,
-*Release 16's stop*, S32, *Other*; `engine-health/refuted.md` D21, *The spark by cylinder,
+*Release 16's stop*, *Other*; `engine-health/refuted.md` D29, D21, *The spark by cylinder,
 found over CAN*). The idle as predicted, no reopening of 41 carried lean (C73 declined for
 it), P0422 not back and the converter's own figure far under its limit. **The spark by
 cylinder found over CAN and kept, and into release 17 for good** (*the owner*, 29/12).

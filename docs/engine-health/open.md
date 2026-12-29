@@ -65,12 +65,13 @@ night's end.
   up**, 4 the most counted now. The replay has release 14's target 6 % under it on
   these stops, as it had release 15's 15 % under release 14's on those: each time the
   target not driven reads better, so neither is shown the better one. **Nothing is
-  lost by it that a stop shows; whether it stays is the owner's** (S3, *The trim's
+  lost by it that a stop shows, and it stays, in release 17 too** (*the owner*, 29/12) (S3, *The trim's
   target by the counts*).
 - **The display's two daylight drives on release 15 read worse than the captured
   stops**: DrvMisfIdle 4.9 over a warm idle of five minutes and 2.4 over two, DrvHealth
   38 and 36, the weakest cylinder 4 by 0.22 and 0.28 — short idles straight off the
-  road, where the trim has not come to rest; watched (S3).
+  road, where the trim has not come to rest. *The owner* noticed no worse idle on them
+  (29/12); watched (S3).
 - **In cool air the trim's rest is not the image's centre**: cylinder 4 reads close
   to a unit rougher against 2 under 22 °C of intake than over 40 °C at the same
   bytes, on three images. The trim follows it: as the car stops in cool air its first
@@ -96,10 +97,9 @@ night's end.
   took some three steps of its fuel, for cylinder 2. Its cause is not found.
 
 **Off the idle.**
-- **S32, the hesitation after an upshift at full throttle: release 16 holds the
-  controller, and no reopening was carried lean on its first evening** — 41 in 3rd and
-  up on eight captures, where five of 68 carried some of it before. Open until he says
-  how the shift feels (*the owner* reopened it 28/12).
+- **The hesitation after an upshift at full throttle is gone** (S32, closed 29/12 at
+  *the owner's* word, `refuted.md` D29): release 16 holds the lambda controller at nought
+  there, and none of 41 reopenings in 3rd and up was carried lean.
 - **The spark at full throttle is tuned by cylinder now** (`refuted.md` D21, *The
   spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
   later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
@@ -122,7 +122,8 @@ The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 throttle — four on cylinder 2, one on 3, none on 1 or 4. **Cylinder 2 also knocks
 about once a drive at part throttle, at 1,400 to 3,000 rpm and a middling load, on
 every image since release 10 — on `147` and `154` at a standing touch of the
-accelerator**; no map differs there between the images, and it is watched.
+accelerator**; no map differs there between the images. No symptom (*the owner*, 29/12),
+watched.
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
@@ -146,7 +147,7 @@ below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not.
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
 (D4), S10 (D5), S11 (D23), S12 (D6, D18, D19), S13 (D7), S15 (D8), S16 (D15), S18 (D10),
 S19 (D24), S21 (D14), S23 (D13), S24 (D12), S25 (D16), S29 (D26), S30
-(D27), S31 (D28). S32 was closed 24/12 for the load's cap (D20) and is open again.
+(D27), S31 (D28). S32 (D20 for the load's cap, D29 for the lambda controller).
 
 **Hypotheses settled** (`refuted.md` §C, H9 §A): H3 (C28), H5 (C42), H6 (C41), H8 (C43),
 H9 (A15), H10 (C19), H11 (C32), H14 (C23, C33), H15 (C24), H16 (C25, C30), H17 (C21), H19
@@ -157,9 +158,8 @@ settled at the owner's word and not by a measurement says so there.
 
 ## The symptoms
 
-Nine are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
-exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none,
-and S32, open again from 28/12, a rule of the ECU's at full throttle.
+Eight are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
+exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none.
 
 ### S1. Unsettled idle — engine speed fluctuates
 
@@ -283,31 +283,6 @@ useless as a measure of oil burnt** (H18). Not to be done for now (*the owner*, 
 watched by the dipstick (*Routine*).
 **Evidence**: [S28](evidence.md#s28-oil-leaking-from-a-hose-at-the-sump-under-an-old-makeshift-repair).
 
-### S32. A hesitation after an upshift with the pedal floored again — reopened 28/12
-
-*Owner*, 28/12: at 4th to 5th at full throttle, about a second of hesitation, weaker
-than it used to be, then the pull as ever. **Not the load's cap**, for which it was
-closed 24/12 (`refuted.md` D20) and which has not cut since release 10, **nor the
-throttle model's load in the meter's place**, which the desk can be made to show and
-the car has not (the load is the meter's own through it). **The lambda
-controller is carried lean from the lift into the pull** (*measured*, `146`): the loop
-closes in a lift of some 0.6 to 0.9 s with the probe still rich, the controller runs
-at 25 % a second to its limit of −25 %, and the pull begins a quarter short of fuel
-until the full-load enrichment opens the loop — 1.1 s that time, the road speed
-standing still for 1.6 s. **Seldom, and by the moment**: the loop's closing is decided
-in the ECU's slow loop, a turn of it about a second at high revs, so the same lift
-carries or not by where that loop stands — five of the 68 reopenings in 3rd and up on
-file, one felt; at the desk 3 of 40 moments of this very lift on release 15, 6 of 40
-on the original. The engine's own rule, on every image; nothing of the idle's.
-**Now**: release 16, in the ECU since 28/12 evening, holds the controller at nought
-while the full-load flag stands. **Its first evening: 41 reopenings in 3rd and up,
-eighteen of them from 4,200 rpm, none LEAN** (`147` to `154`; `tipinscan.py`), the
-loop open into the pull in nearly all and the controller at nought where it was not.
-The flag rises at once only from 4,200 rpm; every carry on file was above it. **Read
-on every captured drive; closed when he says the shift is as it should be.**
-`plan.md`, *Release 16*, C71.
-**Evidence**: [S32](evidence.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).
-
 ---
 
 ## The idle's candidates, ranked
@@ -332,8 +307,7 @@ cylinder. How the order came about, re-reading by re-reading:
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing. S1s is S1's rough start of a warm
 stop after a hot drive, no symptom of its own; S28 is left out, since nothing here makes
-an outside leak, and S26, a sound of an accessory and not of the burn, and S32, whose
-cause is read on the capture and is a rule of the ECU's, none of these.
+an outside leak, and S26, a sound of an accessory and not of the burn.
 
 | | S1 | S1s | S2 | S3 | S14 | S17 | S22 |
 |---|---|---|---|---|---|---|---|
@@ -514,7 +488,7 @@ under its number.
   (`tools/cylscan.py` names the cylinders; *Naming the cylinder*); **"konec"** into
   the chat ends it; a stop of about five minutes when Claude asks for
   one; **"teď"** at once at a hard jerk at a crawl (S30, closed) or a hesitation
-  after an upshift (S32): only the time lets a capture be read at that moment.
+  after an upshift (S32, closed): only the time lets a capture be read at that moment.
   **No first stand of a drive before the oil is at 90 °C, band 1 learnt and the
   converter's test reported** — the live page's header says when (`tools/standready.py`
   with no page; `plan.md`, *The first stand of a drive*); without a capture twenty
@@ -522,7 +496,7 @@ under its number.
 - **Every captured drive read from the bus for the pulls and the
   reopenings**, unasked (*the owner*, 18/12): `tools/knockbus.py` (the
   knock control's retard; `refuted.md` D21, S4 closed 27/12) and `tools/tipinscan.py` (the torque after
-  the pedal is floored again, and the lambda controller carried into the pull; S32).
+  the pedal is floored again, and the lambda controller carried into the pull; S32, closed 29/12: `refuted.md` D29).
 - **The oil level about every 500 km** (6i; H18, S28): level ground, at
   least 5 minutes standing, the dipstick photographed with the odometer;
   any top-up in litres. A falling level reads oil burnt (H18) only once

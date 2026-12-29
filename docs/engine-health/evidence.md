@@ -4654,14 +4654,14 @@ replay `lab/target.py`; cylinders 1 / 2 / 3 /
   chosen by it again on a difference of this size.
 - **What it leaves**: a fuel share spread more evenly between the cylinders' counts, 2
   off the floor of its range. *Reasoned*: nothing asks for a way back, and nothing for a
-  further target; it goes on into release 17 unless *the owner* says otherwise.
+  further target; it stays, in release 17 too (*the owner*, 29/12).
 - **The display on the two daylight drives of 28/12** (release 15, before the write; no
   capture; `display.csv`): **DrvMisfIdle 4.9 over a warm idle of 5 minutes and 2.4 over
   2**, DrvHealth 38 and 36, the weakest cylinder 4 by 0.22 and 0.28, for a median of 1.1
   on the drives before. 2 minutes and 5 are some 5 and 25 counts — short stands off the
   road, where the trim's rest is not reached and 4 is the one short of fuel (`154`'s
-  end) (*reasoned*); a stop of release 15 has not read over 1.3. Watched on the next
-  photographs.
+  end) (*reasoned*); a stop of release 15 has not read over 1.3. *The owner* noticed no worse idle on
+  them (29/12). Watched on the next photographs.
 
 **The misfires counted while driving** (25/12, *the owner's* question: could the
 last tooth in the spark help in driving too — the misfires, the knock; every capture
@@ -5644,101 +5644,6 @@ photograph when the car is next up. **The garage's view** (*the owner*,
 an independent review put it first for its safety). Watched by the
 dipstick as before.
 
-### S32. A hesitation after an upshift with the pedal floored again — reopened 28/12
-
-*Today: [`open.md`, S32](open.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).*
-
-**Closed 24/12 as the ECU's cap on the load** (`refuted.md` D20: release 10 raised the
-cap, and no slow reopening in 3rd to 5th has come since). **Reopened 28/12 at the
-owner's word, with this written beside it: it is not the load's cap now.** *The owner*,
-release 15's first drive, about 02:00: shifting 4th to 5th at full throttle "that
-hesitation again, for about a second, not as strong, then it went normally". `146`,
-2,757.7 to 2,760 s (*measured*; `tipinscan.py`, the frames in a scratch script):
-
-- **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
-  reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
-  traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
-- **The load is the meter's own through it** (*measured*, 28/12, the same frames): 144.5
-  for the meter's 147.6 in the first half second of the reopening and within 2 of it
-  after, where the throttle model's load would stand at 130. The desk had shown the ECU
-  putting the model's load in the meter's place for 2.3 s behind a lift, at one or two
-  moments of a hundred, the original as often (the air mass meter's own diagnosis;
-  `../../ecu/README.md`, *An upshift at every moment*): **the car has not done it** —
-  none of 259 full-throttle runs of `92`–`146`, 81 of them behind a lift, and no row
-  of whole-numbered loads, the model's mark, in 12.6 hours of the `-tel9` frames; and
-  this very lift, its plate and air put on the desk's board at 23 moments of the
-  diagnosis's period, is caught at none (`ecu/m59replay.py`; `../../ecu/README.md`,
-  *The ECU at the desk driven by a recording*).
-- **The desk shows the carry, and that it is a matter of the moment** (28/12, the same
-  replay at forty moments of the ECU's slow loop, `m59replay.py --slow 40`;
-  `../../ecu/README.md`, *The ECU at the desk driven by a recording*): on release 15
-  the loop does not close in this lift at 29 of the forty, closes and does no harm at
-  8, and **is carried into the pull at 3** — the controller at −10 % and under for
-  0.3 s and more behind the plate, up to 0.53 s, to −25 %, the loop open up to 0.85 s
-  behind it —; **the original at 6 of forty**, release 9 at 6. (Counted by the
-  controller's own seconds and on the stretch's own clock since the audit's A027.5,
-  28/12 evening; by a loop called closed 0.3 s with the controller that low at any
-  moment of it, the count until then, release 15 has 4.) At part load on
-  the loop, 18 s before, the desk's controller follows the car's to 1.4 %.
-- **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
-  closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
-  from the full-load enrichment, and the controller ran lean **from nought to −19.4 %
-  by the reopening** (2,758.7 s) and **to its limit, −25.0 %, 0.3 s into the pull; the
-  loop stayed closed for 1.12 s of the pull**, before the enrichment opened it and
-  the controller stood at nought again. Meanwhile the fuel a revolution for the load
-  stood **23 to 27 % under** the second after, **the rear probe fell from 0.78 to
-  0.03 V** for 0.9 s, and **the road speed stood at 148.8 to 148.9 km/h for 1.6 s**
-  (the first second −0.3 km/h for a pull's +1 to +2 in 5th).
-- **How fast it runs there** (*measured*, the same frames; the maps read in the
-  original, `../../ecu/README.md`, *The lambda controller*): **25.2 to 25.8 % a second
-  through the whole lift**, the engine speed falling from 5,640 to 4,670 rpm with the
-  load at 13 to 18 — the ramp's cell is looked up in the ECU's slow loop and stands
-  through the lift at what the pull left in it, 84 to 90 counts an update (the desk;
-  no state of the controller's own is in it, as was first read); **22.4 % a
-  second in the pull** at 4,570 rpm — the ramp map's own cell there (72 counts, the
-  last column, 22.0 %). The idle's ramp is 6 counts on this image, 1.8 % a second.
-- **It is not release 15's**, nor new: the trim's target does not act off the idle, and
-  the same carry is on `130` (1,137.9 s, 5th, the loop closed 0.68 s into the pull, to
-  −23.1 %), `134` (858.4 s, 5th, 0.49 s, −25.0 %), `140` (2,061.4 s, 3rd, 1.02 s,
-  −16.3 %) and once more on `146` (2,912.3 s, 4th, 0.30 s, −18.2 %). **Five of the 68
-  reopenings in 3rd and up on the `-tel9` captures (`117`–`146`)**, the speed gaining
-  as in any pull on the other four; the one felt is the longest and the only one at
-  the limit for a whole second. The captures before 0x6B4 do not carry the loop's
-  flag, so what share of the hesitations before release 10 was this and not the cap
-  is *not known*.
-- **Why it is seldom** (*read in the code and run at the desk*, 28/12;
-  `../../ecu/README.md`, *Who closes the loop, and when*): **whether the loop is closed
-  is decided in the ECU's slow loop, one turn of which takes 0.7 to 1.2 s at full
-  throttle from 4,500 rpm**, and the 10 ms pass copies the last verdict. A released
-  pedal bars the loop only once the load is under 22: a verdict that falls in the
-  first tenths of a second of the lift, the manifold still emptying, or in the moment
-  the pedal goes down again, closes it — and it stays closed until the first verdict
-  behind the full-load flag, up to a whole turn into the pull. Any other moment leaves
-  it open through the lift. So the same lift hesitates or not by where the slow loop
-  stands as the pedal comes up: one in seven to ten at the desk, five of 68 on the
-  car. A lift of several seconds ends in the overrun's cut, which resets the
-  controller.
-- **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
-  closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
-  and more with −10 % or under; one in 3rd to 5th is told him with the drive.
-- **What the ECU could do about it** is `plan.md`, *Release 16*, C71: variant B, the
-  controller at nought in the pull, is in release 16 (*the owner*, 28/12). **At the
-  desk, on this lift**: put to nought once as the full-load flag comes up it runs
-  lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
-  16**. **Release 16 as built**: the lift at forty moments of
-  the slow loop, carried into the pull at none (release 15: 3), the controller at
-  −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
-  **The full-load flag rises at once only from 4,200 rpm** (under it after ten
-  seconds of an open plate, where the ECU leaves the loop closed and nothing is
-  enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
-  and 5,380 rpm.
-- **On the car: none of 41** (`147` to `154`, 28/12 evening, release 16; `tipinscan.py`,
-  *measured*): the reopenings in 3rd and up 7 / 7 / 7 / 3 / 1 / 5 / 6 / 5 a capture, 18 of
-  them from 4,200 rpm, the loop called closed into the pull in four, **the controller at
-  nought in each of those**, none slow in 3rd and up. By the five in 68 of before, three
-  would have been expected. The owner has said nothing of the shift since; the symptom is
-  his to close.
-
 ## How the symptoms relate — what is measured
 
 | pair | link | evidence |
@@ -5756,9 +5661,8 @@ hesitation again, for about a second, not as strong, then it went normally". `14
 **One cluster**: **the idle** (S1, S2, S3, S14), with S17 beside it on the
 exhaust. The second, the knock window of field 4 (S5, and the knock itself,
 S4), closed 27/12 (`refuted.md` D21, D22), and with it went S11, S19, S26 and
-S29 (D23 to D26); S26 was reopened the same evening. **S32, reopened 28/12,
-stands outside every cluster**: the lambda controller's own rule at a plate
-opened again after a short lift, measured on the capture, nothing of the idle's.
+S29 (D23 to D26); S26 was reopened the same evening. S32, reopened
+28/12 and closed 29/12 (`refuted.md` D29), stood outside every cluster.
 
 ---
 

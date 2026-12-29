@@ -1,6 +1,7 @@
 import unittest
 
 import canlog
+import framecheck  # noqa: E402
 from framecheck import STAMP_WRAP, check, damaged
 
 
@@ -84,6 +85,17 @@ class TestFrameCheck(unittest.TestCase):
         lines[700] = "t200301C080" + lines[700][-4:]
         lines[800] = "t6B38021A1B1C1D1E1F3207D0"      # `...-tel7`'s front probe
         self.assertFalse(damaged(check(lines)))
+
+    def test_a_filtered_capture_against_one_without(self):
+        old = {"280": 95.0, "480": 20.0, "6B6": 11.0, "520": 1.4, "4A0": 115.0}
+        whole = lambda new: [k for k, _, _, ok in framecheck.against(new, old) if not ok]
+        good = {"280": 100.0, "480": 99.0, "6B6": 21.0, "520": 0.7}   # `kept`, 28/12/2026
+        self.assertEqual(whole(good), [])                  # 0x4A0 is no fixture's
+        self.assertEqual(whole({**good, "6B6": 8.4}), ["6B6"])        # `split`
+        self.assertEqual(whole({k: v for k, v in good.items() if k != "520"}), ["520"])
+        r, span = framecheck.rates(frames(1000), skip=0.0)
+        self.assertGreater(span, 0)
+        self.assertTrue(set(r) <= framecheck.BUS_IDS)
 
 
 if __name__ == "__main__":

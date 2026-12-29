@@ -1478,7 +1478,7 @@ routine below resolves consistently under it.
   the maps for fixed gains (`0x71B3` 28, `0x71B4` 84); `D160` bit 3
   scales by `D15F`. What sets either at the idle is *not known*.
 - **The ramp off the idle, and a lift from a pull** (28/12/2026, for the
-  hesitation of `docs/engine-health/evidence.md` S32). The ramp's map
+  hesitation of `docs/engine-health/refuted.md` D29). The ramp's map
   rises with the engine speed: its rows at 3,000 / 4,000 / 5,000 / 6,000
   rpm read 52–56 / 71–74 / 73–89 / 98–101 counts an update, **16 to 31 %
   of the controller a second** for the idle's 3 (11 counts, which act

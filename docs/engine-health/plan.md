@@ -129,8 +129,12 @@ Nothing of the idle, the trim or the fuel is moved. **The converter stays 9.1.**
    `133934aa…4428`, is the way back — **with it the kept spark is gone**: a write
    empties the kept RAM, and release 16 starts at nought again). `firstlook.py
    --release 17` on its own capture, to GO.
-3. **The drive's capture started, then the engine.** `firstlook.py --idle --release
-   17` on the first idle; the drive to *The first stand of a drive*'s GO, the stand of
+3. **The adapter's filter checked, at the first standing idle** (*the owner*, 29/12: is
+   anything missing?), the car not driven yet, the loads left as they are: **a minute
+   recorded as ever, a minute with `usbtin_capture.py --filter kept`** behind it, and
+   `python tools/framecheck.py FILTERED --against UNFILTERED`. **WHOLE: the drive is
+   recorded with `--filter kept`. MISSING: as ever, without it.** `firstlook.py --idle
+   --release 17` on the drive's own capture; the drive to *The first stand of a drive*'s GO, the stand of
    *After every write*.
 4. **The pulls — the first of the four cylinders' steps together**: in 5th wherever
    the road allows, 4th for the top; **100 s and more of full throttle at 4,300 to
@@ -822,7 +826,7 @@ NO GO; a reopening LEAN above 4,200 rpm; a knock on 1 or 4 with the cells at nou
 
 **Read** (28/12 evening and night, `147` to `154`: the write 20:36–20:53, the drive by
 the protocol, then the search over CAN; `idle-log.md`, 28 December evening;
-`evidence.md` S1, *Release 16's stop*, S32, *Other*; `refuted.md` D21, *Release 16's
+`evidence.md` S1, *Release 16's stop*, *Other*; `refuted.md` D29; `refuted.md` D21, *Release 16's
 pulls*, *The spark by cylinder, found over CAN*):
 - **the write and the first look**: GO, and GO on the first idle; page 10 comes, the
   four cells at nought; the fault memory empty through all eight captures.
@@ -1011,7 +1015,7 @@ request over CAN (`full 6200`).
 ### C71. The lambda controller not carried lean into a pull
 
 *New 28/12*, **written at the owner's asking** (S32 reopened that day: whether
-anything can be done about it in the ECU itself; `evidence.md` S32):
+anything can be done about it in the ECU itself; `refuted.md` D29, S32 closed 29/12):
 in a lift of some 0.8 s from a pull the loop closes on a probe still rich, the
 controller runs to −25 %, and the pull begins on it for up to 1.1 s. Five of 68
 reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
@@ -1182,8 +1186,19 @@ the release `raw-captures`). The share of the ECU's frames caught:
 0x480 goes from a fifth to all but whole and the ECU's own frames from nine in ten to
 98 %; both filtered captures CLEAN by `framecheck.py`. **`kept` is the better**: it
 holds more of 0x6B6 and of 0x1A0. **Not yet tried with the engine running or on a
-drive, and a filtered capture never stands in for the unfiltered one that goes to
-`raw-captures` until the owner says so** — on a drive the unfiltered capture lost 20
+drive.** *The owner*, 29/12: taken for the drives if nothing we need is lost by it, held
+to a check at a short standing idle first (Part 1, *1. Release 17*, step 3): two
+captures of a minute, `framecheck.py --against` — every identifier a fixture keeps as
+often as without the filter. On these three it says WHOLE of `kept` and MISSING of
+`split` (0x6B6, 8.4 a second for 11.4). **What a filtered drive has no more**: 0x050,
+0x0C2, 0x488, 0x4A0, 0x5A0, 0x5D0 and 0x5D8 — the airbag, the steering angle, an ECU
+frame nothing here decodes, the wheels' speeds, the accelerations, a tester's session, the
+car's identity — which no fixture keeps
+and no tool here reads, and which were on `raw-captures` alone; and half of the
+odometer's 0x520, which says the kilometres all the same. **A drive so recorded goes to
+`raw-captures` as it is, `_kept_` in its name in `_unfiltered_`'s place**; the
+unfiltered way stays the default until the check has said WHOLE at the car. What there
+is to win — on a drive the unfiltered capture lost 20
 to 35 % of 0x6B4 this night (`147` to `154`).
 
 ## Release 15 — why, and how it is read
@@ -1306,7 +1321,7 @@ seven pulls between them, at his wish; `evidence.md` S1, *Release 15's stops*):
 - **The third warm stop** (`147`, 28/12 evening, on release 16) **and the verdict on the
   three**: 1.22 counts a minute over 90 minutes for the 1.24 of releases 13 and 14 — the
   target met, no gain by it shown and none lost (`evidence.md` S3, *The trim's target by
-  the counts*). It stays in release 17 unless *the owner* says otherwise.
+  the counts*). It stays, in release 17 too (*the owner*, 29/12).
 
 ## Release 14 — why, and how it is read
 
@@ -3018,8 +3033,7 @@ ranking is.
   no `--expect` holds — the mean roughness at rest (as predicted), the four's rest and
   the counts by cylinder: *Release 15*, above, *Read*. **Not foreseen**: cylinder 4's
   counts in the warm stop; and, off the image's subject, P0422 after the drive and the
-  controller carried lean into a pull (`evidence.md`, *Other* and S32, reopened for
-  it at his word).
+  controller carried lean into a pull (`evidence.md`, *Other*; `refuted.md` D29).
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

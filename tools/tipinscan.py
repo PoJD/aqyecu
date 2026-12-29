@@ -35,7 +35,7 @@ rear probe at 0.03 V, and the hesitation *the owner* felt with b7 back in
 0.07 s. So each reopening gets **the controller's lowest value while the
 loop stayed closed into the pull, and for how long**; **LEAN** is the
 controller at `LEAN_PCT` or under for `LEAN_S` and more of that time
-(`evidence.md` S32, reopened for it 28/12/2026: *The controller carried
+(`refuted.md` D29, S32 closed 29/12/2026: *The controller carried
 into the pull*). **The seconds are the controller's own, not the loop's**
 (28/12/2026 evening, with the audit's A027.5): release 16 holds the
 controller at nought from the full-load flag on, whatever the loop is
