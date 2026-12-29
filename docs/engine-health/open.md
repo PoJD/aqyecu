@@ -51,8 +51,8 @@ cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either 
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
 The converter is on 9.1. The write reset every adaptation. **On its first pulls the
 four together knocked 5 / 1 / 3 / 1 and cylinder 1 went a step back over CAN, kept
-since 03:39: +2 / −2 / −1 / +2 is what the ECU runs** (`156`, `157`; as the laptop read
-them, the cloud's reading of `155` to `157` owed). **Release 18 is built and through
+since 03:39: +2 / −2 / −1 / +2 is what the ECU runs**, two knocks in 181 s of full
+throttle at it (`156`, `157`). **Release 18 is built and through
 the gate, not written** (`plan.md`, *1. Release 18*): those four its own, the
 cylinders' spark mended at the edges the audit found after release 17's write (A028:
 a step earlier outliving the load by up to three passes, and two things round it), and
@@ -103,7 +103,7 @@ the learnt idle air begun at −1.1 g/s behind a write in the place of nought.
 **Off the idle.**
 - **The hesitation after an upshift at full throttle is gone** (S32, closed 29/12 at
   *the owner's* word, `refuted.md` D29): release 16 holds the lambda controller at nought
-  there, and none of 41 reopenings in 3rd and up was carried lean.
+  there, and none of 54 reopenings in 3rd and up was carried lean.
 - **The spark at full throttle is tuned by cylinder now** (`refuted.md` D21, *The
   spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
   later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
@@ -111,21 +111,22 @@ the learnt idle air begun at −1.1 g/s behind a write in the place of nought.
   a step up at 4,000 and 5,000 rpm besides. **The four are release 17's own since 29/12 and,
   driven together for the first time on `156`, were one step too many on 1: +2 since**. No step of it shows in
   the torque the road weighs, as foretold (under half a per cent).
-- **The converter's test passed on the first drive after the write** (16 minutes in,
-  170 s in its window), **and its own figure is on the bus now: 0.02 at the report
-  and 0.14 at the trip's end against the limit's 0.45.** **P0422 has not come back**:
-  Fault 0 after both drives of 28/12 on the display and through eight captures. So
+- **The converter's test passed on the first drive after each of the last two writes**
+  (10 and 16 minutes in, 187 and 170 s in its window), **its own figure 0.00 and 0.02 at
+  the report, 0.12 and 0.14 at the trip's end against the limit's 0.45.** **P0422 has
+  not come back**: Fault 0 after both drives of 28/12 on the display and through eleven
+  captures. So
   the P0422 of 28/12 night stands as read — a test met on a converter not yet lit
   again behind half an hour of idling (*reasoned*; *Other* in `evidence.md`) —, **not
   a symptom** (*the owner*, 28/12). A drive's first stand waits for the oil's 90 °C,
   band 1 and the test (`plan.md`, *The first stand of a drive*). In a long idle the
-  rear probe still begins to follow the front six to eight minutes in.
+  rear probe still begins to follow the front six to eight minutes in, seven on the last.
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21). Release 16's first drive, its cells at nought, had five at full
 throttle — four on cylinder 2, one on 3, none on 1 or 4. **Cylinder 2 also knocks
-about once a drive at part throttle, at 1,400 to 3,000 rpm and a middling load, on
-every image since release 10 — on `147` and `154` at a standing touch of the
+at part throttle, about once a drive and four times on the last night, at 1,400 to 4,000
+rpm and a middling load, on every image since release 10 — on `147` and `154` at a standing touch of the
 accelerator**; no map differs there between the images. No symptom (*the owner*, 29/12),
 watched.
 

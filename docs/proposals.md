@@ -1184,6 +1184,17 @@ the laptop's**: the patched `ecuflash` built there beside the one in use, shown 
 Until then every write says that the tool logged no answer, and a `probe` reads the
 count with the build in use.
 
+### F30. The slow swing of a stand with touches read clear of them
+
+`changecheck.py`'s `hunt_rpm` cuts a stand into minutes from its first moment, and a stand
+begun behind a touch of the accelerator begins at some 1,130 rpm: the engine's own way down
+is counted as its swinging. On `156` that made 9.9 rpm of 2.6 to 4.0 (seven of thirteen
+minutes), on `134` 6.9 of 3.1 (`engine-health/evidence.md` S1, *Release 17's idle*). *The
+change*: the first minute begun once the speed has stood within some 100 rpm of the idle's.
+*Its price*: the figure of every capture read again (`changecheck.py regrade`'s way), or the
+series breaks. Nothing is judged wrongly meanwhile but a `hunt_rpm=` set against a drive
+with the write's stand, and the plan leaves it out there.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board

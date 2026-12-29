@@ -6588,9 +6588,9 @@ stood on a step and its own knocks there:
   4,300 to 4,800 rpm (18 in 252 s, 0.72), on steps since taken back. On the kept four's
   own seconds in that stretch, pieced from the rounds: 1 at +3 none in 23 s, 2 at −2
   none in 112 s, 3 at −1 one in 128 s, 4 at +2 none in 34 s.
-- **The kept four have not been driven together**: `154` ran 1 at +4 for the drive and
-  was put to +3 behind it. Release 17's first pulls are the first of them (`plan.md`,
-  *Release 17*).
+- **The kept four were not driven together that night**: `154` ran 1 at +4 for the drive
+  and was put to +3 behind it. Release 17's first pulls were the first of them (below,
+  *The four driven together*).
 - **The guard never fell**, the largest retard 4.5°; no knock at the idle; **none of 41
   reopenings LEAN** (S32).
 - **Not to be had from that night**: warm air. 35 s at 20 °C and over at 3,000 to 4,300
@@ -6598,6 +6598,46 @@ stood on a step and its own knocks there:
 - **The torque**: no step of it shows on the road, the slope and the wind taken out
   (`lab/README.md`, *The road's slope from a phone*) — under half a per cent, as
   foretold.
+
+**The four driven together** (29/12 night, release 17: `156` at the image's own +3 / −2 /
+−1 / +2, `157` with cylinder 1 a step back over CAN; `tunestep.py --spark --release 17`,
+`ecuframe.py --knocks`, `lab/knock.py weigh`; 4th and 5th; *measured*). **Together they
+were one step too many on cylinder 1**; at +2 it did not knock.
+
+| full throttle | `156`: 1 at +3 | `157`: 1 at +2 |
+|---|---|---|
+| 4,300–5,900 rpm, seconds; knocks on 1 / 2 / 3 / 4 | 160 s; 3 / 1 / 3 / 1, 0.50 a 10 s | 124 s; 0 / 0 / 1 / 1, 0.16 |
+| 3,000–4,300 rpm | 62 s; 2 / 0 / 0 / 0, 0.32 | 57 s; none |
+| the largest retard | 4.5° | 4.5° |
+
+- **Cylinder 1's five at +3** lay at 4,087, 5,822, 4,221, 4,452 and 4,762 rpm, the first
+  two in the drive's first pull and warmest air (26 and 22 °C), the other three at 10 °C.
+  From 3,000 rpm that is five in 222 s, and none in `157`'s 181 s: chance alone would do
+  so one time in twenty.
+  `151` had none in 65 s at the same +3 with 4 at +4: too few seconds, as was written.
+- **Three of `156`'s ten came within three seconds**, on 1, 3 and 4 eight to ten seconds
+  into the last pull, 17 s behind one of 52 s: a hot chamber as much as a step. `157`'s
+  pauses between the pulls were partly longer (the laptop's session), so not all of the
+  difference is the step's.
+- **What is left to watch is 4,300 to 4,800 rpm**: on the four that now stand 2, 3 and 4
+  knocked once each in the 89 s of both drives there (0.34 a 10 s), where the night before
+  knocked most. No step back on it: it stands on three knocks, and `157`'s own seconds
+  there are 39 with one. `tunestep.py` given both captures at once does ask for `full
+  4600=-1` — it counts cylinder 1's two at +3 in the stretch as well; **`157`, and
+  release 18's pulls, are read by themselves.**
+- **In warm air**: 39 s at 20 °C and over on `156`, two knocks, both on 1 at +3; 23 s on
+  `157`, none. Still few.
+- **The guard never fell**; none of the 13 reopenings LEAN, none slow (S32), the traction
+  control in none. **Cylinder 2 at part throttle**: a knock at 2,787 and one at 2,743 rpm,
+  `A6` 54, 5th, inside eleven seconds, one at 2,563 (2nd) on `156`, one at 4,014 (`A6` 85)
+  on `157` — four in a night for the one a drive of before, more of the road driven at that
+  load. No map of 17 differs there from 16's.
+- **The model** (`lab/knock.py weigh 156 157`, 334 s from 3,800 rpm): 5 / 1 / 4 / 2 counted
+  for 0.6 / 3.6 / 1.9 / 0.2 foretold, twelve for 6.2 — 1 and 4 too few again, 2 too many.
+- **A pass in time again**: the ECU's burst at 5,200 to 7,000 rpm stands 1.21 and 1.25 ms
+  over its idle's on `156` and `157`, 1.25 on `147` (the cells at nought) and 1.63 on
+  `154` (the four kept in release 16) (`tools/bursttime.py`; the difference, because the
+  two filtered captures lose no frames and read some 0.6 ms shorter throughout).
 
 **What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
 livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in
@@ -7318,7 +7358,7 @@ it.
 
 **Closed at the owner's word, 29/12**: gone since release 16 (28/12 evening), whose
 lambda controller is held at nought while the full-load flag stands; none of 41
-reopenings in 3rd and up carried lean on its first evening. **What would revive it**:
+reopenings in 3rd and up carried lean on its first evening, none of 13 on release 17's. **What would revive it**:
 the hesitation felt again in 3rd to 5th in the dry, or a reopening LEAN by
 `tipinscan.py`, which goes on being read on every captured drive. The same symptom for
 its first cause, the load's cap: D20.
@@ -7410,7 +7450,8 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   seconds of an open plate, where the ECU leaves the loop closed and nothing is
   enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
   and 5,380 rpm.
-- **On the car: none of 41** (`147` to `154`, 28/12 evening, release 16; `tipinscan.py`,
+- **On the car: none of 54** — 13 more on release 17, `156` and `157`, the controller at
+  nought and none slow — **and before them none of 41** (`147` to `154`, 28/12 evening, release 16; `tipinscan.py`,
   *measured*): the reopenings in 3rd and up 7 / 7 / 7 / 3 / 1 / 5 / 6 / 5 a capture, 18 of
   them from 4,200 rpm, the loop called closed into the pull in four, **the controller at
   nought in each of those**, none slow in 3rd and up. By the five in 68 of before, three

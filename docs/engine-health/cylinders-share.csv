@@ -108,4 +108,6 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 152,capture,5,5,0,2.13,0.78,0.78,,-1.12,-0.12,2.19,2.20,2.07,2.21,,
 153,capture,12,12,0,1.79,-0.99,-0.99,,-1.87,-0.15,1.78,2.08,1.60,1.60,,
 154,capture,7,7,0,2.44,-2.36,-2.36,,-2.39,0.05,1.86,2.12,1.94,1.93,"the spark at full throttle found over CAN and kept: the common one +1/0/+1 at 4,000/4,600/5,000 rpm, cylinders 1/2/3/4 at +3/-2/-1/+2 (154 driven with 1 at +4)","předstih na plný plyn nalezen přes CAN a uložen: společný +1/0/+1 na 4 000/4 600/5 000 ot/min, válce 1/2/3/4 na +3/−2/−1/+2 (154 jeta s válcem 1 na +4)"
+156,capture,29,29,0,1.59,-0.46,-0.46,,-1.64,0.07,2.05,2.17,2.08,1.96,release 17: the four cylinders' spark its own,release 17: předstih čtyř válců napevno
+157,capture,17,17,0,2.28,-1.36,-1.36,,-2.49,0.26,2.04,2.20,2.06,1.96,"cylinder 1's spark a step back over CAN, +2, and kept","předstih válce 1 o krok zpět přes CAN, +2, a uložen"
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,

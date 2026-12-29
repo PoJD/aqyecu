@@ -137,7 +137,9 @@ display through the day's two drives: −3.91 / +6.25 at 12:05, −4.69 / +7.03 
 reset again: 0 / 0 → **−2.34 / +2.34** at the end of its first drive (`147`, 62 minutes,
 the warm stop of 26 minutes in it) and **−5.47 / +4.69** at the night's end, 00:05
 (`154`), the idle cell −1.56 to −6.25 and the part-load cell +1.56 to +8.59 on
-the way. As after every write; no cause's rank moved. **The rear probe follows the front from some six to
+the way. As after every write; no cause's rank moved. **Release 17, written 29/12, 02:29**, the
+same: 0 / 0 → **−4.69 / +4.69** at the end of its first drive (`156`) and −4.69 / +3.91
+after the next (`157`); no cause's rank moved. **The rear probe follows the front from some six to
 thirteen minutes into every long idle on file** (`evidence.md`, *Other*, 28/12): the
 converter is out there, and what the rear loop steers by in a long stop is the raw
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
@@ -951,6 +953,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 28/12, 01:14–02:33, then cleared | **0 / 0 → −3.12 / +4.69** (`146`, the frame) **→ 0 / 0** (the owner's clearing, after 02:50) | **Release 15 written** 00:55–01:11 (the trim's target by the ECU's counts; the four's sum kept, no fuel map touched), −4.69 / +6.25 at `145`'s end before it. `146`: 79 minutes, fifteen of them moving — the stand after the write, a warm stop of 27 minutes (intake 30 to 40.5 °C), seven pulls, a second warm stop of 26 minutes (16.5 to 37.5 °C). As after every write. **P0422 on the display at 02:50 and the memory cleared by the pedal's gesture**: both cells at nought again, the readiness open |
 | 28/12, 12:05 and 13:13 | **−3.91 / +6.25, −4.69 / +7.03** (the MFD's page 6, photographed) | Two daylight drives of release 15 after the clearing, 65 and 20 km, no capture |
 | 28/12, 21:02 – 29/12, 00:05 | **0 / 0 → −2.34 / +2.34** (`147`) **→ −5.47 / +4.69** (`154`'s end; the frame) | **Release 16 written** 20:36–20:53 (no fuel the cells learn in touched). `147`: the stand after the write, nine pulls, a warm stop of 26 minutes (intake 12 to 39 °C); `148`–`154` pulls in 4th and 5th for the spark, short stands, a fill between `152` and `153`. By capture's end: −1.56 / +4.69, −1.56 / +3.12, −3.91 / +3.12, −3.91 / +7.03, −5.47 / +7.81, −5.47 / +5.47, −5.47 / +4.69 |
+| 29/12, 02:36–03:39 | **0 / 0 → −4.69 / +4.69** (`156`) **→ −4.69 / +3.91** (`157`; the frame) | **Release 17 written** 02:12–02:29 (the spark at full load; no fuel the cells learn in touched), −5.47 / +4.69 at `154`'s end before it. `156`: 41 minutes, the stand after the write, eight pulls; `157`: 21 minutes, seven pulls. The tank 50 l. As after every write. |
 
 ## What the data say
 

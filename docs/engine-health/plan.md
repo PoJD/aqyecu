@@ -160,10 +160,9 @@ stays 9.1.**
 
 No warm stop of 25 minutes is owed: the idle is release 15's, read on three.
 
-**Release 17's own drives** — its write, the filter's check (WHOLE), the stand and the
-pulls at the image's four (`155`, `156`), cylinder 1 a step back over CAN and kept
-(`157`) — are driven and on `main`; their reading is the cloud's, owed as this is
-written.
+**Release 17's own drives are driven and read** (`155` to `157`; Part 2, *Release 17*,
+*Read*): nothing of it is left to do at the car but, if the car is driven before the
+write, the kept four over a key cycle (*Between the sessions*).
 
 ## 2. The coast-downs — a quarter of an hour, only on a dry road and in calm air
 
@@ -702,7 +701,7 @@ of 68; **not written**. Cylinders 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
 
 **Cylinder 1 at +2.** Release 17 took the four as the search over CAN left them, +3 / −2
 / −1 / +2, each found alone; together, on the first drive at them (`156`, eight pulls,
-some 220 s of full throttle), the four knocked 5 / 1 / 3 / 1 — over `tunestep.py`'s 0.3
+222 s of full throttle), the four knocked 5 / 1 / 3 / 1 — over `tunestep.py`'s 0.3
 a 10 s, cylinder 1 over three in 100 s. With `cyl 1=2` asked over CAN (`157`, seven
 pulls, 124 s at 4,300 to 5,900 rpm): 0 / 0 / 1 / 1, "may be kept", and kept. The image
 takes what stands. **Predicted**: on 100 s and more of full throttle at 4,300 to 5,900
@@ -749,8 +748,11 @@ limits, from there.
   his to say on that reading.
 
 **The idle, the trim, the fuel and every map are release 17's**: `changecheck.py check
-NN --before 156 --expect grade= common_all= rpm= fuel_lh= air= advance= hunt_rpm=
-lambda= --record release18`.
+NN --before 156 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=
+--record release18`. **The slow swing is not among them**: behind touches of the
+accelerator the tool's figure is the touches' own (`evidence.md` S1, *Release 17's
+idle*); the arrivals above are what is read of it. **The pulls are read on this capture
+alone**, not together with `156` and `157`: `156`'s knocks are cylinder 1's at +3.
 
 **The way back** is release 17 (the gate's three new checks are not asked of an image
 before version 8); a write empties what is kept over CAN.
@@ -857,6 +859,17 @@ idle is not touched and one drive shows none of these moved):
   wind taken out a round lies 8.5 Nm under to 6 Nm over the others at one engine
   speed, in no order of the steps (`lab/README.md`, *The road's slope from a phone*).
 - **the fuel, the idle, the trim, 032**: as release 16's.
+
+**Read** (29/12 night, `155` to `157`; `refuted.md` D21, *The four driven together*;
+`evidence.md` S1, *Release 17's idle*):
+- **the first look**: GO, as written.
+- **the knocks: missed at the image's own four.** 0.50 a 10 s at 4,300 to 5,900 rpm for
+  the 0.1 to 0.3 written, 0.32 at 3,000 to 4,300; **1 the most and not 2**. With cylinder
+  1 at +2: 0.16 and none — inside. Release 18 takes that four.
+- **the guard** never fell; **the reopenings** none LEAN of 13; the fuel, the trim and
+  032 as release 16's: as written.
+- **the idle**: seven of the eight figures inside; the eighth, the slow swing, is the
+  tool's window on the touches, not the idle's.
 
 **How it is read**: `aftercapture.py NN --write` with the `--expect` above where the
 drive has a warm standing idle of five minutes and more; the pulls by `tunestep.py
@@ -1301,9 +1314,9 @@ and no tool here reads, and which were on `raw-captures` alone; and half of the
 odometer's 0x520, which says the kilometres all the same. **Accepted by *the owner*, 29/12**: the
 filter is used, at the price of those. **A drive so recorded goes to
 `raw-captures` as it is, `_kept_` in its name in `_unfiltered_`'s place**; the
-unfiltered way stays the default until the check has said WHOLE at the car. What there
-is to win — on a drive the unfiltered capture lost 20
-to 35 % of 0x6B4 this night (`147` to `154`).
+unfiltered way stood until the check had said WHOLE at the car. **What it won, on the
+two drives: 0.18 and 0.19 % of 0x6B4 lost** where the unfiltered captures of the night
+before lost 20 to 35 % (`147` to `154`), 0x6B6 97 % caught.
 
 ## Release 15 — why, and how it is read
 

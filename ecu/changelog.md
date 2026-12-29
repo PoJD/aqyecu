@@ -21,7 +21,7 @@ the gate's verdicts with every release (`budgets.py`).
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | built 29/12/2026, not written | — |
-| **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive) |
+| **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) |
 | **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
 | **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
 | **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
@@ -151,7 +151,10 @@ and a step 0.75 °CA.
 **Written 29/12/2026, 02:12–02:29** (`--slow`, the checksum matched; `firstlook.py
 --release 17` GO at 02:33, the tuning's record on the image's own set; `155`). Its first
 drive is `156`; cylinder 1 went a step back over CAN behind its pulls and was kept at
-03:39 (`157`).
+03:39 (`157`). **On the car**: ten knocks in 222 s of full throttle at its own four, five
+of them cylinder 1's, two in 181 s with 1 at +2; the guard never fallen, no reopening
+carried lean, a pass at 5,200 to 7,000 rpm as long as release 16's with nothing asked for
+(`docs/engine-health/refuted.md` D21, *The four driven together*).
 
 SHA-256 `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`; 1,679 bytes
 from release 16 — 19 cells of the main spark map, the tuning's set and its default,

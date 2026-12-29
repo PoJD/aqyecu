@@ -5064,8 +5064,17 @@ of 0.75° at full load as the image's default. Every adaptation reset by the wri
 
 **Tests**: the look before the first start, GO at 02:33, the tuning's record on the
 image's own set (`155`); the stand after the write and eight pulls (`156`); seven pulls
-with cylinder 1 a step back over CAN, +2 for +3, and that kept at 03:39 (`157`). The
-cloud's reading of the three is owed.
+with cylinder 1 a step back over CAN, +2 for +3, and that kept at 03:39 (`157`).
+
+**Changes after**:
+- *measured*: the four together at full throttle 5 / 1 / 3 / 1 knocks in 222 s, with
+  cylinder 1 at +2 0 / 0 / 1 / 1 in 181 s, the guard never fallen, none of 13 reopenings
+  carried lean (`refuted.md` D21, *The four driven together*); the learnt idle air 0 →
+  −1.26 g/s, learnt in the fourth stand; the converter's test passed 10 minutes in; the
+  fault memory empty; the grade 30 and 32 over short stands (`evidence.md` S1, *Release
+  17's idle*);
+- *not known*: the kept four over a key cycle; the four in warm air, 62 s of it with two
+  knocks, both on 1 at +3.
 
 The independent audit's review of the image, A028, reached the tree at 02:54, after
 the write: four findings, all accepted, none mended in this image — release 18's,

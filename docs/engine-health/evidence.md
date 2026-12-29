@@ -1958,6 +1958,24 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   cylinder 4: 32 of the 74, where a level four would have it at 18. **Two warm stops
   are in; the verdict on the target is the third's** (`plan.md`, *Release 15*).
 
+**Release 17's idle** (`156` and `157`, 29/12 night; nothing of the idle changed from
+release 15 and no warm stop of 25 minutes asked for; `aftercapture.py`, `changecheck.py`;
+cylinders 1 / 2 / 3 / 4; *measured*).
+
+- **The grade 30 and 32** over 14.5 and 8.5 minutes of short pieces — the stand after the
+  write with its seven touches, stands of three to five minutes before and behind pulls —,
+  the strokes' common scatter 2.79 and 2.77; release 16's short stands of the night before
+  read 26 to 36. 801 rpm, 0.97 l/h, 2.87 g/s, 9.8°, lambda −0.15 %: seven of release 17's
+  eight predictions inside, set against `147`.
+- **The eighth, the slow swing at 9.93 rpm for `147`'s 2.73, is the tool's, not the
+  idle's**: `changecheck.py` takes its minute windows from the first moment of a stand,
+  and each of the seven after a touch begins on the engine still coming down through 1,120
+  to 1,140 rpm (10.2 to 12.2 rpm). **The minutes clear of a touch read 2.6 to 4.0**, 2.2
+  to 3.8 on `157`. The same made `134`'s 6.9 (`../proposals.md`, F30).
+- **The trim** ended at 129 / 129 / 135 / 131 and 132 / 125 / 136 / 131, inside its
+  reach; the ECU's misfires 1.9 and 3.7 a minute, as the short stands of `149` and `151`
+  (3.2, 3.3): no long stop, no reading of the counts.
+
 **Release 16's stop** (`147`, 28/12 evening, the image's first drive; nothing of the idle
 changed from release 15, so the third warm stop its target was owed; `aftercapture.py`,
 `changecheck.py`, `lab/target.py`; cylinders 1 / 2 / 3 / 4; *measured*).
@@ -5586,6 +5604,11 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   met hot, stands far under the limit, and the reading above gains by it**: what failed
   on 28/12 was a converter gone out in the idle. *Not shown*: the figure of a test run
   behind a long idle — none has been, and the first stand waits so that none is.
+- **And on `156`, release 17's first drive** (29/12): the test reported 10.3 minutes in,
+  187 s in its window, before the first stand, and passed — 0.00 at the report, 0.12 at
+  the trip's end, the count 2,139 of 2,500 —; the fault page empty through `155` to `157`,
+  all five tests closed. In its stand of 13.4 minutes the rear probe followed the front
+  from 7.0 minutes in; quiet through the last one of 4.
 - **It still goes out in an idle**: the rear probe followed the front from 6.1 and 7.9
   minutes into `147`'s two stops; quiet through the short stands of 3 minutes of `149`
   and `154`, following from the start through `153`'s, which began with the engine
