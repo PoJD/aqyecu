@@ -1,8 +1,17 @@
 # Review questions
 
+## [A028 · Release 17 before the write](A028-R17.md) · 2026-12-29
+
+[Replay](A028-replay.py) · Reviewed at `ec23e3c6`. Four findings for independent review.
+
+- A028.1 · P1 · Verify the ignition read and coil output through a rapid load decrease at every refresh phase.
+- A028.2 · P1 · Resolve whether a threshold pulse while earlier terms persist must latch the guard.
+- A028.3 · P1 · Repeat the sustained-retard timing comparison on the private desk.
+- A028.4 · P2 · Distinguish direct spark-map coverage from nearest available points.
+
 ## [A027 · Release 16 before the write](A027-R16.md) · 2026-12-28
 
-[Replay](A027-replay.py) · Reviewed at `b568dcb1`. All six findings await independent review.
+[Replay](A027-replay.py) · Reviewed at `b568dcb1`. All six [accepted by the maintainer](../../engine-health/audit-responses.md#L4104-L4245). The R16 image was rebuilt.
 
 - A027.1 · P1 · Remove individual advance on the pass that trips the guard and check the ignition consumer.
 - A027.2 · P1 · Check every upshift for persistent fallback independently of the final load spread.
