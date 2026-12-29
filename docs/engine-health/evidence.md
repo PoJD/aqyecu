@@ -357,8 +357,8 @@ stop** (25/12, about 03:14 the write, 03:23–04:39 `133`–`135`, 14 km; `idle-
   at 5,040 rpm in 5th. The air mass meter's state high (b7 191).
 - The fault page empty; 032 0 / 0 → −4.69 / +3.91 → −2.34 / +3.91. **No symptom and no
   hypothesis added, the ranking unchanged**: the law calms the idle, it names no cause.
-- **The day's research read again with the law driven** (25/12; `../proposals.md`,
-  *Gone through again*): the idle's twin bore out, in size and in how the calm comes
+- **The day's research read again with the law driven** (25/12;
+  [`proposals.md` at 5945b0a](https://github.com/PoJD/aqyecu/blob/5945b0a/docs/proposals.md), *Gone through again*): the idle's twin bore out, in size and in how the calm comes
   about; the law stands at its knee, stronger or weaker is not worth a stop; what is
   left of the steps is the burns' own. **Off the idle the law has nothing to take**
   (S3, *The misfires counted while driving*): three of four counts in driving follow

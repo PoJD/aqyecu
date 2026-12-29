@@ -1457,7 +1457,7 @@ new image into the plan and begun at once; into it C47, C49, C60 — the centre 
 straight away, the order in cool air made later all the same — C62, C63 and C64, the
 freeze frame looked for in the ECU and put into a frame, an injector unplugged on the
 next drive to file one. Not into it: C52, C53, C57, C58 and C66; C65 not yet, closed 28/12
-(`../proposals.md`, *Release 14 ordered*). **Built the same day as release 14 and passed
+([`proposals.md` at 5945b0a](https://github.com/PoJD/aqyecu/blob/5945b0a/docs/proposals.md), *Release 14 ordered*). **Built the same day as release 14 and passed
 by the gate** (`ecu/README.md`, *Release 14*; `ecu/changelog.md`). Where the build chose
 a figure it says so here.
 

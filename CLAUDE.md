@@ -423,7 +423,13 @@ here, canfuel's `docs/firmware/ideas.md` and kicad's
 `canfuel/docs/revision-b.md`. **A proposal, never the plan**: an item is a
 step only once he names it. One that is done leaves it for the document
 that describes it, one taken into `plan.md` leaves it too, one declined
-moves to its *Declined, settled or tried* with the reason. **A new idea —
+moves to its *Declined, settled or tried* with the reason. **Kept as
+`plan.md` is** (*the maintainer*, 29/12/2026): Part 1 every open proposal in
+a line, with no explanation, by where it is done (the car, the ECU, the
+converter, the tools); Part 2 why, in general and item by item; Part 3
+what was closed, a line or two each — short throughout, an item in both
+parts in the same commit, and no history of releases or drives in it.
+**A new idea —
 whichever of the three repositories it is for — goes there and nowhere
 else.**
 

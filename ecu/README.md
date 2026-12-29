@@ -9248,7 +9248,7 @@ was measured (26/12/2026, at the desk; *the owner's* to change):
   instructions. **Release 14 the same within 0.02 ms** (10.76 and 11.86 at the last
   two): what it adds runs once an evaluation of the roughness and once a fault page. More code that runs with every pass at speed meets the gate there
   first (where our time in a pass goes, and what could give some back:
-  `docs/proposals.md`, *Declined, settled or tried*, was C57 — not taken up for
+  [`docs/proposals.md` at 5945b0a](https://github.com/PoJD/aqyecu/blob/5945b0a/docs/proposals.md), was C57, now C75 — not taken up for
   release 14, which adds nothing to a pass at speed). On the car a pass is read off the bursts by `tools/bursttime.py` (*What a
   pass costs*, above: release 10's 11.7 to 11.9 ms over 5,200 rpm for the factory's
   11.26).
