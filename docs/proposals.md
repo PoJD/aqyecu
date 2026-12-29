@@ -1151,6 +1151,31 @@ training outside the repository; only code, small weights and scores committed.
 probe, a gear and a road under it, a recorded drive played to the program — and a teaching
 that takes `136`–`138` in, which wants new captures for its blind score. Nothing waits for it; what it asks of the car is in the plan.
 
+### F29. The ECU's count of its flash writes, in the log of every write
+
+New 29/12/2026, **ordered by the owner the same night** as a task for a later cloud
+session — one after release 17's write and its drive, not the session that built it.
+Why, and what is known of the count: `../ecu/README.md`, *The count of writes*.
+
+- **What is missing**: at every write `ecuflash` asks the ECU for `1A 95`, `1A 9B` and
+  `1A 9C` and logs the three requests, never the answers
+  (`Communication/FirstWakeFlash.cs`, `SendIdent()` and where its answer is taken).
+- **The change**: the answers logged as they came, raw, and `9C`'s two counts in words
+  (`KWP2000FlashStatus.Format` in the same source does it for the other path). Nothing
+  else of the write moved: no request added, no order, no timing. An answer that is
+  refused, short or missing is logged as that and never stops the write.
+- **In `flash_m59.py`**: the counts printed with the write's verdict, beside the last
+  ones known, and said aloud where they did not go up as they should (an attempt by
+  one, a success by one after a whole write; reckoned from the logs, 37 and 35 after
+  release 17's, if it ends whole).
+- **How it gets to the laptop**: the cloud has neither the build nor the cable. The
+  source is NefMoto's public one at `96e110b` with a local change in
+  `Communication/KWP2000SettingsDefaults.cs` (more connect attempts, a longer pause
+  between wakes) that is on the laptop alone and has to be kept: the cloud prepares the
+  change as a patch, the laptop builds it **beside** the `ecuflash` in use. **The default
+  `ecuflash` is changed only on the owner's word for it**, after the new one has shown
+  itself without a write; the one in use stays as the way back.
+
 ## G. A new board — closed 18/12/2026
 
 **No revision B** (*the owner*, 18/12/2026, with the review): the board
