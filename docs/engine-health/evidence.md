@@ -2018,11 +2018,14 @@ cylinders 1 / 2 / 3 / 4; *measured*).
   the strokes' common scatter 2.79 and 2.77; release 16's short stands of the night before
   read 26 to 36. 801 rpm, 0.97 l/h, 2.87 g/s, 9.8°, lambda −0.15 %: seven of release 17's
   eight predictions inside, set against `147`.
-- **The eighth, the slow swing at 9.93 rpm for `147`'s 2.73, is the tool's, not the
-  idle's**: `changecheck.py` takes its minute windows from the first moment of a stand,
-  and each of the seven after a touch begins on the engine still coming down through 1,120
-  to 1,140 rpm (10.2 to 12.2 rpm). **The minutes clear of a touch read 2.6 to 4.0**, 2.2
-  to 3.8 on `157`. The same made `134`'s 6.9 (`../proposals.md`, F30).
+- **The eighth, the slow swing, read 9.93 rpm for `147`'s 2.73, and that was the tool's,
+  not the idle's**: `changecheck.py` took its minute windows from the first moment of a
+  stand, and each of the seven after a touch began on the engine still coming down through
+  1,120 to 1,140 rpm (10.2 to 12.2 rpm). **Read from where the engine is at its idle
+  (29/12/2026, every capture anew) it is 3.47 for 2.72, as predicted**; the minutes clear
+  of a touch read 2.6 to 4.0, 2.2 to 3.8 on `157`. The same made `134`'s 6.9, now 3.3,
+  and `38`'s and `45`'s 10.6 and 7.6, now 4.3 and 3.8; 43 of 125 captures moved, half of
+  them by 0.04 or less.
 - **The trim** ended at 129 / 129 / 135 / 131 and 132 / 125 / 136 / 131, inside its
   reach; the ECU's misfires 1.9 and 3.7 a minute, as the short stands of `149` and `151`
   (3.2, 3.3): no long stop, no reading of the counts.

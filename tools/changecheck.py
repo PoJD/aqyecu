@@ -54,6 +54,10 @@ The commands
     it did on 24/12/2026 (its 7.5: the settled idle alone, without the car's
     arriving and leaving). A row whose minutes of idle do not come out as they
     stand in it is left as it is, and said.
+``swing [CAPTURE...]``
+    The slow swing's two figures (`HUNTS`) read again, and nothing else of the
+    rows: for the day `hunt()`'s windows change, as they did on 29/12/2026 (a
+    stand's first minute from where the engine is at its idle).
 ``converter [CAPTURE...]``
     The converter's figures (`CATS`, `catscan.series()`) read again the same
     way, and nothing else of the rows: they became a series on 28/12/2026,
@@ -91,7 +95,7 @@ minute.
 
 **The governor** (the bus, `weakcontext`): idle speed, b7, the injection
 and the fuel counter's rate; the slow swing of engine speed and of the
-injection, `HUNT_BAND` Hz, in minute windows (`hunt`); how a stroke follows
+injection, `HUNT_BAND` Hz, in minute windows from where a stand is at its idle (`hunt`); how a stroke follows
 a strong one (`weakcontext.coupling`); the last cycle before 3's weak
 strokes (`weakcontext.bus_profiles`).
 
@@ -201,6 +205,14 @@ IDLE_OIL_C = swellscan.FLOORS_OIL_C
 HUNT_BAND = (0.5, 1.2)
 HUNT_WINDOW_S = 60.0
 HUNT_STEP_S = 0.05
+#: A stand's first minute begins once the engine has come down to its idle:
+#: behind the first `HUNT_SETTLED_S` with every stroke within `HUNT_NEAR_RPM`
+#: of the stand's median. Behind a touch of the accelerator a stand begins at
+#: some 1,130 rpm, and the way down read as swinging (`156` 9.9 rpm;
+#: 29/12/2026). Begun as the speed comes within the 100 rpm it still had the
+#: last of the way in it, 4.8 to 6.4 on `156`; 2 s and 5 s on, 3.3 to 4.4 alike
+HUNT_NEAR_RPM, HUNT_SETTLED_S = 100.0, 3.0
+HUNTS = ("hunt_rpm", "hunt_inj")
 #: A swell is counted only in a stop with at least this many warm minutes.
 SWELL_STOP_MIN = 10.0
 #: Cold: a standing idle run with the oil under this; a run at least this
@@ -778,14 +790,30 @@ def _band_rms(x, dt, band):
     return math.sqrt(power)
 
 
+def settled_from(run):
+    """The time from which a standing run is read as at its idle: behind the
+    first `HUNT_SETTLED_S` within `HUNT_NEAR_RPM`, or its beginning where it
+    begins so; None where it never is."""
+    rest, since = statistics.median(run.R), None
+    for t, r in zip(run.T[1:], run.R[1:]):
+        if abs(r - rest) > HUNT_NEAR_RPM:
+            since = None
+        elif since is None:
+            since = t
+        elif t - since >= HUNT_SETTLED_S:
+            return since if since == run.T[1] else t
+    return None
+
+
 def hunt(wcap):
     """(engine speed's rms in `HUNT_BAND`, the injection's, per cent of its
-    level): medians over minute windows of warm, A/C-off standing idle."""
+    level): medians over minute windows of warm, A/C-off standing idle, each
+    stand's from the moment it is at its idle (`settled_from`)."""
     sp, ij = [], []
     n = int(round(HUNT_WINDOW_S / HUNT_STEP_S))
     for run in wcap.all_runs:
-        t = run.T[1]
-        while t + HUNT_WINDOW_S <= run.T[-1]:
+        t = settled_from(run)
+        while t is not None and t + HUNT_WINDOW_S <= run.T[-1]:
             t0, t = t, t + HUNT_WINDOW_S
             i0, i1 = run.span(t0, t)
             if any(run.cut[i0:i1]) or wcap.ac_between(t0, t):
@@ -1273,8 +1301,14 @@ def maps(path, until=None):
     return {k: _num(got.get(k)) for k in MAPS}
 
 
+def hunts(path, until=None):
+    """A row's `HUNTS` alone, None where the capture has none."""
+    got = hunt(weakcontext.Capture(path, frames_until(path, until)))
+    return {k: _num(v) for k, v in zip(HUNTS, got)}
+
+
 def with_cats(row, new, keys=CATS):
-    """What `converter` or `range` says of a row, whose `keys` it replaces
+    """What `converter`, `range` or `swing` says of a row, whose `keys` it replaces
     by `new`'s."""
     said = []
     for k in keys:
@@ -2216,6 +2250,9 @@ def main(argv=None):
     k = sub.add_parser("range", help="the whole range's figures (enginemap.py's), "
                        "read again; nothing else of a row")
     k.add_argument("captures", nargs="*", help="their numbers; every one by default")
+    k = sub.add_parser("swing", help="the slow swing's two figures (`hunt`), "
+                       "read again; nothing else of a row")
+    k.add_argument("captures", nargs="*", help="their numbers; every one by default")
     r = sub.add_parser("render", help="the figure")
     r.add_argument("--lang", choices=("en", "cs"), default="en")
     r.add_argument("--out", default=os.path.join(HERE, "..", "docs",
@@ -2263,8 +2300,8 @@ def main(argv=None):
                   flush=True)
             save(rows)
         return 0
-    if args.cmd in ("converter", "range"):
-        again, keys = (cats, CATS) if args.cmd == "converter" else (maps, MAPS)
+    if args.cmd in ("converter", "range", "swing"):
+        again, keys = {"converter": (cats, CATS), "range": (maps, MAPS), "swing": (hunts, HUNTS)}[args.cmd]
         rows = load()
         for row in rows:
             if args.captures and row["cap"] not in args.captures:

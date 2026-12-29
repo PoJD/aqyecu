@@ -250,6 +250,56 @@ class BandTest(unittest.TestCase):
         self.assertLess(cc._band_rms(outside, dt, cc.HUNT_BAND), 0.01)
 
 
+class SwingTest(unittest.TestCase):
+    """The slow swing read clear of the engine's way down behind a touch of
+    the accelerator (docs/proposals.md F30, 29/12/2026)."""
+
+    class Stand:
+        """A standing run and the capture round it: `rpm(t)` over `S` seconds."""
+
+        def __init__(self, rpm, S=200.0):
+            self.T, self.R, t = [], [], 0.0
+            while t < S:
+                self.T.append(t)
+                self.R.append(rpm(t))
+                t += 30.0 / self.R[-1]
+            self.cut, self.all_runs, self.rpm = [False] * len(self.T), [self], rpm
+            self.oil = type("Oil", (), {"at": staticmethod(lambda t: 95.0)})
+            self.ch = {"inj": type("Inj", (), {"at": staticmethod(lambda t: 30.0)})}
+
+        def span(self, a, b):
+            return (sum(t < a for t in self.T), sum(t < b for t in self.T))
+
+        def ac_between(self, a, b):
+            return False
+
+        def speed(self, t):
+            return self.rpm(t) if t <= self.T[-1] else None
+
+    @staticmethod
+    def swing(t):
+        return 2.0 * math.sin(2 * math.pi * 0.8 * t)
+
+    def test_a_stand_behind_a_touch_reads_as_one_without(self):
+        calm = self.Stand(lambda t: 800.0 + self.swing(t))
+        touched = self.Stand(lambda t: 800.0 + 330.0 * math.exp(-t / 1.5) + self.swing(t))
+        self.assertLess(cc.settled_from(calm), 0.1)            # as before: from the run's second stroke
+        self.assertAlmostEqual(cc.settled_from(touched), 1.8 + cc.HUNT_SETTLED_S, delta=0.3)
+        want = 2.0 / math.sqrt(2.0)
+        self.assertAlmostEqual(cc.hunt(calm)[0], want, delta=0.05)
+        self.assertAlmostEqual(cc.hunt(touched)[0], want, delta=0.1)
+
+    def test_a_dip_on_the_way_down_begins_it_anew(self):
+        def rpm(t):
+            return 1000.0 if t < 2.0 or 3.0 < t < 5.0 else 800.0
+        self.assertAlmostEqual(cc.settled_from(self.Stand(rpm)), 5.0 + cc.HUNT_SETTLED_S, delta=0.1)
+
+    def test_a_run_never_at_its_idle_gives_nothing(self):
+        stand = self.Stand(lambda t: 800.0 if t % 2.0 < 1.2 else 1000.0)
+        self.assertIsNone(cc.settled_from(stand))
+        self.assertEqual(cc.hunt(stand), (None, None))
+
+
 class LogsTest(unittest.TestCase):
 
     def test_a_capture_is_dated_by_its_host_clock_line(self):
