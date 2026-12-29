@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A028](A028-R17.md) · 2026-12-29 · R17 before the write · [Replay](A028-replay.py) · [Four findings](disagreements.md)
+
+**Hold the reviewed R17 build.** After a simulated load drop, cylinder 1 still received three steps of advance at A6 = 105. The coil event moved by 2.20°. A threshold pulse during the transition cleared the terms without latching the guard in a separate routine test. Sustained retard exceeded the mean pass-time allowance in the public model. Repeat with the private desk configuration.
+
+## R16 before its rebuild
+
 [A027](A027-R16.md) · 2026-12-28 · R16 before the write · [Replay](A027-replay.py) · [Six findings](disagreements.md)
 
 **Hold the reviewed R16 build pending verification.** R15 and R16 rebuild exactly. With an individual advance enabled, the R16 guard leaves it in RAM for one pass. The four default controls stayed at zero. The upshift check missed a synthetic persistent fallback. The full private gate was not rerun. Converter v9.1 passed the host compatibility check.
