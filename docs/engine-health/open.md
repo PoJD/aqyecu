@@ -40,23 +40,18 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ## Where it stands — 29 December 2026
 
-**The car.** **Release 17 is in the ECU since 29/12, 02:29**,
-`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`
-(`0c3e0858…3b32`; what is in it and in those before it: `../../ecu/changelog.md`):
-release 16 with the spark found over CAN the night of 28–29/12 its own — the common
-one a further step earlier at 4,000 and 5,000 rpm in the main spark map, **cylinders
-1 / 2 / 3 / 4 at +3 / −2 / −1 / +2 steps of 0.75°** at full load as the image's
-default (below). The idle is release 15's: its own four 129 / 127 / 138 / 130 on
+**The car.** **Release 18 is in the ECU since 29/12, 04:45**,
+`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`
+(`b45f7c41…53c7`; what is in it and in those before it: `../../ecu/changelog.md`): the
+spark found over CAN the night of 28–29/12 its own — the common one a step and two
+earlier at 4,000 to 5,000 rpm in the main spark map, **cylinders 1 / 2 / 3 / 4 at +2 / −2
+/ −1 / +2 steps of 0.75°** at full load as the image's default (below) —, the learnt idle
+air begun at −1.1 g/s behind a write. **Nothing is kept over CAN.** The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-The converter is on 9.1. The write reset every adaptation. **On its first pulls the
-four together knocked 5 / 1 / 3 / 1 and cylinder 1 went a step back over CAN, kept
-since 03:39: +2 / −2 / −1 / +2 is what the ECU runs**, two knocks in 181 s of full
-throttle at it (`156`, `157`). **Release 18 is built and through
-the gate, not written** (`plan.md`, *1. Release 18*): those four its own, the
-cylinders' spark mended at the edges the audit found after release 17's write (A028:
-a step earlier outliving the load by up to three passes, and two things round it), and
-the learnt idle air begun at −1.1 g/s behind a write in the place of nought.
+The converter is on 9.1. The write reset every adaptation. **The images of releases 15 to 18
+hold what their recipes say and nothing else, and the car fires what their maps say**
+(29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
 
 **The idle.**
 - **Release 15's idle has its three warm stops, and reads 23 and 24**: the third, on
@@ -69,7 +64,7 @@ the learnt idle air begun at −1.1 g/s behind a write in the place of nought.
   up**, 4 the most counted now. The replay has release 14's target 6 % under it on
   these stops, as it had release 15's 15 % under release 14's on those: each time the
   target not driven reads better, so neither is shown the better one. **Nothing is
-  lost by it that a stop shows, and it stays, in release 17 too** (*the owner*, 29/12) (S3, *The trim's
+  lost by it that a stop shows, and it stays, in releases 17 and 18 too** (*the owner*, 29/12) (S3, *The trim's
   target by the counts*).
 - **The display's two daylight drives on release 15 read worse than the captured
   stops**: DrvMisfIdle 4.9 over a warm idle of five minutes and 2.4 over two, DrvHealth
@@ -108,13 +103,17 @@ the learnt idle air begun at −1.1 g/s behind a write in the place of nought.
   spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
   later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
   their first knocks** (1 at +5 and +4 steps, 4 at +4 and +3), with the common spark
-  a step up at 4,000 and 5,000 rpm besides. **The four are release 17's own since 29/12 and,
-  driven together for the first time on `156`, were one step too many on 1: +2 since**. No step of it shows in
-  the torque the road weighs, as foretold (under half a per cent).
-- **The converter's test passed on the first drive after each of the last two writes**
-  (10 and 16 minutes in, 187 and 170 s in its window), **its own figure 0.00 and 0.02 at
-  the report, 0.12 and 0.14 at the trip's end against the limit's 0.45.** **P0422 has
-  not come back**: Fault 0 after both drives of 28/12 on the display and through eleven
+  a step up at 4,000 and 5,000 rpm besides. **It knocks more for it**: 1 and
+  4, one knock between them in 2,200 s each on the map's spark, have had 31 since they
+  were given theirs; 2 and 3, later, knock less. All four together 0.45 a 10 s since
+  release 16 for 0.28 before, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
+  over the limit of 0.3. No step of it shows in the torque the road weighs (under half a per
+  cent). **1 and 4 back on the map's spark, two requests over CAN, is offered and waits for *the
+  owner's* word** (`../proposals.md` C78); he ended the pulls on 29/12.
+- **The converter's test passed on the first drive after each of the last three writes**
+  (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
+  the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
+  not come back**: Fault 0 after both drives of 28/12 on the display and through fifteen
   captures. So
   the P0422 of 28/12 night stands as read — a test met on a converter not yet lit
   again behind half an hour of idling (*reasoned*; *Other* in `evidence.md`) —, **not
@@ -134,10 +133,14 @@ watched.
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
+**Said to the owner 29/12, his to decide**: whether D21 (the knock) is reopened, now that 1 and
+4 knock again and again; and whether the unease he feels at the idle behind pulls is more
+than S1 — the data have it as S1's: the first minute of a stop, in cool air, gone by the
+second (S1, *The idle behind the pulls*).
+
 **Next** (`plan.md` Part 1):
-1. **Release 18 written, and its first drive** (`plan.md`, *1. Release 18*): the pulls
-   at the four as they are kept now, and whether the idle's air is learnt within a stop
-   or two of the write.
+1. **No pulls and no image are planned** (*the owner*, 29/12). The spark of 1 and 4 waits for
+   his word (above).
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
@@ -182,13 +185,17 @@ about 61 through the autumn's repairs on the factory's fuel. Two things lie on t
   12 points of a stroke less than 2, **at a mixture no leaner**. Fuel makes up for it.
   Its swells have not come back on any warm stop since the fuel maps.
 
-What is left on releases 13 to 16 falls at random and goes with nothing the ECU does.
+**The first minute behind hard pulls is rougher** (2.9 of the ECU's counts for 1.7), **and
+cool intake air more than doubles them** (2.5 a minute under 15 °C, 0.9 over 30); both pass, and no
+stop shows anything that stays (*The idle behind the pulls*).
+
+What is left on releases 13 to 18 falls at random and goes with nothing the ECU does.
 
 **Closes** with S3, the same day (*the owner*, 26/11); short of that he may close it as
 acceptable, cause known.
 
 **Evidence**: [S1](evidence.md#s1-unsettled-idle--engine-speed-fluctuates) — above all
-*Release 16's stop*, *Release 15's stops*, *Release 14's stops*, *What made release 13's
+*The idle behind the pulls*, *Release 16's stop*, *Release 15's stops*, *Release 14's stops*, *What made release 13's
 stops calmer*, *The electrical load*,
 *The last tooth read on the car*, *The mixture by cylinder, from the front probe*, *From the beginning*.
 

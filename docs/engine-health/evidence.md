@@ -1959,6 +1959,41 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   cylinder 4: 32 of the 74, where a level four would have it at 18. **Two warm stops
   are in; the verdict on the target is the third's** (`plan.md`, *Release 15*).
 
+**The idle behind the pulls, and release 18's** (29/12, *the owner*, 05:37: "since the last
+pulls, already on release 17, the engine seems uneasy; the display says 33/37 but in the
+seat I feel it"; `159`, `160`, and 264 minutes of warm standing idle on `140` to `160` read
+minute by minute for the ECU's own counts; `afterpull.py --all`; a scratch script;
+cylinders 1 / 2 / 3 / 4; *measured*). **He felt a real stop, `157`'s last; it belongs to
+the first minute behind a pull and to cool intake air, and neither lasts.**
+
+- **`157`'s last stand began rougher than any since release 13**: three minutes behind the
+  last of 164 s over 4,000 rpm, the grade 60 for its first 15 s, 47 at the end of the third minute, **twenty misfire
+  counts in three minutes, fourteen in the first, nine of those cylinder 1's**. The trim came to it
+  with 1 at the image's 129 and fed it to 135 in two windows; the counts stopped with the
+  second. Not a knock's trace: 1 had none on that drive.
+- **Behind pulls** (30 s and more over 4,000 rpm in the 15 minutes before): the first minute
+  2.9 ± 0.4 counts for 1.7 ± 0.4 at a stop without; from the second minute on level; from
+  the tenth 0.8 ± 0.1 for 1.2 ± 0.1. The grade: 42, 35, 27, 23 over `160`'s first two minutes,
+  40 down to 21 on `147`, 41 down to 23 on `146`.
+- **The intake air counts for more**: under 15 °C 2.5 counts a minute, 15 to 30 °C 1.8, over 30 °C
+  0.9. The night's stands were short and cool; `145`'s on release 14, no pull before it and
+  begun at 13.5 °C, read 34 to 42.
+- **No sign that it stays**: `147`'s 26 minutes straight behind nine pulls graded 24, `159`'s
+  and `160`'s stands behind the hardest pulls of the night 25 and 29, `161`'s 30, at 1.2 counts a minute. The oil not over 108 °C,
+  the coolant 99, the fault memory empty, the five tests passed, the lamp dark.
+- **The idle of releases 15 and 18 is one**: nothing of it differs in the images (`refuted.md`
+  D21, *What the spark of each cylinder's own bought*), and the two whole programs on the same burns at
+  the desk (`m59loop.py`, 25 s) hold 819.6 and 818.8 rpm, 2.77 and 2.76 rpm from stroke to
+  stroke. On the car: `159` 25, 798 rpm, 0.95 l/h, 2.83 g/s, 10.1°, lambda −0.45 % — **release
+  18's seven predictions inside, set against `156`**. **Not shown**: a warm stop of 25
+  minutes on 17 or 18, which none of their drives has.
+
+**The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
+first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
+by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first
+stand, for the third to the fifth stand of before; −1.49 at the drive's end, inside the
+foretold. The speed hung over its target at no arrival, for 5.9 s at `156`'s first.
+
 **Release 17's idle** (`156` and `157`, 29/12 night; nothing of the idle changed from
 release 15 and no warm stop of 25 minutes asked for; `aftercapture.py`, `changecheck.py`;
 cylinders 1 / 2 / 3 / 4; *measured*).

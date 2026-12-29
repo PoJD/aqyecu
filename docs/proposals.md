@@ -67,11 +67,11 @@ from 27/12, 21:28, to 28/12, 00:55, and read** (*Release 14 ordered*, *Read on r
 14's first evening*, below; its first write stopped at 20 %, and it was built anew the
 same evening on the audit's A023.3). **Release 15 was in the car
 28/12, 01:10 to 20:36** (the trim's target; *Read on release 15's first drive*, below), **release 16
-from then to 29/12, 02:12** (*Read on release 16's first evening*, below), **and release 17
-is since** (`engine-health/plan.md`, *Release 17*; the audit's A028 on it came after the
-write). **Release 18 is built and through the gate, not written** (29/12/2026: what A028
+from then to 29/12, 02:12** (*Read on release 16's first evening*, below), **release 17
+from then to 04:28** (`engine-health/plan.md`, *Release 17*; the audit's A028 on it came after the
+write), **and release 18 is since** (29/12/2026, 04:45: what A028
 found mended, the learnt idle air's reset value, cylinder 1 a step back — were C76 and
-C77; `engine-health/plan.md`, *1. Release 18*). **No
+C77; `engine-health/plan.md`, *Release 18*). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
 review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
@@ -667,6 +667,19 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
+### C78. Cylinders 1 and 4 back on the map's spark at full throttle
+
+New 29/12/2026, from *the owner's* order to look for what knocks more
+(`engine-health/refuted.md` D21, *What the spark of each cylinder's own bought*). On the map's
+spark 1 and 4 had one knock between them in 2,200 s each of full throttle; at the one to five steps
+earlier they were given on 28/12 they have had 31 in some 940 s each, and the torque of it
+cannot be told from nought on the road. 2 and 3, a step and two later, knock a third to
+a half less. **What it would be**: `ecutune.py --cell "cyl 1=0"` and `--cell "cyl 4=0"` on release 18,
+each on his word, 2 and 3 left at −2 and −1, and a KEEP; `--load 1` is the way back.
+Foretold on file: about 0.15 knocks a 10 s for the 0.45 since release 16 and the 0.28 before
+it. **No image**: a next one, if there is one for another reason, would take it as its own set.
+It is read on the pulls he makes anyway, 100 s and more of them.
+
 ### C75. Room in a pass — the tuning's part out of the passes that need none of it
 
 New 29/12/2026, from release 17's build; **release 18 gave some of it back** (its
@@ -1178,9 +1191,9 @@ that takes `136`–`138` in, which wants new captures for its blind score. Nothi
 Ordered by the owner 29/12/2026 and **made the same night as far as the cloud
 reaches**: the patch for `ecuflash` that logs the answers to `1A 95`, `1A 9B` and
 `1A 9C`, built and its tests run, and `flash_m59.py` reading the counts at every
-write and at a `probe` (`../ecu/README.md`, *The count of writes*). **What is left is
-the laptop's**: the patched `ecuflash` built there beside the one in use, shown by
-`check` and a `probe`, and `flash_m59.py`'s default moved to it — on the owner's word.
+write and at a `probe` (`../ecu/README.md`, *The count of writes*). **The patched `ecuflash` is
+built on the laptop since 29/12**, in a directory of its own beside the one in use. **What is
+left is the laptop's**: it shown by `check` and a `probe` with the black cable, and `flash_m59.py`'s default moved to it — on the owner's word.
 Until then every write says that the tool logged no answer, and a `probe` reads the
 count with the build in use.
 

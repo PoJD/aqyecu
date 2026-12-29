@@ -714,7 +714,7 @@ with is the learnt value alone**.
   the target (*An engine on its crank*, below, has it on the car). What that is to the display:
   `docs/engine-health/evidence.md` S1, *The jumps to 60 and 70*; to a comparison of
   two images: `docs/engine-health/plan.md`, *After a change*.
-- **Release 18 begins it at −1.1 g/s** (*the owner*, 29/12/2026; built, not written):
+- **Release 18 begins it at −1.1 g/s** (*the owner*, 29/12/2026; written that day, and right on the car: `159`, learnt behind one touch):
   the word `7800`, four of the ECU's steps, in the working word, in `CE9E`, where an
   idle began, and in the two kept cells of the A/C off (`C4D2`, `C4D6`). **Why there**:
   54 judged warm stops on `133` to `154`, six writes, settle at −1.04 to −1.55 g/s,
@@ -8281,7 +8281,7 @@ Release 18, next, mends the three.
 *The owner*, 29/12/2026 (`docs/engine-health/plan.md`, *Release 18*: why, and what is
 predicted): release 17 with the audit's A028.1 to A028.3 mended, the learnt idle air
 begun at −1.1 g/s behind a write, and cylinder 1 at +2. **Built at the desk and through
-the gate, not written.** **`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`**,
+the gate, written 29/12, 04:28–04:45, read on `158` to `161`.** **`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`**,
 **release 18**, SHA-256
 `b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`; 1,300 bytes from
 release 17's image, 9,836 from the original. **The code is version 8** of

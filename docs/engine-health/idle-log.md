@@ -5078,4 +5078,27 @@ with cylinder 1 a step back over CAN, +2 for +3, and that kept at 03:39 (`157`).
 
 The independent audit's review of the image, A028, reached the tree at 02:54, after
 the write: four findings, all accepted, none mended in this image — release 18's,
-built the same night and not written (`audit-responses.md`, A028; `plan.md`, *1. Release 18*).
+written the same night (`audit-responses.md`, A028; the next entry).
+
+## 29 December 2026, early morning — release 18 written
+
+**Repairs**: the ECU written with release 18, `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`
+(`b45f7c41…53c7`; 04:28–04:45, the black cable, `--slow`, the checksum matched, the first
+try): release 17 with the audit's A028 mended, cylinder 1's own spark at +2 for +3, the
+learnt idle air begun at −1.1 g/s. Every adaptation reset by the write.
+
+**Tests**: the look before the first start and at the first idle, GO (`158`); the stand after
+the write and eight pulls (`159`); pulls with cylinder 1 at +1 over CAN for the key cycle, then a
+standing idle of 6.6 minutes (`160`); the image's own four again at 05:38, nothing kept, a last idle and the way home (`161`).
+Then every image and every pull since `94` gone through at *the owner's* order.
+
+**Changes after**:
+- *measured*: 5 / 2 / 1 / 1 knocks at full throttle on `159`, over the limit; the ones of 1 and
+  4 come of the spark they were given, no map or line of code differs from what was meant
+  (`refuted.md` D21, *What the spark of each cylinder's own bought*); the idle 25, 29 and 30, as before;
+  the learnt idle air right behind one touch (`evidence.md` S1, *The idle behind the pulls*); the
+  fault memory empty, the converter's test passed 8.5 minutes in;
+- *felt*: the engine uneasy at the idle since the last pulls on release 17, whatever the
+  display's 33 and 37 say, and more misfires (*the owner*, 05:37) — `157`'s last stand was
+  indeed the roughest since release 13, for its first minute; he ended the pulls;
+- *not known*: a warm stop of 25 minutes on releases 17 and 18; 1 and 4 back on the map's spark.

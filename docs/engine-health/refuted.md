@@ -6639,6 +6639,65 @@ were one step too many on cylinder 1**; at +2 it did not knock.
   `154` (the four kept in release 16) (`tools/bursttime.py`; the difference, because the
   two filtered captures lose no frames and read some 0.6 ms shorter throughout).
 
+**What the spark of each cylinder's own bought** (29/12, *the owner's* order behind release
+18's first pulls: go through all the data for a mistake in a map or the code that knocks
+more; `lab/pulls.py`'s rows at full throttle, 3,800 to 5,900 rpm, a second and more into
+the pull, 26 captures from `94` to `160`, 3,160 s and 111 knocks; a scratch script;
+*measured*). **No mistake: the knocks that are new are cylinder 1's and 4's, and they are
+the price of the spark those two were given.**
+
+| | the spark | seconds | its own knocks | in 100 s |
+|---|---|---|---|---|
+| cylinder 1 | the map's | 2,217 | 1 | 0.05 |
+| | +1 to +5 steps | 940 | 20 | 2.1 |
+| cylinder 4 | the map's | 2,217 | 0 | 0 |
+| | +2 to +4 steps | 936 | 11 | 1.2 |
+| cylinder 2 | the map's | 1,950 | 35 | 1.8 |
+| | −1 and −2 steps | 1,208 | 12 | 1.0 |
+| cylinder 3 | the map's | 2,217 | 25 | 1.1 |
+| | −1 step | 941 | 7 | 0.7 |
+
+- **The images are what their recipes say** (`14` to `18` built again from the original,
+  every SHA-256 as at the write; compared byte for byte). From release 15 to 18, 3,487
+  bytes: 24 cells of the main spark map, all of them the four steps at full load at 4,000,
+  4,600 and 5,000 rpm; the hold of the lambda controller and the switch for the cylinders'
+  own spark, eighteen; the tuning's own set, thirteen; the learnt idle air's reset, in the
+  start-up; the checksum's balance; the rest our own code. **No fuel map, no injection, no
+  cell of the idle's, of the intake air's or of the load's cap.**
+- **The car fires what the maps say**: every half second of full throttle on releases 13
+  to 18 against its own image's maps, the intake air's part in it: −0.02 to −0.18° in the
+  mean, a scatter of 0.24 to 0.41°, under a step. Each cylinder's own step stands on the
+  bus as asked for (`157`, `159`, `160`).
+- **By release**, knocks a 10 s: to release 9 0.27 ± 0.07, 10 to 15 0.29 ± 0.05, the search
+  on 16 0.42 ± 0.07, 17 0.36 ± 0.10, 18 0.69 ± 0.18. `157` and `159` on the same four,
+  the same maps and the same air: 2 in 152 s and 9 in 154 s; one drive says little.
+- **What else could have done it, in one fit beside it** (the rate by engine speed, the
+  common spark, the cylinder's own, the intake air, 032's part-load cell, the seconds into
+  the pull, the full throttle of the five minutes before): a degree of common spark is
+  1.7 times the knocks, a degree of a cylinder's own 3 times, ten degrees of intake air
+  2.3 times. **032 not yet learnt behind a write: nothing** (0.96 a per cent, z −0.7), and
+  the front probe reads as rich at full throttle on every image. The heat of a long pull:
+  the way expected and small (1.12 for ten seconds more, z 1.6; 0.46 a 10 s past the
+  twentieth second for 0.30 before it). The tank filled on 28/12: 0.45 for 0.44 before it.
+- **Release 18's prediction** (under 0.3 a 10 s at 4,300 to 5,900 rpm, no cylinder at three
+  in 100 s) **is missed**: `159` 5 / 2 / 1 / 1 at full throttle, 8 of the nine there, 0.63;
+  `160` with cylinder 1 at +1 3 / 3 / 3 / 5 with the pedal nearly down counted in. `157`'s two
+  knocks in 181 s were a lucky drive, not the four's rate: over 4,300 to 5,900 rpm `157`
+  and `159` together make 10 in 248 s.
+- **`161`, the way home on the image's four**, came after this table: 0 / 1 / 0 / 2 in 28 s at
+  4,300 to 5,300 rpm. With it `tunestep.py --spark --release 18` reads cylinder 1 at +2 with 6
+  knocks of its own in 157 s and 4 at +2 with 8 in 210 s, and names both to go back; 2 and 3
+  stand, 3 and 2 in 210 s.
+- **The torque does not show it**: under half a per cent foretold, and not to be told from
+  nought on the road (*What the spark found is worth in torque*, below).
+- **So 1 and 4 gave up the calm they had for a gain nobody can weigh, while 2 and 3 are
+  better for theirs.** With 1 and 4 at the map's spark and 2 and 3 where they stand, the
+  table above foretells about 0.15 a 10 s, the calmest set on file: `../proposals.md` C78,
+  two requests over CAN, no image. **Not asked for**: *the owner* ended the pulls that
+  night, and his word is wanted.
+- **It meets this symptom's own revival** (above: "a knock … on 1 or 4"): said to him 29/12;
+  reopened only by him.
+
 **What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
 livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in
 4th and 5th from `91` on, the road's torque by `lab/slope.py`, 0x280's b7; a scratch

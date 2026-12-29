@@ -292,7 +292,9 @@ class TestFixtureContent(unittest.TestCase):
                 "151_tel9r16tune4_z1.txt", "152_tel9r16tune5_z1.txt",
                 "153_tel9r16tune6_z1.txt", "154_tel9r16kept_z1.txt",
                 "155_tel9r17first_z1.txt", "156_tel9r17drive_z1.txt",
-                "157_tel9r17tune1_z1.txt"}
+                "157_tel9r17tune1_z1.txt", "158_tel9r18first_z1.txt",
+                "159_tel9r18drive_z1.txt", "160_tel9r18tune1_z1.txt",
+                "161_tel9r18idle_z1.txt"}
     ACCEPTED_IDS = {0x1A0, 0x280, 0x288, 0x320, 0x420, 0x480}
     #: From 10/11/2026 the filter keeps 0x520 as well, for the odometer
     #: (the maintainer's request; canfuel's docs/firmware/can-decoding.md, *The bus
@@ -713,7 +715,7 @@ class TestFixtureContent(unittest.TestCase):
                     "122_tel9r10tune2_z1.txt", "134_tel9r12first_z1.txt",
                     "136_tel9r12drive_z1.txt", "143_tel9r14first_z1.txt",
                     "146_tel9r15drive_z1.txt",
-                    "155_tel9r17first_z1.txt")
+                    "155_tel9r17first_z1.txt", "158_tel9r18first_z1.txt")
         for name, facts in self.facts.items():
             gates = set(facts["b1_1a0"])
             if name in boundary:

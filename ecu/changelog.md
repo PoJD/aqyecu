@@ -20,7 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | built 29/12/2026, not written | — |
+| **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) |
 | **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) |
 | **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
 | **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
@@ -88,13 +88,20 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 17 is the image in the car** since 29/12/2026, 02:29, with cylinder 1 a step
-back kept over CAN since 03:39; release 18 is built behind it and not written. Until it
-is, whatever is new joins it under the same number.
+**Release 18 is the image in the car** since 29/12/2026, 04:45, nothing kept over CAN. No
+image is planned behind it.
 
 ---
 
-## Release 18 — built 29/12/2026, not written
+## Release 18 — built and written 29/12/2026
+
+**Written 29/12/2026, 04:28–04:45** (`--slow`, the checksum matched, the first try;
+`firstlook.py --release 18` GO at 04:49 and on the first idle; `158`), **read on `159` to
+`161`**: the learnt idle air right behind one touch of the accelerator, a pass no longer than
+release 17's, the idle as it was; **at full throttle the image's four knocked 5 / 2 / 1 / 1, over
+the 0.3 a 10 s foretold**. The images of releases 15 to 18 gone through byte by byte for it:
+nothing in them but what their recipes say; 1 and 4 knock because they were given spark
+(`docs/engine-health/refuted.md` D21, *What the spark of each cylinder's own bought*).
 
 SHA-256 `b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`; 1,300 bytes
 from release 17 — our own code laid out anew (its version 8), 54 of the ECU's start-up,

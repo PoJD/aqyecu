@@ -139,7 +139,9 @@ the warm stop of 26 minutes in it) and **−5.47 / +4.69** at the night's end, 0
 (`154`), the idle cell −1.56 to −6.25 and the part-load cell +1.56 to +8.59 on
 the way. As after every write; no cause's rank moved. **Release 17, written 29/12, 02:29**, the
 same: 0 / 0 → **−4.69 / +4.69** at the end of its first drive (`156`) and −4.69 / +3.91
-after the next (`157`); no cause's rank moved. **The rear probe follows the front from some six to
+after the next (`157`); no cause's rank moved. **Release 18, written 29/12, 04:45**: 0 / 0 → **−2.34 /
++3.12** at the end of its first drive (`159`), −3.12 / +3.12 by the night's end (`161`); no cause's rank moved, and
+the cells unlearnt behind a write make no knock at full throttle (`refuted.md` D21). **The rear probe follows the front from some six to
 thirteen minutes into every long idle on file** (`evidence.md`, *Other*, 28/12): the
 converter is out there, and what the rear loop steers by in a long stop is the raw
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
@@ -954,6 +956,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 28/12, 12:05 and 13:13 | **−3.91 / +6.25, −4.69 / +7.03** (the MFD's page 6, photographed) | Two daylight drives of release 15 after the clearing, 65 and 20 km, no capture |
 | 28/12, 21:02 – 29/12, 00:05 | **0 / 0 → −2.34 / +2.34** (`147`) **→ −5.47 / +4.69** (`154`'s end; the frame) | **Release 16 written** 20:36–20:53 (no fuel the cells learn in touched). `147`: the stand after the write, nine pulls, a warm stop of 26 minutes (intake 12 to 39 °C); `148`–`154` pulls in 4th and 5th for the spark, short stands, a fill between `152` and `153`. By capture's end: −1.56 / +4.69, −1.56 / +3.12, −3.91 / +3.12, −3.91 / +7.03, −5.47 / +7.81, −5.47 / +5.47, −5.47 / +4.69 |
 | 29/12, 02:36–03:39 | **0 / 0 → −4.69 / +4.69** (`156`) **→ −4.69 / +3.91** (`157`; the frame) | **Release 17 written** 02:12–02:29 (the spark at full load; no fuel the cells learn in touched), −5.47 / +4.69 at `154`'s end before it. `156`: 41 minutes, the stand after the write, eight pulls; `157`: 21 minutes, seven pulls. The tank 50 l. As after every write. |
+| 29/12, 04:50–05:58 | **0 / 0 → −2.34 / +3.12** (`159`, `160`) **→ −3.12 / +3.12** (`161`; the frame) | **Release 18 written** 04:28–04:45 (no fuel the cells learn in touched), −4.69 / +3.91 at `157`'s end before it. `159`: 28 minutes, the stand after the write, eight pulls, the part-load cell to +7.03 on the way; `160`: 18 minutes, the pulls and 6.6 minutes of idle; `161`: 20 minutes, an idle and the way home. The tank 45 to 38 l. As after every write. |
 
 ## What the data say
 
