@@ -148,8 +148,7 @@ stays 9.1.**
    From here **every line at the car carries `--release 18`**.
 4. **The drive's capture started, then the engine.** `firstlook.py --idle --release
    18` on the first idle; the drive to *The first stand of a drive*'s GO; **the stand
-   of *After every write* as ever, its five touches too** — whether they are still
-   needed is what this drive reads (Part 2, *Release 18*, *The learnt idle air*).
+   of *After every write*** (Part 2, *Release 18*, *The learnt idle air*).
 5. **The pulls**: in 5th wherever the road allows, 4th for the top; **100 s and more
    of full throttle at 4,300 to 5,900 rpm**, counted in seconds; read on the capture as
    it is written by `python tools/tunestep.py CAPTURE --spark --release 18`. **Where
@@ -395,7 +394,7 @@ cleaner's label wins on the product's own limits.
 14. The top-ups, the plugs' photographs and the jars' photographs into
     the chat.
 
-## After every write — the first ignition left alone, then one stand, the accelerator touched five times
+## After every write — the first ignition left alone, then one stand, the accelerator touched once or twice at the most
 
 *The owner*, 26/12/2026. **At the first ignition-on after a write** — the
 ignition off, the cable out at once, the ignition left off for at least a minute
@@ -412,8 +411,11 @@ converter's test reported — *the owner*, 28/12/2026; from 24/12 to then it was
 on the first warm coolant).
 1. The car standing, neutral, the parking brake on; **the everyday state, the A/C
    off**.
-2. **About five minutes at the idle, and in them the accelerator touched to
-   about 1,700 rpm five times, 45 s apart**, let go at once each time.
+2. **About five minutes at the idle, the accelerator touched to about 1,700 rpm once,
+   twice at the most, and only while the regulator is not learnt** (*the owner*,
+   29/12/2026; five times until then): the first minute nothing; the live page's
+   standing view (or `idleair.py CAPTURE --now`) says LEARNT — no touch; a step left —
+   one, let go at once; 45 s later still not learnt — the second, and no more.
 3. **A touch too light to open the throttle for the ECU does nothing**: the
    engine speed has to rise to about 1,700 rpm.
 4. The protocol's warm stop of 25 minutes is not this stand: where the
@@ -743,9 +745,12 @@ limits, from there.
   Learn call a word off `8000` learnt until an idle shows otherwise, so behind release
   18's write the idle's digit reads learnt from the first idle — true to within a
   step, and corrected by the rule's own 60 s if the engine wanted far less.
-- **The stand's five touches stay in the plan for this write.** If the prediction
-  holds, they have nothing left to do, and whether they leave *After every write* is
-  his to say on that reading.
+- **The stand's five touches are gone on the owner's word** (29/12/2026, at the first
+  stand behind this write): one, two at the most, by whether the regulator is learnt
+  (*After every write*). What stood on the live reading then (`159`, the laptop's; the
+  drive's own reading is the cloud's): the regulator −0.64 g/s at the first judged
+  second — the prediction said within 0.5 —, the learnt word −1.11 → −1.28, and LEARNT
+  at −0.04 behind the first touch.
 
 **The idle, the trim, the fuel and every map are release 17's**: `changecheck.py check
 NN --before 156 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=
@@ -2774,6 +2779,10 @@ and what a write does to it*).
   (`../../ecu/changelog.md`); VCDS clears them whenever he chooses.
 
 **The stand**: in the plan on the owner's word (24/12/2026); it was `../proposals.md` C45.
+**One touch, two at the most, from 29/12/2026** (*the owner*): release 18 begins the
+learnt word at −1.1 g/s, four of the ECU's steps on, so a step or none is left where
+five were; what follows is why five were asked for while a write began it at nought. An
+image before release 18 written back begins at nought again.
 **Every write sets the learnt idle air to nought** (055.3, the word `C4CE`; the
 battery off does the same; `../../ecu/README.md`, *The learnt idle air, and what
 every write does to it*), a warm idle wants some −2,500 counts of it, **and the ECU

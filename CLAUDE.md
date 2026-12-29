@@ -818,7 +818,9 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   coolant from 24/12 to 28/12), **the stand that lets the learnt idle air
   settle** (*the maintainer*,
   24/12/2026): about five minutes at the idle, the accelerator touched to
-  about 1,700 rpm five times, 45 s apart (`plan.md`, *After every write*);
+  about 1,700 rpm **once, twice at the most, and only while the regulator is
+  not learnt** (*the maintainer*, 29/12/2026: five times until then;
+  `plan.md`, *After every write*);
   the live page's standing view says how many of the ECU's steps are left
   and when the idle's air is learnt (`tools/idleair.py`).
 - **A laptop session ends fast and does no desk work** (*the maintainer*,

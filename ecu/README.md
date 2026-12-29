@@ -728,7 +728,7 @@ with is the learnt value alone**.
   step an idle, the state a learnt ECU is in after such a repair with no write at all.
 - **What is done about it**: one stand after every write, the accelerator touched
   five times 45 s apart, each touch a new idle with its own 512 — in the plan since
-  24/12/2026, **done for the first time 25/12** (`134`, release 12's write: the first
+  24/12/2026 (**once, twice at the most, since release 18**, 29/12), **done for the first time 25/12** (`134`, release 12's write: the first
   512 by themselves a minute into the stand, then nothing until the first touch, and
   a further step behind each of the five; −1,955 counts and the regulator at −0.07
   g/s eight minutes after the car stopped; `docs/engine-health/plan.md`, *After

@@ -187,7 +187,8 @@ lower, at times still 60 to 70, and anything else worth mending; the captures
   test** roughens some fifteen seconds of every drive's first long stand
   (`../../ecu/README.md`; what both do to a reading: `plan.md`, *After a
   change*). **After every write one stand with the accelerator touched five
-  times lets it settle** (*the owner*, 24/12 late evening; `plan.md`, *After
+  times lets it settle** (*the owner*, 24/12 late evening; once, twice at the most,
+  since 29/12, release 18 beginning it at −1.1 g/s; `plan.md`, *After
   every write*; **done for the first time 25/12**, `134`: the regulator home in
   eight minutes, `plan.md` Part 2); the test's gentler curve is
   in release 12 and passed its first run (`../../ecu/README.md`).

@@ -1452,7 +1452,7 @@ back only on his word:
 **Settled the same evening**: **the learnt idle air free to settle in one stop** (was
 C45). **Its stand after every write is in `engine-health/plan.md`** (*After every
 write*; *the owner*, 24/12/2026) — about five minutes warm, the accelerator touched
-five times. **Its byte is not needed with it**: `0x716F` `82` → `8A`, 512 → 2,560
+five times (once, twice at the most, from release 18 on, 29/12). **Its byte is not needed with it**: `0x716F` `82` → `8A`, 512 → 2,560
 counts an idle (55 % of the way after a warm stop of one minute and 86 % after two,
 *reasoned*, not run at the desk; *or* the reset itself, `0x0C40E`'s `#8000` →
 `#7700`, a value nobody learnt). It had a place on an image only if the stand was
