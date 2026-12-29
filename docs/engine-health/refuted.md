@@ -6696,6 +6696,17 @@ the price of the spark those two were given.**
   release above is the evening's, not the images'; **what is the images' is whose knocks they are**: past the first
   90 s 1 / 2 / 3 / 4 had 2 / 29 / 19 / 0 to release 15, and 20 / 13 / 11 / 11 since. The heat the engine
   has taken up is the plain reason (*reasoned*; the coolant and the intake air do not show it).
+- **Why 1 and 4 took more on the first pulls of the search** (*the owner's* question, the same
+  day; 4,300 to 5,900 rpm, by the full throttle already made that night). **Cylinder 1 at +2 and +3 had not
+  a knock in 190 s, 430 to 790 s into the night** (`150`, `151`, `153`); at +3 again in `154`, at some 800 s, 3 in
+  38 s; from then on, at +1 and +2, 9 in some 450 s (`156` to `160`). At that later rate 190 s without one come up
+  about one time in fifty. It began on `154`, on release 16, before release 17's write, so no image did it. In one
+  fit over 1 and 4 with the step, the common spark, the air and the speed: ×5 for 500 s more of full throttle, z 2.8
+  — one night, where whatever else changed with the hours goes with it. **Cylinder 4 shows no such turn**: 3 in 65 s at +3,
+  then at +2 about one in 100 s all along, 8 in some 660 s; its 57 s of silence at the first +2
+  were short luck (a rate of one in 100 s gives none in 57 s more often than not). **What the search was blind to**: a
+  step was judged on 40 s and more, and at 2 knocks in 100 s forty seconds pass in silence 45 times
+  in 100; and the limits it found are a night's middle, not its end.
 - **`161`, the way home on the image's four**, came after this table: 0 / 1 / 0 / 2 in 28 s at
   4,300 to 5,300 rpm. With it `tunestep.py --spark --release 18` reads cylinder 1 at +2 with 6
   knocks of its own in 157 s and 4 at +2 with 8 in 210 s, and names both to go back; 2 and 3
