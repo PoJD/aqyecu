@@ -5102,3 +5102,6 @@ Then every image and every pull since `94` gone through at *the owner's* order.
   display's 33 and 37 say, and more misfires (*the owner*, 05:37) — `157`'s last stand was
   indeed the roughest since release 13, for its first minute; he ended the pulls;
 - *not known*: a warm stop of 25 minutes on releases 17 and 18; 1 and 4 back on the map's spark.
+
+**His decision the same day**: release 18 stays as flashed, watched on the display for a few days of
+his own driving; then the spark of 1 and 4 (`plan.md`, step 1).

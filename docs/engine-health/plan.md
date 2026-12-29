@@ -106,13 +106,21 @@ steps in this file at
 
 # Part 1 — what to do
 
-## 1. Release 18 — written and driven; nothing of it is owed
+## 1. Release 18 as it was flashed, watched on the display for a few days — then the decision
 
-**Written 29/12/2026, 04:28–04:45, driven and read the same night** (`158` to `161`; Part 2,
-*Release 18*, *Read*). *The owner* ended the pulls that night: **no pulls and no
-image are planned.** The spark is the image's own, nothing is kept over CAN. What is offered
-and waits for his word is no step here: cylinders 1 and 4 back on the map's spark
-(`../proposals.md` C78).
+**Decided by *the owner* 29/12/2026.** The ECU keeps release 18 as written, nothing asked for
+over CAN: cylinders 1 / 2 / 3 / 4 at the image's own +2 / −2 / −1 / +2. **The car driven as on
+any day, no pull made for this**, the MFD in, no laptop.
+- After each drive the display's pages photographed into its album: **Knocks (page 5), DrvRetard,
+  DrvHealth and DrvMisfIdle (page 7), DrvMisf (page 4)**, with a word if the drive had full throttle, and
+  in which gear.
+- **In a few days he decides, with the photographs read**: the spark left as it is, or cylinders 1 and
+  4 back on the map's — a request moves a cell by one step, so four of them and a KEEP: `python
+  tools/ecutune.py --cell "cyl 1=1" --confirm --release 18`, then `"cyl 1=0"`, `"cyl 4=1"`,
+  `"cyl 4=0"`, then `--keep --persistent --confirm`, each on his word at the car.
+- **Said to the session at once**: P0301 to P0304 or the lamp.
+
+Part 2, *Release 18*, *What the days on the display are read for*.
 
 ## 2. The coast-downs — a quarter of an hour, only on a dry road and in calm air
 
@@ -658,6 +666,25 @@ of 68; **written 29/12, 04:28–04:45**. Cylinders 1 / 2 / 3 / 4 throughout, a s
 - **The pass: met.** The burst at 5,200 to 7,000 rpm 1.17 and 0.95 ms over its idle's for 1.21 and
   1.25 on `156` and `157`.
 - **The idle: seven of seven inside**, the grade 25 and 29.
+
+**What the days on the display are read for** (*the owner*, 29/12: "I practically never drive at such speeds
+in 5th, and in 3rd and below it almost never knocks; most of my drives have no pulls, or then
+in 2nd and 3rd"). The cylinders' own spark works at full load alone, so a drive without full
+throttle runs none of it. What is on file, full throttle from 3,000 rpm, `94` to `160`,
+1 / 2 / 3 / 4: 2nd 1 / 3 / 2 / 0 in 122 s, **3rd 2 / 1 / 2 / 0 in 360 s (0.14 a 10 s)**, 4th 4 / 15 / 7
+/ 2 in 1,356 s (0.21), 5th 16 / 40 / 27 / 9 in 2,224 s (0.41). **So he is right of 3rd; but on
+releases 16 to 18, with 1 and 4 earlier, 2nd and 3rd have six seconds each on file, one
+knock**: his drives are what will show it.
+- **Expected**: as the drives before release 16 — Knocks 0 to 7 a drive, DrvRetard 0 to 3°
+  (9 once), DrvHealth 35 to 54, DrvMisfIdle 0.8 to 2.5 (4.9 once, over five minutes of idle).
+- **What speaks for taking 1 and 4 back**: Knocks over 7, or DrvRetard at 4.5° and more, on two
+  drives with no pull in 4th or 5th. The display does not name the cylinder that knocked; a
+  capture would. *Against it*: the figures as expected — then the spark matters
+  only in the long pulls he does not make.
+- What is foretold of the step back: about 0.15 knocks a 10 s in pulls for 0.45 (`refuted.md`
+  D21, *What the spark of each cylinder's own bought*); `--load 1` undoes it.
+- Whether D21 is reopened is decided with it; until then it stays closed and watched. The unease
+  behind pulls stays S1's.
 
 **Cylinder 1 at +2.** Release 17 took the four as the search over CAN left them, +3 / −2
 / −1 / +2, each found alone; together, on the first drive at them (`156`, eight pulls,

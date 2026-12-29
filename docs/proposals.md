@@ -667,19 +667,6 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
-### C78. Cylinders 1 and 4 back on the map's spark at full throttle
-
-New 29/12/2026, from *the owner's* order to look for what knocks more
-(`engine-health/refuted.md` D21, *What the spark of each cylinder's own bought*). On the map's
-spark 1 and 4 had one knock between them in 2,200 s each of full throttle; at the one to five steps
-earlier they were given on 28/12 they have had 31 in some 940 s each, and the torque of it
-cannot be told from nought on the road. 2 and 3, a step and two later, knock a third to
-a half less. **What it would be**: `ecutune.py --cell "cyl 1=0"` and `--cell "cyl 4=0"` on release 18,
-each on his word, 2 and 3 left at −2 and −1, and a KEEP; `--load 1` is the way back.
-Foretold on file: about 0.15 knocks a 10 s for the 0.45 since release 16 and the 0.28 before
-it. **No image**: a next one, if there is one for another reason, would take it as its own set.
-It is read on the pulls he makes anyway, 100 s and more of them.
-
 ### C75. Room in a pass — the tuning's part out of the passes that need none of it
 
 New 29/12/2026, from release 17's build; **release 18 gave some of it back** (its

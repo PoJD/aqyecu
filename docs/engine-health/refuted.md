@@ -6692,11 +6692,11 @@ the price of the spark those two were given.**
   nought on the road (*What the spark found is worth in torque*, below).
 - **So 1 and 4 gave up the calm they had for a gain nobody can weigh, while 2 and 3 are
   better for theirs.** With 1 and 4 at the map's spark and 2 and 3 where they stand, the
-  table above foretells about 0.15 a 10 s, the calmest set on file: `../proposals.md` C78,
-  two requests over CAN, no image. **Not asked for**: *the owner* ended the pulls that
-  night, and his word is wanted.
+  table above foretells about 0.15 a 10 s, the calmest set on file: requests over
+  CAN, no image. **Decided 29/12** (*the owner*): release 18 stays as flashed for a few days, read off
+  the display on his own driving, then the decision (`plan.md`, step 1).
 - **It meets this symptom's own revival** (above: "a knock … on 1 or 4"): said to him 29/12;
-  reopened only by him.
+  reopened only by him, and decided with the same days on the display.
 
 **What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
 livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in

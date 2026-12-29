@@ -108,8 +108,10 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   were given theirs; 2 and 3, later, knock less. All four together 0.45 a 10 s since
   release 16 for 0.28 before, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
   over the limit of 0.3. No step of it shows in the torque the road weighs (under half a per
-  cent). **1 and 4 back on the map's spark, two requests over CAN, is offered and waits for *the
-  owner's* word** (`../proposals.md` C78); he ended the pulls on 29/12.
+  cent). **Decided 29/12 (*the owner*): release 18 stays as
+  flashed, watched on the display for a few days of his own driving; then 1 and 4 stay or go back
+  to the map's spark** (`plan.md`, step 1). He practically never makes the long pulls in 5th where most of it
+  knocks; 3rd has had 5 knocks in 360 s, none of it to speak of on the new spark yet.
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
@@ -133,14 +135,13 @@ watched.
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
-**Said to the owner 29/12, his to decide**: whether D21 (the knock) is reopened, now that 1 and
-4 knock again and again; and whether the unease he feels at the idle behind pulls is more
-than S1 — the data have it as S1's: the first minute of a stop, in cool air, gone by the
-second (S1, *The idle behind the pulls*).
+**Whether D21 (the knock) is reopened**, 1 and 4 knocking in the pulls, is decided with that;
+it stays closed until then. The unease felt at the idle behind pulls stays S1's: the first
+minute of a stop, in cool air, gone by the second (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **No pulls and no image are planned** (*the owner*, 29/12). The spark of 1 and 4 waits for
-   his word (above).
+1. **Release 18 as flashed, a few days on the display**, his own driving, no pulls and no image;
+   then the spark of 1 and 4 decided (*the owner*, 29/12).
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
