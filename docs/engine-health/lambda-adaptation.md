@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 28 December 2026
+## Where it stands — 29 December 2026
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -131,8 +131,13 @@ keeps the four's sum: nothing was expected of either cell but the write's reset.
 minutes and fifteen minutes of driving (`146`; −4.69 / +6.25 stood before the write):
 both cells on their way back, the part-load cell with little driving to learn in. As
 after every write; no cause's rank moved. **Reset once more the same night by the
-owner's clearing of P0422** (after 02:50, the converter's gesture): both cells start
-from nought on the next drive. **The rear probe follows the front from some six to
+owner's clearing of P0422** (after 02:50, the converter's gesture), **and read on the
+display through the day's two drives: −3.91 / +6.25 at 12:05, −4.69 / +7.03 at 13:13.**
+**Release 16, written 28/12, 20:53**, touches no fuel the cells learn in; its write's
+reset again: 0 / 0 → **−2.34 / +2.34** at the end of its first drive (`147`, 62 minutes,
+the warm stop of 26 minutes in it) and **−5.47 / +4.69** at the night's end, 00:05
+(`154`), the idle cell −1.56 to −6.25 and the part-load cell +1.56 to +8.59 on
+the way. As after every write; no cause's rank moved. **The rear probe follows the front from some six to
 thirteen minutes into every long idle on file** (`evidence.md`, *Other*, 28/12): the
 converter is out there, and what the rear loop steers by in a long stop is the raw
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
@@ -944,6 +949,8 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 27/12, 01:45 | **−6.25 / +7.81** (the display's page 6, the engine running) | The first drive with the MFD in on release 13, the converter's 9.1, no capture: about an hour, 46 km, many full-throttle pulls, 19 minutes of warm idle; the trim begun from the image's own four after the brake pedal's gesture, at 131 / 125 / 137 / 135 at the end (the four's sum 528, the image's); the intake at 33 °C (56 at most). The idle cell where `140`'s warm stop left it, the part-load cell a step over the evening's |
 | 27/12, 21:41–23:20 | **0 / 0 → −3.91 / +6.25** (`144`, the frame) **→ −4.69 / +6.25** (`145`) | **Release 14 written** 21:11–21:28 (the trim's centre 129 / 127 / 138 / 130, the four's sum 524 for 528; the idle's spark given back in warm intake air; the spark at a light load), −6.25 / +7.81 off the display before it; a freeze frame filed on purpose and the memory cleared over CAN before the drive, the cells still at the write's nought. `144`: 71 minutes, the stand after the write, a warm stop of 25.7 minutes (intake 12 to 33 °C), five pulls. `145`: 24 minutes standing, an order of the idle's settings, the four held at 128 / 128 / 137 / 131, the intake 13.5 to 46.5 °C. As after every write. |
 | 28/12, 01:14–02:33, then cleared | **0 / 0 → −3.12 / +4.69** (`146`, the frame) **→ 0 / 0** (the owner's clearing, after 02:50) | **Release 15 written** 00:55–01:11 (the trim's target by the ECU's counts; the four's sum kept, no fuel map touched), −4.69 / +6.25 at `145`'s end before it. `146`: 79 minutes, fifteen of them moving — the stand after the write, a warm stop of 27 minutes (intake 30 to 40.5 °C), seven pulls, a second warm stop of 26 minutes (16.5 to 37.5 °C). As after every write. **P0422 on the display at 02:50 and the memory cleared by the pedal's gesture**: both cells at nought again, the readiness open |
+| 28/12, 12:05 and 13:13 | **−3.91 / +6.25, −4.69 / +7.03** (the MFD's page 6, photographed) | Two daylight drives of release 15 after the clearing, 65 and 20 km, no capture |
+| 28/12, 21:02 – 29/12, 00:05 | **0 / 0 → −2.34 / +2.34** (`147`) **→ −5.47 / +4.69** (`154`'s end; the frame) | **Release 16 written** 20:36–20:53 (no fuel the cells learn in touched). `147`: the stand after the write, nine pulls, a warm stop of 26 minutes (intake 12 to 39 °C); `148`–`154` pulls in 4th and 5th for the spark, short stands, a fill between `152` and `153`. By capture's end: −1.56 / +4.69, −1.56 / +3.12, −3.91 / +3.12, −3.91 / +7.03, −5.47 / +7.81, −5.47 / +5.47, −5.47 / +4.69 |
 
 ## What the data say
 

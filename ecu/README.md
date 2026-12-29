@@ -1478,7 +1478,7 @@ routine below resolves consistently under it.
   the maps for fixed gains (`0x71B3` 28, `0x71B4` 84); `D160` bit 3
   scales by `D15F`. What sets either at the idle is *not known*.
 - **The ramp off the idle, and a lift from a pull** (28/12/2026, for the
-  hesitation of `docs/engine-health/evidence.md` S32). The ramp's map
+  hesitation of `docs/engine-health/refuted.md` D29). The ramp's map
   rises with the engine speed: its rows at 3,000 / 4,000 / 5,000 / 6,000
   rpm read 52–56 / 71–74 / 73–89 / 98–101 counts an update, **16 to 31 %
   of the controller a second** for the idle's 3 (11 counts, which act
@@ -8080,8 +8080,8 @@ force, none kept; `tools/ecufuel.py`, `ecutune.py` and `ecutry.py` take `--relea
 ### Release 16 — the controller held at full load, a spark of each cylinder's own, the converter's test on a page; built and written 28/12/2026
 
 *The owner*, 28/12/2026 (`docs/engine-health/plan.md`, *Release 16*: why each, and what
-is predicted): release 15 and four things, **built at the desk and through the gate, not
-written** — release 15 is the image in the ECU.
+is predicted): release 15 and four things, **built at the desk, through the gate and
+written the same day**.
 **`cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9`**,
 **release 16**, SHA-256
 `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428`; 3,048 bytes from
@@ -8160,8 +8160,8 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
   (and a write empties the kept RAM).
 - **Not in it**: C73 (the overrun's bar of the loop whatever the load, one byte: the
   same lift cured, but a released pedal above 1,160 rpm loses its loop at every load —
-  the hold does the pull's part alone; closed by the owner 29/12 on release 16's
-  reopenings, `docs/proposals.md`, *Declined, settled or tried*) and C68 (the trim waiting
+  the hold does the pull's part alone; declined 29/12 once none of 41 reopenings was
+  carried lean, `docs/proposals.md`) and C68 (the trim waiting
   out an arrival: replayed at the desk it brought nothing; declined there).
 - **At the desk**: `m59tune.py --image`, `m59try.py --image`, `m59bus.py --image` and
   `m59tune.py image ORIG --recipe NAME` whole; the gate's three checks for it (*The gate

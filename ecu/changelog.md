@@ -87,8 +87,8 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 17 is built and not written**: release 16 is the image in the car, with the
-spark found over CAN kept in it. Until release 17 is in the car whatever comes next
+**Release 16 is the image in the car** since 28/12/2026, 20:53, with the spark found
+over CAN kept in it. **Release 17 is built and not written.** Until release 17 is in the car whatever comes next
 joins it, built anew under the same number.
 
 ---

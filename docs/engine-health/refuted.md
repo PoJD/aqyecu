@@ -5058,8 +5058,8 @@ cause is another, since the cap is out of the way.
 
 **Reopened 28/12/2026 at the owner's word, and not for the cap**: felt once more at
 4th to 5th on release 15's first drive, the cap out of the way — the lambda
-controller carried lean from the lift into the pull. S32 stands in `open.md` and in
-`evidence.md` again; what follows here is the cap's, as it was closed.
+controller carried lean from the lift into the pull. Closed again 29/12, mended by release 16: D29;
+what follows here is the cap's, as it was closed.
 
 **Release 10 read** (*measured*, `120`–`130`; `tools/tipinscan.py`, the cap from
 0x6B6's page 0; predicted in `plan.md` at
@@ -6544,6 +6544,107 @@ owner* on the pulls of `140`, `144` and `146`, none knocking there in 90 s;
   original's rows, four to five steps earlier at the pulls' load, no step back
   towards them is held.
 
+**The spark by cylinder, found over CAN** (28–29/12 night, release 16, *the owner* at the
+car; `147` its first drive with every cell at nought, `148`–`153` the rounds, `154` the
+drive with the four kept; `tools/tunestep.py --spark --release 16`, `ecuframe.py
+--knocks`, `lab/knock.py weigh`; the intake air 12 to 19 °C for the most of it;
+cylinders 1 / 2 / 3 / 4, a step 0.75 °CA; *measured*).
+
+*Release 16's pulls with the cells at nought* (`147`, the common spark a step earlier in
+its maps at 4,000 and 4,600 rpm): **five knocks at
+full throttle, 0 / 4 / 1 / 0**, three of 4.5° and two of 3°; at 4,300 to 4,800 rpm, the
+stretch the map moved, one in 39 s of 4th and 5th, on 3; cylinder 2's four just over
+4,800 and at 5,400 rpm, 52 s at 4,800 to 5,900 rpm for them (0.77 a 10 s at 12 to 20 °C;
+`140` had two in 96 s) — few seconds, and the round that began the search.
+
+*What the rounds gave*, 4,300 to 5,900 rpm in 4th and 5th, the seconds each cylinder
+stood on a step and its own knocks there:
+
+| cylinder | the steps driven: seconds, knocks | kept |
+|---|---|---|
+| 1 | nought 110 s, 0; +2 59 s, 0; +3 65 s, 0; **+4 114 s, 3; +5 101 s, 5** | **+3** |
+| 2 | nought (`147`) 86 s, 4; −1 170 s, 3; −2 281 s, 3 | **−2** |
+| 3 | nought 110 s, 2; −1 340 s, 1 | **−1** |
+| 4 | nought 110 s, 0; +2 100 s, 0; **+3 175 s, 2; +4 65 s, 3** | **+2** |
+
+*And the common spark on top*, by its stretch of engine speed:
+
+| | nought | +1 | kept |
+|---|---|---|---|
+| 3,000–4,300 rpm (`full 4000`) | — | 154 s, 1 / 2 / 0 / 0, 0.20 a 10 s | **+1** |
+| 4,300–4,800 rpm (`full 4600`) | 170 s, 5 / 3 / 2 / 4, 0.82 | 47 s, 0 / 1 / 2 / 0 | **0** |
+| 4,800–5,300 rpm (`full 5000`) | 62 s, 0 / 1 / 0 / 0 | 195 s, 2 / 2 / 0 / 1, 0.26 | **+1** |
+| 5,300–5,900 rpm (`full 5000`) | 16 s, none | 85 s, 0 / 1 / 1 / 0, 0.24 | |
+
+- **The order foretold holds, the distance does not.** Cylinder 2 knocks first and 3
+  next, as `lab/knock.py`'s limits had it; **but 4, given "none within the seven steps
+  there are", knocked at +4 and at +3**, and 1 at +5 and +4, inside the +2 to +5
+  written for it. In all the seconds from 3,800 rpm the four counted 8 / 13 / 5 / 5 for
+  the 1.2 / 7.7 / 4.0 / 0.3 foretold: **the model learnt on recordings in which 1 and 4
+  hardly ever knocked, and could not know where they begin.** It is not taught on these
+  captures before `held.py`'s rules for the next round say so.
+- **The rate over the whole night was over his 0.3 a 10 s** — 31 knocks in 766 s from
+  3,800 rpm, 0.40 —, because a search goes past the limit to find it; most of it at
+  4,300 to 4,800 rpm (18 in 252 s, 0.72), on steps since taken back. On the kept four's
+  own seconds in that stretch, pieced from the rounds: 1 at +3 none in 23 s, 2 at −2
+  none in 112 s, 3 at −1 one in 128 s, 4 at +2 none in 34 s.
+- **The kept four have not been driven together**: `154` ran 1 at +4 for the drive and
+  was put to +3 behind it. Release 17's first pulls are the first of them (`plan.md`,
+  *Release 17*).
+- **The guard never fell**, the largest retard 4.5°; no knock at the idle; **none of 41
+  reopenings LEAN** (S32).
+- **Not to be had from that night**: warm air. 35 s at 20 °C and over at 3,000 to 4,300
+  rpm with one knock, 4 s at 4,800 to 5,300.
+- **The torque**: no step of it shows on the road, the slope and the wind taken out
+  (`lab/README.md`, *The road's slope from a phone*) — under half a per cent, as
+  foretold.
+
+**What the spark found is worth in torque** (29/12, *the owner's* question: "slightly
+livelier, above all the power does not fall so much over 4,500"; `lab/pulls.py`'s rows in
+4th and 5th from `91` on, the road's torque by `lab/slope.py`, 0x280's b7; a scratch
+script; *measured*). **Not to be told from nought, and the fall over 4,500 rpm is no
+smaller.**
+
+| full throttle, 4th and 5th | releases 11 to 15 (`132`–`146`) | release 16's search (`148`–`154`) |
+|---|---|---|
+| the spark the cylinders were given, their mean, at 4,000 / 4,500 / 5,000 / 5,500 rpm and up | 19.3 / 20.4 / 21.6 / 25.3° | 21.0 / 21.8 / 22.0 / 25.1° |
+| b7, the ECU's own torque, there | 168 / 161 / 155 / 148 Nm | 166 / 161 / 154 / 147 Nm |
+| the air a stroke | 528 / 515 / 503 / 483 mg | 518 / 511 / 497 / 481 mg |
+| inside one pull, from 4,000–4,600 to 5,000–5,700 rpm: b7 | −12.1 ± 0.6 Nm | −12.8 ± 0.3 Nm |
+| the same by the road, taken as level | −13.5 ± 4.8 Nm | −20.6 ± 2.1 Nm (−19.8 ± 1.0 with the slope and the wind) |
+
+- **On the night itself**, the slope and the wind in it: −1.9 ± 1.3 Nm a degree of the
+  cylinders' mean spark over steps of 0 to 1.7° — no gain in sight, and one of more
+  than about a newton metre a degree does not fit.
+- **By the ECU's own curve** the kept steps bring 0.5 to 0.8 % at 4,000 to 5,400 rpm on
+  release 15's maps, about 1 Nm of 150 (`../../ecu/README.md`, *How far the spark stands
+  from the ECU's own best*). One pull stands 6.6 Nm from the next: some 350 pulls each
+  way would show it. **No drive is asked for it.**
+- **b7 cannot decide it**: it carries the driver's wish from the air and the maps' spark,
+  none of the cylinders' own steps, and its fall is the air's.
+- **Where the feeling can come from** (*reasoned*): the spark's gain lies at 3,500 to
+  4,800 rpm, 1.4 to 1.7° there for 0.4° at 5,000 and none at 5,500; and the lambda
+  controller is no longer carried lean into a pull (D29) — a quarter of the
+  fuel short for up to a second is far more than these steps give, though it came in one
+  reopening of fourteen.
+
+**Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
+release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
+`147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2
+at −2 besides; `ecuframe.py --knocks`, *measured*).
+- **It is as old as the frames**: `120` two (2,896 rpm at `A6` 49 in 3rd, 1,398 at 60 in
+  1st), `132` none, `136` one (2,576 at 68, 2nd), `140` one (2,314 at 71, 2nd), `144` one
+  (3,001 at 52, 2nd), `146` one (2,364 at 127, 2nd), `147` one — **always cylinder 2,
+  always one event, 1,400 to 3,000 rpm as the pedal goes down**, on releases 10 to 16.
+  New is only that the car stood; the touches of the stand after a write and of the
+  twin's list are why there were any.
+- **No image moved the spark there**: release 16's rows are 4,000 and 4,600 rpm at full
+  load, release 14's earlier spark ends at a load of 40, and the cylinders' own cells act
+  from 4,000 rpm and a load of 138 — cylinder 2's −2 was not in force at the second.
+- *Not known*: whether it is the burn or the sensor's window catching a valve or the
+  rods as the load turns over. One step of 3°, put back in seconds. **No symptom** (*the
+  owner*, 29/12); watched with the rest.
+
 **The night's pulls on the display** (27/12, about an hour to 01:45, 46 km, the MFD in,
 no capture; release 13; *the owner*, and page 5 as photographed). *Owner*: many pulls,
 long ones in 5th nearly to the limiter; the first two wholly without a knock, then
@@ -7212,6 +7313,108 @@ it.
 **Its links and its places in the rankings, as they stood in `open.md`:**
 
 - S31 ↔ S30 — **one looseness** (24/12, *reasoned*); **they stay two symptoms** (*the owner*, 24/12/2026) — the kick at a release comes as the net torque goes through nought; a model with 27 to 36° of crank of play gives the wheels (S31)
+
+### D29. S32 — a hesitation after an upshift with the pedal floored again, the lambda controller carried lean — closed 29/12/2026
+
+**Closed at the owner's word, 29/12**: gone since release 16 (28/12 evening), whose
+lambda controller is held at nought while the full-load flag stands; none of 41
+reopenings in 3rd and up carried lean on its first evening. **What would revive it**:
+the hesitation felt again in 3rd to 5th in the dry, or a reopening LEAN by
+`tipinscan.py`, which goes on being read on every captured drive. The same symptom for
+its first cause, the load's cap: D20.
+
+**What it was**: at 4th to 5th at full throttle, a second or so of hesitation, then the
+pull as ever. The evidence as it stood in `evidence.md`:
+
+**Closed 24/12 as the ECU's cap on the load** (`refuted.md` D20: release 10 raised the
+cap, and no slow reopening in 3rd to 5th has come since). **Reopened 28/12 at the
+owner's word, with this written beside it: it is not the load's cap now.** *The owner*,
+release 15's first drive, about 02:00: shifting 4th to 5th at full throttle "that
+hesitation again, for about a second, not as strong, then it went normally". `146`,
+2,757.7 to 2,760 s (*measured*; `tipinscan.py`, the frames in a scratch script):
+
+- **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
+  reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
+  traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
+- **The load is the meter's own through it** (*measured*, 28/12, the same frames): 144.5
+  for the meter's 147.6 in the first half second of the reopening and within 2 of it
+  after, where the throttle model's load would stand at 130. The desk had shown the ECU
+  putting the model's load in the meter's place for 2.3 s behind a lift, at one or two
+  moments of a hundred, the original as often (the air mass meter's own diagnosis;
+  `../../ecu/README.md`, *An upshift at every moment*): **the car has not done it** —
+  none of 259 full-throttle runs of `92`–`146`, 81 of them behind a lift, and no row
+  of whole-numbered loads, the model's mark, in 12.6 hours of the `-tel9` frames; and
+  this very lift, its plate and air put on the desk's board at 23 moments of the
+  diagnosis's period, is caught at none (`ecu/m59replay.py`; `../../ecu/README.md`,
+  *The ECU at the desk driven by a recording*).
+- **The desk shows the carry, and that it is a matter of the moment** (28/12, the same
+  replay at forty moments of the ECU's slow loop, `m59replay.py --slow 40`;
+  `../../ecu/README.md`, *The ECU at the desk driven by a recording*): on release 15
+  the loop does not close in this lift at 29 of the forty, closes and does no harm at
+  8, and **is carried into the pull at 3** — the controller at −10 % and under for
+  0.3 s and more behind the plate, up to 0.53 s, to −25 %, the loop open up to 0.85 s
+  behind it —; **the original at 6 of forty**, release 9 at 6. (Counted by the
+  controller's own seconds and on the stretch's own clock since the audit's A027.5,
+  28/12 evening; by a loop called closed 0.3 s with the controller that low at any
+  moment of it, the count until then, release 15 has 4.) At part load on
+  the loop, 18 s before, the desk's controller follows the car's to 1.4 %.
+- **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
+  closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
+  from the full-load enrichment, and the controller ran lean **from nought to −19.4 %
+  by the reopening** (2,758.7 s) and **to its limit, −25.0 %, 0.3 s into the pull; the
+  loop stayed closed for 1.12 s of the pull**, before the enrichment opened it and
+  the controller stood at nought again. Meanwhile the fuel a revolution for the load
+  stood **23 to 27 % under** the second after, **the rear probe fell from 0.78 to
+  0.03 V** for 0.9 s, and **the road speed stood at 148.8 to 148.9 km/h for 1.6 s**
+  (the first second −0.3 km/h for a pull's +1 to +2 in 5th).
+- **How fast it runs there** (*measured*, the same frames; the maps read in the
+  original, `../../ecu/README.md`, *The lambda controller*): **25.2 to 25.8 % a second
+  through the whole lift**, the engine speed falling from 5,640 to 4,670 rpm with the
+  load at 13 to 18 — the ramp's cell is looked up in the ECU's slow loop and stands
+  through the lift at what the pull left in it, 84 to 90 counts an update (the desk;
+  no state of the controller's own is in it, as was first read); **22.4 % a
+  second in the pull** at 4,570 rpm — the ramp map's own cell there (72 counts, the
+  last column, 22.0 %). The idle's ramp is 6 counts on this image, 1.8 % a second.
+- **It is not release 15's**, nor new: the trim's target does not act off the idle, and
+  the same carry is on `130` (1,137.9 s, 5th, the loop closed 0.68 s into the pull, to
+  −23.1 %), `134` (858.4 s, 5th, 0.49 s, −25.0 %), `140` (2,061.4 s, 3rd, 1.02 s,
+  −16.3 %) and once more on `146` (2,912.3 s, 4th, 0.30 s, −18.2 %). **Five of the 68
+  reopenings in 3rd and up on the `-tel9` captures (`117`–`146`)**, the speed gaining
+  as in any pull on the other four; the one felt is the longest and the only one at
+  the limit for a whole second. The captures before 0x6B4 do not carry the loop's
+  flag, so what share of the hesitations before release 10 was this and not the cap
+  is *not known*.
+- **Why it is seldom** (*read in the code and run at the desk*, 28/12;
+  `../../ecu/README.md`, *Who closes the loop, and when*): **whether the loop is closed
+  is decided in the ECU's slow loop, one turn of which takes 0.7 to 1.2 s at full
+  throttle from 4,500 rpm**, and the 10 ms pass copies the last verdict. A released
+  pedal bars the loop only once the load is under 22: a verdict that falls in the
+  first tenths of a second of the lift, the manifold still emptying, or in the moment
+  the pedal goes down again, closes it — and it stays closed until the first verdict
+  behind the full-load flag, up to a whole turn into the pull. Any other moment leaves
+  it open through the lift. So the same lift hesitates or not by where the slow loop
+  stands as the pedal comes up: one in seven to ten at the desk, five of 68 on the
+  car. A lift of several seconds ends in the overrun's cut, which resets the
+  controller.
+- **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
+  closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
+  and more with −10 % or under; one in 3rd to 5th is told him with the drive.
+- **What the ECU could do about it** is `plan.md`, *Release 16*, C71: variant B, the
+  controller at nought in the pull, is in release 16 (*the owner*, 28/12). **At the
+  desk, on this lift**: put to nought once as the full-load flag comes up it runs
+  lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
+  16**. **Release 16 as built**: the lift at forty moments of
+  the slow loop, carried into the pull at none (release 15: 3), the controller at
+  −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
+  **The full-load flag rises at once only from 4,200 rpm** (under it after ten
+  seconds of an open plate, where the ECU leaves the loop closed and nothing is
+  enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
+  and 5,380 rpm.
+- **On the car: none of 41** (`147` to `154`, 28/12 evening, release 16; `tipinscan.py`,
+  *measured*): the reopenings in 3rd and up 7 / 7 / 7 / 3 / 1 / 5 / 6 / 5 a capture, 18 of
+  them from 4,200 rpm, the loop called closed into the pull in four, **the controller at
+  nought in each of those**, none slow in 3rd and up. By the five in 68 of before, three
+  would have been expected.
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's

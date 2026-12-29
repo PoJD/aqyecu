@@ -49,8 +49,8 @@ release 7 (22/12) took the spark's step out at a light pedal and release 9
 (S12, closed 23/12); the jerk as the pedal is released stayed, and is closed as
 accepted 27/12 (S31, `engine-health/refuted.md` D28).
 **Release 10 was driven the night of 23–24/12**: the load's cap holds the
-engine after an upshift no more (S32, closed for it 24/12; open again from 28/12 for
-the lambda controller carried into a pull, C71); **the fuel at part throttle was
+engine after an upshift no more (S32, closed for it 24/12; and 29/12 for the
+lambda controller carried into a pull, which release 16 holds); **the fuel at part throttle was
 found with it over CAN and kept, the spark at full throttle found and not
 kept** (C23 and C32, done). **Release 11** (written 24/12, 03:38, `132` its first drive) has both
 in the maps, the warm air's knock answered by the intake-air map, the trim's
@@ -65,8 +65,10 @@ the protocol is read (25/12 late night, `136`–`138`: *Read on release 12's dri
 drive*, below): what that drive asked for in one image. **Release 14 was in the car
 from 27/12, 21:28, to 28/12, 00:55, and read** (*Release 14 ordered*, *Read on release
 14's first evening*, below; its first write stopped at 20 %, and it was built anew the
-same evening on the audit's A023.3). **Release 15 is in the car since 28/12, about
-01:10** (the trim's target; *Read on release 15's first drive*, below). **No
+same evening on the audit's A023.3). **Release 15 was in the car
+28/12, 01:10 to 20:36** (the trim's target; *Read on release 15's first drive*, below), **and
+release 16 is since** (*Read on release 16's first evening*, below); **release 17, built
+29/12 and not written, is the next** (`engine-health/plan.md`, *Release 17*). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
 review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
@@ -308,12 +310,20 @@ controller carried lean into the pull (**S32 reopened for it** at his word; **C7
 what the ECU could do about it, written at his asking and built into release 16 as
 its variant B; `tipinscan.py` reads it now; read at the desk
 the same day, F27, and **C73** left of it: the loop barred through a lift by one byte —
-weighed against C71 B at the build and not taken, and closed by him 29/12 (*Declined,
-settled or tried*); **release 16 built anew the
+weighed against C71 B at the build, not taken, and declined on release 16's drives; **release 16 built anew the
 same evening on the audit's A027.1**, the cylinders' step out of the pass that finds
 the guard fallen — the common step's same order, found beside it (was C74),
-is the next image's at his word: `engine-health/plan.md`, *The next image*);
+is release 17's at his word: `engine-health/plan.md`, *Release 17*);
 and three NO GOs of `firstlook.py` that were the tool's, mended the same day.
+
+**Read on release 16's first evening, 28/12** (`147`–`154`; `engine-health/evidence.md` S1,
+*Release 16's stop*, *Other*; `engine-health/refuted.md` D29, D21, *The spark by cylinder,
+found over CAN*). The idle as predicted, no reopening of 41 carried lean (C73 declined for
+it), P0422 not back and the converter's own figure far under its limit. **The spark by
+cylinder found over CAN and kept, and into release 17 for good** (*the owner*, 29/12).
+F2 read; the road's slope weighed from a phone (F15, `../lab/README.md`, *The road's slope
+from a phone*). Release 15's target brought no fewer counts on its three stops.
+**Nothing new for this list but what F15 has below.**
 
 **Read at the desk, 28/12** (*the owner*: do the closed throttle's states in ordinary
 driving spoil the two lambda cells, and send the idle's below nought?). **No** — the
@@ -654,9 +664,6 @@ is an exhaust valve that does not seat: it stays hot where it leaks
 and can burn its seat in time (*general*), whatever the idle feels
 like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
-**No proposal for the ECU is open** (29/12/2026: C73, the last, closed by the owner —
-*Declined, settled or tried*). What release 17 takes is `engine-health/plan.md`'s.
-
 ## D. A record of every drive
 
 ### D1. A stub in the loom for the USBtin
@@ -860,7 +867,9 @@ at the standing idle, where the parking brake is used every day.
 ## F. The tools
 
 **Taken into `engine-health/plan.md` 28/12/2026** (*the owner*), under their old
-numbers: F2 beside release 16's write (*Release 16*), and F9, F10, F11, F14, F16, F19,
+numbers: F2 beside release 16's write (**done**: the loss is the adapter's, and a filter
+set in it takes 0x480 from a fifth of its frames to all of them — `engine-health/plan.md`,
+*F2. The adapter with a filter set — read*), and F9, F10, F11, F14, F16, F19,
 F20, F21 and F23 as a step of their own, **done the same day**. C68, C69 and C71 went there too,
 as release 16 — **C69 closed the same day, C72 there in its place; C68 closed at the build, C70 taken with it** (release 16 is built: `engine-health/plan.md`, *Release 16*). **F15 was the plan's step 1 and that step is done** (28/12: the engine in
 a pull and the knock as a rate, below); its text stays
@@ -1076,22 +1085,24 @@ F11 and F14 by another way.
    - *more to learn from*: the engine's own speed is over 1,200 rpm for 69 s of the
      2.5 hours learnt from and no capture among them holds a standing touch of the
      accelerator. Every write's stand has five (`plan.md`, *After every write*), and two
-     minutes of touches and slow sweeps to 3,000 rpm are in the plan since 28/12
-     (`engine-health/plan.md`, *Release 16*, step 7); `136` to `138` are half turns' tables
+     minutes of touches and slow sweeps to 3,000 rpm are on `154` (158 to 365 s; not yet
+     asked of the kept engine); `136` to `138` are half turns' tables
      (the idle's burn) and the two engines are not yet taught on them;
    - *the desk's engine cold*, and *the scatter of one burn and the next off the idle*
      (the twin's is the idle's);
    - *the road's slope* (26/12): what would make the car a scale under full throttle
-     as well — **in the plan since 28/12** as coast-downs out of gear both ways over one
-     stretch, in calm air (`engine-health/plan.md`, *Release 16*, step 8), which give the
-     road's own drag too; the phone's barometer and GPS left for them;
+     as well — **done from a phone's barometer and GPS** (28–29/12, `lab/slope.py`: the
+     pulls 16.4 Nm apart on a level road, 6.6 with the slope and the wind); the
+     coast-downs that give the road's own drag stay in the plan (`engine-health/plan.md`,
+     *2. The coast-downs*), and `pull.py` taught on rows with the slope in them waits for
+     captures of its own;
    - *the knock's rate, the next round* (28/12; the model itself is done, above):
-     release 16's pulls scored by the rules already written (`lab/README.md`, *Step
-     7*) — the kept line as it is, and the line with the charge beside it, refitted
-     and frozen before the drive; **release 16's search of each cylinder's spark**
-     (C72), the first pulls in which one cylinder's spark moves alone, which the
-     line's gaps between the cylinders are held to; and seconds over 6,000 rpm, of
-     which every capture together holds a minute.
+     release 16's pulls are in (`148`–`154`: one cylinder's spark moved alone for the
+     first time, 766 s, 31 knocks for 13.2 foretold — 1 and 4 knock far earlier than the
+     line has them; `engine-health/refuted.md` D21). To do: score them by the rules
+     already written (`lab/README.md`, *Step 7*), then the line's gaps between the
+     cylinders taught anew on them and frozen; seconds over 6,000 rpm are still wanting,
+     of which every capture together holds a minute.
 5. *A small language model* — **done** (28/12, `lab/lm.py`; `lab/README.md`, *A small
    language model*): a transformer that foretells the next token, on this repository's
    own text (1.90 bits a character on the files left out, for 1.99 by counting five
@@ -1150,22 +1161,17 @@ is ever made for another reason**, by what it would give:
 
 ## Declined, settled or tried — not to be proposed again
 
-**Closed by the owner, 29/12/2026** (at release 17's planning, on the list of what was
-open for the ECU: "close C73"):
+**Declined on release 16's drives, 29/12/2026, by the condition written for it**:
 
-- **The lambda loop barred through a lift by the calibration** (was C73, new 28/12 from
-  F27's reading: with the pedal released the ECU bars the loop only once the load is
-  under 22, `0x71F7`, and a lift from a pull closes it in the tenths of a second before
-  that; the byte raised to 255 closed the loop at none of sixteen moments of `146`'s
-  felt lift at the desk). Weighed against C71 B at release 16's build and not taken:
-  the hold acts with the plate wide open from 4,200 rpm and nowhere else, this byte on
-  every released pedal above 1,160 rpm at any load — the light held pedal at which the
-  idle switch turns, a roll in gear with the A/C on, the second before every overrun's
-  cut —, and the mixture there with the loop open is not read. **Its own rule closed
-  it**: back only for a reopening still LEAN above 4,200 rpm on release 16's drives, or
-  one carried under it — **41 reopenings in 3rd and up on `147` to `154`, none LEAN**
-  (`tools/tipinscan.py`; `engine-health/plan.md`, *Release 16*, *Read*). Back only on
-  his word, or on a reopening that reads LEAN on an image with C71 B.
+- **The lambda loop barred through a lift by the calibration** (was C73, of F27's
+  reading): the load under which a released pedal bars the loop (`0x71F7`, 22) raised to
+  255 — at the desk the loop then closed at none of sixteen moments of `146`'s felt
+  lift. Weighed against the controller's hold (C71 B) at release 16's build and not
+  taken: the hold acts with the plate wide open from 4,200 rpm and nowhere else, this
+  byte on every released pedal above 1,160 rpm at any load — S12's ground, a roll in
+  gear with the A/C on —, where the mixture with the loop open was not read. **What was
+  to bring it back was a reopening still LEAN on release 16's drives: none in 41**
+  (`147`–`154`). One found later (`tipinscan.py`), above 4,200 rpm or under it, would.
   `../ecu/README.md`, *Who closes the loop, and when*.
 
 **Closed by the owner, 28/12/2026**:

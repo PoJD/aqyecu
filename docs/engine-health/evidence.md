@@ -36,7 +36,7 @@ before it: canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/c
 ## Where it stands, drive by drive — to 27 December 2026
 
 *History: the state as each drive and image left it, the newest first, written until the
-split of 27/12/2026. **Today's is [`open.md`, *Where it stands*](open.md#where-it-stands--27-december-2026)**; nothing
+split of 27/12/2026. **Today's is [`open.md`, *Where it stands*](open.md#where-it-stands--29-december-2026)**; nothing
 is added here, and a new day's work goes to `idle-log.md` and under its symptom below.*
 
 *Only the current state. What was done and measured, day by day, is
@@ -1958,10 +1958,32 @@ with 0x6B2's four at each, scratch scripts for the tables by the intake air; cyl
   cylinder 4: 32 of the 74, where a level four would have it at 18. **Two warm stops
   are in; the verdict on the target is the third's** (`plan.md`, *Release 15*).
 
+**Release 16's stop** (`147`, 28/12 evening, the image's first drive; nothing of the idle
+changed from release 15, so the third warm stop its target was owed; `aftercapture.py`,
+`changecheck.py`, `lab/target.py`; cylinders 1 / 2 / 3 / 4; *measured*).
+
+- **26.2 minutes from 2,173 s**, the oil 102 °C, straight behind nine pulls, the intake
+  air 12 → 39 °C, the driver's door open for 34 s in it: **the grade 24** (`146`: 23; minutes
+  2 to 10 28, 10 to 25 22), the strokes' common scatter 2.47, the slow swing 2.73 rpm,
+  800 rpm, 0.97 l/h, the air 2.80 g/s, the spark 9.6°, lambda −0.05 % — **all eight
+  inside what one drive shows of `146`, as predicted** (`check 147 --before 146`,
+  recorded as `release16`). Weak strokes over the drive's warm idle 6 / 5 / 12 / 7.
+- **The order at the car was the new one for the first time**: the oil at 90 °C, band 1
+  learnt at 443 s and the converter's test at 999 s before the stand (1,245 to 1,676 s),
+  then the pulls, then the stop.
+- **The four** started from 129 / 127 / 138 / 130 and ended on 132 / 127 / 137 / 128;
+  the mean roughness −0.22 / −0.02 / +0.10 / +0.17, the target held. The ECU counted 5
+  / 6 / 12 / 11 in the 33 minutes the trim ran, 1.0 a minute.
+- **Not predicted, watched until a second drive repeats it**: cylinder 3 at the cold
+  standing idle −15.5 % (`146` 0.5, begun warm; all since 24/9 −8.4); 3 less 2 on the
+  whole range 1.27, the highest of 31; the engine's need of fuel at the idle −1.1 %, just
+  under the twelve before it. Pair 1/4's weak strokes 0.3 in a thousand, the lowest on
+  file.
+
 **The trim's four from drive to drive** (28/12; `tools/trimtrend.py`, `trim-trend.csv`,
 `trim-trend.svg`; the audit's A022, its item 8: a cylinder that gets worse shows first
 in what the trim has to give it). *Measured*: the four as each capture's warm standing
-idle ended, the trim running, from `108` (release 6) to `146` — twenty-one captures —
+idle ended, the trim running, from `108` (release 6) to `154` — twenty-nine captures —
 and the display's `CylConfig` where he photographed it between them, each as steps from
 the image's own byte, cylinders 1 / 2 / 3 / 4:
 
@@ -1972,13 +1994,15 @@ the image's own byte, cylinders 1 / 2 / 3 / 4:
 | release 13, `tooth48+early30` | `140` (`141`, `142` with an order) | +3 / −4 / +2 / −1, +3 / −3 / +3 / −3, +3 / −4 / +3 / −2 — the same four within a step on three captures of one evening; 3 at 140, the highest byte there is, through the whole of `142`; the display the night after, 27/12 01:45: +3 / −6 / 0 / +3 |
 | release 14, the same setting | `144` (`145` with an order) | −1 / +1 / −1 / +1 and −1 / 0 / −2 / +3; 2 on 124, the lowest byte there is, for two thirds of `144` |
 | release 15 | `146` | 0 / +2 / −2 / 0 over 59 minutes, no cylinder on a limit |
+| release 16, the idle release 15's | `147`–`154`, eight, one evening | `147` +3 / 0 / −1 / −2 over 33 minutes; the short stands of 3 to 8 minutes after it 0 to +3 / −2 to 0 / −4 to −2 / 0 to +5 |
 
 **No trend can be read off it yet**: the image or the idle's setting changed every one
 to three captured drives, and each moves the trim's centre — the reason the table and
 the figure are apart by both. *What it gives today*: on one image and setting the four
 come back within a step from stop to stop (release 13), so a byte that walks two steps
-and more over several drives on release 15 or its successor would be a cylinder
-changing, not the trim wandering. `aftercapture.py --write` adds each new capture's
+and more over several drives on release 15's idle (16's and 17's too) would be a
+cylinder changing, not the trim wandering — read off stops of ten minutes and more: a
+short stand in cool air ends where its first windows took it (4 at +5 behind `154`). `aftercapture.py --write` adds each new capture's
 row.
 
 ![The trim's four from drive to drive](trim-trend.svg)
@@ -4615,6 +4639,29 @@ replay `lab/target.py`; cylinders 1 / 2 / 3 /
   on 128 to 129**. The replay the other way has release 14's target at 5 % fewer on
   these evaluations (−12 to +1 %) and the four level at 8 % fewer: **no gain shown
   yet, none refuted — 74 counts; the verdict is the third stop's.**
+- **The verdict, on three stops** (29/12; `lab/target.py 146 147`, release 16's idle
+  being release 15's; 90 minutes): the mean roughness at rest −0.21 / −0.02 / +0.08 /
+  +0.15, the bytes at rest 130.5 / 128.1 / 135.2 / 130.3, **the target met**; the
+  counts **24 / 16 / 27 / 44, 111 in all, 1.22 a minute, where releases 13 and 14 had
+  1.24**. **No gain, and no loss, that these stops show**: 2's rate down by more than
+  half and 1's by a third, 3's up more than fourfold, 4's up by two fifths. The replay
+  the other way has release 14's target at 104 (−6.1 %, 90 % of the resamplings −12 to
+  −1), the four level at 102 (−8.1 %, −19 to +3). On releases 13 and 14's stops the same
+  tool had release 15's target 15 % *under* release 14's: **each time the target not
+  driven comes out ahead, so the replay's own error is as large as what it was asked
+  for** (*reasoned*: a count falls on an evaluation the trim has already answered, and
+  the replay counts it on the bytes it did not answer with), and no target is to be
+  chosen by it again on a difference of this size.
+- **What it leaves**: a fuel share spread more evenly between the cylinders' counts, 2
+  off the floor of its range. *Reasoned*: nothing asks for a way back, and nothing for a
+  further target; it stays, in release 17 too (*the owner*, 29/12).
+- **The display on the two daylight drives of 28/12** (release 15, before the write; no
+  capture; `display.csv`): **DrvMisfIdle 4.9 over a warm idle of 5 minutes and 2.4 over
+  2**, DrvHealth 38 and 36, the weakest cylinder 4 by 0.22 and 0.28, for a median of 1.1
+  on the drives before. 2 minutes and 5 are some 5 and 25 counts — short stands off the
+  road, where the trim's rest is not reached and 4 is the one short of fuel (`154`'s
+  end) (*reasoned*); a stop of release 15 has not read over 1.3. *The owner* noticed no worse idle on
+  them (29/12). Watched on the next photographs.
 
 **The misfires counted while driving** (25/12, *the owner's* question: could the
 last tooth in the spark help in driving too — the misfires, the knock; every capture
@@ -5527,7 +5574,22 @@ this repository. **Not a symptom: his word, 28/12 — the next drives are waited
   says when all three hold, and the fault page whether P0422 came back. Back with the converter hot,
   it is the converter. **Release 16 sends what the test measured** — the amplitude
   figure, its count, the modelled temperature — on 0x6B6's page 10 (`plan.md`, *Release
-  16*, C70; built 28/12, not written).
+  16*, C70).
+- **After the clearing: not back** (*measured*). Fault 0 on the display after both
+  daylight drives of 28/12 (12:05 and 13:13), and the fault page empty through all eight
+  captures of the night (`147`–`154`). **On `147`, the first drive after a further
+  write, the test reported 16.0 minutes in, 170 s in its window, before any long idle,
+  and passed.** Its own figure, seen for the first time (0x6B6's page 10): **0.02 at the
+  report and 0.14 at that trip's end, against the limit's 0.45**, the count 25 to 1,494
+  of 2,500, the modelled temperature 152 to 820 °C; 0.00 to 0.15 at the ends of `148` to
+  `154`, driven hard and hot, the count carried from trip to trip. **So the converter,
+  met hot, stands far under the limit, and the reading above gains by it**: what failed
+  on 28/12 was a converter gone out in the idle. *Not shown*: the figure of a test run
+  behind a long idle — none has been, and the first stand waits so that none is.
+- **It still goes out in an idle**: the rear probe followed the front from 6.1 and 7.9
+  minutes into `147`'s two stops; quiet through the short stands of 3 minutes of `149`
+  and `154`, following from the start through `153`'s, which began with the engine
+  started again after the fill.
 
 **The secondary air's test at a first idle** (28/12, read for `firstlook.py --idle`'s NO
 GO on `146`: the lambda controller to +30.3 % for 3.5 s, 15.5 to 19 s after a hot start,
@@ -5582,95 +5644,6 @@ photograph when the car is next up. **The garage's view** (*the owner*,
 an independent review put it first for its safety). Watched by the
 dipstick as before.
 
-### S32. A hesitation after an upshift with the pedal floored again — reopened 28/12
-
-*Today: [`open.md`, S32](open.md#s32-a-hesitation-after-an-upshift-with-the-pedal-floored-again--reopened-2812).*
-
-**Closed 24/12 as the ECU's cap on the load** (`refuted.md` D20: release 10 raised the
-cap, and no slow reopening in 3rd to 5th has come since). **Reopened 28/12 at the
-owner's word, with this written beside it: it is not the load's cap now.** *The owner*,
-release 15's first drive, about 02:00: shifting 4th to 5th at full throttle "that
-hesitation again, for about a second, not as strong, then it went normally". `146`,
-2,757.7 to 2,760 s (*measured*; `tipinscan.py`, the frames in a scratch script):
-
-- **The cap is out of it**: 15,011 against a load word of 14,700 to 15,025 through the
-  reopening, the ECU's torque (b7) back in 0.07 s, the spark as in every pull, no
-  traction request. `tipinscan.py`'s rule of 18/12 calls it quick.
-- **The load is the meter's own through it** (*measured*, 28/12, the same frames): 144.5
-  for the meter's 147.6 in the first half second of the reopening and within 2 of it
-  after, where the throttle model's load would stand at 130. The desk had shown the ECU
-  putting the model's load in the meter's place for 2.3 s behind a lift, at one or two
-  moments of a hundred, the original as often (the air mass meter's own diagnosis;
-  `../../ecu/README.md`, *An upshift at every moment*): **the car has not done it** —
-  none of 259 full-throttle runs of `92`–`146`, 81 of them behind a lift, and no row
-  of whole-numbered loads, the model's mark, in 12.6 hours of the `-tel9` frames; and
-  this very lift, its plate and air put on the desk's board at 23 moments of the
-  diagnosis's period, is caught at none (`ecu/m59replay.py`; `../../ecu/README.md`,
-  *The ECU at the desk driven by a recording*).
-- **The desk shows the carry, and that it is a matter of the moment** (28/12, the same
-  replay at forty moments of the ECU's slow loop, `m59replay.py --slow 40`;
-  `../../ecu/README.md`, *The ECU at the desk driven by a recording*): on release 15
-  the loop does not close in this lift at 29 of the forty, closes and does no harm at
-  8, and **is carried into the pull at 3** — the controller at −10 % and under for
-  0.3 s and more behind the plate, up to 0.53 s, to −25 %, the loop open up to 0.85 s
-  behind it —; **the original at 6 of forty**, release 9 at 6. (Counted by the
-  controller's own seconds and on the stretch's own clock since the audit's A027.5,
-  28/12 evening; by a loop called closed 0.3 s with the controller that low at any
-  moment of it, the count until then, release 15 has 4.) At part load on
-  the loop, 18 s before, the desk's controller follows the car's to 1.4 %.
-- **The controller carried into the pull.** In the lift from 5,700 rpm the lambda loop
-  closed 0.67 s before the plate opened again, the front probe still rich at 0.86 V
-  from the full-load enrichment, and the controller ran lean **from nought to −19.4 %
-  by the reopening** (2,758.7 s) and **to its limit, −25.0 %, 0.3 s into the pull; the
-  loop stayed closed for 1.12 s of the pull**, before the enrichment opened it and
-  the controller stood at nought again. Meanwhile the fuel a revolution for the load
-  stood **23 to 27 % under** the second after, **the rear probe fell from 0.78 to
-  0.03 V** for 0.9 s, and **the road speed stood at 148.8 to 148.9 km/h for 1.6 s**
-  (the first second −0.3 km/h for a pull's +1 to +2 in 5th).
-- **How fast it runs there** (*measured*, the same frames; the maps read in the
-  original, `../../ecu/README.md`, *The lambda controller*): **25.2 to 25.8 % a second
-  through the whole lift**, the engine speed falling from 5,640 to 4,670 rpm with the
-  load at 13 to 18 — the ramp's cell is looked up in the ECU's slow loop and stands
-  through the lift at what the pull left in it, 84 to 90 counts an update (the desk;
-  no state of the controller's own is in it, as was first read); **22.4 % a
-  second in the pull** at 4,570 rpm — the ramp map's own cell there (72 counts, the
-  last column, 22.0 %). The idle's ramp is 6 counts on this image, 1.8 % a second.
-- **It is not release 15's**, nor new: the trim's target does not act off the idle, and
-  the same carry is on `130` (1,137.9 s, 5th, the loop closed 0.68 s into the pull, to
-  −23.1 %), `134` (858.4 s, 5th, 0.49 s, −25.0 %), `140` (2,061.4 s, 3rd, 1.02 s,
-  −16.3 %) and once more on `146` (2,912.3 s, 4th, 0.30 s, −18.2 %). **Five of the 68
-  reopenings in 3rd and up on the `-tel9` captures (`117`–`146`)**, the speed gaining
-  as in any pull on the other four; the one felt is the longest and the only one at
-  the limit for a whole second. The captures before 0x6B4 do not carry the loop's
-  flag, so what share of the hesitations before release 10 was this and not the cap
-  is *not known*.
-- **Why it is seldom** (*read in the code and run at the desk*, 28/12;
-  `../../ecu/README.md`, *Who closes the loop, and when*): **whether the loop is closed
-  is decided in the ECU's slow loop, one turn of which takes 0.7 to 1.2 s at full
-  throttle from 4,500 rpm**, and the 10 ms pass copies the last verdict. A released
-  pedal bars the loop only once the load is under 22: a verdict that falls in the
-  first tenths of a second of the lift, the manifold still emptying, or in the moment
-  the pedal goes down again, closes it — and it stays closed until the first verdict
-  behind the full-load flag, up to a whole turn into the pull. Any other moment leaves
-  it open through the lift. So the same lift hesitates or not by where the slow loop
-  stands as the pedal comes up: one in seven to ten at the desk, five of 68 on the
-  car. A lift of several seconds ends in the overrun's cut, which resets the
-  controller.
-- **`tipinscan.py` reads it since 28/12**: each reopening's seconds with the loop
-  closed into the pull and the controller's lowest value in them, **LEAN** at 0.3 s
-  and more with −10 % or under; one in 3rd to 5th is told him with the drive.
-- **What the ECU could do about it** is `plan.md`, *Release 16*, C71: variant B, the
-  controller at nought in the pull, is in release 16 (*the owner*, 28/12). **At the
-  desk, on this lift**: put to nought once as the full-load flag comes up it runs
-  lean again at 3 of 7 moments; **held at nought while the flag stands, at none of
-  16**. **Release 16 as built (28/12, not written)**: the lift at forty moments of
-  the slow loop, carried into the pull at none (release 15: 3), the controller at
-  −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
-  **The full-load flag rises at once only from 4,200 rpm** (under it after ten
-  seconds of an open plate, where the ECU leaves the loop closed and nothing is
-  enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
-  and 5,380 rpm.
-
 ## How the symptoms relate — what is measured
 
 | pair | link | evidence |
@@ -5688,9 +5661,8 @@ hesitation again, for about a second, not as strong, then it went normally". `14
 **One cluster**: **the idle** (S1, S2, S3, S14), with S17 beside it on the
 exhaust. The second, the knock window of field 4 (S5, and the knock itself,
 S4), closed 27/12 (`refuted.md` D21, D22), and with it went S11, S19, S26 and
-S29 (D23 to D26); S26 was reopened the same evening. **S32, reopened 28/12,
-stands outside every cluster**: the lambda controller's own rule at a plate
-opened again after a short lift, measured on the capture, nothing of the idle's.
+S29 (D23 to D26); S26 was reopened the same evening. S32, reopened
+28/12 and closed 29/12 (`refuted.md` D29), stood outside every cluster.
 
 ---
 
