@@ -1195,7 +1195,8 @@ often as without the filter. On these three it says WHOLE of `kept` and MISSING 
 frame nothing here decodes, the wheels' speeds, the accelerations, a tester's session, the
 car's identity — which no fixture keeps
 and no tool here reads, and which were on `raw-captures` alone; and half of the
-odometer's 0x520, which says the kilometres all the same. **A drive so recorded goes to
+odometer's 0x520, which says the kilometres all the same. **Accepted by *the owner*, 29/12**: the
+filter is used, at the price of those. **A drive so recorded goes to
 `raw-captures` as it is, `_kept_` in its name in `_unfiltered_`'s place**; the
 unfiltered way stays the default until the check has said WHOLE at the car. What there
 is to win — on a drive the unfiltered capture lost 20
