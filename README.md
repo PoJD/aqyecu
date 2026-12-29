@@ -88,7 +88,8 @@ holds each to a limit:
 | … the stack at its deepest, bytes | 30 | 36 | 32 | 36 | 99 |
 | **Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm and full throttle | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % |  |
 | … of its time in our own code, there | 0 | 3.0 % / 2.5 % | 3.1 % / 2.7 % | 3.0 % / 2.8 % | 4 % |
-| … a pass of the main loop at 6,150 rpm and full throttle, a retard held at 15.00 deg, its own tuning, the point nearest its limit | 11.19 ms | 10 ms | 10 ms | 11.98 ms | 11.99 ms |
+| … a pass of the main loop at 4,500 rpm and a light load | 10.55 ms | 11.07 ms | 11.34 ms | 11.33 ms | 11.35 ms |
+| … a pass of the main loop at 6,150 rpm and full throttle, a retard held at 15.00 deg, its own tuning, the point nearest its limit | 11.19 ms | not weighed | not weighed | 11.98 ms | 11.99 ms |
 | **Bus** — the ECU's frames a second, at the idle | 400 | 656 | 656 | 656 |  |
 | … their share of the bus's 500 kbit/s | 9.6 % | 15.7 % | 15.7 % | 15.7 % | the original's and 8 % |
 

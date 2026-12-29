@@ -70,6 +70,9 @@ def tight(left):
     return ", ".join(f"{n(v)} in bank {k}" for k, v in two) or "—"
 
 
+HELD = "a retard held"              # in the words of a pass the gate weighs with one
+
+
 def nearest(passes):
     """Of the passes over 10 ms, the one nearest the longest it may be."""
     return min(passes, key=lambda x: (round(x["may"] - x["now"], 2), x["rpm"]), default=None)
@@ -77,11 +80,12 @@ def nearest(passes):
 
 def at(passes, point):
     """A release's pass at `point`, in words: none listed is one that kept
-    the loop's 10 ms there."""
+    the loop's 10 ms there -- or, with a retard held (the gate's format 14,
+    release 18 on), one that was never weighed so."""
     for x in passes:
         if (x["rpm"], x["load"]) == (point["rpm"], point["load"]):
             return f"{x['now']:.2f} ms"
-    return "10 ms"
+    return "not weighed" if HELD in point["load"] else "10 ms"
 
 
 def table(shown):
@@ -90,6 +94,7 @@ def table(shown):
     lim, flash = last["limits"], last["flash"]
     top = lim["stack_top"]
     near = nearest(last["passes"])
+    plain = nearest([x for x in last["passes"] if HELD not in x["load"]])     # every release has been weighed so
     rpm = 6150                          # the gate's second point (`preflash.budget`)
     head = ["", "the original"] + [f"release {k}" for k, _, _ in shown] + ["the limit the gate holds"]
     rows = [
@@ -109,11 +114,11 @@ def table(shown):
         + ["{:.0f} % / {:.0f} %".format(*b["loop"]) for _, b, _ in shown] + [""],
         ["… of its time in our own code, there", "0"]
         + [f"{b['cpu'][0]:.1f} % / {b['cpu'][1]:.1f} %" for _, b, _ in shown] + [f"{lim['cpu']:.0f} %"],
-    ] + ([
-        [f"… a pass of the main loop at {n(near['rpm'])} rpm and {near['load']}, the point nearest its limit",
-         f"{near['was']:.2f} ms"]
-        + [at(b["passes"], near) for _, b, _ in shown] + [f"{near['may']:.2f} ms"],
-    ] if near else []) + [
+    ] + [
+        [f"… a pass of the main loop at {n(x['rpm'])} rpm and {x['load']}"
+         + (", the point nearest its limit" if x is near else ""), f"{x['was']:.2f} ms"]
+        + [at(b["passes"], x) for _, b, _ in shown] + [f"{x['may']:.2f} ms"]
+        for x in ([plain] if plain is near else [plain, near]) if x] + [
         ["**Bus** — the ECU's frames a second, at the idle", f"{last['bus']['frames'][1]:.0f}"]
         + [f"{b['bus']['frames'][0]:.0f}" for _, b, _ in shown] + [""],
         ["… their share of the bus's 500 kbit/s", f"{last['bus']['factory']:.1f} %"]

@@ -71,6 +71,14 @@ class TheTable(unittest.TestCase):
         self.assertIn("release 13's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50.", words)
         self.assertIn("with release 13 the bus stands at about 28 %", words)
 
+    def test_a_pass_with_a_retard_held_is_said_not_weighed_where_it_was_not(self):
+        """Release 18's nearest point is one the gate asks of no release before it: a
+        cell of "10 ms" there would be a measurement nobody made."""
+        point = {"rpm": 6150, "load": "full throttle, a retard held at 15.00 deg, its own tuning"}
+        self.assertEqual(b.at([], point), "not weighed")
+        self.assertEqual(b.at([{**point, "now": 11.98}], point), "11.98 ms")
+        self.assertEqual(b.at([], {"rpm": 6150, "load": "full throttle"}), "10 ms")
+
     def test_the_pass_nearest_its_limit_is_the_one_shown(self):
         passes = budget()["passes"]
         self.assertEqual(b.nearest(passes)["rpm"], 4500)
