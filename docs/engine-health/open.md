@@ -106,7 +106,9 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   a step up at 4,000 and 5,000 rpm besides. **It knocks more for it**: 1 and
   4, one knock between them in 2,200 s each on the map's spark, have had 31 since they
   were given theirs; 2 and 3, later, knock less. All four together 0.45 a 10 s since
-  release 16 for 0.28 before, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
+  release 16 for 0.28 before — but that is the night's 25 minutes of full throttle, two and a half times any
+  other evening's: the first 90 s of an evening knock a third as often (0.14 for 0.41 to release 15), and past
+  them the total is what it was —, and release 18's own four 5 / 2 / 1 / 1 on its first drive,
   over the limit of 0.3. No step of it shows in the torque the road weighs (under half a per
   cent). **Decided 29/12 (*the owner*): release 18 stays as
   flashed, watched on the display for a few days of his own driving; then 1 and 4 stay or go back

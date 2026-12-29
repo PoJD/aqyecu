@@ -6684,6 +6684,18 @@ the price of the spark those two were given.**
   `160` with cylinder 1 at +1 3 / 3 / 3 / 5 with the pedal nearly down counted in. `157`'s two
   knocks in 181 s were a lucky drive, not the four's rate: over 4,300 to 5,900 rpm `157`
   and `159` together make 10 in 248 s.
+- **The first pulls of an evening are cleaner, as *the owner* said** ("the first pulls are mostly
+  cleaner, and today there was really a lot of pulling", 29/12). By the full throttle over 3,000 rpm already
+  made that evening (a gap of four hours ends one; the 23 captures with a clock of their own;
+  3,800 to 5,900 rpm): **to release 15 0.14 a 10 s in the first 90 s (8 in 568 s), 0.41 past them (50 in
+  1,230 s)**, at the same intake air and spark. Past 90 s with the spark, the air and the speed in one fit:
+  ×1.95, z 2.1 (2.5 by evening); the 90 s were chosen on these data. By the order of a pull
+  within one capture nothing shows. **The night of 28–29/12 had 1,474 s of it, two and a half times the
+  next evening's 588, and 94 % of releases 16 to 18's seconds lie past the first 90.** So the
+  four's total is no higher than before at the same point of an evening (0.44 for 0.41), and the rise by
+  release above is the evening's, not the images'; **what is the images' is whose knocks they are**: past the first
+  90 s 1 / 2 / 3 / 4 had 2 / 29 / 19 / 0 to release 15, and 20 / 13 / 11 / 11 since. The heat the engine
+  has taken up is the plain reason (*reasoned*; the coolant and the intake air do not show it).
 - **`161`, the way home on the image's four**, came after this table: 0 / 1 / 0 / 2 in 28 s at
   4,300 to 5,300 rpm. With it `tunestep.py --spark --release 18` reads cylinder 1 at +2 with 6
   knocks of its own in 157 s and 4 at +2 with 8 in 210 s, and names both to go back; 2 and 3

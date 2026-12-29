@@ -675,6 +675,9 @@ throttle runs none of it. What is on file, full throttle from 3,000 rpm, `94` to
 / 2 in 1,356 s (0.21), 5th 16 / 40 / 27 / 9 in 2,224 s (0.41). **So he is right of 3rd; but on
 releases 16 to 18, with 1 and 4 earlier, 2nd and 3rd have six seconds each on file, one
 knock**: his drives are what will show it.
+- **And the first pulls are cleaner** (*the owner*; measured: the first 90 s of full throttle of an evening 0.14
+  knocks a 10 s, past them 0.41, to release 15): the night of 28–29/12, 25 minutes of it, says little of a day's
+  one or two pulls.
 - **Expected**: as the drives before release 16 — Knocks 0 to 7 a drive, DrvRetard 0 to 3°
   (9 once), DrvHealth 35 to 54, DrvMisfIdle 0.8 to 2.5 (4.9 once, over five minutes of idle).
 - **What speaks for taking 1 and 4 back**: Knocks over 7, or DrvRetard at 4.5° and more, on two
