@@ -205,6 +205,27 @@ class BeforeTheStart(unittest.TestCase):
                 self.assertEqual((code, [w[:2] for w in wrong]), (1, [["the", "tuning"]]), text)
                 self.assertIn("the image's own is set 1: cyl 1 +3, cyl 2 -2, cyl 3 -1, cyl 4 +2", text)
 
+    def test_release_18_stands_on_its_own_set_and_its_own_idle_air(self):
+        """Release 18: cylinder 1 a step back in the image's own set, and the learnt
+        idle air's word behind a write the recipe's, 7800 -- four of the ECU's steps
+        under nought --, where every image before it leaves 8000."""
+        num, cells = firstlook.m59img.own_tune(18)
+        self.assertEqual((num, {n: v for n, v in zip(m59tune.cell_names(18), cells) if v}),
+                         (1, {"cyl 1": 2, "cyl 2": -2, "cyl 3": -1, "cyl 4": 2}))
+        self.assertEqual([firstlook.m59img.own_air(r) for r in (11, 17, 18)], [0x8000, 0x8000, 0x7800])
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(18)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(18)}
+        for word, fresh in ((0x7800, True), (0x8000, False), (0x7600, False)):
+            with self.subTest(word=hex(word)):
+                code, text, wrong = look(capture(cells={**good, "idle_learnt": word}, release=18,
+                                                 tune=list(cells), base=num), release=18)
+                self.assertEqual((code, wrong), (0, []), text)
+                self.assertEqual("as a write or a battery off leaves it" in text, fresh, text)
+        code, text, wrong = look(capture(cells=good, release=18, tune=list(firstlook.m59img.own_tune(17)[1]),
+                                         base=num), release=18)
+        self.assertEqual((code, [w[:2] for w in wrong]), (1, [["the", "tuning"]]), text)
+        self.assertIn("the image's own is set 1: cyl 1 +2, cyl 2 -2, cyl 3 -1, cyl 4 +2", text)
+
     def test_the_first_key_takes_the_images_own_four_alone(self):
         """The audit's A023.1: SAVED holds the trim off though the numbers be
         the image's, and four a step off are not what a write leaves."""

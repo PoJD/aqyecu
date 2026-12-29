@@ -858,7 +858,21 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 62)
+        self.assertEqual(len(p.CHECKS), 68)
+        # format 14 (release 18; the audit's A028): the cylinders' bytes behind a fall of the load, a retard
+        # about it, a pass with a retard held, and the learnt idle air as a start without kept memory leaves it
+        for name, f, arg in (("each cylinder's own spark behind a fall of the load, 4,600 rpm", p.fallen, 4600),
+                             ("each cylinder's own spark behind a fall of the load, 5,600 rpm", p.fallen, 5600),
+                             ("each cylinder's own spark, a retard about the fall", p.pulsed, None),
+                             ("a pass in time at 5,250 rpm, a retard held", p.in_time_held, 5250),
+                             ("a pass in time at 6,150 rpm, a retard held", p.in_time_held, 6150),
+                             ("the learnt idle air at its reset", p.air_rest, None)):
+            self.assertIn((name, f, arg), p.CHECKS)
+        for f in (p.fallen, p.pulsed, p.in_time_held):
+            self.assertIn(f, p.SLOW)
+        self.assertEqual(p.FORMAT, 14)
+        # the fall's moments reach through the four passes version 7 made the bytes in
+        self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)
         self.assertIn(("the lambda controller at full load", p.fullload, None), p.CHECKS)
         self.assertIn(("the released pedal's spark by the intake air", p.warm, None), p.CHECKS)

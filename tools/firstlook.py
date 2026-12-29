@@ -587,7 +587,9 @@ def look_at(path, release, idle, out, setting=None, later=False):
         for i in m59bus.IDS:
             for _, d in got[i]:
                 last.update({n: d[n] for n in FRESH if n in d})
-        fresh = all(last.get(n) == v for n, v in FRESH.items())
+        # (the learnt idle air's reset word is the image's own from release 18: `m59img.own_air`)
+        rest = {**FRESH, "idle_learnt": m59img.own_air(release) or FRESH["idle_learnt"]}
+        fresh = all(last.get(n) == v for n, v in rest.items())
         print("       the memory     " + ("as a write or a battery off leaves it" if fresh else
                                           "with what earlier drives taught it"), file=out)
     return look.verdict(stage)

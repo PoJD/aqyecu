@@ -326,10 +326,22 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   itself; `firstlook.py --release 17` GO only on set 1,
                   `tunestep.py --spark --release 17` reads a found image:
                   a cylinder with three knocks in 100 s one step back;
-                  **every line at the car carries `--release 17`**; the
-                  audit's A028 came after the write, its findings the next
-                  image's (`docs/proposals.md`, C76); `ecu/README.md`, *Release 17*,
-                  `docs/engine-health/plan.md`, *Release 17*)
+                  **every line at the car carries `--release 17`** until
+                  release 18 is written; **cylinder 1 at +2 kept in it over
+                  CAN since 29/12, 03:39**, on `156`'s knocks; read on
+                  `155`–`157`; `ecu/README.md`, *Release 17*,
+                  `docs/engine-health/plan.md`, *Release 17*); **release
+                  18, `…-hold-each3-idleair-tel9`, built 29/12/2026,
+                  through the gate, not written** (*the maintainer*,
+                  29/12/2026: the audit's A028, which came after release
+                  17's write, mended — the cylinders' four bytes made anew
+                  at once on a fall of the load, the guard sealed on a step
+                  that stands, no call with nothing to take away —,
+                  cylinders 1 / 2 / 3 / 4 at +2 / −2 / −1 / +2, **the learnt
+                  idle air begun at −1.1 g/s behind a write**, a recipe's
+                  `idle_air`, `m59img.own_air(release)`; the code version
+                  8, the gate's format 14); `ecu/README.md`, *Release 18*,
+                  `docs/engine-health/plan.md`, *Release 18*)
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
@@ -522,7 +534,7 @@ findings; the responses under *R6*), and its review of releases 7 to 13
 (`A020-R13.md`, `r13/`, six findings; the responses under *A020*), and its
 follow-up `A021.md` (four; under *A021*), and `A022-R13.md` on release 13's
 idle and the trim's boundaries (six; under *A022*), and `A023-R14.md` on
-release 14 before its first write (five; under *A023*: the image built anew on A023.3), and `A024-R14.md` on that rebuild (one, the live page's; under *A024*), and `A025-R14.md` on the page after it (two; under *A025*), and `A026-R14.md` on the page again (one; under *A026*), and `A027-R16.md` on release 16 before its write (six; under *A027*: the image built anew on A027.1), and `A028-R17.md` on release 17, which came after its write (four; under *A028*: accepted, nothing built — `docs/proposals.md`, C76). The rules are standing:
+release 14 before its first write (five; under *A023*: the image built anew on A023.3), and `A024-R14.md` on that rebuild (one, the live page's; under *A024*), and `A025-R14.md` on the page after it (two; under *A025*), and `A026-R14.md` on the page again (one; under *A026*), and `A027-R16.md` on release 16 before its write (six; under *A027*: the image built anew on A027.1), and `A028-R17.md` on release 17, which came after its write (four, and its follow-up `A028-response.md`; under *A028*: accepted, mended in release 18). The rules are standing:
 
 1. **`docs/audit/engine-health/` belongs to the auditor alone.** Claude
    only reads it: never edits, deletes, moves, renames or rewrites

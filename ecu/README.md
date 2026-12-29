@@ -36,7 +36,7 @@ SHA-256; every image is checked against it before use.
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 62 checks of an image on that ECU at the car's pace (format 13), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 68 checks of an image on that ECU at the car's pace (format 14), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
 | `m59shift.py` | **an upshift at every moment** (*An upshift at every moment*, below; 28/12/2026): the gate's upshift begun at a hundred moments of a second, the original beside, the altitude factor the throttle model reads at its reset value and learnt — at which the ECU takes the model's load in the meter's place and for how long; the owner's images and side file, read only |
 | `m59replay.py` | **the ECU at the desk driven by a recording** (*The ECU at the desk driven by a recording*, below; 28/12/2026): a stretch of a `-tel9` capture put on the board every 10 ms — speed, air, plate, idle switch, both probes, intake air — and the desk's own frames set beside the car's: the load, the cap, the spark, the lambda controller; `--phases N` the stretch at N moments of the air mass meter's diagnosis; the owner's image and side file, read only |
 | `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
@@ -714,6 +714,18 @@ with is the learnt value alone**.
   the target (*An engine on its crank*, below, has it on the car). What that is to the display:
   `docs/engine-health/evidence.md` S1, *The jumps to 60 and 70*; to a comparison of
   two images: `docs/engine-health/plan.md`, *After a change*.
+- **Release 18 begins it at −1.1 g/s** (*the owner*, 29/12/2026; built, not written):
+  the word `7800`, four of the ECU's steps, in the working word, in `CE9E`, where an
+  idle began, and in the two kept cells of the A/C off (`C4D2`, `C4D6`). **Why there**:
+  54 judged warm stops on `133` to `154`, six writes, settle at −1.04 to −1.55 g/s,
+  median −1.30 — `7800` is the least of what this engine wants, so one step or none is
+  left to learn and an arrival has 0 to 0.45 g/s to work off for 1.0 to 1.5. **What was
+  looked for against it**: with the A/C on the code floors the word at `8000` in every
+  pass (`0x1DB0A`), so its two cells stay `8000`; the limits and the learning's fault
+  are absolute (± 5,120 about `8000`) and are not touched; if the engine ever wanted
+  nought again — a throttle body changed, a leak mended — a fresh ECU would arrive 1.1
+  g/s short, which the regulator adds at 150 counts a second and the word learns up a
+  step an idle, the state a learnt ECU is in after such a repair with no write at all.
 - **What is done about it**: one stand after every write, the accelerator touched
   five times 45 s apart, each touch a new idle with its own 512 — in the plan since
   24/12/2026, **done for the first time 25/12** (`134`, release 12's write: the first
@@ -8262,7 +8274,68 @@ held at the guard a pass costs more than the gate allows**: 12.20 ms at 6,150 rp
 10.98 at 5,250, 1.00 and 0.84 over the original's for 0.80 — `step` calls bank 9 in
 every such pass, the guard fallen or not. None of the three was held by a check of
 format 13; none is mended in release 17, which was in the car when the review came.
-What would mend them is `docs/proposals.md`'s C76.
+Release 18, next, mends the three.
+
+### Release 18 — the cylinders' spark at its edges, the learnt idle air's reset word, cylinder 1 a step back; built 29/12/2026
+
+*The owner*, 29/12/2026 (`docs/engine-health/plan.md`, *Release 18*: why, and what is
+predicted): release 17 with the audit's A028.1 to A028.3 mended, the learnt idle air
+begun at −1.1 g/s behind a write, and cylinder 1 at +2. **Built at the desk and through
+the gate, not written.** **`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`**,
+**release 18**, SHA-256
+`b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`; 1,300 bytes from
+release 17's image, 9,836 from the original. **The code is version 8** of
+`tel9_code.json`, 8,935 bytes of it for 8,870; only the tuning's two parts differ from
+version 7. Cylinders 1 / 2 / 3 / 4 below, a step 0.75 °CA.
+
+- **`LIVE`, a byte of state** (`m59tune.LIVE`, `E8F5`, the one byte object 15 of the CAN
+  controller leaves unused behind our status; not kept, nought at a start): the load
+  the ECU's four bytes were made at less `CYL_SLACK` (4 of `A6`), **while a step earlier
+  stands among them**, else nought. Bank 9's routine writes it with the bytes.
+- **When `step` calls that routine**, pass by pass: at once where the spark's hook held
+  its step back (`WITHHELD`); **at once where `A6` has fallen under `LIVE`** — a lift
+  from full throttle is met in the pass that finds it (A028.1); at once where a retard
+  stands at 6 °CA **and there is something to take away**, a step earlier in the four
+  or the common one given (A028.3: version 7 called in every such pass, whatever stood);
+  else in one pass of four, as before. The rise of the load still waits for the pass of
+  four: a step that comes 40 ms late is a spark on the maps.
+- **The guard's verdict takes what stands** (A028.2): a retard at 6 °CA found while a
+  step earlier is wanted **or is still in the bytes** (`LIVE` off nought) seals the
+  guard, to the key's end. With neither, nothing falls: a retard of the engine's own at
+  a light load is none of the tuning's doing, as ever.
+- **What is left, and why**: the ECU makes its load, then sums its spark map, and our
+  code comes behind both in the same pass. An ignition between the two reads the byte
+  of the pass before: **one pass, no more** — at the desk 6.5 ms behind the load at the
+  most at 4,600 rpm and 10.8 at 5,600, one read or two under a load of 110 for a fall
+  from full throttle. To close that too the spark's own hook would have to clear the
+  bytes, and bank 8 has 9 bytes left. The knock control reads those sparks as every
+  other.
+- **What a pass costs** (the side file, ms over the original's own pass, 0.80 allowed):
+
+| | release 17, its four | release 17, set 0 | release 18, its four | release 18, set 0 |
+|---|---|---|---|---|
+| 6,150 rpm, no retard | 0.78 | 0.79 | 0.76 | 0.72 |
+| 6,150 rpm, a retard held at 6 °CA | **1.00** | **0.95** | 0.76 | 0.75 |
+| 6,150 rpm, a retard held at 15 °CA | **0.92** | **0.97** | 0.79 | 0.70 |
+| 5,250 rpm, no retard | 0.63 | 0.77 | 0.69 | 0.67 |
+| 5,250 rpm, a retard held at 6 °CA | **0.84** | **0.87** | 0.66 | 0.70 |
+| 5,250 rpm, a retard held at 15 °CA | 0.79 | **0.86** | 0.62 | 0.66 |
+
+- **The learnt idle air's reset word** (`m59img.py`, the recipe's `idle_air`
+  `[128, 120]`: the high byte of the A/C's cells and of the others): the 54 bytes of the
+  start-up at `0x0C40E` that put `8000` into seven cells are written anew in the same
+  room — the A/C's two kept cells still `8000`, the working word, where an idle began
+  and the two kept cells of the A/C off `7800`, the four remainders nought (*The learnt
+  idle air*: why there, and what was looked for against it). `m59img.own_air(release)` gives a tool the word a write
+  leaves.
+- **Bank 8** has 9 bytes left under its bound (30 in release 17), bank 9 7,811, bank 7
+  19.
+- **What stays as release 17's**: every map, the idle's setting, the trim, the fuel, the
+  lambda controller's hold, every frame, page and rate.
+- **At the desk**: `m59tune.py`'s checks, three of them new (the load fallen between two
+  passes of four, 33 cases; a retard in a pass that wants no step any more; a retard
+  held with nothing to take away) — with the first two mends taken out of the code the
+  first two fail —; the gate, format 14, 68 of 68.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
@@ -8696,7 +8769,10 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | each cylinder's own spark and the guard (the same images; format 12, the audit's A027.1) | a cylinder's cell two steps earlier and another's two later at 4,600 rpm and full throttle, each cylinder, **every write to the ECU's four bytes and every read of them by the ignition itself (`0x0F0DB`) counted**: with a retard at 6 °CA from before the load, on that cylinder's slot and on another, the plate opened at three moments of the pass — no step earlier written, none read, the guard fallen in the record, the step later whole and read; with the retard rising under the acting step, at three moments — no step earlier written again from the first pass that can read it, none read more than a pass (12 ms) behind the rise; the passes with a burst of frames and those without in every run; **the common step (format 13, from the code's version 7): `full 4600` a step earlier beside the same engine with no step, a retard at 6 °CA from before the load on each slot, the plate opened at three moments of the pass — not once a step earlier added by the spark's own sum (every write of `m59tune.APPLIED` counted), the four coils where they stand with no step, the guard fallen in the record; at one count under the guard the step whole at all four coils; with the retard rising under the acting step none added more than a pass behind. The coils are read a second behind the turn: the ECU's own spark stands some 2° earlier at a load's rise and is back within a second and a half** |
 | the lambda controller at full load (an image that holds it; format 11, from release 16) | the loop closed at 2,500 rpm and half throttle with the controller driven off nought, then the plate wide open at 4,600 rpm at three moments of the slow loop: the controller off nought no more than 12.5 ms behind the full-load flag, and the image before shown to carry it (1.5 s) |
 | the idle's settings (an image that has them; from release 12) | every instruction of theirs with an interrupt behind it; each spark at the idle held to the formula by five settings, at two loads and at 7 V, one spark to a mark, and over 1,024 rpm to nothing; the image's own in force with none kept, another kept over the key and 0 as well, a kept one damaged; an order in its turns, its ends and its refusals; **from release 13 the probe's compare stepped by both of its thresholds among the instructions with an interrupt behind them, and the RESTORE: the kept setting dropped for the image's own at once and at the next start, in an order too, a damaged one's mark with it, refused with a byte behind it and rolling — and refused by release 12, which has none**; a start to a stall with `tooth48`, with the earlier injection beside it and at 7 V, **and with the setting the image runs by itself at both supplies**: as many sparks and injections as at 0. **An image is read beside another and by its maps at the setting it runs in the car**; 0 is asked for first only where that has a part in the spark, the pedal released under 1,024 rpm |
-| a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset |
+| each cylinder's own spark behind a fall of the load (format 14, the audit's A028.1; from the code's version 8) | full throttle at 4,600 and at 5,600 rpm, the image's own four acting, then the load let fall to 17, 60, 105, 115 and 125 at sixteen moments 3.1 ms apart, four passes and more: **every read of the four bytes by the ignition held to the ECU's load at that read** — a step earlier over what the cells give there (4 of slack) read no later than 12 ms, one pass, behind the load's fall; at the end no byte over the cells, the guard standing |
+| each cylinder's own spark, a retard about the fall (format 14, A028.2; the same images) | a retard at 6 °CA for 40 ms begun 8 ms before to 40 ms behind such a fall, each slot, 48 runs: a step earlier still standing in the bytes as it rose — the guard fallen, sealed, and none back at full throttle; none standing — the guard stands and the bytes are again the cells'; no step earlier read more than a pass behind the rise; with the tuning at nought nothing but noughts written |
+| a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset; **from the code's version 8 also with a retard held at 6 and at 15 °CA, on the image's own four and on set 0, the original with the same retard beside (format 14, A028.3)** |
+| the learnt idle air at its reset (format 14) | the 54 bytes at `0x0C40E` the factory's or a recipe's; a power on with the RAM all `00`, all `FF` and noise: the working word, where an idle began and the two kept cells of the A/C off on the image's word, the A/C's two on `8000`, the remainders nought, the original beside; half a minute of a warm idle: the word within one step of it, no fault the original does not file |
 | the bus and the processor under their ceilings (format 8) | the image and the original each for two seconds at the warm idle, the trim's conditions met, and at 6,150 rpm and full throttle, half a second of each instruction by instruction: **the frames that are not the factory's four take no more than 8 % of the bus's bits** — every bit on the wire, the stuffed ones too, each frame at its own period — and **the processor spends no more than 4 % of its time in the image's own bytes**; no reset (*What an image costs*, below) |
 | an upshift | **at a hundred moments of a second, the altitude factor the throttle model reads at its reset value and learnt** (format 10; to 9 at four, reset alone): 6,000 rpm, the plate shut 0.4 s, 4,600 rpm; how long the load is cut to an old cap is said, and fails where the image before was not cut; **and at how many the load ends on the throttle model's in the meter's place: five of a hundred at the most, and back within 2.6 s of the lift** (the original at 0 and 2; *An upshift at every moment*, below) — **a moment named by the guard's own bit at the window's end, `D0CC` bit 1, the duration and "for good" asked of every moment, and each moment with the guard clear held to a load of 130 by itself** (format 12, the audit's A027.2: to format 11 by the end load against the batch's highest, which a batch all alike on the model's load passed); the throttle body's two faults of the bare board held off |
 
@@ -8892,6 +8968,18 @@ place at 2 and 3 of the hundred moments, no cut to an old cap. **Release 15, the
 back, was run anew on it the same day: 61 of 61** (the two new checks have nothing to
 hold in an image without the switch and the hold, and say so). An earlier release
 gone back to is run again first, as before.
+
+**Format 14** (29/12/2026, with release 18): **the cylinders' spark at its edges** — the
+three things the audit's A028 found in release 17 that no check of format 13 held —
+**and the learnt idle air's reset**, six checks more (the table), 68. **Release 17 fails
+the first three at the desk**, on which they were written: 47 and 63 reads more than a
+pass behind the load in 80 falls at 4,600 and 5,600 rpm, the guard left standing on a
+step it had cleared, and a pass 1.00 ms over; asked of an image before the code's
+version 8 they say so and hold nothing, as the older parts do. **Release 18 has passed
+it, 68 of 68.** *What the board does not do by itself*: `Ecu.back()` puts back the
+ECU and not the load and the plate it is given — a check that lets the load fall in
+every run gives them anew behind it, and says so by name where no step stood to fall
+from.
 
 **Format 13** (29/12/2026, with release 17): **an image whose tuning begins on a set
 of its own**, and **the guard at the common step**. Release 17's record begins on its

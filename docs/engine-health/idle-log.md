@@ -5063,8 +5063,10 @@ and 5,000 rpm in the main spark map, cylinders 1 / 2 / 3 / 4 at +3 / −2 / −1
 of 0.75° at full load as the image's default. Every adaptation reset by the write.
 
 **Tests**: the look before the first start, GO at 02:33, the tuning's record on the
-image's own set; the first drive recorded (`155`), not read yet.
+image's own set (`155`); the stand after the write and eight pulls (`156`); seven pulls
+with cylinder 1 a step back over CAN, +2 for +3, and that kept at 03:39 (`157`). The
+cloud's reading of the three is owed.
 
 The independent audit's review of the image, A028, reached the tree at 02:54, after
-the write: four findings, all accepted, none mended in this image
-(`audit-responses.md`, A028; `../proposals.md`, C76).
+the write: four findings, all accepted, none mended in this image — release 18's,
+built the same night and not written (`audit-responses.md`, A028; `plan.md`, *1. Release 18*).

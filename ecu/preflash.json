@@ -3633,5 +3633,528 @@
     "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 2, 5 at the most (0.16, 0.28), back by 1.98 s behind the lift, the load 132 to 132 there; on the meter's 148 to 148 at the end"
    }
   ]
+ },
+ "b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7": {
+  "format": 14,
+  "passed": true,
+  "date": "29/12/2026",
+  "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9",
+  "before": "0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32",
+  "changes": [],
+  "pace": 0.45,
+  "budget": {
+   "flash": {
+    "size": 262144,
+    "changed": 9836,
+    "erased": 82929,
+    "erased_original": 92391,
+    "left": {
+     "3": 652,
+     "4": 631,
+     "5": 996,
+     "6": 1173,
+     "7": 19,
+     "8": 9,
+     "9": 7811
+    }
+   },
+   "bus": {
+    "frames": [
+     656.3,
+     400.5
+    ],
+    "own": 6.09,
+    "factory": 9.62,
+    "ours": {
+     "6B2": 6.3,
+     "6B4": 100.0,
+     "6B5": 100.0,
+     "6B6": 50.0
+    }
+   },
+   "cpu": [
+    3.05,
+    2.81
+   ],
+   "loop": [
+    82.7,
+    55.0
+   ],
+   "loop_original": [
+    82.7,
+    55.1
+   ],
+   "stack_original": 1250,
+   "passes": [
+    {
+     "rpm": 4500,
+     "load": "a light load",
+     "now": 11.33,
+     "was": 10.55,
+     "may": 11.35
+    },
+    {
+     "rpm": 4500,
+     "load": "full throttle",
+     "now": 10.58,
+     "was": 10.03,
+     "may": 10.64
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle at the car's own load",
+     "now": 10.85,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle, a retard held at 15.00 deg, its own tuning",
+     "now": 10.77,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle, a retard held at 15.00 deg, the tuning at nought",
+     "now": 10.81,
+     "was": 10.16,
+     "may": 10.96
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle, a retard held at 6.00 deg, its own tuning",
+     "now": 10.8,
+     "was": 10.14,
+     "may": 10.94
+    },
+    {
+     "rpm": 5250,
+     "load": "full throttle, a retard held at 6.00 deg, the tuning at nought",
+     "now": 10.84,
+     "was": 10.14,
+     "may": 10.94
+    },
+    {
+     "rpm": 5500,
+     "load": "a light load",
+     "now": 12.04,
+     "was": 11.3,
+     "may": 13.89
+    },
+    {
+     "rpm": 5500,
+     "load": "full throttle",
+     "now": 11.89,
+     "was": 11.18,
+     "may": 13.89
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle at the car's own load",
+     "now": 11.99,
+     "was": 11.23,
+     "may": 12.03
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle, a retard held at 15.00 deg, its own tuning",
+     "now": 11.98,
+     "was": 11.19,
+     "may": 11.99
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle, a retard held at 15.00 deg, the tuning at nought",
+     "now": 11.89,
+     "was": 11.19,
+     "may": 11.99
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle, a retard held at 6.00 deg, its own tuning",
+     "now": 11.96,
+     "was": 11.2,
+     "may": 12.0
+    },
+    {
+     "rpm": 6150,
+     "load": "full throttle, a retard held at 6.00 deg, the tuning at nought",
+     "now": 11.95,
+     "was": 11.2,
+     "may": 12.0
+    },
+    {
+     "rpm": 6200,
+     "load": "a light load",
+     "now": 13.02,
+     "was": 12.23,
+     "may": 13.89
+    },
+    {
+     "rpm": 6200,
+     "load": "full throttle",
+     "now": 12.78,
+     "was": 12.16,
+     "may": 13.89
+    }
+   ],
+   "ram": {
+    "cells": 71,
+    "given": 59,
+    "outside": 0,
+    "of": 128
+   },
+   "stack": 1244,
+   "limits": {
+    "bus": 8.0,
+    "cpu": 4.0,
+    "pass": 0.8,
+    "stack": 1181,
+    "stack_top": 1280
+   }
+  },
+  "checks": [
+   {
+    "check": "the image's own bytes in their places",
+    "passed": true,
+    "words": "the recipe's 9,836 bytes and no other; none at or past a bank's bound, the bytes left under it by bank -- 3: 652, 4: 631, 5: 996, 6: 1173, 7: 19, 8: 9, 9: 7811"
+   },
+   {
+    "check": "start, the RAM all 00",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own; the idle at tooth48+early30, none kept"
+   },
+   {
+    "check": "start, the RAM all FF",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own; the idle at tooth48+early30, none kept"
+   },
+   {
+    "check": "start, the RAM noise 1",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own; the idle at tooth48+early30, none kept"
+   },
+   {
+    "check": "start, the RAM noise 2",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own; the idle at tooth48+early30, none kept"
+   },
+   {
+    "check": "start, the RAM noise 3",
+    "passed": true,
+    "words": "0 resets, the factory's four frames at their 100 a second, 0x6B2 IMAGE with the image's four, and 0x6B6 says them as its own; the idle at tooth48+early30, none kept"
+   },
+   {
+    "check": "the learnt idle air at its reset",
+    "passed": true,
+    "words": "the reset word 7800, 4 of the ECU's steps under nought (1.11 g/s): after a power on with the RAM all 00, all FF and noise the working word, where an idle began and the two cells of the A/C off stand on it, the A/C's two on 8000, the remainders at nought, as the original's stand on 8000; after half a minute of a warm idle the word at 7800, no fault the original does not file"
+   },
+   {
+    "check": "speeds, a light load",
+    "passed": true,
+    "words": "no reset to 6,200 rpm and back to a stop, a burst every 10 ms, but 11.3 at 4,500 (the original's 10.5), 12.0 at 5,500 (the original's 11.3), 13.0 at 6,200 (the original's 12.2) rpm; each of our frames its share of them at every speed: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+   },
+   {
+    "check": "speeds, full throttle",
+    "passed": true,
+    "words": "no reset to 6,200 rpm and back to a stop, a burst every 10 ms, but 10.6 at 4,500 (the original's 10.0), 11.9 at 5,500 (the original's 11.2), 12.8 at 6,200 (the original's 12.2) rpm; each of our frames its share of them at every speed: 0x6B2, 0x6B4, 0x6B5, 0x6B6"
+   },
+   {
+    "check": "interrupts, before the start",
+    "passed": true,
+    "words": "1220 of our instructions run, an interrupt behind 1217 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E0 of 0400-04FF"
+   },
+   {
+    "check": "interrupts, at the idle",
+    "passed": true,
+    "words": "701 of our instructions run, an interrupt behind 693 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E4 of 0400-04FF"
+   },
+   {
+    "check": "interrupts, driving",
+    "passed": true,
+    "words": "890 of our instructions run, an interrupt behind 879 of them; nothing written outside our cells, no register of ours changed under it, the stack down to 04E4 of 0400-04FF"
+   },
+   {
+    "check": "interrupts, the idle's settings",
+    "passed": true,
+    "words": "949 of our instructions run, an interrupt behind 937 of them, the probe's compare by both of its thresholds among them; nothing written outside our cells, no register of ours changed under it, the stack down to 04DC of 0400-04FF"
+   },
+   {
+    "check": "requests",
+    "passed": true,
+    "words": "the good ones taken, one out of range, one with a wrong CRC and one a byte short not; a SAVE and a KEEP there at the next start; the clearing's frame clears whole, and short it does not"
+   },
+   {
+    "check": "kept RAM damaged 1/4",
+    "passed": true,
+    "words": "83 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 48}, the saved four or the image's, never others; the idle at {'0, the window foreign': 17, 'tooth32': 62, 'tooth48+early30': 4}, each as it should"
+   },
+   {
+    "check": "kept RAM damaged 2/4",
+    "passed": true,
+    "words": "83 starts, each with one bit of the kept RAM turned: {'FALLBACK': 35, 'SAVED': 48}, the saved four or the image's, never others; the idle at {'0, the window foreign': 17, 'tooth32': 62, 'tooth48+early30': 4}, each as it should"
+   },
+   {
+    "check": "kept RAM damaged 3/4",
+    "passed": true,
+    "words": "83 starts, each with one bit of the kept RAM turned: {'FALLBACK': 36, 'SAVED': 47}, the saved four or the image's, never others; the idle at {'0, the window foreign': 18, 'tooth32': 61, 'tooth48+early30': 4}, each as it should"
+   },
+   {
+    "check": "kept RAM damaged 4/4",
+    "passed": true,
+    "words": "82 starts, each with one bit of the kept RAM turned: {'FALLBACK': 33, 'SAVED': 49}, the saved four or the image's, never others; the idle at {'0, the window foreign': 15, 'tooth32': 63, 'tooth48+early30': 4}, each as it should"
+   },
+   {
+    "check": "a SAVE cut off",
+    "passed": true,
+    "words": "the ignition lost behind 31 of 31 states of the kept RAM: {'IMAGE': 11, 'SAVED': 20} at the next start, nothing between"
+   },
+   {
+    "check": "a KEEP cut off",
+    "passed": true,
+    "words": "the ignition lost behind 32 of 32 states of the kept RAM: {'without': 12, 'with it': 20} at the next start, nothing between"
+   },
+   {
+    "check": "a STAND cut off",
+    "passed": true,
+    "words": "the ignition lost behind 26 of 26 states of the kept RAM: {'tooth32': 3, 'tooth48+early30': 2, '0': 21} at the next start, nothing between; a RESTORE cut off: the ignition lost behind 25 of 25 states of the kept RAM: {'tooth32': 3, 'tooth48+early30': 22} at the next start, nothing between"
+   },
+   {
+    "check": "off the bus 1/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed, the idle's setting its own"
+   },
+   {
+    "check": "off the bus 2/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed, the idle's setting its own"
+   },
+   {
+    "check": "off the bus 3/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed, the idle's setting its own"
+   },
+   {
+    "check": "off the bus 4/4",
+    "passed": true,
+    "words": "17 times off the bus and back, a bit of the status turned meanwhile: 0x6B2 back each time, whole, the image's four fed, the idle's setting its own"
+   },
+   {
+    "check": "the trim's step",
+    "passed": true,
+    "words": "a step after 13 s, (129, 138, 130, 127) to (129, 138, 133, 124) in the firing order, fed at once, there at the next start"
+   },
+   {
+    "check": "spark and fuel beside 1/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 2/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 3/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 4/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 5/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.03 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 6/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.01 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 7/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.02 deg and injection within 0.1 %"
+   },
+   {
+    "check": "spark and fuel beside 8/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.05 deg and injection within 0.1 %"
+   },
+   {
+    "check": "spark and fuel beside 9/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.01 deg and injection within 0.0 %"
+   },
+   {
+    "check": "spark and fuel beside 10/10",
+    "passed": true,
+    "words": "4 points, each cylinder's spark within 0.01 deg and injection within 0.4 %"
+   },
+   {
+    "check": "the spark map's moved cells 1/4",
+    "passed": true,
+    "words": "11 of 12 moved cells stood on, each cylinder's spark within 0.13 deg and injection within 0.1 % of what the maps of the two say (up to 0.19 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 3800 rpm at 180 (0.05)"
+   },
+   {
+    "check": "the spark map's moved cells 2/4",
+    "passed": true,
+    "words": "10 of 11 moved cells stood on, each cylinder's spark within 0.13 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 4000 rpm at 180 (0.40)"
+   },
+   {
+    "check": "the spark map's moved cells 3/4",
+    "passed": true,
+    "words": "10 of 16 moved cells stood on, each cylinder's spark within 0.14 deg and injection within 0.1 % of what the maps of the two say (up to 0.09 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 3600 rpm at 180 (0.00), 4600 rpm at 180 (0.30), 6520 rpm at 110 (0.44), 6520 rpm at 120 (0.49), 6520 rpm at 130 (0.44), 6520 rpm at 140 (0.44)"
+   },
+   {
+    "check": "the spark map's moved cells 4/4",
+    "passed": true,
+    "words": "6 of 7 moved cells stood on, each cylinder's spark within 0.06 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: 5000 rpm at 180 (0.30)"
+   },
+   {
+    "check": "the intake air's moved cells 1/2",
+    "passed": true,
+    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.05 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the intake air's moved cells 2/2",
+    "passed": true,
+    "words": "6 of 6 moved cells stood on, each cylinder's spark within 0.10 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 1/3",
+    "passed": true,
+    "words": "12 of 12 moved cells stood on, each cylinder's spark within 0.06 deg and injection within 0.0 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 2/3",
+    "passed": true,
+    "words": "14 of 14 moved cells stood on, each cylinder's spark within 0.05 deg and injection within 0.3 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none"
+   },
+   {
+    "check": "the fuel maps' moved cells 3/3",
+    "passed": true,
+    "words": "18 of 18 moved cells stood on, each cylinder's spark within 0.06 deg and injection within 0.1 % of what the maps of the two say (up to 0.00 deg, 0.0 %); as near as the ECU goes, with the cell's share in what the maps gave: none; read again, a pulse out of its cylinder's line: 2000 rpm at 36"
+   },
+   {
+    "check": "the released pedal's spark by the intake air",
+    "passed": true,
+    "words": "the pedal released at 1,000 and 2,000 rpm, the intake air at 8 temperatures: the spark earlier than the image before's by what the two curves say (degC: deg -- 0: +0.00 / +0.00; 10: +0.00 / +0.00; 20: +0.00 / +0.00; 40: +0.00 / +0.00; 50: +0.00 / +0.00; 60: +0.00 / +0.00; 75: +0.00 / +0.00; 90: +0.00 / +0.00), each cylinder within 0.02 deg of it"
+   },
+   {
+    "check": "the tuning at the outputs",
+    "passed": true,
+    "words": "two steps later at full throttle: -1.49 deg at the coils at 3,000 rpm (load 145), +0.01 at 2,500 and half throttle and -0.00 at a light load; cylinder 1 two steps richer: +1.5 % at its injector at 2,500 rpm (load 51), the others within 0.0 %"
+   },
+   {
+    "check": "each cylinder's own spark at the coils",
+    "passed": true,
+    "words": "a cylinder's cell two steps earlier (and 2's two later) at 4,600 rpm and full throttle (load 147), deg at that cylinder's coil: 1 -1.56, 2 -1.58, 3 -1.60, 4 -1.51, 2 +1.51; the other three within 0.4, the ECU's own four bytes the rule's and its sum by slot moved by the steps; nothing at 2,500 rpm and half throttle; with the four at nought the bytes nought; **by itself, nothing asked, the image stands on its set 1**: cylinders 1 / 2 / 3 / 4 at +2 / -2 / -1 / +2 steps, each coil within 0.06 deg of them at full throttle, nothing at half"
+   },
+   {
+    "check": "each cylinder's own spark and the guard",
+    "passed": true,
+    "words": "a cylinder's cell two steps earlier and another's two later at 4,600 rpm and full throttle, each cylinder, three moments of the pass, 24 runs, 2404 reads by the ignition: with a retard at 6 deg from before the load no step earlier written nor read; with it rising under the step none written again from the first pass on and none read more than 12 ms behind; the guard fallen in the record, the step later whole and read; **the common step, a step earlier at 4,600 rpm** (20 runs): with a retard at 6 deg from before the load, on each slot, not once added by the spark's sum, the four coils within 0.09 deg of where they stand with no step, the guard fallen in the record; a count under the guard the step whole at all four; with the retard rising under it none added more than 12 ms behind"
+   },
+   {
+    "check": "each cylinder's own spark behind a fall of the load, 4,600 rpm",
+    "passed": true,
+    "words": "full throttle at 4,600 rpm with a cylinder's step earlier acting, then the load to 17, 60, 105, 115, 125 at 16 moments 3.1 ms apart, 80 falls, 1480 reads by the ignition: a step earlier over what the cells give at the ECU's load read 32 times, each in the pass that first had the load so low (the latest 6.5 ms behind it, of the 12 ms a pass may take); under a load of 110 1 reads of a step earlier at the most; at the end no byte over what the cells give there, the guard standing"
+   },
+   {
+    "check": "each cylinder's own spark behind a fall of the load, 5,600 rpm",
+    "passed": true,
+    "words": "full throttle at 5,600 rpm with a cylinder's step earlier acting, then the load to 17, 60, 105, 115, 125 at 16 moments 3.1 ms apart, 80 falls, 1815 reads by the ignition: a step earlier over what the cells give at the ECU's load read 46 times, each in the pass that first had the load so low (the latest 10.8 ms behind it, of the 12 ms a pass may take); under a load of 110 2 reads of a step earlier at the most; at the end no byte over what the cells give there, the guard standing"
+   },
+   {
+    "check": "each cylinder's own spark, a retard about the fall",
+    "passed": true,
+    "words": "a cylinder's retard at 6 deg for 40 ms about a fall from full throttle at 4,600 rpm, each slot, begun -8 to +40 ms from the fall, 48 runs: with a step earlier still standing in the four bytes as it rose (42) the guard fallen and sealed and none back at full throttle; with none standing (6) the guard stands and the four bytes are again what the cells give at the ECU's load, a step earlier back behind 4; none read more than 12 ms behind the rise; with the tuning at nought nothing written but noughts and no guard"
+   },
+   {
+    "check": "the lambda controller at full load",
+    "passed": true,
+    "words": "the plate opened at 4,600 rpm from a controller at +8.5, +13.0, +17.6 %: off nought with the full-load flag up for 7.5, 7.5, 7.5 ms, never later than 7.5 ms behind the flag, which stood 1.49 s and more; the image before off nought for 0.01, 0.01, 0.01 s"
+   },
+   {
+    "check": "the idle's settings, their law",
+    "passed": true,
+    "words": "467 sparks at the idle by five settings, at loads of 30 and 36 and at 7 V (81 of 84 there with less time than the coil's charge asks for), and those at 1,000, 1,060 and 1,500 rpm as the formula has them, to the microsecond, none lost; the last tooth moves them -960 to +960 us, from 1,024 rpm up not at all; the same with the interrupt so late that the next tooth is in the ring at 41 of 42 marks"
+   },
+   {
+    "check": "the idle's settings, an order",
+    "passed": true,
+    "words": "tooth48+early30 with none kept, behind an order too and where the key went off in one; another kept over the key, and 0; an order of four blocks in its turns and the kept one behind it; stopped on request, by the accelerator, by the car rolling, by a damaged cell of it, each time back to the kept one; refused with an odd number of blocks, with the plate open and rolling; a kept one damaged: the image's own, and said so at the next start too; a RESTORE drops the kept one for the image's own, at once and at the next start, in an order too, and a damaged one's mark with it; refused with a byte behind it, and rolling"
+   },
+   {
+    "check": "the idle's settings, the probe's threshold",
+    "passed": true,
+    "words": "the desk's engine at its warm idle, 30 s of the closed loop a setting: with tooth48+early30 lambda 0.9994, the loop's turn 1.79 s, 787 rpm; with the probe rich from 500 mV 0.19 % richer, from 550 mV 0.38 %, the turn 2.06 and 2.04 s, the idle within 1 rpm, no reset"
+   },
+   {
+    "check": "the idle's settings, a start to a stall with tooth48",
+    "passed": true,
+    "words": "with tooth48 337 sparks and 343 injections, with 0 337 and 343; the sparks at most 8.3 deg apart; resets none"
+   },
+   {
+    "check": "the idle's settings, the same with tooth48 and early10",
+    "passed": true,
+    "words": "with tooth48+early10 337 sparks and 343 injections, with 0 337 and 343; the sparks at most 8.2 deg apart; resets none"
+   },
+   {
+    "check": "the idle's settings, the same with tooth48 at 7 V",
+    "passed": true,
+    "words": "with tooth48 337 sparks and 343 injections, with 0 337 and 343; the sparks at most 5.5 deg apart; resets none"
+   },
+   {
+    "check": "the idle's settings, the same with the image's own setting",
+    "passed": true,
+    "words": "with tooth48+early30 337 sparks and 344 injections, with 0 337 and 343; the sparks at most 7.5 deg apart; resets none"
+   },
+   {
+    "check": "the idle's settings, the same with the image's own setting at 7 V",
+    "passed": true,
+    "words": "with tooth48+early30 337 sparks and 344 injections, with 0 337 and 343; the sparks at most 6.4 deg apart; resets none"
+   },
+   {
+    "check": "a pass in time at 5,250 rpm",
+    "passed": true,
+    "words": "a pass 10.85 ms at 5,250 rpm, the original's 10.16; 0 resets"
+   },
+   {
+    "check": "a pass in time at 6,150 rpm",
+    "passed": true,
+    "words": "a pass 11.99 ms at 6,150 rpm, the original's 11.23; 0 resets"
+   },
+   {
+    "check": "a pass in time at 5,250 rpm, a retard held",
+    "passed": true,
+    "words": "a pass at 5,250 rpm with a retard held at 6.00 and 15.00 deg: 10.80 ms (its own tuning, the original's 10.14), 10.84 ms (the tuning at nought, the original's 10.14), 10.77 ms (its own tuning, the original's 10.16), 10.81 ms (the tuning at nought, the original's 10.16)"
+   },
+   {
+    "check": "a pass in time at 6,150 rpm, a retard held",
+    "passed": true,
+    "words": "a pass at 6,150 rpm with a retard held at 6.00 and 15.00 deg: 11.96 ms (its own tuning, the original's 11.20), 11.95 ms (the tuning at nought, the original's 11.20), 11.98 ms (its own tuning, the original's 11.19), 11.89 ms (the tuning at nought, the original's 11.19)"
+   },
+   {
+    "check": "the bus and the processor under their ceilings",
+    "passed": true,
+    "words": "the bus at the idle: 656 frames a second for the original's 400, our own 6.1 % of its bits, 8 at the most, beside the factory's four at 9.6; the processor: 3.1 % of its time in our own code at the idle and 2.8 at 6,150 rpm and full throttle, 4 at the most, where the interrupts leave the main loop 83 % and 55 % of it (the original's 83 and 55); the stack down to 04E2, the original's to 04E2"
+   },
+   {
+    "check": "an upshift, the altitude factor reset",
+    "passed": true,
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 4, 5 at the most (0.13, 0.36, 0.49, 0.97), back by 2.36 s behind the lift, the load 122 to 122 there; on the meter's 148 to 148 at the end"
+   },
+   {
+    "check": "an upshift, the altitude factor learnt",
+    "passed": true,
+    "words": "100 moments: cut to an old cap 0.00 s at the most; the model's load in the meter's place at the end of 1, 5 at the most (0.97), back by 2.36 s behind the lift, the load 132 to 132 there; on the meter's 148 to 148 at the end"
+   }
+  ]
  }
 }

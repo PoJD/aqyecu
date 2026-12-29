@@ -49,11 +49,14 @@ one a further step earlier at 4,000 and 5,000 rpm in the main spark map, **cylin
 default (below). The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-The converter is on 9.1. The write reset every adaptation; **its first drive, `155`,
-is not read yet**. **The audit's A028 on the image came after the write** — a
-cylinder's step earlier outliving the load by up to three passes, and two things
-round it: accepted, nothing in it a reason to take the image out in this reading,
-the mending the next image's (`audit-responses.md`, A028; `../proposals.md`, C76).
+The converter is on 9.1. The write reset every adaptation. **On its first pulls the
+four together knocked 5 / 1 / 3 / 1 and cylinder 1 went a step back over CAN, kept
+since 03:39: +2 / −2 / −1 / +2 is what the ECU runs** (`156`, `157`; as the laptop read
+them, the cloud's reading of `155` to `157` owed). **Release 18 is built and through
+the gate, not written** (`plan.md`, *1. Release 18*): those four its own, the
+cylinders' spark mended at the edges the audit found after release 17's write (A028:
+a step earlier outliving the load by up to three passes, and two things round it), and
+the learnt idle air begun at −1.1 g/s behind a write in the place of nought.
 
 **The idle.**
 - **Release 15's idle has its three warm stops, and reads 23 and 24**: the third, on
@@ -105,9 +108,8 @@ the mending the next image's (`audit-responses.md`, A028; `../proposals.md`, C76
   spark by cylinder, found over CAN*). Cylinder 2, which knocks first, stands 1.5°
   later than the map and 3 0.75° later; **1 took 2.25° more and 4 1.5° more before
   their first knocks** (1 at +5 and +4 steps, 4 at +4 and +3), with the common spark
-  a step up at 4,000 and 5,000 rpm besides. **The four are release 17's own since 29/12 and are
-  driven together for the first time on `155`, not read yet**; 1's step stands on 65 s
-  of full throttle. No step of it shows in
+  a step up at 4,000 and 5,000 rpm besides. **The four are release 17's own since 29/12 and,
+  driven together for the first time on `156`, were one step too many on 1: +2 since**. No step of it shows in
   the torque the road weighs, as foretold (under half a per cent).
 - **The converter's test passed on the first drive after the write** (16 minutes in,
   170 s in its window), **and its own figure is on the bus now: 0.02 at the report
@@ -132,9 +134,9 @@ watched.
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **Next** (`plan.md` Part 1):
-1. **Release 17's first drive read** (`155`; written 29/12, 02:12–02:29): the pulls,
-   the first of the four cylinders' steps together — a cylinder with three knocks in
-   100 s goes one step back over CAN.
+1. **Release 18 written, and its first drive** (`plan.md`, *1. Release 18*): the pulls
+   at the four as they are kept now, and whether the idle's air is learnt within a stop
+   or two of the write.
 2. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights

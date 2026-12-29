@@ -1396,7 +1396,7 @@ def tel9_code(version, path=None):
 
 
 MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "jump", "warm",
-              "fuel")
+              "idle_air", "fuel")
 
 
 def fuel_moved(maps, moved):
@@ -1898,6 +1898,76 @@ def cut_load_of(img):
                      "a `cut_load`")
 
 
+# ---- the learnt idle air's reset value -------------------------------------
+# (README, *The learnt idle air, and what every write does to it*). The
+# start-up that finds the kept memory lost -- a write, the battery off --
+# loads `#8000` once at `IDLE_AIR_AT` and stores it to the working word
+# `C4CE` (055.3), to `CE9E`, where an idle began, and to the four kept cells
+# the word is taken from: `C4D2` and `C4D6` with the A/C off, `C4DA` and
+# `C4DE` with it on. A recipe's `idle_air`, [128, the new high byte], starts
+# the two cells of the A/C off, the word and `CE9E` (128 - new) x 256 counts
+# under nought -- 512 one of the ECU's own steps an idle, 0.28 g/s -- in the
+# same 54 bytes, their order changed: **the A/C's two cells first, at the
+# `8000` the loop before leaves in F0** (a cell of theirs can never stand
+# under it: the learning's own floor with the A/C on, `0x1DB0A`), then the
+# high byte and the rest. Never over nought, never under 16 of the ECU's
+# 20 steps of reach (`0x716A`).
+IDLE_AIR_AT = 0x0C40E
+IDLE_AIR_BEFORE = bytes.fromhex("B108F0" "B180F1" "A16CC5F2" "C6F3F1" "E0F0FA")   # F0 = 8000 behind it
+IDLE_AIR_OLD = bytes.fromhex("A10080F0" "C301CEC4F0" "C3019ECEF0" "C301D2C4F0" "C301D0C400"
+                             "C301D6C4F0" "C301D4C400" "C301DAC4F0" "C301D8C400" "C301DEC4F0"
+                             "C301DCC400")
+IDLE_AIR_NOUGHT, IDLE_AIR_LEAST = 0x80, 0x70
+IDLE_AIR_CELLS = {"word": 0xC4CE, "began": 0xCE9E, "off": (0xC4D2, 0xC4D6), "on": (0xC4DA, 0xC4DE)}
+
+
+def idle_air_bytes(high):
+    """The 54 bytes at `IDLE_AIR_AT` for a reset value of `high` x 256:
+    the A/C's two cells at F0's 8000, `LDB F1,#high`, the working word,
+    where an idle began and the two cells of the A/C off, the four
+    remainders at nought, a `NOP`."""
+    if (isinstance(high, bool) or not isinstance(high, int)
+            or not IDLE_AIR_LEAST <= high <= IDLE_AIR_NOUGHT):
+        raise ValueError(f"`idle_air` is the reset word's high byte, {IDLE_AIR_LEAST} to "
+                         f"{IDLE_AIR_NOUGHT} (nought): {high!r}")
+    if high == IDLE_AIR_NOUGHT:
+        return IDLE_AIR_OLD
+
+    def st(reg, at):
+        return bytes((0xC3, 0x01, at & 0xFF, at >> 8, reg))
+    out = (st(0xF0, 0xC4DA) + st(0xF0, 0xC4DE) + bytes((0xB1, high, 0xF1))
+           + st(0xF0, 0xC4CE) + st(0xF0, 0xCE9E) + st(0xF0, 0xC4D2) + st(0xF0, 0xC4D6)
+           + b"".join(st(0x00, a) for a in (0xC4D0, 0xC4D4, 0xC4D8, 0xC4DC)) + b"\xfd")
+    assert len(out) == len(IDLE_AIR_OLD)
+    return out
+
+
+def idle_air_code(pair):
+    """A recipe's `idle_air`, [128, the new high byte], as `code`:
+    {address: (the original's byte, the new one)}."""
+    if not isinstance(pair, list) or len(pair) != 2 or pair[0] != IDLE_AIR_NOUGHT:
+        raise ValueError(f"`idle_air` is [{IDLE_AIR_NOUGHT}, the new high byte]")
+    return {IDLE_AIR_AT + i: (old, new)
+            for i, (old, new) in enumerate(zip(IDLE_AIR_OLD, idle_air_bytes(pair[1])))
+            if old != new}
+
+
+def idle_air_of(img):
+    """The reset word of the learnt idle air an image holds (0x8000 the
+    factory's); refuses anything else at `IDLE_AIR_AT`, and an image
+    whose loop before it does not leave F0 at 8000."""
+    if bytes(img[IDLE_AIR_AT - len(IDLE_AIR_BEFORE):IDLE_AIR_AT]) != IDLE_AIR_BEFORE:
+        raise ValueError(f"0x{IDLE_AIR_AT:05X}: not behind the loop that leaves F0 at 8000")
+    got = bytes(img[IDLE_AIR_AT:IDLE_AIR_AT + len(IDLE_AIR_OLD)])
+    if got == IDLE_AIR_OLD:
+        return IDLE_AIR_NOUGHT << 8
+    high = got[11]
+    if IDLE_AIR_LEAST <= high < IDLE_AIR_NOUGHT and got == idle_air_bytes(high):
+        return high << 8
+    raise ValueError(f"0x{IDLE_AIR_AT:05X}: neither the factory's reset of the learnt idle "
+                     "air nor an `idle_air`")
+
+
 # ---- the venting valve's own test ------------------------------------------
 # (README, *The venting valve's own test*). `vent`: its opening curve
 # (`0x98E8`, eight points in half seconds, read at `0x13258` alone), the
@@ -2068,6 +2138,12 @@ def spark_recipe(entry, recipes):
             raise ValueError("its `from` has the fuel cut's ten bytes turned "
                              "already")
         code.update(turned)
+        more["code"] = code
+    if "idle_air" in entry:
+        code = dict(more.get("code", recipes[base].get("code", {})))
+        for a in range(IDLE_AIR_AT, IDLE_AIR_AT + len(IDLE_AIR_OLD)):
+            code.pop(a, None)
+        code.update(idle_air_code(entry["idle_air"]))
         more["code"] = code
     release = entry.get("release")
     if recipes[base].get("fuelsave") is None:
@@ -2286,6 +2362,18 @@ def own_setting(release):
     for r in RECIPES.values():
         if r.get("fuelsave") == release:
             return (r.get("tune") or {}).get("stands", 0)
+    return None
+
+
+def own_air(release):
+    """The word the learnt idle air stands on after a write of a released
+    image (055.3's cell `C4CE`; `idle_air_of`), by its number on 0x6B2:
+    0x8000 to release 17, the recipe's `idle_air` from release 18; None for
+    a number no recipe has."""
+    for r in RECIPES.values():
+        if r.get("fuelsave") == release:
+            high = r.get("code", {}).get(IDLE_AIR_AT + 11)      # `LDB F1,#high`'s operand
+            return (high[1] if high else IDLE_AIR_NOUGHT) << 8
     return None
 
 

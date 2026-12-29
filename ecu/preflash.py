@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 13                         # raised when a check is added or made harder: an older
+FORMAT = 14                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -376,6 +376,61 @@ def start(image, before, arg):
         if by_itself(image.img):
             words += f"; the idle at {y.words(by_itself(image.img))}, none kept"
     return not bad, "; ".join(bad) or words
+
+
+AIR_CELLS = (0xC4CE, 0xCE9E, 0xC4D2, 0xC4D6)      # the learnt idle air: the working word (055.3), where an idle
+AIR_AC = (0xC4DA, 0xC4DE)                         # began, the two kept cells of the A/C off; the A/C's two; and
+AIR_REST = (0xC4D0, 0xC4D4, 0xC4D8, 0xC4DC)       # the four remainders
+AIR_STEP, AIR_FLOOR = 512, 0x6C00                 # what an idle may add (`0x716E`), and the learning's own floor
+
+
+def air_rest(image, before, arg):
+    """**The learnt idle air as a start without kept memory leaves it**
+    (format 14; `m59img.idle_air_of`: a recipe's `idle_air`, C77): the
+    image's 54 bytes at `m59img.IDLE_AIR_AT` are the factory's or a
+    recipe's and nothing else; after a power on with the RAM all 00, all
+    FF and noise the working word, where an idle began and the two cells
+    of the A/C off stand on the image's reset word, **the A/C's two on
+    `8000`** (they can never stand under it: the learning's floor with the
+    A/C on), the remainders at nought -- the original beside, every one at
+    `8000` there. Then half a minute of a warm idle: the word within one
+    of the ECU's steps of the reset, over its floor, and no fault filed
+    that the original does not file."""
+    try:
+        word = m59img.idle_air_of(image.img)
+    except ValueError as x:
+        return False, str(x)
+    bad = []
+
+    def rest(img, ram):
+        e = engine(img, 0, ram=random.Random(ram) if ram > 255 else ram, wait=1.0)
+        return ([e.m[a] | e.m[a + 1] << 8 for a in AIR_CELLS], [e.m[a] | e.m[a + 1] << 8 for a in AIR_AC],
+                [e.m[a] | e.m[a + 1] << 8 for a in AIR_REST], len(e.resets))
+    for ram in (0x00, 0xFF, 1001):
+        ours, ac, rem, resets = rest(image.img, ram)
+        if ours != [word] * 4 or ac != [0x8000] * 2 or any(rem) or resets:
+            bad.append(f"the RAM {ram}: {[f'{v:04X}' for v in ours]}, the A/C's {[f'{v:04X}' for v in ac]}, "
+                       f"the remainders {rem}, {resets} resets")
+    theirs, ac, rem, _ = rest(image.orig, 0xFF)
+    if theirs != [0x8000] * 4 or ac != [0x8000] * 2 or any(rem):
+        bad.append(f"the original's own reset is not read at the desk: {theirs}, {ac}, {rem}")
+
+    def idle(img):
+        e = engine(img, 800, wait=1.0)
+        e.run(30.0)
+        return e.m[AIR_CELLS[0]] | e.m[AIR_CELLS[0] + 1] << 8, set(filed(e)), len(e.resets)
+    (now, faults, resets), (_, was_faults, _) = idle(image.img), idle(image.orig)
+    if abs(now - word) > AIR_STEP or now < AIR_FLOOR or resets or faults - was_faults:
+        bad.append(f"half a minute of a warm idle: the word {now:04X} from {word:04X}, {resets} resets, "
+                   f"faults the original does not file {sorted(faults - was_faults)}")
+    return not bad, "; ".join(bad) or (
+        f"the reset word {word:04X}"
+        + (", the factory's" if word == 0x8000 else f", {(0x8000 - word) // AIR_STEP} of the ECU's steps under "
+           f"nought ({(0x8000 - word) * 0.00054:.2f} g/s)")
+        + ": after a power on with the RAM all 00, all FF and noise the working word, where an idle began and "
+          "the two cells of the A/C off stand on it, the A/C's two on 8000, the remainders at nought, as "
+          f"the original's stand on 8000; after half a minute of a warm idle the word at {now:04X}, no fault "
+          "the original does not file")
 
 
 KEEPS, FAST = 500 / 47, 500 / 36    # ms: a pass that keeps to its 10 -- 47 bursts and more in half a second -- and
@@ -1954,6 +2009,249 @@ def guarded(image, before, arg):
         f"record, the step later whole and read" + common)
 
 
+FALL_TO = ((17, HALF), (60, HALF), (105, OPEN), (115, OPEN), (125, OPEN))   # a load, and the plate with it
+FALL_MOMENTS, FALL_S = 16, 0.0031   # the fall begun at so many moments this far apart: four passes of the
+#                                     ECU's and more, the cycle version 7 of the code made the bytes in
+PULSE_AT = (-0.008, -0.004, 0.0, 0.002, 0.004, 0.006, 0.008, 0.010, 0.012, 0.016, 0.024, 0.040)
+PULSE_S = 0.040                     # a retard at the guard for so long, begun so far from the fall: three
+#                                     passes and more of it, from before the fall to four passes behind
+
+
+def _steps_earlier(byte):
+    """A term's steps earlier, 0 for none or later: a larger sum is a later spark."""
+    return 256 - byte if byte & 0x80 else 0
+
+
+def _edge_engine(image, names):
+    """The engine at nought of everything but the cylinders' own steps: the
+    image's own set where that holds a step earlier, else cylinder 4 two
+    earlier and 2 two later asked for; (the engine, the record's cells)."""
+    own = own_cells(image)
+    early = any(v > 0 for i, v in own.items() if i in tune.CYL_CELL.values())
+    e = on_maps(image.img, own=early)
+    if not early:
+        for name, d in (("cyl 4", 1), ("cyl 4", 1), ("cyl 2", -1), ("cyl 2", -1)):
+            i = names.index(name)
+            ask(e, tune.request(tune.OP_CELL, number(e), i, record(e, image)["cells"][i] + d))
+            e.run(0.25)
+    cells = record(e, image)["cells"]
+    if not any(cells[i] > 0 for i in tune.CYL_CELL.values()):
+        raise OffThePoint(f"no cylinder's step earlier in the record: {cells}")
+    return e, cells
+
+
+def fallen(image, before, rpm):
+    """**The load falling from full throttle, at moments through four
+    passes and more** (format 14; the audit's A028.1): what the ignition
+    itself reads of the ECU's four bytes behind it -- every read at
+    `CYL_READ` -- with the load the ECU has at that read (`A6`) beside
+    each. To version 7 of the code the bytes were made in one pass of four
+    and stood between, a step earlier read up to three passes behind the
+    load and under the cells' reach.
+
+    The ECU makes its load once a pass, and our code makes the bytes
+    further on in the same pass: a read between the two finds the bytes of
+    the pass before. **That one pass is all a byte may be behind**:
+
+    - **a step earlier that is more than the cells give at the ECU's load**
+      (and `m59tune.CYL_SLACK` over it) **is read only in the pass that
+      first had the load so low** -- no later than one pass of the ECU's
+      behind the first read or sum of the map that found it so; under the
+      cells' reach (`A6` under `m59tune.SPARK_FROM`) that is any step
+      earlier at all, and the reads of one there are counted;
+    - **at the end** no byte holds more steps earlier than the cells give
+      where the engine stands (the bytes follow a load that only drifts in
+      one pass of four, inside `CYL_SLACK`), and the guard has not fallen
+      for it."""
+    if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
+        return True, "the image has no spark of each cylinder's own made at once on a fall of the load"
+    names = tune.cell_names(image.release)
+    rd, hook = m96dis.logical(CYL_READ) + 5, m96dis.logical(tune.SPARK_HOOK)
+    e, cells = _edge_engine(image, names)
+    e.load, e.analog[PLATE] = full(rpm), OPEN
+    e.drive(rpm / 40)
+    e.crank(centred(rpm))
+    e.run(0.7)
+    was = e.save()
+    bad, runs, reads_n, most, behind, worst, late = [], 0, 0, 0, 0, 0.0, 0
+
+    def over(four, at):
+        """Whether a byte holds more steps earlier than the cells give at (the speed, the load)."""
+        due = tune.cyl_bytes(cells, at[0], min(255, at[1] + tune.CYL_SLACK))
+        return [_steps_earlier(x) > _steps_earlier(y) for x, y in zip(four, due)]
+    for to, plate in FALL_TO:
+        for k in range(FALL_MOMENTS):
+            e.back(was)
+            e.load, e.analog[PLATE] = full(rpm), OPEN       # the board's own, which `back()` does not hold
+            e.run(0.08 + k * FALL_S)
+            if not any(b & 0x80 for b in e.m[tune.CYL_TERM:tune.CYL_TERM + 4]):
+                raise OffThePoint(f"{rpm:,} rpm, moment {k}: no step earlier in the four bytes at full throttle")
+            start = e.time
+            e.load, e.analog[PLATE] = to, plate
+            low, stale, four, since = 0, [], None, None
+            while e.time < start + 0.12:
+                at = e.run(start + 0.121 - e.time, stop=(rd, hook))
+                now, has = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4]), (e.m[0xA4], e.m[0xA6])
+                if now != four:                      # made anew: nothing of it is behind yet
+                    four, since = now, None
+                if since is None and any(over(four, has)):
+                    since = e.time                   # the load first seen under what these bytes were made for
+                if at == rd and e.bank == 3:
+                    slot, term = e.m[e.cpu.reg(0xE0)], e.m[e.cpu.reg(0xF0)]
+                    reads_n += 1
+                    if term & 0x80:
+                        low += has[1] < tune.SPARK_FROM
+                        if over(four, has)[slot]:
+                            behind += 1
+                            worst = max(worst, e.time - since)
+                            if e.time - since > PASS_S:
+                                stale.append((round(1000 * (e.time - start), 1), slot, term, has,
+                                              round(1000 * (e.time - since), 1)))
+            runs += 1
+            most = max(most, low)
+            late += len(stale)
+            r = record(e, image)
+            end = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
+            if stale:
+                bad.append(f"{rpm:,} rpm to a load of {to}, moment {k}: a step earlier read {len(stale)} times more "
+                           f"than a pass behind the load's fall under the bytes' own, first {stale[0]}")
+            elif r["fell"] or not r["whole"] or any(over(end, (e.m[0xA4], e.m[0xA6]))):
+                bad.append(f"{rpm:,} rpm to a load of {to}, moment {k}: at the end the four bytes {end.hex()} at "
+                           f"a load of {e.m[0xA6]}, where the cells give "
+                           f"{bytes(tune.cyl_bytes(cells, e.m[0xA4], e.m[0xA6])).hex()}; the record {r}")
+            if e.resets:
+                bad.append(f"resets {e.resets[:2]}")
+    return not bad, (f"{late} such reads in {runs} falls; " if late else "") + "; ".join(bad[:3]) if bad else (
+        f"full throttle at {rpm:,} rpm with a cylinder's step earlier acting, then the load to "
+        f"{', '.join(str(a) for a, _ in FALL_TO)} at {FALL_MOMENTS} moments {FALL_S * 1000:.1f} ms apart, {runs} "
+        f"falls, {reads_n} reads by the ignition: a step earlier over what the cells give at the ECU's load "
+        f"read {behind} times, each in the pass that first had the load so low (the latest {worst * 1000:.1f} ms "
+        f"behind it, of the {PASS_S * 1000:.0f} ms a pass may take); under a load of {tune.SPARK_FROM} {most} reads "
+        f"of a step earlier at the most; at the end no byte over what the cells give there, the guard standing")
+
+
+def pulsed(image, before, arg):
+    """**A retard at the guard about a fall of the load** (format 14; the
+    audit's A028.2): a cylinder's retard at 6 degCA for `PULSE_S`, begun at
+    `PULSE_AT` from the fall, each slot. To version 7 a pass that wanted no
+    step earlier any more wrote four noughts on such a retard and left the
+    guard standing, with a step earlier still in the bytes as it began.
+
+    - **Where a step earlier stood in the four bytes as the retard rose**,
+      the guard has fallen and is sealed, and none comes back at full
+      throttle with the retards at nought again.
+    - **Where none stood** -- the bytes made anew for the lower load before
+      it -- the guard stands, and the four bytes are again what the cells
+      give at the load the ECU then has (at some moments of such a fall the
+      air mass meter's own diagnosis puts the throttle model's load in the
+      meter's place for 2.3 s, the original's too: `m59shift.py`).
+    - **No step earlier is read by the ignition** more than a pass behind
+      the rise in either.
+    - **With no step in the set** (set 0) nothing falls and the four bytes
+      stay nought."""
+    if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
+        return True, "the image has no spark of each cylinder's own sealed on what stands"
+    names = tune.cell_names(image.release)
+    rd = m96dis.logical(CYL_READ) + 5
+
+    def wide(e):
+        e.load, e.analog[PLATE] = full(FULL_AT), OPEN
+        e.drive(FULL_AT / 40)
+        e.crank(centred(FULL_AT))
+
+    def reads(e, seconds):
+        seen, end = [], e.time + seconds
+        while e.time < end - 1e-6:
+            if e.run(end - e.time, stop=(rd,)) == rd and e.bank == 3 and e.time < end:
+                seen.append((e.time, e.m[e.cpu.reg(0xE0)], e.m[e.cpu.reg(0xF0)]))
+        return seen
+
+    e, cells = _edge_engine(image, names)
+    wide(e)
+    e.run(0.7)
+    was = e.save()
+    bad, runs, stood_n, clear_n, back_n = [], 0, 0, 0, 0
+    for source in range(4):
+        for d in PULSE_AT:
+            e.back(was)
+            wide(e)                                 # the board's own, which `back()` does not hold
+            for a in RETARDS:
+                e.hold(a, 0)
+            e.run(0.08 + 0.0031 * source)
+            if not any(b & 0x80 for b in e.m[tune.CYL_TERM:tune.CYL_TERM + 4]):
+                raise OffThePoint(f"slot {source}, {d * 1000:+.0f} ms: no step earlier in the four bytes at full throttle")
+            fall = e.time
+            if d < 0:
+                e.run(0.012 + d)                    # the retard first
+            else:
+                e.run(0.012)
+                e.load, e.analog[PLATE] = 17, HALF
+                e.run(d)
+            stood = any(b & 0x80 for b in e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
+            rise = e.time
+            e.hold(RETARDS[source], tune.GUARD)
+            if d < 0:
+                seen = reads(e, -d)
+                e.load, e.analog[PLATE] = 17, HALF
+                seen += reads(e, PULSE_S + d)
+            else:
+                seen = reads(e, PULSE_S)
+            e.hold(RETARDS[source], 0)
+            seen += reads(e, 0.05)
+            r = record(e, image)
+            wide(e)
+            after = reads(e, 0.6)
+            runs += 1
+            stood_n += stood
+            clear_n += not stood
+            last = max((x for x, _, v in seen if v & 0x80), default=rise)
+            back = sum(1 for _, _, v in after[-40:] if v & 0x80)
+            now = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
+            due = bytes(tune.cyl_bytes(cells, e.m[0xA4], e.m[0xA6]))
+            back_n += not stood and bool(back)
+            where = f"the retard on slot {source} {d * 1000:+.0f} ms from the fall"
+            if last - rise > PASS_S:
+                bad.append(f"{where}: a step earlier read {(last - rise) * 1000:.1f} ms behind the rise")
+            elif stood and not (r["fell"] and r["whole"]):
+                bad.append(f"{where}: a step earlier stood in the bytes as it rose and the guard did not fall, {r}")
+            elif stood and back:
+                bad.append(f"{where}: the guard fell and a step earlier is read again at full throttle")
+            elif not stood and (r["fell"] or now != due):
+                bad.append(f"{where}: no step earlier stood as it rose; the guard {'fell' if r['fell'] else 'stands'}"
+                           f", the four bytes {now.hex()} at full throttle after, the cells give {due.hex()} at a "
+                           f"load of {e.m[0xA6]}")
+            if e.resets:
+                bad.append(f"resets {e.resets[:2]}")
+    if not stood_n or not clear_n or not back_n:
+        bad.append(f"the moments did not stand on both sides: a step earlier stood at {stood_n}, none at {clear_n}, "
+                   f"and was back behind {back_n} of those")
+    # no step in the set: nothing to fall for
+    e = on_maps(image.img)
+    wide(e)
+    e.run(0.7)
+    e.watch()
+    e.run(0.1)
+    e.load, e.analog[PLATE] = 17, HALF
+    e.hold(RETARDS[1], tune.GUARD)
+    e.run(PULSE_S)
+    e.hold(RETARDS[1], 0)
+    wide(e)
+    e.run(0.4)
+    wrote = [v for a, v, _ in e.writes if tune.CYL_TERM <= a < tune.CYL_TERM + 4]
+    e.watch(False)
+    r = record(e, image)
+    if any(wrote) or r["fell"] or not r["whole"]:
+        bad.append(f"with the tuning at nought: {sum(1 for v in wrote if v)} bytes off nought written, the record {r}")
+    return not bad, "; ".join(bad[:4]) or (
+        f"a cylinder's retard at 6 deg for {PULSE_S * 1000:.0f} ms about a fall from full throttle at {FULL_AT:,} rpm, "
+        f"each slot, begun {PULSE_AT[0] * 1000:+.0f} to {PULSE_AT[-1] * 1000:+.0f} ms from the fall, {runs} runs: "
+        f"with a step earlier still standing in the four bytes as it rose ({stood_n}) the guard fallen and sealed "
+        f"and none back at full throttle; with none standing ({clear_n}) the guard stands and the four bytes are "
+        f"again what the cells give at the ECU's load, a step earlier back behind {back_n}; "
+        f"none read more than {PASS_S * 1000:.0f} ms behind the rise; with the tuning at nought nothing written "
+        f"but noughts and no guard")
+
+
 SETTLE_S = 1.0                    # behind `common_guard`'s 0.8 s of the turn itself, before a coil is read
 
 
@@ -2570,6 +2868,57 @@ def in_time(image, before, rpm):
         "passes": [weighed(rpm, "full throttle at the car's own load", now, was, was + PASS_LIMIT)]}
 
 
+HELD_AT = (tune.GUARD, 20)           # a retard at the guard, and well over it (6 and 15 degCA)
+
+
+def in_time_held(image, before, rpm):
+    """The same **with a cylinder's retard held at the guard and over it**,
+    on the image's own tuning and with it at nought (format 14; the audit's
+    A028.3 and its follow-up): to version 7 of the code a retard at 6 degCA
+    called the cylinders' part in every pass, whatever there was to take
+    away, and a pass at 6,150 rpm took a millisecond more than the
+    original's. The original runs with the same retard held. **An image
+    before version 8 is not weighed so**: release 17 is known not to hold it
+    (12.20 ms, 1.00 over the original's; the audit's A028.3) and release 16
+    as written stands at nought -- each is in the car or was, weighed as it
+    was written."""
+    if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
+        return True, "the image has no spark of each cylinder's own called only with something to take away"
+
+    def period(img, retard, nought):
+        e = engine(img, 1000)
+        if nought:
+            ask(e, tune.request(tune.OP_LOAD, number(e), 0))
+            e.run(0.25)
+        e.drive(rpm / 40)
+        e.analog[PLATE] = OPEN
+        for r in list(range(1500, rpm, 750)) + [rpm]:
+            e.load = full(r)
+            e.crank(r)
+            e.run(0.1)
+        e.hold(RETARDS[1], retard)
+        e.run(0.4)
+        since = e.time
+        e.run(2.0)
+        return passes(e, since), len(own_reset(e))
+    sets = (False, True) if own_set(image.img) else (False,)
+    bad, said, figures = [], [], []
+    for retard in HELD_AT:
+        was, _ = period(image.orig, retard, False)
+        for nought in sets:
+            now, resets = period(image.img, retard, nought)
+            which = "the tuning at nought" if nought else "its own tuning"
+            said.append(f"{now:.2f} ms ({which}, the original's {was:.2f})")
+            figures.append(weighed(rpm, f"full throttle, a retard held at {0.75 * retard:.2f} deg, {which}",
+                                   now, was, was + PASS_LIMIT))
+            if resets or now > was + PASS_LIMIT:
+                bad.append(f"a retard held at {0.75 * retard:.2f} deg, {which}: a pass {now:.2f} ms at {rpm:,} rpm, "
+                           f"the original's {was:.2f}; {resets} resets")
+    return not bad, "; ".join(bad) or (
+        f"a pass at {rpm:,} rpm with a retard held at {' and '.join(f'{0.75 * r:.2f}' for r in HELD_AT)} deg: "
+        + ", ".join(said)), {"passes": figures}
+
+
 def rates(sent):
     """{an identifier: (frames, bits) a second} of frames sent, [(when,
     the identifier, the data)]: each by its own period, from its first to
@@ -2782,6 +3131,7 @@ def upshift(image, before, factor):
 CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("start, the RAM all 00", start, 0x00), ("start, the RAM all FF", start, 0xFF)]
           + [(f"start, the RAM noise {i}", start, 1000 + i) for i in (1, 2, 3)]
+          + [("the learnt idle air at its reset", air_rest, None)]
           + [("speeds, a light load", sweep, (40, HALF)), ("speeds, full throttle", sweep, (130, OPEN)),
              ("interrupts, before the start", traced, "stopped"),
              ("interrupts, at the idle", traced, "idle"),
@@ -2799,7 +3149,9 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("the released pedal's spark by the intake air", warm, None)]
           + [("the tuning at the outputs", tuning, None),
              ("each cylinder's own spark at the coils", each, None),
-             ("each cylinder's own spark and the guard", guarded, None),
+             ("each cylinder's own spark and the guard", guarded, None)]
+          + [(f"each cylinder's own spark behind a fall of the load, {r:,} rpm", fallen, r) for r in (4600, 5600)]
+          + [("each cylinder's own spark, a retard about the fall", pulsed, None),
              ("the lambda controller at full load", fullload, None)]
           + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None),
              ("the idle's settings, the probe's threshold", richer, None)]
@@ -2809,11 +3161,12 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
               ("the same with the image's own setting", (None, 13.6)),
               (f"the same with the image's own setting at {WEAK:.0f} V", (None, WEAK)))]
           + [(f"a pass in time at {r:,} rpm", in_time, r) for r in (5250, 6150)]
+          + [(f"a pass in time at {r:,} rpm, a retard held", in_time_held, r) for r in (5250, 6150)]
           + [("the bus and the processor under their ceilings", budget, None)]
           + [(f"an upshift, the altitude factor {f}", upshift, f) for f in ("reset", "learnt")])
 #: the slowest first, so that four processors end together
-SLOW = (upshift, cells, order, richer, trimmed, traced, law, lived, beside, warm, each, guarded, damaged, tuning,
-        fullload,
+SLOW = (upshift, cells, order, richer, trimmed, fallen, pulsed, traced, law, lived, beside, warm, each, guarded,
+        damaged, tuning, fullload, in_time_held,
         in_time, bus)
 
 

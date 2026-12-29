@@ -69,7 +69,9 @@ same evening on the audit's A023.3). **Release 15 was in the car
 28/12, 01:10 to 20:36** (the trim's target; *Read on release 15's first drive*, below), **release 16
 from then to 29/12, 02:12** (*Read on release 16's first evening*, below), **and release 17
 is since** (`engine-health/plan.md`, *Release 17*; the audit's A028 on it came after the
-write: C76). **No
+write). **Release 18 is built and through the gate, not written** (29/12/2026: what A028
+found mended, the learnt idle air's reset value, cylinder 1 a step back — were C76 and
+C77; `engine-health/plan.md`, *1. Release 18*). **No
 image is written before it has run whole at the desk and passed** (*the owner*,
 23/12: `ecu/preflash.py`); the auditor, away from 23/12, is back since 27/12 (A019, on F15, and its
 review of release 6 and C14, then its review of releases 7 to 13, A020, its follow-up A021, A022 on release 13's idle and the trim's boundaries and A023 on release 14, all answered: `engine-health/audit-responses.md`; C62 and E13 came of the second, nothing new of the third, **C63 to C66, F19 and F20 of A022** — a next image's, a reader's and the tools', none of them a reason to write; C62, C63 and C64 went into release 14 the same day, C66 not, C65 not yet). After
@@ -667,7 +669,11 @@ like — the spring's session (`plan.md` Step 3, B) is what reads that.
 
 ### C75. Room in a pass — the tuning's part out of the passes that need none of it
 
-New 29/12/2026, from release 17's build. **The processor is the budget at its limit**:
+New 29/12/2026, from release 17's build; **release 18 gave some of it back** (its
+version 8 calls bank 9 at once only with something to take away: at 6,150 rpm and full
+throttle a pass 0.76 ms over the original's on its own four for release 17's 0.78, and
+0.79 at the most with a retard held, where release 17 took 1.00), and has 9 bytes left
+in bank 8 for 30. **The processor is the budget at its limit**:
 release 17's pass stands 0.02 ms under the gate's limit at 6,150 rpm and full throttle
 (12.01 of 12.03) and 0.01 ms under it at 4,500 rpm at a light load (11.34 of 11.35),
 where release 16 at nought stood 0.12 and 0.28 under. The limit is a margin of the
@@ -675,10 +681,11 @@ gate's own, 0.8 ms over the original's pass, and no reset or lost frame has been
 traced to a long pass — but nothing more that runs with every pass fits under it.
 
 - **What would give room**, cheapest first: the way into bank 9 for the cylinders'
-  bytes left out under the cells' reach by one compare in bank 8 (under 3,000 rpm or
-  a load of 110 the bytes are nought already: a flag in the tuning's room says so; 30
-  bytes are free in bank 8) — at a light load it is taken in one pass of four for
-  nothing; the tuning's CRC over its record every sixteenth pass spread over two; the
+  bytes left out under the cells' reach (under 3,000 rpm or a load of 110 the bytes are
+  nought already; release 18's `LIVE` says whether a step earlier stands, and bank 8
+  has 9 bytes left, so the compare wants bank 8 laid out anew or `step`'s dispatch moved
+  into bank 9) — at a light load it is taken in one pass of four for nothing; the
+  tuning's CRC over its record every sixteenth pass spread over two; the
   trim's part looked at where the car moves (*What an image costs* in
   `../ecu/README.md` has each part's share).
 - **What it is for**: any next thing in the ECU that runs with the pass. Not needed
@@ -688,89 +695,6 @@ traced to a long pass — but nothing more that runs with every pass fits under 
   drive. The phase of the measurement moves a figure by some 0.05 ms from build to
   build (a routine called in one pass of 8 read 12.00 ms, in one of 16 11.91), so a
   gain under 0.1 ms is not one.
-
-### C76. The cylinders' spark at the edges — what the audit's A028 found in release 17
-
-New 29/12/2026, from the review that came after the write
-(`engine-health/audit-responses.md`, A028; `../ecu/README.md`, *Release 17*, *What one
-pass of four leaves open*). **For the next image, if he orders one**; three changes of
-our own code and three checks of the gate, nothing of a map:
-- **the four bytes put to nought in the pass that finds their demand gone** — the load
-  under 110 or the engine under 3,000 rpm with a step still standing in them —, so no
-  spark is read on a stale step earlier (today up to three reads, some 30 ms after a
-  fall from full load);
-- **the guard sealed on what stands as well as on what is wanted**: a retard at 6 °CA
-  found while any of the four still holds a step earlier trips it;
-- **no call into bank 9 at once where it has nothing to do** — the guard fallen
-  already, or no step earlier standing in the bytes —, which is what takes a pass with
-  a retard held at the guard 1.00 ms over the original's (0.80 allowed);
-- **the gate**: both edges of both fades at every moment of the four passes, the read
-  at the ignition held to the demand at that load; a retard's pulse in each of the
-  stale passes; the pass's time with a retard at the guard, held and as a pulse, on
-  each slot.
-Bank 8 has 30 bytes left: the first and third want a byte of state kept by bank 9
-("a step earlier stands") and a test of it in `step`, some 20 bytes; C75 is the room
-if that does not fit. **Until then** the way to have none of it is `ecutune.py --load
-0`, the maps without the cylinders' four — at the price of what the four were found
-for.
-
-### C77. The learnt idle air's reset value at what this engine wants
-
-*The owner*, 29/12/2026: could the value the idle's air starts from after a write be
-nearer what the engine really needs, so that the learning has less far to go and the
-speed hangs and swings less until it has; **analysis asked for, nothing ordered**. The
-same byte was named on 24/12 beside C45 and left (*Declined, settled or tried*: "a
-value nobody learnt"); six writes later it has been learnt six times over.
-
-- **Where it is** (*read*, `../ecu/README.md`, *The learnt idle air*): the start-up
-  that finds the kept memory lost loads `#8000` once (`0x0C40E`) and stores it to the
-  working word `C4CE` (055.3), to the four kept cells it is copied from — `C4D2` and
-  `C4D6` with the A/C off, `C4DA` and `C4DE` with it on — and to `CE9E`, where an idle
-  began. **One byte, `0x0C410`, `80` → `78`, moves all six to −2,048 counts, −1.1 g/s:
-  four of the ECU's own steps of 512**; the checksum's balance besides. No code, no
-  room, nothing in a pass.
-- **What the engine wants** (54 judged warm stops on `133` to `154`, six writes):
-  the learnt word where it had settled **−1.04 to −1.55 g/s, median −1.30** (33
-  stops); the air wanted 20 s into a stop −0.99 to −1.57 between its tenths, median
-  −1.31. −1.1 is the least of what it settles at: **one step or none left to learn,
-  for four to six**, and the surplus an arrival has to work off 0 to 0.45 g/s for 1.0
-  to 1.5.
-- **What it would give**: the first stops after a write like every other day's — the
-  hang of 50 to 270 rpm and the swing of ± 20 to 27 rpm come of that surplus —; the
-  air learnt at the first or second warm stop, so the stand of *After every write*
-  down to one idle; a first drive after a write that can be read on its idle from its
-  first stop; and on the road, where the regulator stands at nought and the
-  positioner gives the learnt word alone, the same air behind a released pedal as on
-  any other day.
-- **Side effects, looked for**:
-  - *The A/C*: with it on the code floors the working word at `8000` in every pass
-    (`0x1DB0A`), so a cell begun at `7800` reads `8000` there as today. Nothing
-    changes with the A/C on.
-  - *Too little air in the place of too much, if the engine's want moves*: after work
-    on the throttle body or the intake, or a leak mended, the engine may want nought
-    again, and a fresh ECU would then arrive 1.1 g/s short where today it arrives
-    right. The regulator adds 150 counts a second and the word learns up a step an
-    idle, as it does down. **It is the state the ECU would be in after such a repair
-    without any write**, the learnt word kept — no state the car cannot already
-    reach; and −1.1 is the cautious end of the range for that reason.
-  - *The cold start and loads*: the learnt word is not learnt cold but is used cold,
-    every day at −1.0 to −1.55; a stop with the fan or a load on wants −0.5 to −0.8
-    and is met by the regulator from −1.3 today. Nothing new.
-  - *The battery off* resets the same way: the same gain there.
-  - *The limits and the fault*: ± 5,120 counts about `8000`, absolute (`0x716A`,
-    `0x716C`; the fault's check `0x1DB8B`): untouched.
-  - *What can no longer be told*: 055.3 at exactly nought as the sign of a lost
-    memory. `tools/idleair.py`, the live page and **the converter's Learn digit** take
-    "the word on its reset value" for "not learnt": the tool takes a value by release
-    in an hour; the converter (9.1) would call the air learnt from the first stop
-    after a write, right within a step — or a converter for it, which he has not
-    wanted for a default. `firstlook.py` and the gate hold the word at rest to
-    nought: both by release.
-- **Not tried**: nothing run at the desk. First, if it is ordered: the byte in a
-  build, `m59loop.py` and the gate's idle beside the image before; then the first
-  stops after its write beside release 17's.
-- **Where it would go**: one more byte of the next image (C76's, if that is built);
-  no image for it alone.
 
 ## D. A record of every drive
 
@@ -971,6 +895,20 @@ decision**: a fifth digit (a fault or readiness is nothing learnt), and the swit
 at the standing idle, where the parking brake is used every day.
 
 ---
+
+### E14. The idle's digit of Learn told the reset word by the release
+
+New 29/12/2026, of release 18 (`engine-health/plan.md`, *Release 18*, *The learnt idle
+air*; was a side effect named in C77). The converter's Learn — and `tools/idleair.py`
+and the live page, which `test_idleair.py` holds to it — take "the learnt word on
+`8000`" for "not learnt, at once". Release 18 leaves `7800` behind a write, so all
+three call the air learnt from the first idle and wait for an idle to say otherwise
+(60 s more than 0.55 g/s under nought), which behind such a write it does not: true to
+within one of the ECU's steps. **What it would be**: the reset word by the release
+0x6B2 names (`m59img.own_air()` has it for the tools), "not learnt" on it until the
+regulator has stood within 0.2 g/s for 10 s, as today. **Worth it only if** the first
+drive behind release 18's write shows the digit saying learnt while the regulator
+still works something off; a converter's version for it, and the two tools with it.
 
 ## F. The tools
 

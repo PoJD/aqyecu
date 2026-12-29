@@ -32,7 +32,8 @@ the first speed it fades out: nothing of it reaches the idle. **A
 cylinder's own spark is the ECU's own term for it** (README, *A spark of
 each cylinder's own*: a signed byte a slot, `CYL_TERM`, which this image
 switches on with three bytes of the factory's code, `CYL_SWITCH`): the
-code here writes the four every pass (`cyl_step`) -- the cell whole from
+code here writes the four (`cyl_step`), in one pass of `CYL_EVERY` and at
+once where a step earlier has to go (`emit_cyl`) -- the cell whole from
 4,000 rpm and from the load at which the common spark's is whole, fading
 out below both, nought from 3,000 rpm down and under `SPARK_FROM`. **The spark's
 is the higher** (23/12, an audit of the plan): at a load of 100 to 120 the
@@ -105,6 +106,11 @@ CYL_SWITCH_OLD = bytes.fromhex("328B2D")   # never turns, left out: the term add
 CYL_SWITCH_NEW = b"\xfd\xfd\xfd"
 CYL_FALLS, CYL_STANDS = 1, 2          # bank 9's verdict on the guard, to `step` (`emit_cyl`)
 CYL_EVERY = 4                     # the passes between two writes of the ECU's four bytes with no retard
+LIVE = t.CYL_LIVE                 # E8F5, a scratch byte (version 8 on): nought while no step earlier
+#                                   stands in the ECU's four bytes, else the load they were made at
+#                                   less `CYL_SLACK` -- under it they are made anew at once
+CYL_SLACK = 4                     # of the fade's 28: a seventh of a cell, under half a step of +3
+EDGE_FIRST = 18                   # the first release with it (version 8 of the code; the audit's A028)
 #                                   at the guard (a power of two: `TICK`'s low bits), version 7 on
 WITHHELD = 0x40                   # `APPLIED` from the spark's hook to `step` (version 7 on): a
 #                                   step earlier wanted and not added, a retard at the guard
@@ -605,17 +611,31 @@ def build(sel=None):
     # Each cylinder's own spark, bank 9's part (`emit_cyl`): the ECU's four bytes written
     # from the cells. **Called in one pass of `CYL_EVERY`** -- the cells' two weights move
     # slowly, and called every pass (version 6, and the first build of 7) it took a pass at
-    # full throttle past what the gate allows over the original's --, **and in any pass
-    # that reads a retard at the guard, or in which the spark's hook held its step back**:
-    # the four retards are read here every pass, so a step earlier leaves the four bytes in
-    # the very pass that finds the retard, as before. F5 `CYL_FALLS`: the guard falls.
+    # full throttle past what the gate allows over the original's --, **and at once (the
+    # audit's A028, version 8 on)**: in a pass in which the spark's hook held its step back;
+    # in one that finds the load under what the bytes were made for with a step earlier
+    # standing in them (`LIVE`: to version 7 it stood for up to three passes behind a fall
+    # of the load, A028.1); and in one that reads a retard at the guard **while a step
+    # earlier stands or the common one is given** -- with none of either there is nothing
+    # to take away, and the four retards are not read here at all (to version 7 a retard
+    # held at the guard called every pass, the guard fallen long since or no step in the
+    # set: A028.3). F5 `CYL_FALLS`: the guard falls.
     a.ldb_mem(F6, APPLIED)
     a.cmpb_imm(F6, WITHHELD)
     a.je("s_call")
+    a.ldb_mem(F7, LIVE)
+    a.cmpb(t.Y_REG, F7)
+    a.jnc("s_call")                      # a borrow: the load fell under the bytes' own
+    a.jbs(F6, 7, "s_stands")             # the common step later: as none
+    a.orb(F7, F6)
+    a.label("s_stands")
+    a.cmpb_imm(F7, 0)
+    a.je("s_tick")                       # no step earlier anywhere: one pass in four
     a.ldb_imm(F7, GUARD - 1)
     for k in range(4):
         a.cmpb_mem(F7, 0xCDF7 + 2 * k)
         a.jnc("s_call")                  # a borrow: 6 degCA or more
+    a.label("s_tick")
     a.ldb_mem(F7, TICK)
     a.andb_imm(F7, CYL_EVERY - 1)
     a.jne("s_crc")
@@ -885,9 +905,11 @@ def _cyl_slots():
 def emit_cyl(a):
     """Bank 9's part for each cylinder's own spark (`m59try.build_order`'s
     `cyl`; from the tuning's `step`, the window ours -- in one pass of
-    `CYL_EVERY`, and in every pass with a retard at the guard or the
-    spark's step held back): `CYL_TERM`'s four bytes by `cyl_step`, and
-    the guard's verdict in F5.
+    `CYL_EVERY`, and at once in a pass that finds the load fallen under
+    the one a step earlier was made at (`LIVE`), the spark's step held
+    back, or a retard at the guard with a step earlier standing or the
+    common one given): `CYL_TERM`'s four bytes by `cyl_step`, and the
+    guard's verdict in F5.
 
     **The four retards are read here, once, before a byte is written**
     (the audit's A027.1; to the build of 28/12/2026 evening `step` read
@@ -901,11 +923,16 @@ def emit_cyl(a):
 
     **F5 `CYL_FALLS`** where a retard stood at `GUARD` (or the hook held
     its step back), the guard had not fallen and a step earlier was
-    wanted -- a cylinder's own here, or the common one as the spark's
+    wanted or still stood in the four bytes as this pass found them
+    (version 8, the audit's A028.2) -- a cylinder's own here, or the
+    common one as the spark's
     hook last gave it (`APPLIED`), in the cylinders' reach and under it
     alike (to version 6 `step` judged the common one itself there) --,
     else `CYL_STANDS`. A step the hook held back is taken out of
     `APPLIED` here: the step given reads nought.
+
+    **`LIVE`** (version 8) is left at the load these bytes were made at
+    less `CYL_SLACK` where a step earlier is among them, else at nought.
 
     **With both weights whole** -- from 4,000 rpm at a load of 138 and
     over, where a pass has the least time -- a byte is its cell and
@@ -916,6 +943,13 @@ def emit_cyl(a):
     a.label("y_none")                    # (before the entry: a short jump's reach)
     for k in range(4):
         a.stb_mem(0x00, CYL_TERM + k)
+    a.label("y_live")                    # `LIVE` from F7's bit 0: a step earlier was written
+    a.clrb(F6)
+    a.jbc(F7, 0, "y_mark")
+    a.ldb(F6, t.Y_REG)
+    a.subb_imm(F6, CYL_SLACK)
+    a.label("y_mark")
+    a.stb_mem(F6, LIVE)
     a.label("y_judge")
     a.ldb_imm(F5, CYL_STANDS)
     a.jbc(F7, 6, "y_done")               # no retard at the guard, or it fell before
@@ -935,7 +969,7 @@ def emit_cyl(a):
     a.ret()
     a.label("y_guard")                   # ---- F7 from the one reading. Uses F6
     a.clrb(F7)                           # bit 7: no step earlier to be written; 6: for a retard
-    a.ldb_mem(F6, TUNE)                  # read now; 1: one was wanted
+    a.ldb_mem(F6, TUNE)                  # read now; 1: one was wanted, or stood; 0: one written
     a.jbs(F6, 3, "y_held")               # the guard fell before
     a.ldb_mem(F6, APPLIED)               # the spark's hook held its step back in this pass, a
     a.cmpb_imm(F6, WITHHELD)             # retard at the guard as it read them: this pass's
@@ -947,6 +981,10 @@ def emit_cyl(a):
     a.ret()
     a.label("y_high")
     a.orb_imm(F7, 0x40)
+    a.ldb_mem(F6, LIVE)                  # a step earlier still standing in the four bytes
+    a.cmpb_imm(F6, 0)                    # counts as one wanted (the audit's A028.2: to
+    a.je("y_held")                       # version 7 a retard at the guard in a pass that
+    a.orb_imm(F7, 0x02)                  # wanted none any more cleared them, unsealed)
     a.label("y_held")
     a.orb_imm(F7, 0x80)
     a.ret()
@@ -982,7 +1020,7 @@ def emit_cyl(a):
             a.shrb(F0, 4)
         a.call("y_one")
         a.stb_mem(F0, CYL_TERM + k)
-    a.jump("y_judge")
+    a.jump("y_live")
     a.label("y_whole")                   # ---- both weights whole: the byte is the cell, negated
     a.call("y_guard")
     for k, (at, high) in enumerate(slots):
@@ -998,6 +1036,7 @@ def emit_cyl(a):
         a.jbs(F7, 7, f"w_drop{k}")       # and not written with the guard fallen or falling
         a.xorb_imm(F0, 0xFF)             # earlier: a negative byte
         a.incb(F0)
+        a.orb_imm(F7, 0x01)
         a.sjmp(f"w_put{k}")
         a.label(f"w_drop{k}")
         a.clrb(F0)
@@ -1007,7 +1046,7 @@ def emit_cyl(a):
         a.incb(F0)
         a.label(f"w_put{k}")
         a.stb_mem(F0, CYL_TERM + k)
-    a.jump("y_judge")
+    a.jump("y_live")
     a.label("y_one")                     # F0's low half, a cell -> F0 the slot's byte. Uses
     a.andb_imm(F0, 0x0F)                 # F1-F3 and F6; F7's bit 1 set where a step earlier
     a.clrb(F1)                           # is wanted
@@ -1027,6 +1066,7 @@ def emit_cyl(a):
     a.orb_imm(F7, 0x02)
     a.jbs(F7, 7, "y_drop")               # the guard fallen, or falling on this reading
     a.neg(F0)                            # earlier: a negative one
+    a.orb_imm(F7, 0x01)
     a.ret()
     a.label("y_drop")
     a.clrb(F0)
@@ -1402,18 +1442,20 @@ def checks(img=None):
         x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release)
         quiet = {0xCDF7 + 2 * j: 0 for j in range(4)}
         on = x.cyl(125, 160, quiet, burst=3)[0]
-        part = x.cyl(125, 100, {**quiet, 0xCDF9: GUARD}, burst=4)[0], x.read()["fell"]
-        near = x.cyl(125, 160, {**quiet, 0xCDF9: GUARD - 1}, burst=5)[0], x.read()["fell"]
-        trip = x.cyl(125, 160, {**quiet, 0xCDF9: GUARD}, burst=6)[0]
+        low = x.cyl(125, 100, quiet, burst=4, tick=1)        # the load gone: at once (version 8)
+        part = x.cyl(125, 100, {**quiet, 0xCDF9: GUARD}, burst=5)[0], x.read()["fell"]
+        near = x.cyl(125, 160, {**quiet, 0xCDF9: GUARD - 1}, burst=6)[0], x.read()["fell"]
+        trip = x.cyl(125, 160, {**quiet, 0xCDF9: GUARD}, burst=7)[0]
         fell = x.read()
-        after = x.cyl(125, 160, quiet, burst=7)[0]
+        after = x.cyl(125, 160, quiet, burst=8)[0]
         out.append(("with the four at nought the four bytes are nought; cylinder 4 three steps "
                     "earlier and 2 two later are -3 in slot 2 and +2 in slot 3 at full throttle; "
                     "the guard falls for a cylinder's step as for the common one -- at 6 degCA "
-                    "of any cylinder's retard, not at 5.25, not where no step is given -- and "
-                    "the step earlier is gone from the very pass that finds it, the later one "
-                    "stands",
-                    nought and on == (0, 0, 0xFD, 2) and part == ((0, 0, 0, 0), False)
+                    "of any cylinder's retard, not at 5.25, not where no step is given or stands "
+                    "-- and the step earlier is gone from the very pass that finds it, the later "
+                    "one stands",
+                    nought and on == (0, 0, 0xFD, 2) and low == ((0, 0, 0, 0), 4)
+                    and part == ((0, 0, 0, 0), False)
                     and near == ((0, 0, 0xFD, 2), False) and trip == (0, 0, 0, 2)
                     and fell["fell"] and fell["whole"] and after == (0, 0, 0, 2)))
         # version 7: the four bytes written in one pass of `CYL_EVERY`, and at once in any
@@ -1435,6 +1477,79 @@ def checks(img=None):
                     all(r == (wrote, wrote if not k % CYL_EVERY else ((None,) * 4, 0), False)
                         for k, r in enumerate(rest, 1))
                     and all(r == (((0, 0, 0, 2), 4), True) for r in trips)))
+        # version 8, the audit's A028: what one pass of four left open
+        def made(cells, fell=False, s=125, load=160):
+            x = Desk()
+            x.ecu.burst()
+            x.ecu.crank = True
+            x.ecu.run(burst=1)
+            x.ecu.kam[TUNE - t.KAM[0]:TUNE - t.KAM[0] + SIZE] = record(cells, TEMP, x.release, fell=fell)
+            return x, x.cyl(s, load, quiet, burst=2)[0]
+
+        idle4 = ((None,) * 4, 0)
+        four = [0] * CELLS
+        for c, v in ((1, 3), (2, -2), (3, -1), (4, 2)):
+            four[cell_of("cyl", c)] = v
+        later = [0] * CELLS
+        later[cell_of("cyl", 2)], later[cell_of("cyl", 3)] = -2, -1
+        stale, n = [], 0
+        for tick in range(1, CYL_EVERY):                 # A028.1: the load falls between two
+            for to in (160 - CYL_SLACK, 159 - CYL_SLACK, 150, 138, 137, 124, 112, 110, 109, 60):
+                x, first = made(four)
+                got = x.cyl(125, to, quiet, burst=3, tick=tick)
+                want = (idle4 if to >= 160 - CYL_SLACK
+                        else (tuple(cyl_bytes(four, 125, to)), 4))
+                n += 1
+                if first != tuple(cyl_bytes(four, 125, 160)) or got != want:
+                    stale.append((tick, to, first, got, want))
+                again = x.cyl(125, to, quiet, burst=4, tick=tick)     # and once only
+                if again != idle4:
+                    stale.append((tick, to, "again", again))
+            x, first = made(later)                       # no step earlier in them: not at once
+            got = x.cyl(125, 60, quiet, burst=3, tick=tick)
+            n += 1
+            if got != idle4:
+                stale.append((tick, "later", first, got))
+        out.append((f"the load fallen between two passes of four (the audit's A028.1), {n} cases: "
+                    f"with a step earlier standing in the ECU's four bytes they are made anew in "
+                    f"the pass that finds the load more than {CYL_SLACK} under the one they were "
+                    f"made at -- four noughts under the cells' reach --, once, and not within "
+                    f"{CYL_SLACK}; with later steps alone the pass of four is waited for",
+                    not stale))
+        loose, n = [], 0
+        for tick in range(CYL_EVERY):                    # A028.2: a retard at the guard in a pass
+            for source in range(4):                      # that wants no step earlier any more
+                for s, load in ((125, 100), (70, 160), (125, 111)):
+                    x, first = made(four)
+                    high = {0xCDF7 + 2 * j: GUARD if j == source else 0 for j in range(4)}
+                    got = x.cyl(s, load, high, burst=3, tick=tick)
+                    r = x.read()
+                    back = x.cyl(125, 160, quiet, burst=4)[0]
+                    n += 1
+                    if (got != (tuple(cyl_bytes(four, s, load, True)), 4) or not (r["fell"] and r["whole"])
+                            or back != tuple(cyl_bytes(four, 125, 160, True))):
+                        loose.append((tick, source, s, load, got, r, back))
+        x, first = made(later)                           # nothing earlier stood: no guard
+        x.cyl(125, 100, {**quiet, 0xCDFB: GUARD}, burst=3)
+        out.append((f"a retard at 6 degCA in a pass that wants no step earlier any more -- under "
+                    f"the cells' reach by the load or the engine speed, or at the fade's foot -- "
+                    f"while one still stands in the four bytes (the audit's A028.2), {n} cases by "
+                    f"the pass and the cylinder: the guard falls and is sealed, and no step "
+                    f"earlier comes back at full load; with later steps alone it does not fall",
+                    not loose and not x.read()["fell"]))
+        idle, n = [], 0
+        for name, cells, fell in (("no step in the set", [0] * CELLS, False),
+                                  ("the guard fallen", four, True), ("later steps alone", later, False)):
+            x, first = made(cells, fell)
+            for k in range(1, 3 * CYL_EVERY):
+                got = x.cyl(125, 160, {**quiet, 0xCDF9: GUARD}, burst=2 + k, tick=k)
+                n += 1
+                if (got[1] != 0) != (not k % CYL_EVERY) or x.read()["fell"] != fell:
+                    idle.append((name, k, got))
+        out.append((f"a retard held at 6 degCA with nothing to take away -- no step in the set, the "
+                    f"guard fallen before, later steps alone -- is no call at once: {n} passes, "
+                    f"bank 9's part run in one of {CYL_EVERY} as with no retard (the audit's "
+                    f"A028.3)", not idle))
         # the audit's A027.1: the retard at the guard from before the load, and the common
         # step's guard judged on the same one reading while a cylinder's cell is off nought
         late, n = [], 0

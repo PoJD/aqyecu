@@ -106,34 +106,64 @@ steps in this file at
 
 # Part 1 — what to do
 
-## 1. Release 17 — its pulls, the four cylinders' steps together
+## 1. Release 18 — its write and its first drive
 
-*The owner*, 29/12/2026: the spark found over CAN the night of 28–29/12 hardwired.
-**Written 29/12/2026, 02:12–02:29** (`firstlook.py --release 17` GO at 02:33) —
-`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`,
-SHA-256 `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`
-(*Between the sessions*; Part 2, *Release 17*). **Its first drive, `155`, is being
-driven as this is written**; what of the steps below it holds is said when it is read.
+*The owner*, 29/12/2026: what the audit's A028 found in release 17 mended, the learnt
+idle air begun where this engine wants it, cylinder 1 a step back. **Built 29/12/2026
+and through the gate (format 14, 68 of 68), not written** —
+`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`,
+SHA-256 `b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`.
+**Release 17 is the image in the ECU, with cylinders 1 / 2 / 3 / 4 at +2 / −2 / −1 / +2
+kept in it over CAN (*Between the sessions*), and every line at the car carries
+`--release 17` until the write.** Release 17's recipe with (Part 2, *Release 18*):
+- **each cylinder's own spark at full load, the image's own**: **+2 / −2 / −1 / +2**
+  steps of 0.75 °CA — cylinder 1 a step back from release 17's +3, where it knocked
+  (`156`), as it stands kept over CAN since 03:39 (`157`);
+- **the cylinders' four bytes made anew at once where the load has fallen**, the guard
+  sealed on a step earlier that still stands, no call with nothing to take away (the
+  audit's A028.1 to A028.3; was C76);
+- **the learnt idle air begun at −1.1 g/s behind a write or the battery off**, not at
+  nought (was C77): four of the ECU's own steps, where this engine settles at −1.0 to
+  −1.6.
 
-1. **The adapter's filter checked, at a standing idle** (*the owner*, 29/12: is
-   anything missing?), the car not driven yet, the loads left as they are: **a minute
-   recorded as ever, a minute with `usbtin_capture.py --filter kept`** behind it, and
-   `python tools/framecheck.py FILTERED --against UNFILTERED`. **WHOLE: the drive is
-   recorded with `--filter kept`. MISSING: as ever, without it.**
-2. **The pulls — the first of the four cylinders' steps together**: in 5th wherever
-   the road allows, 4th for the top; **100 s and more of full throttle at 4,300 to
-   5,900 rpm, and 40 s at 3,000 to 4,300**, counted in seconds, never in pulls. A
-   phone recording GPS and the barometer beside it, as on 28/12, where he has it at
-   hand (`lab/slope.py`): not asked for.
-3. **Read on the capture as it is written**: `python tools/tunestep.py CAPTURE --spark
-   --release 17`, which names the cell. **Where the four together pass 0.3 knocks a
-   10 s on 100 s and more, or one cylinder knocks three times and more in 100 s**: that
-   cylinder one step back over CAN — a cell is asked for by the step it is to stand at,
-   so cylinder 1 from its +3 is `ecutune.py --cell "cyl 1=2" --confirm --release 17`, on
-   his word, the car standing — and a KEEP; no new image for a step. `ecutune.py --load
-   1` is the way back to the image's own four, `--load 0` the maps without them.
+Nothing of the idle's setting, the trim, the fuel or a map is moved. **The converter
+stays 9.1.**
+1. **Before the black cable**: Adapt1 and Adapt2 as he reads them off the MFD's page 6,
+   said to the session; the engine's fault memory (VCDS, or with the USBtin in
+   `python tools/ecuclear.py`, listening alone); `python ecu/preflash.py --verdict
+   b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`
+   has to say "may be written".
+2. **The write**: `python ecu/flash_m59.py write IMAGE --orig original.bin --out DIR
+   --recipe cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9
+   --slow`, its output to a file, `ecu/writewatch.py FILE` on it; then as every write
+   (*After every write*). **The way back is release 17** (`0c3e0858…3b32`; its verdict
+   at the gate's format 14 follows this commit — `--verdict` says whether it is in) —
+   **with a write the four kept over CAN are gone**,
+   and release 17 begins on its own +3 / −2 / −1 / +2 again: cylinder 1 one step back
+   over CAN then, as on 29/12.
+3. **Before the first start**: `python tools/firstlook.py CAPTURE --release 18` on its
+   own capture, to GO — the tuning's record on the image's set 1, `cyl 1 +2, cyl 2 -2,
+   cyl 3 -1, cyl 4 +2`, every other cell at nought; **the memory "as a write or a
+   battery off leaves it" with the learnt idle air at −1.1 g/s** (the word `7800`).
+   From here **every line at the car carries `--release 18`**.
+4. **The drive's capture started, then the engine.** `firstlook.py --idle --release
+   18` on the first idle; the drive to *The first stand of a drive*'s GO; **the stand
+   of *After every write* as ever, its five touches too** — whether they are still
+   needed is what this drive reads (Part 2, *Release 18*, *The learnt idle air*).
+5. **The pulls**: in 5th wherever the road allows, 4th for the top; **100 s and more
+   of full throttle at 4,300 to 5,900 rpm**, counted in seconds; read on the capture as
+   it is written by `python tools/tunestep.py CAPTURE --spark --release 18`. **Where
+   the four together pass 0.3 knocks a 10 s on 100 s and more, or one cylinder knocks
+   three times and more in 100 s**: that cylinder one step back over CAN on his word
+   (`ecutune.py --cell "cyl N=STEP" --confirm --release 18`, the car standing) and a
+   KEEP; `--load 1` is the image's own four again, `--load 0` the maps without them.
 
 No warm stop of 25 minutes is owed: the idle is release 15's, read on three.
+
+**Release 17's own drives** — its write, the filter's check (WHOLE), the stand and the
+pulls at the image's four (`155`, `156`), cylinder 1 a step back over CAN and kept
+(`157`) — are driven and on `main`; their reading is the cloud's, owed as this is
+written.
 
 ## 2. The coast-downs — a quarter of an hour, only on a dry road and in calm air
 
@@ -226,23 +256,24 @@ tools/ecufuel.py --release 17 --fix --confirm --persistent --out
 ## Between the sessions — the image in the ECU
 
 `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`,
-**release 17** (written 29/12, 02:12–02:29, SHA-256 `0c3e0858…3b32`; its first drive
-`155`): release 16 with the spark found over CAN the night of 28–29/12 its own — `full
-4000 +1` and `full 5000 +1` in the main spark map, **cylinders 1 / 2 / 3 / 4 at +3 / −2
-/ −1 / +2** steps of 0.75 °CA at full load as the image's set 1 and its default. The
+**release 17** (written 29/12, 02:12–02:29, SHA-256 `0c3e0858…3b32`; its drives `155`
+to `157`): release 16 with the spark found over CAN the night of 28–29/12 its own —
+`full 4000 +1` and `full 5000 +1` in the main spark map, cylinders 1 / 2 / 3 / 4 at +3 /
+−2 / −1 / +2 steps of 0.75 °CA at full load as the image's set 1 and its default. The
 idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4 of a
 unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130,
 **`tooth48+early30`** by itself.
-**Nothing kept over CAN**: the write emptied the kept RAM, and the image begins on its
-own four by itself; `ecutune.py --expect own --release 17`, listening alone, says
-whether they stand. **A knock on 1 or 4 at full throttle is told the session**, and
-that cylinder goes one step back on his word (`ecutune.py --cell "cyl 1=2" --confirm
---release 17`, then `--keep --confirm --persistent --release 17`); `--load 0` is the
-maps without the four, `--load 1` the image's own again.
+**Kept over CAN since 29/12, 03:39: cylinder 1 a step back, the four at +2 / −2 / −1 /
++2** (`cyl 1=2` asked at 03:18 after `156`'s pulls at the image's own — knocks 5 / 1 /
+3 / 1 at full throttle —, then seven pulls on `157`, 0 / 0 / 1 / 1, and the KEEP; the
+laptop's commit `4445f27`). **Not yet seen over a key cycle**: `ecutune.py --expect
+"cyl 1=2, cyl 2=-2, cyl 3=-1, cyl 4=2" --release 17`, listening alone, says whether
+they stand. A write, the battery off or a spoilt record puts the image's own +3 back;
+`--load 1` does so on his word, `--load 0` is the maps without the four.
 **Known of it since the audit's A028** (after the write; `audit-responses.md`): after
 a fall from full load a cylinder's step earlier is read by the ignition for up to
-three passes more, some 30 ms — two sparks of cylinder 1, one or two of 4 —, the knock
-control on each; the next image's to mend (`../proposals.md`, C76).
+three passes more, some 30 ms, the knock control on each; **mended in release 18**,
+built and not written (*1. Release 18*, above).
 **No setting of the idle kept**: the image's own is in force. The front probe's
 threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
@@ -659,6 +690,70 @@ settle comes some ten to twenty minutes later than on the first warm engine; the
 ECU's steps of the learnt air wait as long. **Outside a write or a clearing** the
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
+
+## Release 18 — why, and how it is read
+
+*The owner*, 29/12/2026, at the car behind release 17's first pulls: "start on release
+18 — the auditor's finding and this change" (the learnt idle air's reset value, analysed
+the same night as C77), "and in the end we shall take one more step off cylinder 1: at
++3 it still knocks". **Built 29/12/2026** (`../../ecu/README.md`, *Release 18*;
+`../../ecu/changelog.md`), the code's version 8, through the gate at its format 14, 68
+of 68; **not written**. Cylinders 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
+
+**Cylinder 1 at +2.** Release 17 took the four as the search over CAN left them, +3 / −2
+/ −1 / +2, each found alone; together, on the first drive at them (`156`, eight pulls,
+some 220 s of full throttle), the four knocked 5 / 1 / 3 / 1 — over `tunestep.py`'s 0.3
+a 10 s, cylinder 1 over three in 100 s. With `cyl 1=2` asked over CAN (`157`, seven
+pulls, 124 s at 4,300 to 5,900 rpm): 0 / 0 / 1 / 1, "may be kept", and kept. The image
+takes what stands. **Predicted**: on 100 s and more of full throttle at 4,300 to 5,900
+rpm the four under 0.3 knocks a 10 s and no cylinder at three in 100 s, as on `157`;
+cylinder 1's retard at the pulls' end at nought. A drive that reads like `156` again is
+told him at once, and that cylinder goes a step back over CAN.
+
+**The audit's A028, mended** (`audit-responses.md`, A028 and its follow-up;
+`../../ecu/README.md`, *Release 18*). Nothing of it is felt or read on the display; it
+is the gate's to hold, and holds it with three checks that release 17 fails:
+- **a fall of the load** — the ECU's four bytes made anew in the very pass that finds
+  the load more than 4 under the one they were made at, so a step earlier is read at
+  most in the pass the load fell in (release 17: up to three passes more, some 30 ms);
+- **a retard at 6 °CA about that fall** — the guard sealed where a step earlier still
+  stood in the bytes, left standing where none did;
+- **a pass with a retard held at 6 °CA** — within the gate's 0.8 ms of the original's
+  at 5,250 and 6,150 rpm, on the image's own four and on set 0 (release 17: 1.00 over).
+**Predicted on the car**: the ECU's burst at 5,200 to 7,000 rpm (`tools/bursttime.py`)
+no longer than on `156` and `157`; nothing else.
+
+**The learnt idle air** (was C77; `../../ecu/README.md`, *The learnt idle air*). A
+write leaves the learnt word at nought, and this engine wants −1.0 to −1.6 g/s of it
+(54 judged warm stops on `133` to `154`; −1.28 behind release 17's write, `156`): until
+it is learnt the engine arrives at every stop with that much too much air, the speed
+hangs and swings, and the ECU takes it away in steps of 0.28 g/s, one an idle — which
+is what the stand's five touches are for. **Release 18 begins at −1.1 g/s** (four of
+those steps; the word `7800` in the place of `8000`, the A/C's own two cells left at
+`8000`, under which they cannot stand). Learning goes on as ever, by the same steps and
+limits, from there.
+- **Predicted** on the first drive behind the write: at the first warm standing idle
+  the regulator within 0.5 g/s of nought from its first judged second (behind every
+  write so far it began 1.0 to 1.6 under), `idleair.py` "learnt" at the first or second
+  warm stop where it was the third to the fifth, the speed not hanging more than 100
+  rpm over its target for more than 5 s at an arrival; the learnt word at the drive's
+  end between −1.0 and −1.6 g/s, one step from where it began or none.
+- **How it is read**: `python tools/idleair.py CAPTURE`, and the arrivals by
+  `tools/afterpull.py`; set against `156`, `146` and `143`, the writes before.
+- **What the tools say meanwhile**: `idleair.py`, the live page and the converter's
+  Learn call a word off `8000` learnt until an idle shows otherwise, so behind release
+  18's write the idle's digit reads learnt from the first idle — true to within a
+  step, and corrected by the rule's own 60 s if the engine wanted far less.
+- **The stand's five touches stay in the plan for this write.** If the prediction
+  holds, they have nothing left to do, and whether they leave *After every write* is
+  his to say on that reading.
+
+**The idle, the trim, the fuel and every map are release 17's**: `changecheck.py check
+NN --before 156 --expect grade= common_all= rpm= fuel_lh= air= advance= hunt_rpm=
+lambda= --record release18`.
+
+**The way back** is release 17 (the gate's three new checks are not asked of an image
+before version 8); a write empties what is kept over CAN.
 
 ## Release 17 — why, and how it is read
 
@@ -1191,11 +1286,13 @@ the release `raw-captures`). The share of the ECU's frames caught:
 **The loss is the adapter's, settled**: with the car's other identifiers refused,
 0x480 goes from a fifth to all but whole and the ECU's own frames from nine in ten to
 98 %; both filtered captures CLEAN by `framecheck.py`. **`kept` is the better**: it
-holds more of 0x6B6 and of 0x1A0. **Not yet tried with the engine running or on a
-drive.** *The owner*, 29/12: taken for the drives if nothing we need is lost by it, held
-to a check at a short standing idle first (Part 1, *1. Release 17*, step 2): two
+holds more of 0x6B6 and of 0x1A0. *The owner*, 29/12: taken for the drives if nothing we need is lost by it, held
+to a check at a short standing idle first: two
 captures of a minute, `framecheck.py --against` — every identifier a fixture keeps as
-often as without the filter. On these three it says WHOLE of `kept` and MISSING of
+often as without the filter. **Checked at the car 29/12, at release 17's first idle:
+WHOLE** (0x480 99.6 a second for 24.4, 0x6B6 48.9 for 38.4, 0x6B4 100.0 for 93.2; the
+laptop's commit `4445f27`), **and `156` and `157` were recorded with `--filter kept`**
+— the first drives with it; their raw uploads are the filtered captures. On these three it says WHOLE of `kept` and MISSING of
 `split` (0x6B6, 8.4 a second for 11.4). **What a filtered drive has no more**: 0x050,
 0x0C2, 0x488, 0x4A0, 0x5A0, 0x5D0 and 0x5D8 — the airbag, the steering angle, an ECU
 frame nothing here decodes, the wheels' speeds, the accelerations, a tester's session, the
@@ -3041,6 +3138,10 @@ ranking is.
   the counts by cylinder: *Release 15*, above, *Read*. **Not foreseen**: cylinder 4's
   counts in the warm stop; and, off the image's subject, P0422 after the drive and the
   controller carried lean into a pull (`evidence.md`, *Other*; `refuted.md` D29).
+- **Release 18** (built 29/12/2026, not written; the pulls, and the learnt idle air
+  behind the write): `--before 156 --expect grade= common_all= rpm= fuel_lh= air=
+  advance= hunt_rpm= lambda= --record release18`; the knock by cylinder and the idle's
+  air, which no `--expect` holds, as *Release 18*, above, predicts them.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

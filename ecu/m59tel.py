@@ -401,6 +401,8 @@ T_SUMS = WORK[0]                  # four words, the firing order: a window's sum
 T_N = WORK[0] + 8                 # the evaluations in the window so far; 256 turn it to 0
 T_LAST, T_SETTLE = WORK[0] + 9, WORK[0] + 10   # the batch seen last (`BATCH`'s three
 #                                   bits), the settled evaluations
+CYL_LIVE = OBJ5 + 5                # E8F5, from version 8 (release 18; `m59tune.LIVE`): the load the ECU's
+#                                   four bytes for each cylinder's spark were made at, a step earlier in them
 T_CHECK, T_THROWN = OBJ5 + 3, OBJ5 + 4   # `...-tel9`'s code from version 5 on (release 14;
 #                                   the audit's R6 E02.1 and A022.6): E8F3, all the bits of
 #                                   the sums and the count put together (`sums_check`), made
@@ -503,10 +505,11 @@ def _cells9():
     its complement and its order's block (`m59try.py`) -- and, from
     version 6 of the code, the ECU's own four bytes for each cylinder's
     spark (`m59tune.CYL_TERM`: nothing in its running program writes
-    them)."""
+    them), and from version 8 the scratch byte that says what load they
+    were made at (`CYL_LIVE`)."""
     return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
             SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM),
-            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16, T_CHECK, T_THROWN,
+            OBJ + 0x13, OBJ + 0x14, OBJ + 0x16, T_CHECK, T_THROWN, CYL_LIVE,
             *range(CYL_TERM, CYL_TERM + 4)}
 
 

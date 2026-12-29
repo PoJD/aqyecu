@@ -1085,5 +1085,28 @@
     }
    }
   }
+ },
+ "cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9": {
+  "from": "cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9",
+  "release": 18,
+  "code": 8,
+  "sets": [
+   {
+    "why": "the spark found over CAN the night of 28-29/12/2026 on release 16, each cylinder's own at full load, cylinder 1 a step back after release 17's checking pulls (docs/engine-health/refuted.md D21)",
+    "cyl 1": 2,
+    "cyl 2": -2,
+    "cyl 3": -1,
+    "cyl 4": 2
+   }
+  ],
+  "default": 1,
+  "why": "release 18 (the owner, 29/12/2026; docs/engine-health/plan.md, Release 18): release 17 with what the audit's A028 found in its cylinders' spark mended -- the ECU's four bytes made anew at once in the pass that finds the load fallen under the one they were made at, the guard sealed on a step earlier that still stands as well as on one wanted, no call at once with nothing to take away; the code's version 8 --, cylinder 1 a step back to +2 (the checking pulls of 29/12 on `156` and `157`: at +3 it knocked), cylinders 1 / 2 / 3 / 4 at +2 / -2 / -1 / +2 steps of 0.75 degCA the image's own, and the learnt idle air begun at -1.1 g/s behind a write or a battery off, four of the ECU's own steps, where this engine settles at -1.04 to -1.55 (was C77)",
+  "stands": "tooth48+early30",
+  "maps": {
+   "idle_air": [
+    128,
+    120
+   ]
+  }
  }
 }

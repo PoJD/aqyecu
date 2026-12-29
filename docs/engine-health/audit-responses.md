@@ -4252,16 +4252,17 @@ b1 carries the step and the rule reads it as a retard — a knock that was none.
 29/12/2026, 02:12–02:29, and the review was committed at 02:54. Its "hold" could not
 be kept, and by the project's own rule an image that has been in the car is not built
 anew — **what it finds is release 18's to mend, and that image is the owner's to
-order** (`docs/proposals.md`, C76). Its replay run read-only on the reviewed tree
+order** (ordered the same night: *The follow-up*, below). Its replay run read-only on the reviewed tree
 with the owner's original, on the public model as it asks: every line as the review
 says — the two SHA-256, 1,679 bytes, the 19 cells, the 480 threshold cases, the nine
 passes with and without the pulse, the coil 2.202° apart. **And each of the first
 three run again with the owner's side file, which the review could not**: all four
 findings are accepted. **Nothing in them is a reason to take the image out of the car
 in this reading** — two sparks of a cylinder at most, at a load just under full, with
-the knock control on every one of them; the owner decides. The way to have none of it
-without a write is one request, `ecutune.py --load 0 --confirm --release 17` (the
-maps without the cylinders' four), on his word.
+the knock control on every one of them; the owner decides. The way to have none of
+the first two without a write is one request, `ecutune.py --load 0 --confirm --release
+17` (the maps without the cylinders' four), on his word; not of the third (*The
+follow-up*, below).
 
 ### A028.1 — The ignition reads a step earlier under the load's foot: **accepted**
 
@@ -4285,7 +4286,7 @@ the gate's `guarded`). The rise is the same lag the harmless way: the step comes
 to three passes late.
 *Applied now*: `ecu/README.md`, *Release 17*, says the lag and its measure, and the
 changelog's section; no code — the image is in the car. *For release 18*
-(`docs/proposals.md`, C76): the bytes put to nought in the pass that finds the demand
+(then `docs/proposals.md`'s C76): the bytes put to nought in the pass that finds the demand
 gone, and a check of the gate on both edges of both fades at every moment of the
 four passes, which is what the review asks for.
 
@@ -4353,3 +4354,55 @@ line of release 16's section (34 of 41 by its stored verdict).
 read only beside; the bytes of every moved cell are held by the gate's first check,
 the image against its recipe, as before. A share of 0.00 is no reading of that cell,
 as the review says: 3,600 rpm at 180 is held by its byte alone.
+
+### The follow-up (the audit's [`A028-response.md`](../audit/engine-health/A028-response.md) and [`A028-sets.py`](../audit/engine-health/A028-sets.py); answered 29/12/2026, with release 18)
+
+**Accepted as it stands, its three open findings mended in release 18** (built, not
+written: `plan.md`, *Release 18*; `ecu/README.md`, *Release 18*). Its comparison run
+read-only on the tree it was made on: every figure as printed there — +0.638 and +0.629
+ms with no retard, **+0.874 and +0.858 with 6 °CA held**, the four bytes at the end the
+same.
+
+**Both sets on the private configuration, as it asks** (the gate's own ramp and engine
+with the owner's side file; a pass, ms over the original's own at the same speed and
+retard):
+
+| | release 17, set 1 | release 17, set 0 | release 18, set 1 | release 18, set 0 |
+|---|---|---|---|---|
+| 6,150 rpm, no retard | 0.779 | 0.792 | 0.759 | 0.716 |
+| 6,150 rpm, 6 °CA held | **1.000** | **0.953** | 0.761 | 0.745 |
+| 6,150 rpm, 15 °CA held | **0.922** | **0.965** | 0.789 | 0.702 |
+| 5,250 rpm, no retard | 0.633 | 0.768 | 0.685 | 0.667 |
+| 5,250 rpm, 6 °CA held | **0.838** | **0.865** | 0.656 | 0.695 |
+| 5,250 rpm, 15 °CA held | 0.786 | **0.859** | 0.618 | 0.658 |
+
+**Its point holds: set 0 is no way out of the overrun**, and the first answer above,
+which offered `--load 0` as the way "to have none of it", was wrong in that part — it
+takes the four steps away, and with them A028.1 and A028.2, not A028.3.
+
+- **A028.1, the operand at ignition across the four phases, the interval before the
+  next pass among them**: the gate's new check (`preflash.fallen`) reads every byte the
+  ignition takes behind a fall of the load, sixteen moments through four passes and
+  more, five loads, two speeds, each held to the ECU's load at that very read. Release
+  17: 47 and 63 reads in 80 falls each more than a pass behind. Release 18: none.
+  **The interval is not nothing, and is said**: a spark between the ECU's new load and
+  our code of the same pass reads the byte of the pass before — 32 and 46 reads in the
+  80 falls, 6.5 and 10.8 ms behind at the most, one or two of them under a load of 110.
+  Closing that wants the spark's own hook to clear the bytes, and bank 8 has 9 bytes
+  left; it is one spark on the way, the knock control reading it, and is left.
+- **A028.2, the pulse at each phase and with no advance** (`preflash.pulsed`): a retard
+  at 6 °CA for 40 ms, each slot, twelve moments from 8 ms before the fall to 40 behind
+  it. Where a step earlier stood as it rose (42 of 48) the guard falls and is sealed;
+  where none stood it stands; with the tuning at nought nothing but noughts is written
+  and nothing falls. Release 17 fails it.
+- **A028.3** (`preflash.in_time_held`): the table above is what the gate now asks, both
+  sets, 6 and 15 °CA, both speeds.
+- **A threshold already there as advance first becomes eligible**: the gate had this
+  since its format 12 (`preflash.guarded`, "the retard there before the load": the four
+  bytes nought before it, the plate opened at three moments, each cylinder — not one
+  step earlier written, not one read, the guard fallen), and release 18 is held to it as
+  release 16 and 17 were. The path is not shortened by the mend: with no step standing
+  the routine is called in its pass of four, and it reads the four retards before it
+  writes a byte.
+- **What a project's threshold does not say**, as it closes: agreed — 0.8 ms is a
+  margin of the gate's own, and no reset or lost frame has been traced to a long pass.
