@@ -158,7 +158,11 @@ class Track:
         self.coolant = None if raw == 0xFF else raw
 
     def states(self, c5):
+        """The idle's state byte by itself, 0x6B1's page 1: the A/C on ends the idle
+        in hand here, not at page 2, which the adapter may lose (the audit's A032.2)."""
         self.c5 = c5
+        if c5 & AC_ON and self.since is not None:
+            self._left("ac")
 
     def image(self, release):
         self.own = m59img.own_air(release) or RESET

@@ -312,6 +312,29 @@ class TheFrames(unittest.TestCase):
             send(2, words)
         self.assertEqual((track.learnt, track.basis), (False, "fresh"))
 
+    def test_the_ac_on_page_1_ends_the_idle_with_no_page_2(self):
+        """The audit's A032.2: 0x6B1's page 1 showed the A/C on and off again, page 2
+        lost in between; the 20 s and the 10 s went on through it."""
+        for hears_page_2 in (True, False):
+            with self.subTest(hears_page_2=hears_page_2):
+                track, when = idleair.Track(), []
+                for n in range(int(70 / PAGE_S)):
+                    t = n * PAGE_S
+                    ac = 24.0 <= t < 24.8
+                    words = dict(idle_reg=idleair.RESET - (2400 if t < 16 else 100),
+                                 idle_learnt=idleair.RESET - (0 if t < 16 else 2048))
+                    self.bus(track, t)
+                    for page, fields in ((1, dict(idle_c5=C5_AC if ac else C5_OFF)), (2, words)):
+                        if page == 1 or hears_page_2 or not ac:
+                            idleair.feed(track, t, canlog.Frame(round(t * 1000), m59tel.CAN_ID2,
+                                                                m59tel.encode2(page, fields)))
+                    if ac:
+                        self.assertIsNone(track.since)
+                    if track.learnt and track.basis == "idle":
+                        when.append(t)
+                self.assertAlmostEqual(when[0], 24.8 + idleair.SETTLE_S + idleair.LEARNT_S,
+                                       delta=2 * PAGE_S)
+
 
 class OnTheCar(unittest.TestCase):
     def test_release_10s_first_idle_after_its_write(self):

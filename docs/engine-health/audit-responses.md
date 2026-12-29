@@ -146,6 +146,8 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A031.1 | accepted; two captures as recorded move too — added here | 29/12/2026 | `tools/idleair.py` (`Track._left`), `tools/test_idleair.py` |
 | A031.2 | accepted | 29/12/2026 | `refuted.md` D21 |
 | A031.3 | accepted | 29/12/2026 | `../proposals.md` C79 |
+| A032.1 | accepted | 29/12/2026 | `plan.md` Part 2, F2; `evidence.md` S1 |
+| A032.2 | accepted | 29/12/2026 | `tools/idleair.py` (`Track.states`), `tools/test_idleair.py` |
 
 ---
 
@@ -4550,3 +4552,19 @@ both and gives the bands of the 792.
 
 24.7 ms starts at the spark's hook or the ignition's read, whichever comes first; mine at the ignition's read alone, for which the public sweep gives
 24.1 beside my 24.6. *Applied*: C79 says the three.
+
+## A032 — The A031 response read again (the audit's [`A032-R18.md`](../audit/engine-health/A032-R18.md), two findings, both P3; reviewed at `f9c3575`; answered 29/12/2026)
+
+Its idle, census, A/C and probe scripts run read-only at `1d2b48d`: every figure as printed. **Both accepted**; it closes A031's three. No image, no request over CAN.
+
+### A032.1 — As many samples are not the same answer: **accepted**
+
+Read again with `probecyl.py --windows 5`: 2 less 3 on `138` goes −9.8, −9.2, −11.1, −12.6, −13.5 through the stop, 1 less 4 on `144` −12.0, −11.1, −8.6, −6.2,
+−8.7, more than either's error of a window. My "says what the long one did" was wrong; what moves it — the trim's steps, the exhaust cooling, the oil — is not told apart.
+*Applied*: F2 keeps the samples' count and says the same minutes on the same bytes; the short stops of 17 and 18 say what they are; the losses are sparse, not
+none; `156` at the pairs' −6.5 (−6.4 was the ring's).
+
+### A032.2 — The A/C on 0x6B1's page 1 with page 2 lost: **accepted**
+
+Reproduced (30.02 s for 54.82). The idle in hand now ends at page 1 itself, the verdict kept. Images before release 10 alone: 0x6B6 has the bit and the
+words on one page. Its script asserts the reader as it was and fails from here on, as A031's idle script did.

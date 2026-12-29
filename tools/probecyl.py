@@ -695,8 +695,8 @@ def one_in_four(rows, name):
     apart -- what `ripple()`'s pairs (`PAIR_S`) are made of. On a `-tel9` image
     the probe comes with every pass, 10 ms apart: **until 29/12/2026 the pairs
     there were only those the adapter's losses had left 40 ms apart by chance**,
-    a few hundred for some 33,000 a stop, and none on a capture nothing was lost
-    of (`157`: "no warm named stop"). The frame's own counter picks the pass."""
+    a few hundred for some 33,000 a stop, and none on a filtered capture, its losses too
+    sparse (`157`: "no warm named stop"). The frame's own counter picks the pass."""
     gaps = sorted(b.t - a.t for a, b in zip(rows, rows[1:]))
     if gaps and gaps[len(gaps) // 2] < PAIR_S[0]:
         rows = [r for r in rows if r.counter % 4 == 0]

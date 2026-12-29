@@ -1997,11 +1997,12 @@ stand, for the third to the fifth stand of before; −1.49 at the drive's end, i
 **The pairs of the front probe's ripple on releases 10 to 18** (29/12, found on *the owner's* question what the
 adapter's filter had won). `probecyl.py` reads the ripple off pairs of samples 40 ms apart, 0x6B0's own step; a `-tel9` image sends the probe
 every 10 ms, and the pairs there were the few hundred that losses had left 40 ms apart — a stop's reading some eight times
-coarser than its samples allow (−3.5 ± 1.0 for −5.3 on `138`), and on the filtered captures, which lose nothing, none: `156`, `157` and
+coarser than its samples allow (−3.5 ± 1.0 for −5.3 on `138`), and on the filtered captures, whose losses (some 0.2 %) are too sparse to leave them, none: `156`, `157` and
 `160` read "no warm named stop". It takes a pass in four now. **The ring's line beside it was right all along** and agrees to half a step on every
 stop; `probe-cylinders.csv`, which the gain is fitted on, ends with `114` and holds none of it. The quoted figures of `136` to `144` are
-put right where they stand; no conclusion turns. By it, 1 less 4 / 2 less 3 on release 17's and 18's stops: −6.4 / −2.3 (`156`),
-−3.9 / −3.8 (`157`), −2.0 / −4.3 (`160`).
+put right where they stand; no conclusion turns. By it, 1 less 4 / 2 less 3 on release 17's and 18's stops: −6.5 / −2.3 (`156`),
+−3.9 / −3.8 (`157`), −2.0 / −4.3 (`160`), −2.4 / −2.0 (`161`) — stops of four to seven minutes, not to be set against a whole one of 25: the reading
+moves through a stop (`probecyl.py --windows 5`; 1 less 4 on `144` −12.0 in its first five minutes, −9.3 over the whole; A032.1).
 
 **Release 17's idle** (`156` and `157`, 29/12 night; nothing of the idle changed from
 release 15 and no warm stop of 25 minutes asked for; `aftercapture.py`, `changecheck.py`;
