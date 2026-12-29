@@ -72,7 +72,6 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 |---|---|---|
 | F15 | the learnt engine: a whole drive at the desk; the kept models scored on new captures | a day or two, `lab/` |
 | F29 | the ECU's count of its flash writes: the patched `ecuflash` tried, then made the default | the laptop, the black cable, the owner's word |
-| F30 | the slow swing of a stand read clear of the accelerator's touches | every capture read again |
 | F31 | the gate's held pass weighed on equal waits | with the next image |
 
 ## G. A new board
@@ -387,14 +386,6 @@ The patched `ecuflash`, which logs `1A 95`, `1A 9B` and `1A 9C`, is built beside
 use, and `flash_m59.py` reads the counts (`ecu/README.md`, *The count of writes*). Left on
 the laptop: it shown by `check` and a `probe`, then the default moved to it, on the owner's
 word. Until then every write says that no answer was logged.
-
-### F30. The slow swing of a stand with touches read clear of them
-
-`changecheck.py`'s `hunt_rpm` cuts a stand into minutes from its first moment, and behind a
-touch the engine's way down counts as swinging: `156` 9.9 rpm for 2.6 to 4.0, `134` 6.9 for
-3.1. The first minute would begin once the speed is within some 100 rpm of the idle's.
-The price: every capture's figure read again, or the series breaks. Until then only a
-`hunt_rpm=` against a drive with a write's stand is judged wrongly, and the plan leaves it out there.
 
 ### F31. The gate's held pass weighed on equal waits
 
