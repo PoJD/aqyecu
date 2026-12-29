@@ -148,6 +148,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A031.3 | accepted | 29/12/2026 | `../proposals.md` C79 |
 | A032.1 | accepted | 29/12/2026 | `plan.md` Part 2, F2; `evidence.md` S1 |
 | A032.2 | accepted | 29/12/2026 | `tools/idleair.py` (`Track.states`), `tools/test_idleair.py` |
+| A033.1 | accepted | 29/12/2026 | `plan.md` Part 2, F2; A032.1 below |
 
 ---
 
@@ -4559,7 +4560,7 @@ Its idle, census, A/C and probe scripts run read-only at `1d2b48d`: every figure
 
 ### A032.1 — As many samples are not the same answer: **accepted**
 
-Read again with `probecyl.py --windows 5`: 2 less 3 on `138` goes −9.8, −9.2, −11.1, −12.6, −13.5 through the stop, 1 less 4 on `144` −12.0, −11.1, −8.6, −6.2,
+Read again with `probecyl.py --windows 5`: 2 less 3 on `138` goes −9.8, −9.2, −11.1, −12.6, −13.5 through the stop's first 25 minutes (its last five −11.1: A033.1), 1 less 4 on `144` −12.0, −11.1, −8.6, −6.2,
 −8.7, more than either's error of a window. My "says what the long one did" was wrong; what moves it — the trim's steps, the exhaust cooling, the oil — is not told apart.
 *Applied*: F2 keeps the samples' count and says the same minutes on the same bytes; the short stops of 17 and 18 say what they are; the losses are sparse, not
 none; `156` at the pairs' −6.5 (−6.4 was the ring's).
@@ -4568,3 +4569,12 @@ none; `156` at the pairs' −6.5 (−6.4 was the ring's).
 
 Reproduced (30.02 s for 54.82). The idle in hand now ends at page 1 itself, the verdict kept. Images before release 10 alone: 0x6B6 has the bit and the
 words on one page. Its script asserts the reader as it was and fails from here on, as A031's idle script did.
+
+## A033 — The A032 response read again (the audit's [`A033-R18.md`](../audit/engine-health/A033-R18.md), one finding, P3; reviewed at `2dfad2a`; answered 29/12/2026)
+
+Its two scripts run read-only at `60630f1`: every figure as printed. It closes A032's two. No image, no request over CAN.
+
+### A033.1 — −13.5 is minutes 20–25 of `138`, not its last five: **accepted**
+
+The stop runs 27.5 minutes and `--windows 5` prints no piece under half a window, so its last line ends at 25; the last five minutes read −11.1. *Applied*: F2 quotes
+the audit's own better pair, −9.8 in minutes 0–5 and −12.6 in 15–20, both on 131 / 126 / 140 / 131. That a reading moves through a stop stands.
