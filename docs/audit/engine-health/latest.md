@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A030 · R18 after the A029 response](A030-R18.md) · 2026-12-29 · [Five follow-up findings](disagreements.md)
+
+The D21 step counts are corrected. The original first-key conflict is rejected and the laptop waits for idle confirmation. **Do not exclude correction below 3,400 rpm or A6 120.** Captures 159 and 161 show why. The public speed sweep also puts the last excess read over 25 ms in nine cases when timed from the observed speed change. The ECU image is unchanged. The converter's Learn update is still pending.
+
+## R18 before the A029 response
+
 [A029 · Release 18 after the write](A029-R18.md) · 2026-12-29 · [Six findings](disagreements.md) · [Drives](A029-drives.md) · [Spark](A029-spark.md) · [Idle](A029-idle.md)
 
 **Revisit D21.** The three cylinder 1 events on 154 were at +4 steps. The published comparison labels them +3. On 161 the model gives full correction below the pull classifier's throttle cutoff. A quiet display alone cannot settle the effect of the advance. The R18 rebuild matches. The A028 load-drop and latch examples pass, with a separate speed-transition case remaining. The Learn digit can precede idle confirmation. Both actual first-key captures pass a stronger record check than the reader requires.

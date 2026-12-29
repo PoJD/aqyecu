@@ -58,3 +58,4 @@ reproduction script. Update the history, [latest review](latest.md) and
 - [A028](A028-R17.md) · 2026-12-29 · R17 before the write, ignition on falling load, guard persistence, timing and map coverage · [Replay](A028-replay.py)
 - [A028 follow-up](A028-response.md) · 2026-12-29 · R17 response and timing on both sets · [Replay](A028-sets.py)
 - [A029](A029-R18.md) · 2026-12-29 · R18 after the write, D21 and A028 follow-up · [Drives](A029-drives.md) · [Spark](A029-spark.md) · [Idle](A029-idle.md) · [Rebuild and timing](A029-replay.py) · [First key](A029-firstlook.py)
+- [A030](A030-R18.md) · 2026-12-29 · A029 response, R18 correction boundaries and reader checks · [Load](A030-load.py) · [Speed](A030-speed.py) · [Readers](A030-replay.py) · [Idle](A030-idle.py)

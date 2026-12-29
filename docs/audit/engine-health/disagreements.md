@@ -1,8 +1,18 @@
 # Review questions
 
+## [A030 · R18 after the A029 response](A030-R18.md) · 2026-12-29
+
+Reviewed at `4d2d606f`. Open for independent verification.
+
+- A030.1 · P2 · [Onset curve](A030-load.py) · Replace the 3,400 rpm and A6 120 exclusions with the joint speed and load calculation.
+- A030.2 · P3 · [Speed fade](A030-speed.py) · State which clock starts the 25 ms observation and keep the tested scope explicit.
+- A030.3 · P2 · [Release check](A030-replay.py) · Detect conflicting release statuses across the complete first-key window.
+- A030.4 · P3 · [Idle continuity](A030-idle.py) · Prevent long telemetry gaps from counting as continuous evidence.
+- A030.5 · P3 · [Verdict output](A030-replay.py) · List skipped checks independently of the English message prefix.
+
 ## [A029 · Release 18 after the write](A029-R18.md) · 2026-12-29
 
-Reviewed at `154af1ea`. Open for independent verification. [Rebuild and timing](A029-replay.py)
+Reviewed at `154af1ea`. [All six accepted](../../engine-health/audit-responses.md#L4420-L4483). [Retest and remaining work](A030-R18.md). [Rebuild and timing](A029-replay.py)
 
 - A029.1 · P2 · [D21](A029-drives.md) · Recompute cylinder groups in steps, retaining the weighted degrees separately.
 - A029.2 · P2 · [Display decision](A029-drives.md) · Account for time with active corrections below the throttle cutoff and the lack of early exposure.
