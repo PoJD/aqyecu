@@ -1,8 +1,15 @@
 # Review questions
 
+## [A032 · R18 after the A031 response](A032-R18.md) · 2026-12-29
+
+Reviewed at `f9c35751`. Open for independent verification.
+
+- A032.1 · P3 · [Front probe](A032-probe.py) · Separate the gain in usable samples from agreement between short and long stops. Label the pair and ring estimates consistently.
+- A032.2 · P3 · [Legacy A/C](A032-ac.py) · End idle qualification on an A/C-on observation from 0x6B1 page 1 even if page 2 is missing.
+
 ## [A031 · R18 after the A030 response](A031-R18.md) · 2026-12-29
 
-Reviewed at `15d63772`. Open for independent verification.
+Reviewed at `15d63772`. [All three accepted](../../engine-health/audit-responses.md#L4532-L4552). [Retest and remaining work](A032-R18.md). [Idle histories](A032-census.py)
 
 - A031.1 · P3 · [Idle](A031-idle.py) · Restart idle qualification on a recorded pedal exit between pages.
 - A031.2 · P3 · [D21](A031-exposure.py) · Distinguish exposure on cylinder 1 from exposure on any cylinder.

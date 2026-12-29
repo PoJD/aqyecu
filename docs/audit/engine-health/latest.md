@@ -1,5 +1,11 @@
 # Latest independent review
 
+[A032 · R18 after the A031 response](A032-R18.md) · 2026-12-29 · [Two P3 follow-ups](disagreements.md)
+
+**All three A031 findings are resolved.** Two of 70 intact idle histories changed, as reported. The filter delivers comparable sample counts in about a fifth of the time. Early and later mixture estimates can still differ. The remaining idle case concerns legacy A/C frames only.
+
+## R18 after the A030 response
+
 [A031 · R18 after the A030 response](A031-R18.md) · 2026-12-29 · [Three P3 follow-ups](disagreements.md)
 
 **Both A030 P2 findings are resolved.** One missing idle page can still hide a recorded pedal touch and advance the laptop's confirmation by 16 seconds. Intact 159 passes. D21 needs to distinguish cylinder 1 from any cylinder and C79 needs a separate clock for the first ignition read. The classified knock counts stand.
