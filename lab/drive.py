@@ -446,7 +446,10 @@ def one(job):
     brake = brakes(capture, s["t"])
     model = crank.Crank.kept()
     loop = begin(image, {k: float(s[k][a]) for k in ("altitude", "intake")}, model, seed, quick, tune=tune)
+    n = len(loop.engine.rows)
     got = drive(loop, way, brake, model, flat)
+    start = loop.time - way.n * PASS_S          # every burn: seconds behind the piece's start, the cylinder, its spark, lambda
+    got["burns"] = np.array([(r[0] - start, r[1], r[3], r[5]) for r in loop.engine.rows[n:]])
     return way, brake, got, len(loop.resets), faults(loop)
 
 
@@ -566,29 +569,35 @@ def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, ta
     if every > 1:
         left[f"{every - 1} pieces of {every}"] = piece * (len(got) - len(got[skip::every]))
         got = got[skip::every]
-    pool, road_speed, resets, filed, turns = {}, {t: [] for t in AFTER}, 0, {}, []
     with ProcessPoolExecutor(jobs) as pool_:
-        for way, brake, mine, r, f in pool_.map(one, [(image, capture, s, a, b, flat, seed, quick, tune) for s, a, b in got]):
-            for key, v in misses(way, brake, mine).items():
-                was = pool.get(key, (0, 0.0, 0.0))
-                pool[key] = tuple(x + y for x, y in zip(was, v))
-            if flat:
-                for t, v in speeds(way, brake, mine).items():
-                    road_speed[t].append(v)
-            resets += r
-            for x in f:
-                filed[x] = filed.get(x, 0) + 1
-            i, st = slice(way.a, way.a + way.n), state_of(way, brake)
-            for k in ("standing", "part"):
-                for a, b in series._stretches(st == STATES.index(k), 800):
-                    pair = swings(way.s["lam"][i][a:b]), swings(mine["lam"][a:b])
-                    if None not in pair:
-                        turns.append((k, b - a, *pair))
-    print(f"{capture} in {len(got)} pieces of {piece:g} s, {'a flat road' if flat else 'the road speed the car had'}; left out: "
+        return gather(capture, piece, flat, left, pool_.map(one, [(image, capture, s, a, b, flat, seed, quick, tune) for s, a, b in got]), len(got), out)
+
+
+def gather(capture, piece, flat, left, ran, many, out=sys.stdout):
+    """`one()`'s answers of a drive's `many` pieces, put together: what
+    `KEPT` has of it, printed."""
+    pool, road_speed, resets, filed, turns = {}, {t: [] for t in AFTER}, 0, {}, []
+    for way, brake, mine, r, f in ran:
+        for key, v in misses(way, brake, mine).items():
+            was = pool.get(key, (0, 0.0, 0.0))
+            pool[key] = tuple(x + y for x, y in zip(was, v))
+        if flat:
+            for t, v in speeds(way, brake, mine).items():
+                road_speed[t].append(v)
+        resets += r
+        for x in f:
+            filed[x] = filed.get(x, 0) + 1
+        i, st = slice(way.a, way.a + way.n), state_of(way, brake)
+        for k in ("standing", "part"):
+            for a, b in series._stretches(st == STATES.index(k), 800):
+                pair = swings(way.s["lam"][i][a:b]), swings(mine["lam"][a:b])
+                if None not in pair:
+                    turns.append((k, b - a, *pair))
+    print(f"{capture} in {many} pieces of {piece:g} s, {'a flat road' if flat else 'the road speed the car had'}; left out: "
           + ", ".join(f"{v:.0f} s {k}" for k, v in left.items()) + f"; {resets} resets; faults filed: "
           + (", ".join(f"{k} in {v}" for k, v in sorted(filed.items())) or "none"), file=out)
     table(pool, out)
-    found = {"capture": capture, "piece_s": piece, "pieces": len(got), "left_out_s": {k: round(v) for k, v in left.items()}, "resets": resets,
+    found = {"capture": capture, "piece_s": piece, "pieces": many, "left_out_s": {k: round(v) for k, v in left.items()}, "resets": resets,
              "faults": {str(k): v for k, v in filed.items()},
              "cells": {s: {c: [round(pool[s, c][0] * PASS_S), round(pool[s, c][1] / pool[s, c][0], 3), round(pool[s, c][2] / pool[s, c][0], 3)]
                            for c, _, _, _ in CELLS if (s, c) in pool} for s in STATES}}
