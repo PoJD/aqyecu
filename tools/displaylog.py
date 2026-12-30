@@ -28,6 +28,10 @@ DrvMisfIdle -- renamed and nothing else, so it goes on in `drv_misf_ecu`
 new one**: every misfire the ECU counted on the whole drive, a count that
 stands at 254 once there. It goes to `drv_misf_all` and is not compared:
 it grows with the drive.
+**From 10.0** (built 30/12/2026; canfuel's changelog says when it is in the
+car) **Knocks stands on page 1 and is another count** (`KNOCKS_10_0`), page 5
+has the last pull's by cylinder (Knock1-4, not kept here), and Misf1-4 count
+on the road too.
 **DrvWeakBy** is the roughest cylinder's roughness (VCDS 202) less the
 four's mean, higher rougher, where `drv_weak` was its stroke share in %:
 it goes to `weak_by`. DrvHealth is the same IdleHealth scale throughout,
@@ -116,6 +120,9 @@ SINCE_3_0 = "2026-12-19"
 #: three short stops a minute). So the drives of both are one series here.
 HEALTH_7_5 = ("DrvHealth from the converter's 7.5 leaves out the car's arriving and "
               "leaving: over 84 captured starts 0.4 less on the mean, at most 5")
+#: Knocks (`drv_knocks`) is not compared, and is two counts.
+KNOCKS_10_0 = ("Knocks to the converter's 9.1: every rise of a retard through the whole drive; "
+               "from 10.0 the ECU's own decisions in the pulls alone -- never set side by side")
 #: The figures compared: (key, label, better: -1 lower, +1 higher).
 FIGURES = (("drv_health", "DrvHealth", -1),
            ("drv_misf", "DrvMisf to 2.1, the dips", -1),
@@ -358,6 +365,7 @@ def main(argv=None):
         print(f"  {label:36} before {fmt(bm):>6} ({bn})  after {fmt(am):>6} ({an})"
               f"  shift {zs}{moved}")
     print(HEALTH_7_5)
+    print(KNOCKS_10_0)
     print("what the engine needs of fuel over the image's, % (not graded: the images feed the idle differently):")
     for name, (bm, bn, am, an) in fuel_need(rows, at).items():
         fmt = lambda x: "-" if x is None else f"{x:+.1f}"  # noqa: E731
