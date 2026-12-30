@@ -1,0 +1,120 @@
+{
+ "what": "a larger transformer of the idle's half turns against the kept one (lab/teach.py --lm larger)",
+ "size": [
+  64,
+  4,
+  4
+ ],
+ "numbers": 217473,
+ "against": 34209,
+ "learnt_from": [
+  120,
+  121,
+  122,
+  123,
+  124,
+  125,
+  126,
+  127,
+  128,
+  129,
+  130,
+  131,
+  132,
+  133,
+  134,
+  135,
+  136,
+  137,
+  138,
+  139,
+  140,
+  141,
+  142
+ ],
+ "seed": 1,
+ "likelihood": {
+  "147": {
+   "half_turns": 45861,
+   "the transformer": -2.6899,
+   "kept": -2.6987
+  },
+  "148": {
+   "half_turns": 6838,
+   "the transformer": -2.7578,
+   "kept": -2.7686
+  },
+  "149": {
+   "half_turns": 8718,
+   "the transformer": -2.8238,
+   "kept": -2.8289
+  },
+  "150": {
+   "half_turns": 5400,
+   "the transformer": -2.7688,
+   "kept": -2.7769
+  },
+  "151": {
+   "half_turns": 4514,
+   "the transformer": -2.7819,
+   "kept": -2.7884
+  },
+  "152": {
+   "half_turns": 3471,
+   "the transformer": -2.8429,
+   "kept": -2.8547
+  },
+  "153": {
+   "half_turns": 5229,
+   "the transformer": -2.6999,
+   "kept": -2.7176
+  },
+  "154": {
+   "half_turns": 3408,
+   "the transformer": -2.7957,
+   "kept": -2.8022
+  },
+  "156": {
+   "half_turns": 24234,
+   "the transformer": -2.8002,
+   "kept": -2.806
+  },
+  "157": {
+   "half_turns": 13962,
+   "the transformer": -2.8265,
+   "kept": -2.8365
+  },
+  "159": {
+   "half_turns": 8931,
+   "the transformer": -2.7468,
+   "kept": -2.7603
+  },
+  "160": {
+   "half_turns": 10425,
+   "the transformer": -2.77,
+   "kept": -2.7784
+  },
+  "161": {
+   "half_turns": 6300,
+   "the transformer": -2.7761,
+   "kept": -2.7848
+  },
+  "163": {
+   "half_turns": 9977,
+   "the transformer": -2.7394,
+   "kept": -2.7516
+  },
+  "all": {
+   "half_turns": 157268,
+   "the transformer": -2.7559,
+   "kept": -2.7649
+  }
+ },
+ "gains": [
+  "gains",
+  11,
+  11
+ ],
+ "more": 0.009,
+ "worth_it": false
+}

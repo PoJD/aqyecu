@@ -1124,6 +1124,14 @@ thirds of the third round's captures with 5,000 half turns and by a hundredth of
 over all of them. Those captures are behind both networks' lessons, and their score for
 the kept one had been read: no blind test.
 
+**Its score** (`lab/idle-lm-larger.json`; 217,473 numbers, 4,000 steps, the weights
+outside the repository): −2.756 nats a half turn for the kept one's −2.765 — **the
+higher on every one of the eleven captures, and by 0.009, a tenth short of the
+hundredth asked: not worth its numbers.** The kept one stands. Six times the numbers
+heard a little more of the idle's order in every stop, so there is a little more to
+hear; it is a small part of what the best table lacked
+beside the kept one (0.114).
+
 ## The two other ways of teaching the cell, tried (`causes.py`; 30/12/2026)
 
 Step 3's cell learnt the regulator: a spark 3° earlier with nothing answering, and it
