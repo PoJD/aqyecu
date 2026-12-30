@@ -155,8 +155,10 @@ SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`.
    off that drive's capture.
 8. **For the compression, on that drive or any later one, the engine warm**: overrun in
    3rd or 4th with the pedal let go, from some 2,500 rpm down until the engine pulls
-   again (about 1,350 rpm) — **a minute or two of it in all**, in as many pieces as the
-   road gives; the clutch not pressed, the A/C as it is. The live page's KOMPRESE says
+   again (about 1,350 rpm) — **about ten minutes of it in all** (*the owner*, 30/12/2026;
+   a minute or two is the least), in as many pieces and over as many drives as the road
+   gives, **a long descent held at 1,500 to 1,900 rpm worth the most**; the brake may be
+   used, the clutch not pressed, the A/C as it is. The live page's KOMPRESE says
    READING while it counts and how many of each cylinder's 300 segments are in.
 
 ## Behind release 19's first drive — a cloud session's, nothing at the car
@@ -784,7 +786,10 @@ its compression's dead centre than its pair's other, on the same teeth.
   counts have to move.
 
 **Behind the first drive** (*the owner*, 30/12/2026: what has to wait for it, written
-down; the desk's part of the compression and the knock's counts added the same day): the
+down; ten minutes of overrun for the compression in the place of a minute or two — the
+seconds asked for are the model's, not yet held to the car, and fifteen times the 42 s
+brings the error to a quarter; low speeds count most, at 2,200 rpm the same leak wants some
+fifteen times as long as at 1,600; the desk's part of the compression and the knock's counts added the same day): the
 reading; the compression, **and its model held to the car's own scatter**; the knock's counts
 beside the tool's; **the fault for a moved camshaft** (was
 `../proposals.md` C85) — designed once the capture has shown where this car's edge stands

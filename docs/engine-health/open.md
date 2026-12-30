@@ -142,7 +142,7 @@ minutes of a stop in cool air (S1, *The idle behind the pulls*).
    kept over CAN in its maps and its set, the knock control's decisions counted, the
    camshaft's edge on the bus — the ECU files no fault for a belt that has jumped,
    `evidence.md`, *What the forums say about this idle* —, the crank's teeth on the fuel
-   cut; nothing hurries). **On its drive a minute or two of overrun in 3rd or 4th** for
+   cut; nothing hurries). **On its drives about ten minutes of overrun in all, in 3rd or 4th**, for
    the compression; behind it, in a cloud session, the fault for a moved camshaft and the
    road as a dynamometer (`plan.md`, *Behind release 19's first drive*).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
