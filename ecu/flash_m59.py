@@ -58,12 +58,13 @@ sys.path.insert(0, HERE)
 import m59img  # noqa: E402
 import preflash  # noqa: E402
 
-# The local build of NefMoto's source (README, *The ecuflash that reads*),
+# The local build of NefMoto's source (ecuflash-build.md: the commit and our
+# two patches; README, *The ecuflash that reads*),
 # the only ecuflash that writes this ECU: the release v1.9.9.3 asks for
 # security up-front with a key the M5.9.2 refuses (InvalidKey), and each
 # refused key starts a lockout (the car, 15/12: four writes refused, half an
 # hour waited). No fallback to the release or to PATH.
-DEFAULT_EXE = r"C:\Cars\VW\ecuflash-master\ecuflash.exe"
+DEFAULT_EXE = r"C:\Cars\VW\ecuflash-f29\ecuflash.exe"
 
 # ecuflash's own words (ecuflash/Program.cs, FirstWakeFlash.cs, read 11/12)
 READ_OK = "Calibration read succeeded"

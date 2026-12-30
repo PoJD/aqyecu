@@ -862,7 +862,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   stopped buzzing, some 20 s; no 098, and no question about the other
   units' "no communication" codes, which are left** (*the maintainer*,
   26/12/2026; above) — the engine's own codes by VCDS, or over CAN on his word with
-  the USBtin in, the new image sending 0x6B1; no read-back. **On an image ending in
+  the USBtin in, the new image sending 0x6B1; no read-back. **The ECU's
+  count of its writes, as the write logged it at its start and one more, goes
+  into `ecu/changelog.md`'s *Versions* in the session's commit** (*the
+  maintainer*, 30/12/2026; a write broken off behind the erase adds an
+  attempt alone). **On an image ending in
   `-tel9` the engine is not started until `tools/firstlook.py` says GO**
   (its press of the accelerator once the positioner is quiet),
   and every request of the plan's check has answered as written there (*the
