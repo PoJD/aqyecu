@@ -164,14 +164,22 @@ SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`.
 1. **The drive read** by the routine (`aftercapture.py NN --write`), the pulls first
    (*Release 19*, below).
 2. **The compression**: `python tools/teethscan.py NN` — each pair's figure, or NOT ENOUGH
-   YET and how much overrun the next drive wants.
+   YET and how much overrun the next drive wants. First that the counts moved at all on the
+   first overrun: until then nothing has shown that those cells take a write on the car.
+   **Then the desk's model held to it** (`lab/compress.py`, its sizes never checked against
+   a car): the car's own scatter of a segment, by engine speed, in the place of the
+   assumed one; from it what a null rules out in bar, and how many seconds of overrun a
+   bar wants here — written into `lab/README.md`, *A relative compression on the overrun*.
 3. **The camshaft's edge**: its value and scatter written into `ecu/README.md`; then the
    fault for a moved camshaft designed on it, built at the desk and put through the gate
    (was `docs/proposals.md` C85) — into the image after release 19, on his word.
-4. **The road as a dynamometer**: `lab/dyno.py` taken from a study to a tool on that
+4. **The road as a dynamometer** ("the virtual brake"): `lab/dyno.py` taken from a study to a tool on that
    drive and the ones before — release 19 beside 18 in the same gear over the same
    speeds, with the drive's own scatter beside the difference.
-5. **The models held to the new capture** (`lab/held.py`, `lab/knock.py weigh NN`).
+5. **The knock's counts against the tool's telling**: `python tools/ecuframe.py NN
+   --knocks` — the ECU's own decisions by cylinder beside the rises read off the retard;
+   where they part by more than two, the tool's rule is what is mended.
+6. **The models held to the new capture** (`lab/held.py`, `lab/knock.py weigh NN`).
 
 ## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
 
@@ -692,7 +700,8 @@ decisions counted (C83), the camshaft's edge on a page (C84), a pass relieved fo
 day under the same number** (`../../ecu/README.md`, *Release 19*; `../../ecu/changelog.md`),
 the code version 9, **built once more that evening with the crank's teeth on the fuel cut
 (C82)** **and a fourth time on the audit's A035.2** (a cut back 2.56 s behind the last read as the
-same one), through the gate at its format 18, 75 of 75; **not written**. Cylinders
+same one), through the gate at its format 18, 75 of 75; the auditor has no objection left to it
+(said to *the owner*, 30/12/2026; no review of it in the repository); **not written**. Cylinders
 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
 
 **Why.** Since 29/12, 23:16 the car has run `full 4000` −2, `full 4600` −1, `full 5000` −1 and
@@ -775,7 +784,9 @@ its compression's dead centre than its pair's other, on the same teeth.
   counts have to move.
 
 **Behind the first drive** (*the owner*, 30/12/2026: what has to wait for it, written
-down): the reading; the compression; **the fault for a moved camshaft** (was
+down; the desk's part of the compression and the knock's counts added the same day): the
+reading; the compression, **and its model held to the car's own scatter**; the knock's counts
+beside the tool's; **the fault for a moved camshaft** (was
 `../proposals.md` C85) — designed once the capture has shown where this car's edge stands
 and how it scatters, built and put through the gate, for the image after release 19 on
 his word; **the road as a dynamometer** (`lab/dyno.py`, the audit's A034 study, part of
