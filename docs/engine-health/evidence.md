@@ -561,7 +561,7 @@ target of their own for 1 and 3 puts the four's weak strokes within
 1.4 a thousand of each other for 2.5 today and keeps most of the catch
 on 4 and 2 — proposed as C31 and **taken by him straight into release
 7** (22/12 night; written and read the same night, above). **What
-could be done about each is `../proposals.md`: E12 (the fuel maps `plan.md`'s since 23/12; C24–C26 and C30 closed by him 24/12),
+could be done about each is `../proposals.md`: E12, closed 30/12 (the fuel maps `plan.md`'s since 23/12; C24–C26 and C30 closed by him 24/12),
 F9** — proposals, none a step but the released pedal's spark and the
 trim's target, both in the ECU since that night (above). **C28, the two adaptations given
 where 032 stands, was closed by *the owner* on 22/12, reopened by him

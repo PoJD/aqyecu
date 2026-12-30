@@ -6426,7 +6426,7 @@ scratch scripts; cylinders 1 / 2 / 3 / 4; *measured*, the reading *reasoned*).
   idle's twin cannot answer a pull. He took it up all the same, 28/12 (it was C69),
   had the pulls asked as a model the same day (below) and **closed it on their
   answer: the fuel at full throttle is not changed** (`../proposals.md`, *Declined,
-  settled or tried*). E12 says what the page's four rows can and cannot say in a pull.
+  settled or tried*). The page's four rows say nothing of a cylinder in a pull, and stay as they are (E12, closed 30/12).
 
 **A pull's roughness read again 28/12, at his question** whether a pull's roughness is counted at all, and
 whether it is more than the cylinders' unevenness (*measured*, scratch scripts;
