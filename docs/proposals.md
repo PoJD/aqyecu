@@ -71,7 +71,6 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | | what | needs |
 |---|---|---|
 | F15 | the learnt engine: a whole drive at the desk; the kept models scored on new captures (the road as a dynamometer is in `plan.md`) | a day or two, `lab/` |
-| F29 | the ECU's count of its flash writes: the patched `ecuflash` tried, then made the default | the laptop, the black cable, the owner's word |
 
 ## G. A new board
 
@@ -409,13 +408,6 @@ done and scored: [`lab/README.md`](../lab/README.md). **What is left**:
 It would not answer a rule never run better than the twin. It could give the engine off
 the idle without each mechanism reasoned, the falls' tail, and a second opinion. Nothing
 waits for it.
-
-### F29. The ECU's count of its flash writes — the build on the laptop
-
-The patched `ecuflash`, which logs `1A 95`, `1A 9B` and `1A 9C`, is built beside the one in
-use, and `flash_m59.py` reads the counts (`ecu/README.md`, *The count of writes*). Left on
-the laptop: it shown by `check` and a `probe`, then the default moved to it, on the owner's
-word. Until then every write says that no answer was logged.
 
 ## G. A new board — what one would carry, if ever made for another reason
 

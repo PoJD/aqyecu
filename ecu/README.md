@@ -29,6 +29,7 @@ SHA-256; every image is checked against it before use.
 | `sparkmap.py` | the main spark map: shows it by engine speed and load, the spark along the full-throttle line, and makes a recipe from cells named that way (*The main spark map*, below); and the intake air's, the released pedal's, the overrun's fuel cut and the load's cap, each with a view of its own (`air`, `closed`, `cut`, `cap`); `spark_recipes.json`, when a recipe has been stored, holds what it made |
 | `flash_m59.py` | drives NefMoto's `ecuflash.exe` on the laptop: `check`, `read`, `probe`, `write`, each guarded and logged; at a `write` and a `probe` the ECU's own count of its flash writes, where the tool logs it (*The count of writes*) |
 | `ecuflash-ident-answers.patch` | the change to NefMoto's source that logs the ECU's answers to the write's three ident requests, the count among them; GPL-3.0 as that source, built on the laptop alone |
+| `ecuflash-connect-retries.patch`, [`ecuflash-build.md`](ecuflash-build.md) | the connect's ten tries and 3 s between them; **how the ecuflash in use is built on a new laptop**, NefMoto's commit and both patches |
 | `m96dis.py` | a small MCS-96 disassembler: a listing of any range of an image, or every instruction that names an address (`--xref`); reads only |
 | `lambdasim.py` | the front lambda controller's update as the listing reads, against a pure delay: what a step of the bias is worth; holds no ECU code and reads no image |
 | `m59tel.py` | the ECU's own frame, 0x6B0: its layout (the one description every reader works from), the source of the 404 bytes that make the ECU send it, and their desk checks; holds no ECU code |
@@ -9755,7 +9756,8 @@ only with the ignition OFF. Decided here:
   of `NefMoto/NefMotoOpenSource`, `dotnet publish ecuflash/ecuflash.csproj
   -c Release -r win-x64 --self-contained false -o DIR`, the .NET 10
   SDK) continues the held greeting instead, and is what `flash_m59.py`
-  runs: its only default, `C:\Cars\VW\ecuflash-master\ecuflash.exe`,
+  runs: its only default, `C:\Cars\VW\ecuflash-f29\ecuflash.exe` (built by
+  [`ecuflash-build.md`](ecuflash-build.md)),
   with no fallback (the car, 15/12: the release, run by mistake, asked
   for security up-front with a key the M5.9.2 refuses — InvalidKey — and
   each refused key started a lockout, `7F 27 37`, that switching off did
@@ -9821,7 +9823,7 @@ writes have a limit? **Read in the original image, and the answer is not in it.*
   fitted is *not known*. **Bit 6 of the first byte**, seen after tries that failed
   before the erase, is not named by NefMoto and cannot be named from this image.
 - **The count in the log of every write** (*the owner*, 29/12/2026;
-  `docs/proposals.md`'s F29 keeps what is left). At every write `ecuflash` asks for `1A 95`, `1A 9B` and
+  was `docs/proposals.md`'s F29, closed 30/12/2026). At every write `ecuflash` asks for `1A 95`, `1A 9B` and
   `1A 9C` and, as built to that day, logs the three requests and none of the answers
   (`Communication/FirstWakeFlash.cs`, `SendIdent()`, the reply taken under `case
   Step.Ident`). **[`ecuflash-ident-answers.patch`](ecuflash-ident-answers.patch)**, for
@@ -9830,7 +9832,7 @@ writes have a limit? **Read in the original image, and the answer is not in it.*
   35)).` — a refused, empty or short one as that. One line printed where `requesting
   0x1A 0x..` already is; no request added, none moved, no wait changed. Built in the
   cloud (.NET SDK 10.0.405, Linux): the source's own 381 tests pass with it, the new
-  one among them. **Not tried: a write.**
+  one among them. **Release 19 written with it, 30/12/2026.**
 - **`flash_m59.py` reads it** (`counts_of()`, `counts_report()`): at a `write`, before
   the verdict, the attempts and the successful ones the write began with — the answer
   comes before the erase —, beside the last reading and what this directory's record
@@ -9843,16 +9845,21 @@ writes have a limit? **Read in the original image, and the answer is not in it.*
   **`probe` reads the count too, with the ecuflash already in use and no write**: `kwp
   info` in the write session has always printed `Flash status 1A 9C: …` — where the
   laptop's figures above came from.
-- **How the patched build gets to the laptop** — nothing of it done yet: a copy of the
-  laptop's own source tree (it carries the two changed defaults of *The ecuflash that
-  reads*, which a fresh clone lacks), the patch applied there (`git apply --check`,
-  then `git apply`), `dotnet publish ecuflash/ecuflash.csproj -c Release -r win-x64
-  --self-contained false -o C:\Cars\VW\ecuflash-f29` — **beside** the one in use.
-  It shows itself without a write by `flash_m59.py --exe
-  C:\Cars\VW\ecuflash-f29\ecuflash.exe check`, and at the car by a `probe` with it.
-  **`flash_m59.py`'s default is changed only on the owner's word for it**; the build in
-  use stays where it is, the way back. The loader itself stays unread — it is not in
-  anything `ecuflash` reads back, and a write session refuses a whole read (below).
+- **The patched build is the one in use** (*the owner*, 30/12/2026): release 19 was
+  written with it, the answers logged as designed, the checksum matched, and
+  `flash_m59.py`'s default moved to `C:\Cars\VW\ecuflash-f29\ecuflash.exe`. How it is
+  built anew: [`ecuflash-build.md`](ecuflash-build.md). The one before it,
+  `C:\Cars\VW\ecuflash-master`, stays on the laptop, the way back.
+- **Read 30/12/2026**: `81 28 25 00`, 40 attempts and 37 successful, by a `probe` and
+  again at the write's start, behind a write stopped on purpose at 15 % that evening; the
+  write that followed was accepted and whole. So the status's bits 0 and 7 (NefMoto's
+  *cannot be programmed*, *inconsistent*) stood with the flash half written, and bit 0
+  refused nothing.
+- **The count is kept in `changelog.md`'s *Versions***, column *ECU's count*: what the
+  write logged at its start and one more, attempts / successful; a write broken off
+  behind the erase adds an attempt alone.
+- The loader itself stays unread — it is not in anything `ecuflash` reads back, and a
+  write session refuses a whole read (below).
 
 ### At the car — in this order
 
@@ -9870,7 +9877,8 @@ names (the fault memory by VCDS — or, with the USBtin in, by
 and Adapt2 off the MFD, asked for since 19/12, no longer: *the owner*,
 30/12/2026),
 **no read-back after** (the write verifies its own checksum; the
-first three read-backs were all equal); **the owner, by hand**, turns the
+first three read-backs were all equal); **the ECU's count of its writes,
+plus this one, into `changelog.md`'s *Versions*** (*the owner*, 30/12/2026); **the owner, by hand**, turns the
 ignition off, takes the cable out at once and leaves the ignition off for at
 least a minute, then on, **and at that first ignition-on
 leaves the accelerator alone, the engine not started, until the positioner

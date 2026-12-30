@@ -1,0 +1,26 @@
+The connect's two waits for this ECU (aqyecu, ecu/README.md, *The ecuflash
+that reads*, 11/12/2026): ten connection attempts for three, and 3 s between
+two slow inits for 1.5. The ECU leaves the second wake unanswered more often
+than not; more tries, no other protocol.
+
+For NefMoto's ecuflash, https://github.com/NefMoto/NefMotoOpenSource, at its
+commit 96e110b9fce2aef866c7b44948e1d1cfea5d8299. GPL-3.0, as the source it
+changes. How it is built: ecuflash-build.md.
+
+diff --git a/Communication/KWP2000SettingsDefaults.cs b/Communication/KWP2000SettingsDefaults.cs
+index b29d273..c3b8127 100644
+--- a/Communication/KWP2000SettingsDefaults.cs
++++ b/Communication/KWP2000SettingsDefaults.cs
+@@ -31,10 +31,10 @@ public static class KWP2000SettingsDefaults
+         public const byte ConnectAddress = KWP2000Interface.DEFAULT_ECU_FASTINIT_KWP2000_PHYSICAL_ADDRESS;
+         public const KWP2000AddressMode ConnectAddressMode = KWP2000AddressMode.Physical;
+ 
+-        public const uint NumConnectionAttempts = 3;
++        public const uint NumConnectionAttempts = 10;
+         public const double FastInitLowHighTimeOffsetMS = 0.0;
+         public const double SlowInitFiveBaudBitTimeOffsetMS = -0.6;
+-        public const long TimeBetweenSlowInitForKWP2000MS = 1500;//galletto waits 1.5 seconds after kwp1281
++        public const long TimeBetweenSlowInitForKWP2000MS = 3000;//galletto waits 1.5 seconds after kwp1281
+         public const long TimeAfterSlowInitBeforeStartCommMessageMS = 280;
+ 
+         public const uint KWP1281_TesterMinTimeToSendByteComplementMS = 2;

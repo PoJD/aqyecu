@@ -18,49 +18,54 @@ release costs the ECU beside the original** — flash, RAM, processor, bus
 — is the table in the repository's [README](../README.md), written from
 the gate's verdicts with every release (`budgets.py`).
 
-| Release | Recipe | SHA-256 | In the car | First capture |
-|---|---|---|---|---|
-| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | not written: built 30/12/2026, anew the same day with the knock control's counts and the camshaft's edge, once more with the crank's teeth on the fuel cut, and on the audit's A035, with the converter's 9.1 | |
-| **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) |
-| **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) |
-| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
-| **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) |
-| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) |
-| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) |
-| **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) |
-| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) |
-| **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) |
-| 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` |
-| 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | |
-| 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` |
-| 6 | `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` | `5a8fdb09…30f8` | 21/12/2026, late evening | `104` |
-| 5 | the same | `5c9daf89…` | never (held by the audit's A017) | |
-| 4 | the same | `7fff1d4a…` | never (held by the audit's A016) | |
-| 3 | `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7` | `d4e431f1…85d9` | 21/12/2026, about 11:00 | `102` |
-| 2 | `cyl2860-adv8-swing6-throttle-gate-wot4-tel6` | `bc6e786f…09e2` | 20/12/2026, 23:06 | `98` |
-| 1 | the same | `8a09da68…` | 20/12/2026, 21:37 | none |
-| — | `cyl2860-adv8-swing6-throttle-gate-wot4-tel4` | `8f975bc1…4f33` | 20/12/2026, 03:57 | `97` |
-| — | `fuel34b-adv8-swing6-throttle-gate-wot4-tel4` | `12c9196b…f1a5` | 19/12/2026, 23:30 | `96` |
-| — | `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` | `ae64df76…5789` | 19/12/2026, about 20:29 | `92` |
-| — | `fuel34b-adv8-swing6-throttle-gate-wot3-tel2` | `72119708…b460` | 18–19/12/2026, midnight | `90` |
-| — | `fuel34b-adv8-swing6-throttle-gate-wot3-tel` | `dd047d82…0274` | 18/12/2026, late evening | `89` |
-| — | `fuel34b-adv8-swing6-throttle-gate-wot3` | `69cc4028…8707` | 17/12/2026, about 16:30 | `87` |
-| — | `fuel34b-adv8-swing6-throttle-gate-wot` | `e16cf98e…3d82` | 17/12/2026, 11:01 | `86` |
-| — | `fuel134-adv8-swing6-throttle` | `34aa1829…f62b` | 16/12/2026, before midnight | `85` |
-| — | `fuel134-adv8` | `a8dbe515…4c92` | 15/12/2026, 22:20 | `81` |
-| — | `fuel134b` | `4946e33c…542f` | 15/12/2026, afternoon | `80` |
-| — | `fuel134` | `d7c98f6b…37dd` | 15/12/2026, about 11:00 | `79` |
-| — | `fuel34` | `35e59e47…e798` | 15/12/2026, 04:46 | `78` |
-| — | `fuel13` | `131d021d…66cf` | 15/12/2026, 03:13 | `77` |
-| — | `fuel3` | `992fcde1…46ee` | 15/12/2026, 01:20 | `76` |
-| — | `idle860-z10` (`ecu8`) | `fd6cbf0e…daae` | 14/12/2026, 16:35 | `75` |
-| — | `steep` (`ecu7`) | `7cee391c…450f` | 14/12/2026, 12:09 | `74` |
-| — | Stage Z 10 later (`ecu6`) | `87270dba…da77` | 14/12/2026, 02:31 | `73` |
-| — | 8 earlier (`ecu5c`) | `9bbf71e6…58b1` | 14/12/2026, 01:11 | `72` |
-| — | Stage Z 8 later (`ecu3c`) | `283b5f90…a0a2` | 13/12/2026, 23:33 | `71` |
-| — | Stage Z 8 later, the idle rows alone (`ecu3`) | `c88b5f82…969a` | 13/12/2026, 21:44 | `70` |
-| — | Stage Z 4 later (`ecu2`) | `709a9002…5bd5` | 12/12/2026, 01:06 | `67` |
-| — | the original | `4b7b4682…ca8f` | 3/11/2026 by the tuner; again 12/12/2026, 00:25 | |
+***ECU's count*** (*the owner*, 30/12/2026): how many times this ECU's flash has been
+written, attempts / successful, as it stood behind that write — what the ECU said at the
+write's start and one more (`README.md`, *The count of writes*); the newest row is the
+count today. Empty: not read.
+
+| Release | Recipe | SHA-256 | In the car | First capture | ECU's count |
+|---|---|---|---|---|---|
+| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | | 41 / 38 |
+| **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) | |
+| **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) | |
+| **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) | |
+| **15** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `14a6bda0…1395` | 28/12/2026, about 01:10 (the write 00:55–01:11), with the converter's 9.1 | `146` (the engine stopped, its first idle and its first drive) | |
+| **14** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-warm-light-tel9` | `3c219aa2…7c3e` | 27/12/2026, 21:28 (the build anew, its write 21:11–21:28; the first build's write had stopped at 20 %), with the converter's 9.1 | `143` (the engine stopped, then its first idle) | |
+| **13** | `cylh-adv8-swing6-jump8-throttle-gate-wot6-air2-target-closed-cut-cap-tooth-early-vent-tel9` | `19f75bf9…3ce9` | 26/12/2026, 20:35, with the converter's 9.0; until 27/12, 20:29, when release 14's first write erased it and stopped at 20 % | `139` (the engine stopped) | |
+| **12** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tooth-vent-tel9` | `1adba47d…be3f` | 25/12/2026, about 03:14, with the converter's 8.0 | `133` (the engine stopped) | |
+| **11** | `cylg-adv8-swing6-throttle-gate-wot5-air2-target-closed-cut-cap-tel9` | `829d277f…71b1` | 24/12/2026, 03:38, with the converter's 7.3 | `131` (the engine stopped) | |
+| **10** | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-cap-tel9` | `3a341476…a590` | 23/12/2026, 22:12, with the converter's 7.1 | `117` (the engine stopped) | |
+| 9 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-cut-tel8` | `eff80e17…43ca` | 23/12/2026, 01:49 | `116` | |
+| 8 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-tel8` | `7afbdac2…` | never (the base of 7) | | |
+| 7 | `cylb-adv8-swing6-throttle-gate-wot4-air-target-closed-tel8` | `10fdeee6…b6cf` | 22/12/2026, 22:35 | `115` | |
+| 6 | `cylb-adv8-swing6-throttle-gate-wot4-air-tel8` | `5a8fdb09…30f8` | 21/12/2026, late evening | `104` | |
+| 5 | the same | `5c9daf89…` | never (held by the audit's A017) | | |
+| 4 | the same | `7fff1d4a…` | never (held by the audit's A016) | | |
+| 3 | `cyl2860-adv8-swing6-throttle-gate-wot4-air-tel7` | `d4e431f1…85d9` | 21/12/2026, about 11:00 | `102` | |
+| 2 | `cyl2860-adv8-swing6-throttle-gate-wot4-tel6` | `bc6e786f…09e2` | 20/12/2026, 23:06 | `98` | |
+| 1 | the same | `8a09da68…` | 20/12/2026, 21:37 | none | |
+| — | `cyl2860-adv8-swing6-throttle-gate-wot4-tel4` | `8f975bc1…4f33` | 20/12/2026, 03:57 | `97` | |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot4-tel4` | `12c9196b…f1a5` | 19/12/2026, 23:30 | `96` | |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot4-tel3` | `ae64df76…5789` | 19/12/2026, about 20:29 | `92` | |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot3-tel2` | `72119708…b460` | 18–19/12/2026, midnight | `90` | |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot3-tel` | `dd047d82…0274` | 18/12/2026, late evening | `89` | |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot3` | `69cc4028…8707` | 17/12/2026, about 16:30 | `87` | |
+| — | `fuel34b-adv8-swing6-throttle-gate-wot` | `e16cf98e…3d82` | 17/12/2026, 11:01 | `86` | |
+| — | `fuel134-adv8-swing6-throttle` | `34aa1829…f62b` | 16/12/2026, before midnight | `85` | |
+| — | `fuel134-adv8` | `a8dbe515…4c92` | 15/12/2026, 22:20 | `81` | |
+| — | `fuel134b` | `4946e33c…542f` | 15/12/2026, afternoon | `80` | |
+| — | `fuel134` | `d7c98f6b…37dd` | 15/12/2026, about 11:00 | `79` | |
+| — | `fuel34` | `35e59e47…e798` | 15/12/2026, 04:46 | `78` | |
+| — | `fuel13` | `131d021d…66cf` | 15/12/2026, 03:13 | `77` | |
+| — | `fuel3` | `992fcde1…46ee` | 15/12/2026, 01:20 | `76` | |
+| — | `idle860-z10` (`ecu8`) | `fd6cbf0e…daae` | 14/12/2026, 16:35 | `75` | |
+| — | `steep` (`ecu7`) | `7cee391c…450f` | 14/12/2026, 12:09 | `74` | |
+| — | Stage Z 10 later (`ecu6`) | `87270dba…da77` | 14/12/2026, 02:31 | `73` | |
+| — | 8 earlier (`ecu5c`) | `9bbf71e6…58b1` | 14/12/2026, 01:11 | `72` | |
+| — | Stage Z 8 later (`ecu3c`) | `283b5f90…a0a2` | 13/12/2026, 23:33 | `71` | |
+| — | Stage Z 8 later, the idle rows alone (`ecu3`) | `c88b5f82…969a` | 13/12/2026, 21:44 | `70` | |
+| — | Stage Z 4 later (`ecu2`) | `709a9002…5bd5` | 12/12/2026, 01:06 | `67` | |
+| — | the original | `4b7b4682…ca8f` | 3/11/2026 by the tuner; again 12/12/2026, 00:25 | | |
 
 *The SHA-256 of the images before `fuel134` were not written down on the
 day; they are what this tree builds from the original today (23/12/2026).
@@ -97,7 +102,7 @@ and the camshaft's edge on a page, and that evening the crank's teeth on the fue
 
 ---
 
-## Release 19 — built 30/12/2026, not written
+## Release 19 — built and written 30/12/2026, 21:04
 
 SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`; 10,620 bytes from the original; **through the gate at its format 18, 75 of
 75**, against release 18 with `--changes maps`. *The owner*, 30/12/2026
