@@ -99,6 +99,13 @@ does not print itself. The steps, in CLAUDE.md's order:
                12 (release 19 on) `teethscan.py` behind it**: a relative
                compression from the crank's teeth on the fuel cut,
                cylinder 1 against 4 and 3 against 2
+    air        `lab/health.py due`, **with every tenth capture** (*the
+               owner*, 30/12/2026): the air the engine drew in the last
+               ten against the air learnt from it, at the idle, a light
+               plate and an open one -- HOLDS within 2 %, or MOVED, told
+               him with what it could be; `docs/engine-health/air-trend.csv`
+               with --write. On any other capture one line; `numpy`, the
+               lab's, or a line that it was left out
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
                and `trimtrend.py add` and `render`: the trim's four at
@@ -129,6 +136,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -140,7 +148,7 @@ ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "test", "fixtures")
 VCDS = os.path.join(FIXTURES, "vcds")
 STEPS = ("register", "faults", "lamp", "frame", "lambda", "probe", "wheel", "cylinders",
-         "knock", "converter", "range", "share", "change")
+         "knock", "converter", "range", "air", "share", "change")
 ECU_FRAME = ("t6B0", "t6B4")           # the second: a recipe ending in -tel9
 #: The second frame, of a recipe ending in -tel3, -tel4, -tel5, -tel6, -tel7 or -tel8 (`ecuframe.py`, *The
 #: second frame*): 003, 004, 055 ... and the fault memory.
@@ -403,6 +411,19 @@ def step_range(path, a, out):
     if has_teeth(path):                  # 0x6B6's page 12, release 19 on
         run("the crank's teeth on the overrun's fuel cut, 3 against 2 and 1 against 4",
             [tool("teethscan.py"), path], out)
+
+
+def step_air(path, a, out):
+    """Every tenth capture: the engine's air against the air learnt from it."""
+    if not has_frame(path, "t6B4"):
+        print("\n=== air: no 0x6B4 -- the learnt air is read on the captures with the ECU's raw values", file=out)
+        return
+    if importlib.util.find_spec("numpy") is None:
+        print("\n=== air: lab/health.py wants numpy (`python3 -m pip install numpy`), which this machine has not"
+              " -- LEFT OUT, to be run in the cloud", file=out)
+        return
+    run("the engine's air against the air learnt from it, every tenth capture",
+        [os.path.join(ROOT, "lab", "health.py"), "due", number(path)] + (["--write"] if a.write else []), out)
 
 
 def has_teeth(path):

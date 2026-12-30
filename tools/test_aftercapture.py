@@ -124,6 +124,20 @@ class NoVcdsLog(unittest.TestCase):
         self.assertIn("020 by cell: left out, no 020 log", text)
         self.assertFalse(any("--vcds" in c for c in calls))
 
+    def test_the_learnt_air_is_asked_with_every_tenth_capture(self):
+        """The owner, 30/12/2026: lab/health.py as a part of the reading;
+        which captures are due it says itself."""
+        def air(cap, spec=True, **over):
+            calls, out = [], io.StringIO()
+            with mock.patch.object(ac, "run", lambda t, args, o: calls.append(args)), \
+                    mock.patch.object(ac.importlib.util, "find_spec", lambda name: spec or None):
+                ac.step_air(ac.fixture(cap), type("A", (self.A,), over), out)
+            return out.getvalue(), [c[1:] for c in calls]
+        self.assertEqual(air("166")[1], [["due", "166", "--write"]])
+        self.assertEqual(air("166", write=False)[1], [["due", "166"]])
+        self.assertIn("LEFT OUT", air("166", spec=False)[0])
+        self.assertIn("no 0x6B4", air("95")[0])
+
     def test_the_probe_is_read_where_the_frame_is(self):
         """F6: probecyl.py on every capture with 0x6B0, its table only
         with --write."""
