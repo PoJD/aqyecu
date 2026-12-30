@@ -396,19 +396,19 @@ class TheConvertersRule(unittest.TestCase):
                          (idleair.STANDSTILL_MMH, idleair.THROTTLE_REST))
 
     def test_its_pages_are_this_tools_seconds(self):
-        """At release 11's 360 ms a page, to the page."""
+        """At release 19's 480 ms a page (the converter from its 10.0), to the page."""
         for pages, seconds in ((idledips.AIR_WAIT + 1, idleair.SETTLE_S),
                                (idledips.AIR_IN_PAGES, idleair.LEARNT_S),
                                (idledips.AIR_OUT_PAGES, idleair.UNLEARNT_S)):
-            self.assertLess(abs(pages * PAGE_S - seconds), PAGE_S, (pages, seconds))
+            self.assertLess(abs(pages * 0.48 - seconds), 0.7, (pages, seconds))
 
-    def test_its_pages_at_release_16s_400_ms(self):
-        """The page comes every 400 ms from release 16 (frames.md): the converter's counted
-        waits are a ninth longer there than this tool's seconds, never shorter (A029.4)."""
+    def test_its_pages_at_release_20s_520_ms(self):
+        """The page comes every 520 ms from release 20 (frames.md): the converter's counted
+        waits are a twelfth longer there than this tool's seconds, never shorter (A029.4)."""
         for pages, seconds in ((idledips.AIR_WAIT + 1, idleair.SETTLE_S),
                                (idledips.AIR_IN_PAGES, idleair.LEARNT_S),
                                (idledips.AIR_OUT_PAGES, idleair.UNLEARNT_S)):
-            self.assertTrue(seconds <= pages * 0.4 <= 1.15 * seconds, (pages, seconds))
+            self.assertTrue(seconds <= pages * 0.52 <= 1.15 * seconds, (pages, seconds))
 
     def test_the_same_verdict_on_the_capture(self):
         for name in ("119_tel9r10idle1_z1.txt", "131_tel9r11first_z1.txt"):

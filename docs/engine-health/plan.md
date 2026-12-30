@@ -162,17 +162,28 @@ SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`.
 
 **If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
 
-## The converter's 10.0 and the display's file — not built; the pages confirmed, the tyres' gesture not yet
+## The converter's 10.0 and the display's file — built, flashed after the tyres are measured
 
-Nothing at the car yet (Part 2, *The converter's 10.0*). Once built, the flash and the display's file together, every page looked at.
+Built 30/12/2026 (canfuel's `changelog.md`, *10.0*; Part 2, *The converter's 10.0*).
 - **Before the flash: the tyres measured again** (*the owner*, 31/12/2026; open until it is done). All four were
   let down to their pressures the night of 30–31/12. Release 20 written and driven first, with its
   capture without the filter (step 2, 9); a cloud session then runs the tyres' measuring on it
   anew (Part 2, *The tyres, measured again*). **Its answer first, then the converter is flashed.**
+- **The flash and the display's file in one session**, never one without the other: canfuel's
+  `python tools/flash.py --power-from-programmer --preserve-eeprom` (the display unplugged, the
+  PICkit on, JP2 off, the ignition off, each confirmed), then the display back and mfd15's
+  `python tools/odss.py all`.
+- **Then every page looked at**, the ignition on and the engine started once: page 1 Tire −1 and
+  Knocks 0; page 5 Knock1 to Knock4 at 0 two seconds after the start; the trip, the tank and the
+  average as they were; CylConfig and Learn as before.
 - **After the flash, for the tyres**: all four at their pressure, cold; the first 20 km over
-  50 km/h teach it.
-- **The tyres' check, once**: 0.5 bar let out of one tyre, some 10 km over 50 km/h, and Tire
-  has to name that wheel; the tyre pumped up again.
+  50 km/h teach it, Tire −1 to 0.
+- **The tyres' check, once, no tyre ever under its pressure**: all four, cold, pumped 0.4 to 0.5 bar over
+  their pressure (no higher than the full-load figure on the car's sticker and the tyre's own maximum); **the
+  gesture** — ignition on, engine stopped, the accelerator held to the floor, the brake three
+  times, Tire goes to −1 — and some 20 km over 50 km/h, Tire 0. Then ONE let down to its pressure,
+  some 10 km over 50 km/h: **Tire has to name that wheel**. Then all four to their pressure,
+  cold, the gesture and 20 km again.
 
 ## What `166` has left to give — a cloud session's, nothing at the car
 
@@ -740,7 +751,7 @@ minutes; none is asked for.
 
 *The owner*, 30/12/2026, going through `../proposals.md`'s E: the ECU's knocks by cylinder on
 the display, one figure for a soft tyre, the rest closed. **The pages below are
-confirmed by him the same day; nothing is built.** MAJOR: the display's file changes with it.
+confirmed by him the same day, and so is the gesture; built 30/12/2026, not flashed.** MAJOR: the display's file changes with it.
 
 | Page | Tiles now | Tiles in 10.0 |
 |---|---|---|
@@ -780,19 +791,24 @@ four in a row taken for the reference, two in a row 0.13 %.** So: 0.2 %, twice r
 alarm in the three months —, and which of the diagonal's two is said by the axle that moved.
 A tyre put 0.3 % off in the numbers is named rightly in 99 windows of 100, at 0.2 % in half.
 - *General, not measured here*: a quarter of the pressure gone is some 0.2 to 0.4 %. Hence the
-  check with 0.5 bar let out; the limit is set by it.
+  check with 0.5 bar between one tyre and the rest, **the three over their pressure and the one at it**
+  (*the owner* asked for a safe one): the rule reads the difference alone. Tire at 0 there: the
+  limit is looked at again.
+- **A tyre blown harder than it was taught shows as its neighbour on the axle**, the softer of the
+  two (*the owner* asked): the rule cannot tell one from the other.
 - **It cannot see** all four soft alike, nor both of an axle, nor anything under 50 km/h: a
   slow puncture in town is not found. It says so some 10 km into a road, no sooner.
 - **Taught once**, four windows, some 20 km, kept in the EEPROM's free bytes. **A soft tyre pumped
   back to where it was, or all four topped up alike, needs nothing**: the figure comes back by
   itself and Tire goes to 0. Taught anew after a change of tyres, wheels moved round, or pressures
-  set otherwise than when taught; never with a tyre soft, which it would take for right. Proposed: ignition on, engine stopped, the accelerator held
+  set otherwise than when taught; never with a tyre soft, which it would take for right. **The gesture**: ignition on, engine stopped, the accelerator held
   to the floor and the brake pressed three times.
 
 **The tyres, measured again — why.** Every one of the twenty drives above was on tyres pumped over their
 pressures, all four, by the owner's check of 30–31/12; he let them down that night (neither the figures before
 nor whether they were cold is told). The rule was measured on a state the car is no longer in. **The capture
-has to be without the filter**: `--filter kept` does not let 0x4A0 or 0x5A0 in, so `166` and the drive's first
+has to be without the filter**, and is read by canfuel's `test/tyre_scan.c`, the converter's own code
+(`make -C ../canfuel/test build/tyre_scan`; over the twenty drives: 0.043 % rms, the furthest 0.10 %, Tire 0): `--filter kept` does not let 0x4A0 or 0x5A0 in, so `166` and the drive's first
 capture say nothing of a wheel. Asked of it, by the same rule — over 50 km/h, windows of 4.7 km, the first four
 the reference:
 - **where the figure stands now**: a step from the three months' is expected and is no fault, the four not
@@ -803,10 +819,11 @@ the reference:
   reference are the least that says anything, hence the 30 km; fewer is not measured yet.
 - The first minutes are the tyres warming; the reference is taken with and without the first window.
 
-**The memory, by trial builds** (XC8, 30/12/2026, drafts and not the code to come): 168 bytes
-free in 9.1; 0x603 gives 456, the knock rule 210, the figures with no page about 1,020; the ECU's
-knocks take 400 and the tyres 1,110. Some 330 left for the rest, **so the fast arithmetic is
-not touched**.
+**As built** (canfuel `365b0d2`, 30/12/2026): 214 bytes of program memory left of 32,768, RAM a third
+used, the fast arithmetic not touched. Run over the captures the converter's count is right: on
+`166` **8 knocks in the pulls, 2 of cylinder 2 and 6 of 3**, of the 1 / 15 / 6 / 0 the ECU decided on the
+whole drive. The rear pair is let differ by 1/64 in a bend, not 1/128 as first drawn: the narrower
+gate cut one side of the bends where a rear tyre is soft.
 
 ## Release 19 — why, and how it was read
 
