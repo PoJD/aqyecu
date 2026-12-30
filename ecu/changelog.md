@@ -104,7 +104,7 @@ cylinder 3's spark later at the top. Until it is in the car anything new joins i
 ## Release 20 — built 30/12/2026, not written
 
 SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`; 10,726 bytes from the
-original; **through the gate at its format 19, 77 of 77**, against release 19 with `--changes maps`.
+original; **the gate, format 19, still running: no verdict yet**, against release 19 with `--changes maps`.
 *The owner*, 30/12/2026, behind release 19's first drive (`docs/engine-health/plan.md`, *Release 20*).
 No map moves; the idle, the trim, the fuel, the frames and what the tuning begins on are release 19's.
 **The converter stays 9.1.** Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.

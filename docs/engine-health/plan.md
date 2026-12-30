@@ -133,7 +133,7 @@ barometer beside the capture** (Part 2, *The road's slope from a phone*):
 
 ## 2. Release 20 — its write, and the top of 4th behind it
 
-Built 30/12/2026, **not written**; nothing of it hurries. Release 19 with a fault of our own where the
+Built 30/12/2026, **not written; the gate still runs on it, and there is no write before its verdict** (step 2). Release 19 with a fault of our own where the
 toothed belt has jumped, and cylinder 3's spark later over 5,880 rpm.
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
 SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
@@ -676,7 +676,7 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 30/12/2026, behind release 19's first drive: the function that watches for the belt,
 and cylinder 3 later at the top "if that is mainly where it knocks"; the rest of the spark left as
 it is. **Built 30/12/2026** (`../../ecu/README.md`, *Release 20*; `../../ecu/changelog.md`), the
-code version 10, through the gate at its format 19, 77 of 77; **not written**. Cylinders 1 / 2 / 3 /
+code version 10, the gate, format 19, still running: no verdict yet; **not written**. Cylinders 1 / 2 / 3 /
 4 throughout, a step 0.75 °CA.
 
 **The fault for a jumped belt, why it is made so.** `165` and `166` show this car's edge at 105 or

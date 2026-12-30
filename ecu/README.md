@@ -8671,8 +8671,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
   given there as −1. Now −3; −4 from 138. A cell at nought or a step earlier is left as it is, so set 0 is the maps
   alone. In bank 3, where the four bytes are made. It takes some 0.1 % of the engine's torque there (*reasoned*, by
   `sparkmap.py best`'s curve). **A rule in the code, not a cell**: a cell of the map moves all four.
-- **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 19, 77 of
-  77**, with `--changes maps` against release 19.
+- **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 19, still running: no verdict yet**, with `--changes maps` against release 19.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
