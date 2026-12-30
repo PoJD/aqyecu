@@ -8700,7 +8700,8 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
   `sparkmap.py best`'s curve). **A rule in the code, not a cell**: a cell of the map moves all four.
 - **How loud each decided knock was**: the section of that name. Built into it the same evening, before any
   write; the first build, `d97a3ec6…f2d7`, was without it and never written.
-- **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 19, still running: no verdict yet**, with `--changes maps` against release 19.
+- **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 19, 77 of 77**,
+  with `--changes maps` against release 19.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
