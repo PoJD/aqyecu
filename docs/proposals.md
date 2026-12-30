@@ -26,7 +26,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| A1 | the crank wheel's teeth recorded on a sound card | 300–500 Kč, an evening, a session; *not now* (*the owner*, 18/12) |
+| A1 | the crank wheel's teeth recorded on a sound card | the laptop's own input, or a card for 300–500 Kč; an evening, a session; *not now* (*the owner*, 18/12, again 30/12) |
 | A2 | the manifold's pulses on the same recording's second channel | 200–500 Kč, an evening; *not now* |
 | A3 | the injectors' current at the fuse, by a clamp | 1,500–2,500 Kč; after A1 and A2 |
 | A5 | the plenum looked into through the throttle | nothing, 10 minutes, after a drive with pulls |
@@ -116,6 +116,19 @@ four fifths of it leaves with the electrical load on
   (`lab/compress.py`, C82): 3 against 2 on the fuel cut at 1,500 to 2,000 rpm.
 - 3 is put on its floor by a SET over CAN, no write. *Not checked*: G28's amplitude at
   the idle, where its wire is reached.
+- **The laptop's own sound input may do for A1** (*the owner* asked, 30/12/2026; all of it
+  *general*, not tried). A headset jack is one microphone channel: enough for A1, not for
+  A2 beside it, and it wants a headset splitter. It takes tens of millivolts and feeds a
+  microphone's supply out: a stronger divider than a line input's, and a capacitor in
+  series. Windows' noise suppression and automatic gain off, or they spoil a steady tone.
+  The laptop on its battery; its ground is the car's already through the USBtin, so the
+  jack's ground goes to neither wire of G28. The 100 kΩ sits at the sensor's wire: a short
+  there stops the engine. **Tried first at the desk**: a steady 800 Hz from a phone through
+  the divider, the recording's periods even or not. A bought card needs a stereo line
+  input; the cheapest USB ones have a microphone's alone.
+- **After release 19's first reading**: its page 12 compares the compression on the fuel cut
+  with nothing connected (`plan.md`, *Release 19*); A1 is then for the burn at the idle, or
+  for a compression it leaves unclear.
 
 ### A2. The manifold's pulses, on the second channel
 
