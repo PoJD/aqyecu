@@ -330,8 +330,9 @@ capture carries both cells as they move, and the display from the
 converter's 3.0 too: on its first drive, the same night, **−6.25 /
 +7.81 at the warm stop, −5.47 / +7.81 at the end** (photographs).
 **Where a reading comes from since 19/12** (*the owner*): the display
-after every drive, and before a write — Adapt1 and Adapt2 on its page
-6, read by him with the ignition on; the frame on a capture
+after a drive, where he photographed its page 6 (**before a write or a
+clearing it is not asked for any more**, *the owner*, 30/12: it no longer
+moves); the frame on a capture
 (`changecheck.py`: the capture's first and last frame); **VCDS 032
 only with neither** (`vcds.md`, *What VCDS is still needed for*).
 

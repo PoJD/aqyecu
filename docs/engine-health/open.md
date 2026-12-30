@@ -463,9 +463,8 @@ under its number.
   engine off, into the chat (the one real converter risk); **steady** —
   drive on, the memory read when VCDS is next connected or on the next
   capture's fault page (0x6B6). At any lamp the
-  odometer, the tank's needle and the outside temperature into the chat,
-  and 032 read before the code is cleared — off the display's page 6,
-  the ignition on (8a: VCDS shows no freeze frame; the ECU keeps the first
+  odometer, the tank's needle and the outside temperature into the chat
+  (8a: VCDS shows no freeze frame; the ECU keeps the first
   confirmed fault's for a generic reader, and from release 14 sends it on the fault
   page: `ecuframe.py --faults`, `../../ecu/README.md`, *The conditions at a fault*).
 - **Idle as the day brings it**: minutes are fine, hours are not — tens
@@ -488,10 +487,9 @@ under its number.
 - **With VCDS connected**: the fault memory read and saved after every
   session, cleared by the owner by hand, never after a plain drive; **a
   code in the memory before a logged drive pauses it** until cleared or
-  repaired (*the owner*, 11/11). **032 is read before any code is
-  cleared** (8f; the clear resets it) — off the display's page 6 with
-  the MFD in, from the frame on a capture, **by VCDS (032 and 055 for
-  20 s) only with neither**. A near-stall, a rough run or the amber
+  repaired (*the owner*, 11/11). **032 is not asked for before a
+  clearing or a write** (*the owner*, 30/12; both reset it): the frame
+  has it on a capture, the album where page 6 is photographed. A near-stall, a rough run or the amber
   ASR lamp means a terminal not home — engine off, the plug checked, the
   memory read.
 - **A captured drive**, whenever the laptop rides along: **the capture

@@ -753,13 +753,13 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   004, 055/056 and the fault memory, first and last, are the second
   frame's, and the tools read them there (`changecheck.py`'s
   `second_part`, `aftercapture.py`, the minute table; `plan.md`, *The
-  tools off VCDS's logs*); `misf014`'s series ended at `94`. **With the
-  MFD in the car 032 is his to read**: Adapt1
-  and Adapt2 off page 6, the ignition on — before a write, before the
-  black cable — said to the session; no VCDS 032 055 for it. **On an
+  tools off VCDS's logs*); `misf014`'s series ended at `94`. **032 is not
+  asked of him, before a write or a clearing either** (*the
+  maintainer*, 30/12/2026: it no longer moves): it is taken from a
+  capture's frame, and from the album where he photographed page 6. **On an
   image with 0x6B0 alone** VCDS logged 003, 014 beside it on a drive
-  read on the idle and 055 for 20 s at the end of a warm stop; **without
-  the MFD and without the frame the old way stands** (032 and 055 for
+  read on the idle and 055 for 20 s at the end of a warm stop; **on an
+  image without the frame the old way stands** (032 and 055 for
   20 s by VCDS). **The engine's fault memory goes two ways, by what is
   in the car** (*the maintainer*, 20/12/2026: the VCDS cable is quicker
   to plug in than the USBtin, which takes the MFD out; with the MFD out
@@ -843,9 +843,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   write's progress every 5 % and any error at once**, the minute table
   as it prints. A `sleep` only by exception, and then a few seconds.
 - **The ECU write session at the car** (*the maintainer*, 14/12/2026):
-  before the black cable goes in, **Adapt1 and Adapt2 as he reads them
-  off the MFD's page 6** (the write resets 032; VCDS 032 055 only
-  without the MFD) and the fault memory — by VCDS, or with the USBtin
+  before the black cable goes in, the fault memory (**no Adapt1 and
+  Adapt2 off the MFD any more**, *the maintainer*, 30/12/2026) — by VCDS, or with the USBtin
   in by `ecuclear.py` listening (the image in the ECU sends 0x6B1); the
   image's verdict looked up (`ecu/preflash.py --verdict SHA256`: "may be
   written", else no write; the laptop runs none of the checks); then
@@ -902,9 +901,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
     and the clock time of every log and phase (with no VCDS log the
     capture's own first line dates it, the laptop's clock at its first
     frame, written by `usbtin_capture.py` from 20/12/2026; on one without
-    it `changecheck.py add --date`), what he reported and when
-    (Adapt1 and Adapt2 off the display among it), the fault codes,
-    032/055 — because the cloud session has nothing else to go by.
+    it `changecheck.py add --date`), what he reported and when,
+    the fault codes, 032/055 where VCDS logged them — because the cloud session has nothing else to go by.
   - **When he parks, the session is done**, or says in one line what is
     still uploading. Nothing waits for him, and nothing is asked of him.
 - **In the cloud**: hand him the commands and read what he uploads. **A
@@ -927,11 +925,10 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   it is the fault page's**, first and last (`ecuframe.py --faults`, which
   `aftercapture.py` runs), given to him the same way; **he clears it** —
   by VCDS by hand, or with the USBtin in has the session send the
-  clearing over CAN (below): his choice, by what is plugged in. **Before anything is
-  cleared, the adaptations are read**: clearing resets 032. On
-  a capture with the ECU's frame they are in it, and with the MFD in he
-  says Adapt1 and Adapt2 off page 6; **by VCDS only without both**
-  (`--groups 032 055 --seconds 20`,
+  clearing over CAN (below): his choice, by what is plugged in. Clearing resets 032;
+  **he is not asked to read it first** (*the maintainer*, 30/12/2026): a
+  capture has it, and `ecuclear.py` prints it. **By VCDS only on an image
+  without the frame** (`--groups 032 055 --seconds 20`,
   saved as `test/fixtures/vcds/vcds-<step>-adaptations-032-055.csv`).
 - **After every captured session, without asking** (the laptop: up to the
   filtered fixture and the logs, committed; the cloud: the rest): the
@@ -1130,8 +1127,8 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   over CAN*) — the ECU's own clearing, **032, the readiness and the
   misfire counters reset with the faults**, as by VCDS's. **Never by
   itself, never as a step of a routine, never on an earlier "ano"**: he
-  says so at the car for that one clearing, the engine stopped, after
-  Adapt1 and Adapt2 were read (the MFD's page 6, or the frame); the
+  says so at the car for that one clearing, the engine stopped (032
+  is in the tool's own lines, nothing read off the MFD); the
   tool's lines go to him and into the session's commit. Without
   `--confirm` it only listens, and that needs no word. The adapter's
   port is one program's: the capture is not running then. **The same

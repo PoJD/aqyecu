@@ -136,8 +136,7 @@ relative compression), **and once more on the audit's A035**; the SHA-256 below 
 build's.
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
 SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`.
-1. **Before the black cable**: Adapt1 and Adapt2 off the MFD's page 6, said to the session;
-   the fault memory (*The protocol after every change*, 1).
+1. **Before the black cable**: the fault memory (*The protocol after every change*, 1).
 2. **The verdict**: `python ecu/preflash.py --verdict 7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`
    says *may be written*; anything else, no write.
 3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
@@ -422,11 +421,9 @@ holds goes by what the change can move** (*the owner*, 19/12); the
 change's own step says which.
 1. **Before, cold, before the start** — before a write, before the
    black cable goes in:
-   - **032**: with the MFD in the car he reads Adapt1 and Adapt2 off
-     its page 6, the ignition on, and says them; then the converter
-     out. **Without the MFD**: VCDS 032 and 055 for 20 s, as before —
-     left out when the image sends the ECU's frame and nothing is
-     written that day (the capture's first frames carry 032).
+   - The converter out where the USBtin goes in. **Adapt1 and Adapt2
+     are not read off the MFD** (*the owner*, 30/12/2026); on an image
+     without the ECU's frame VCDS 032 and 055 for 20 s, as before.
    - **The fault memory**: before a write by VCDS, or with the USBtin
      in by `ecuclear.py` listening (the image in the ECU sends its fault page;
      *the owner*, 20/12: whichever is plugged in); on a captured drive
@@ -3081,9 +3078,11 @@ rest (`second_part`).
   ends at `94`**, and a change is read on `misf_ecu`.
 - **032 is the frame's on a capture** (its first and last frame) **and
   the display's between** (Adapt1 and Adapt2 on page 6, live — the
-  ignition on is enough — and photographed with every drive). Before
-  a write he reads it off the display, because the write resets it
-  and the capture begins after.
+  ignition on is enough — and photographed with the drive when he does).
+  **Before a write or a clearing it is not asked for** (*the owner*,
+  30/12/2026: it no longer moves from drive to drive; until then he read
+  it off the display, because either resets it). What is lost where the
+  album has no photograph is the last reading of the image before.
 - **The fault memory**: on a capture with 0x6B1 its fault page, the
   first and the last (`ecuframe.py --faults`, `aftercapture.py`); by
   VCDS before a write and on an image without the second frame.

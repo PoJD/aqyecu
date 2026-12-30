@@ -5054,8 +5054,8 @@ to release 12 its length was not looked at.
 - **What it clears is everything VCDS's 05 does** — the fault list,
   the freeze frames, the misfire counters, readiness (`C51D` back to
   `6D`: every test to run again) **and the lambda adaptations, 032 to
-  0 / 0**; the running time stays. So Adapt1 and Adapt2 are read
-  before it, as before a write.
+  0 / 0**; the running time stays. `ecuclear.py`
+  prints both cells before it sends; nothing is read off the MFD for it.
 - **What the desk checked** (`python m59tel.py --image ORIGINAL`,
   `checks_clear()`): the 208 bytes read back as the 56 instructions
   written, each of its 13 opcodes standing in bank 5's own code; **on
@@ -9865,9 +9865,10 @@ NAME --slow` (every write since `ecu8` used `--slow`; `ecu11`'s first try
 without it failed at the wake, nothing erased), its
 progress followed live (`flash_m59.py` passes ecuflash's output and
 its log on as they arrive); before it only what `plan.md`'s protocol
-names (since 19/12: Adapt1 and Adapt2 as the owner reads them off the
-MFD, and the fault memory by VCDS — or, with the USBtin in, by
-`tools/ecuclear.py` listening — before the black cable goes in),
+names (the fault memory by VCDS — or, with the USBtin in, by
+`tools/ecuclear.py` listening — before the black cable goes in; Adapt1
+and Adapt2 off the MFD, asked for since 19/12, no longer: *the owner*,
+30/12/2026),
 **no read-back after** (the write verifies its own checksum; the
 first three read-backs were all equal); **the owner, by hand**, turns the
 ignition off, takes the cable out at once and leaves the ignition off for at

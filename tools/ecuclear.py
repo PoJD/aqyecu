@@ -4,8 +4,8 @@ For an image that takes the frame -- a recipe ending in `-tel3`, `-tel4`,
 `-tel5`, `-tel6`, `-tel7`, `-tel8` or `-tel9`, built 19/12/2026 (ecu/README.md, *The fault memory cleared over CAN*): eight
 bytes, "CLRFAULT", on identifier 0x6B8 run the ECU's own clearing, the one
 VCDS's 05 runs. **That clearing resets the lambda adaptations (032 to
-0 / 0), the readiness and the misfire counters with the faults** -- so
-Adapt1 and Adapt2 are read off before it, as before a write.
+0 / 0), the readiness and the misfire counters with the faults**;
+the tool prints 032 as it stood before it sends.
 
     python tools/ecuclear.py                       # listens, says what it would do
     python tools/ecuclear.py --confirm --out clear_z1.txt
