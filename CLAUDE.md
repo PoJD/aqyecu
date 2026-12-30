@@ -99,7 +99,20 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   its maps (each point held to what the two images' maps
                   say); `flash_m59.py write` refuses an
                   image without one; `ecu/README.md`, *The whole ECU at
-                  the desk*, *The gate before a write*. **The main spark map is read and
+                  the desk*, *The gate before a write*. **Behind the gate the new
+                  image is driven beside the one before it** (*the
+                  maintainer*, 30/12/2026): the same recorded drive on the
+                  learnt engine, `lab/beside.py run BEFORE AFTER NN
+                  --expect ".." --write`, NN the newest capture with a
+                  stand and pulls in it, **what the image moves written as
+                  `--expect` before the run**, some 45 minutes in the
+                  background, unasked, its answer in `lab/beside.json`
+                  committed with the image and told him; a step beside the
+                  gate and no part of it (a learnt engine; `numpy`): NOT
+                  PASSED refuses no write by itself, it is looked into and
+                  he decides; `lab/test_beside.py` is red until the newest
+                  release has one; `lab/README.md`, *A new image beside the
+                  one before it*. **The main spark map is read and
                   changed with `ecu/sparkmap.py`** (*the maintainer*,
                   19/12: it will be changed again, and is never to be
                   found with the disassembler anew) — `show`, `line`,
@@ -430,6 +443,10 @@ lab/              neural networks on the recordings (*the maintainer*,
                   drive's pulls beside it, `fuel` the fuel's one step on
                   file, `rough` the roughness by the retard —, and
                   `lab/pull.py` the torque there by the road;
+                  **`lab/health.py` holds the engine's air to the air
+                  learnt from it, with every tenth capture** (*the
+                  maintainer*, 30/12/2026; below, *After every captured
+                  session*);
                   **`lab/held.py` holds the kept models to
                   captures recorded after their weights, by rules written
                   before the score is read** (the audit's A019, 27/12/2026:
@@ -994,6 +1011,14 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   `--write` runs the steps that write too (`fixturesummary.py --write`,
   `probecyl.py --write`, `cylshare.py add`/`render`, `trimtrend.py add`/`render`, `changecheck.py add`/`render`, with
   `--event-en`/`--event-cs`, `--until`), `--out` keeps the report.
+  **With every tenth capture its step `air` reads the last ten against
+  the learnt air** (*the maintainer*, 30/12/2026: `lab/health.py due NN`,
+  which knows by itself which ten is due; the first `151` to `160`, the
+  next with `170`): at the idle, a light plate and an open one HOLDS
+  within 2 %, or MOVED — told him with the drive's reading and set beside
+  `map_need_idle`, `map_need_part` and `wot_b7`; a symptom only on his
+  word. `docs/engine-health/air-trend.csv`; it wants `numpy`, and says so
+  where it was left out.
   The capture's `LOGS` line in `changecheck.py` comes first: the tool
   finds the session's VCDS logs by it. The prose — the README row, the
   reading, the currency pass — stays by hand.

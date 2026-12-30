@@ -9096,6 +9096,13 @@ python3 tools/twinbeyond.py program CAPTURE --image IMAGE
 
 ## The gate before a write — `preflash.py`, from 23/12/2026
 
+**Behind it, with every new image from release 20 on, the image is driven beside the one
+before it on a drive the car has made** (*the owner*, 30/12/2026): `lab/beside.py`, some 45
+minutes in the cloud, its answer in `lab/beside.json` committed with the image
+(`../lab/README.md`, *A new image beside the one before it*). The gate asks the points it
+knows; that asks a whole drive whether anything else moved. It is no part of the gate: its
+engine is a learnt one, and it alone refuses no write.
+
 `flash_m59.py write` sends **no image but the original without a passed
 verdict** for its SHA-256 in `preflash.json`. The verdict is the cloud's
 work, made on the very image and committed with it; the laptop looks it up

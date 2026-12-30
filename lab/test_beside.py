@@ -1,4 +1,5 @@
 """beside.py: the rule on drives made up. No image: the program is the owner's."""
+import json
 import os
 import sys
 import unittest
@@ -81,6 +82,16 @@ class TheRule(unittest.TestCase):
 
 
 class TheKept(unittest.TestCase):
+    def test_the_newest_release_has_driven_beside_the_one_before(self):
+        """The owner, 30/12/2026: every new image, before its write. No numpy: the two files alone."""
+        root = os.path.dirname(HERE)
+        with open(os.path.join(root, "ecu", "tel_releases.json"), encoding="utf-8") as fh:
+            releases = {int(n): r["sha256"] for n, r in json.load(fh).items() if n.isdigit()}
+        with open(os.path.join(HERE, "beside.json"), encoding="utf-8") as fh:
+            driven = {f["after"]["sha256"] for f in json.load(fh).values()}
+        n = max(releases)
+        self.assertIn(releases[n], driven, f"release {n} was not driven beside the one before it: lab/beside.py run")
+
     @unittest.skipIf(np is None, "numpy is not installed")
     def test_what_is_kept_says_what_its_rules_say(self):
         for k, found in beside.kept().items():

@@ -73,6 +73,8 @@ python lab/held.py all [--write]            # the kept models on captures record
 python lab/held.py next [--write]           # the next round: the same weights on `143`-`146`, by the rules the first score left (lab/held-next.json)
 python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
 python lab/drive.py whole IMAGE 146 --write    # a recorded drive at the desk, the engine learnt, the foot alone given (the owner's image; lab/drive.json); run: one stretch
+python lab/beside.py run BEFORE AFTER 166 --expect ".." --write   # a new image beside the one before it on that drive, with every image (the owner's; lab/beside.json); show: what is kept
+python lab/health.py due 170 --write           # with every tenth capture, by tools/aftercapture.py: the engine's air against the air learnt from it; table: ten by ten
 python lab/causes.py [--write]               # the two other ways of teaching step 3's cell, scored (lab/causes.json); taught by `teach.py --also law | orders | again`
 python lab/fourth.py knock | calm CAPTURE...   # the fourth round, on captures behind `164` alone; freeze: the knock's lines it asks (lab/knock-next.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
@@ -1241,10 +1243,56 @@ car's: the air there was learnt from a few seconds a capture.
 
 **What it is for**: how an image behaves in a drive of the car's before it is written —
 where the load, the cap and the spark stand, whether it runs through — set beside the
-image before it on the same drive. **What it is not for**: a knock (the desk has none,
-ask `knock.py`), a change of gear, a cold engine,
+image before it on the same drive, which is the next section. **What it is not for**: a knock
+(the desk has none, ask `knock.py`), a change of gear, a cold engine,
 or a figure finer than the table's. Some forty minutes of four processors a drive,
-`--every 3` a third of it; no part of the gate.
+`--every 3` a third of it.
+
+## A new image beside the one before it (`beside.py`; 30/12/2026)
+
+*The owner*, 30/12/2026, asked what the learnt engine is good for: the first of its two
+standing uses. **Every new image, behind the gate and before its write, is driven beside the
+image in the car** on the newest capture with a stand and pulls in it; the answer goes into
+`lab/beside.json` with the image's commit, and `test_beside.py` is red until the newest
+release has one.
+
+```
+python3 lab/beside.py run IMAGE_IN_THE_CAR NEW_IMAGE 166 --expect "3 full 5880-6600 load 117- = -1.5" --write
+```
+
+- **Same foot, same gears, same burns.** Both images get the same pieces of the drive and the
+  same draw of the scatter, so what the hills, the clutch and the learnt engine get wrong is
+  in both and falls out.
+- **What two runs differ by for nothing is measured, not assumed**: the image before is run a
+  second time on another draw. The rule (B1 to B6, in the tool's docstring) reads the new one
+  against that.
+- **`--expect` is written before the run**, from the image's changelog. A difference foretold is
+  no fault; one nobody foretold is named, and so is one foretold and not there.
+- **NOT PASSED refuses no write**: it is looked into, said to the owner and his to decide. The
+  gate's verdict is the one a write asks for; this engine is a learnt one, and `numpy` is no
+  part of `ecu/`.
+
+@@RESULT@@
+
+## The engine's air, ten captures at a time (`health.py`; 30/12/2026)
+
+The second standing use. `airnet.py`'s network keeps what air this engine drew in December
+2026; **with every tenth capture the last ten are read against it**, as the step `air` of
+`tools/aftercapture.py`. The network's own misses are taken off by reading each cell of
+plate and engine speed against the captures `119` to `150` in the same cell: without that the
+later drives, longer at high revs, read 2 to 4 % low at full throttle and up to 14 % high at
+20 to 40 degrees over 3,800 rpm, all of it the network's shape.
+
+| per cent of air off the base | idle | light, 4 to 20° | open, from 20° |
+|---|---|---|---|
+| one capture of the base against the rest: standard deviation, the largest | 1.1, 3.1 | 0.6, 1.8 | 1.3, 2.3 |
+| the middle of ten of them, the largest | 0.7 | 0.1 | 0.5 |
+| **`151` to `160`** | **+0.0** | **−0.2** | **−1.4** |
+
+**The limit is 2 % on the middle of ten**, three times what such a middle strays by. `151` to
+`160` hold. One capture alone says little: the days' pressure is in it, and no frame carries
+that. What a move could be, and that **air let in behind the throttle does not show here at
+all**, is in the tool's docstring. The next is read with `170`.
 
 ## The two other ways of teaching the cell, tried (`causes.py`; 30/12/2026)
 

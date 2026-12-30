@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C88, D3, E16, F31.
+- **A new number follows the highest ever used**: A8, C89, D3, E16, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -46,6 +46,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | | what | needs |
 |---|---|---|
 | C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` read further (`plan.md`, *What `166` has left to give*); an image |
+| C89 | cylinder 3's two later steps at the top kept down to a load of 110, for warm air | a byte or two of the code; before the summer, with an image built for another reason |
 | C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | **likely never**: the resonance is put right first; only if 2 knocks on after it; an image |
 
 ## D. A record of every drive
@@ -277,6 +278,19 @@ the second leaves one 6° to end in.** What it costs as it is: a second of some 
 pull away. **The owner, 30/12: kept, most likely never made** — the cause is put right, the exhaust's
 resonance, and the knock looked at again only if 2 still knocks after it. Release 20 sends how loud
 each decided knock was (was C88), which says which of the two it is.
+
+### C89. Cylinder 3's later spark at the top, in warm air
+
+Release 20 gives cylinder 3 two steps more from 5,880 rpm **only where its own cell gives one
+at all**, and that fades in from a load of 110: rounded, from 117 (`m59tune.cyl_step`; three steps
+at 117, none at 116). In air at 10 °C the car stands over it: on `166` 121 in the middle over
+6,240 rpm, under 117 in 3 to 7 % of the seconds there. The charge falls with the intake air's
+warmth, some 4 to 7 % from 10 to 30 °C (*general*), so over some 6,200 rpm **a summer's day would
+leave cylinder 3 without the three steps where it knocked** (*reasoned*; no pull over 5,900 rpm in
+warm air is on file). Found by the first two images driven side by side (`lab/README.md`, *A new
+image beside the one before it*), the desk's load standing 6 to 8 under the car's there. The two
+steps given from a load of 110 whatever the cell rounds to would do. **Nothing asks for it in
+winter**, and a warm pull with a knock of 3's over 6,200 rpm would.
 
 ## D. A record of every drive — why
 

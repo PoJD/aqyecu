@@ -469,6 +469,12 @@ under its number.
   (8a: VCDS shows no freeze frame; the ECU keeps the first
   confirmed fault's for a generic reader, and from release 14 sends it on the fault
   page: `ecuframe.py --faults`, `../../ecu/README.md`, *The conditions at a fault*).
+- **The engine's air with every tenth capture** (*the owner*, 30/12): what it
+  drew in the last ten against the air learnt from it, at the idle, a light
+  plate and an open one (`tools/aftercapture.py`'s step `air`, `air-trend.csv`;
+  `../../lab/README.md`, *The engine's air*). `151` to `160`: +0.0, −0.2 and
+  −1.4 %, held within 2. The next with `170`. Air let in behind the throttle
+  does not show in it.
 - **Idle as the day brings it**: minutes are fine, hours are not — tens
   of kelvin on the converter at most (S3, *What it costs the
   converter*); hours cost wear and fuel.

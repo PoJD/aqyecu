@@ -712,6 +712,9 @@ sender moved.
 6,357 rpm in 4th, in 46 s there; none of the others'. The load is only 120 to 127 so high, and the
 cylinders' own steps fade in from 110 to 138: its two steps later stood there as one. From 5,880 rpm
 it now has two more.
+- **Where the load stands under 117 it has none of them**: the two more hang on its own cell's one, which
+  rounds to nought there. On `166` that was 3 to 7 % of the seconds over 6,240 rpm, so a knock of 3's up
+  there is read with its load beside it; in warm air it would be more (`../proposals.md`, C89).
 - **Predicted**, on forty seconds over 5,900 rpm in 4th in air under 15 °C: **cylinder 3 knocks twice
   at the most** (5 in 46 s before), 1 and 4 not at all, 2 no more than once.
 - At 3,800 to 5,900 rpm as on `166`: the four no more than 0.25 a 10 s, none of 1 and 4, one at most.
