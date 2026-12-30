@@ -1105,6 +1105,11 @@ after the rules. Three captures with a voice are wanted by every rule but K3″,
   15.6 in all. K1″ and KO have one voice, the right way both (+1.17 and +0.32). **The
   line asks of full throttle alone**: cylinder 2's knocks at part throttle under 2,700
   rpm on `166` are outside every row it was fitted to.
+- **Over 5,900 rpm the four are near and the cylinder is wrong.** The owner held it there on
+  purpose: 54.5 s, up to 21 s in one pull, where no capture before held it over 5 s (68 s in
+  all, no knock). Counted 0 / 0 / 5 / 0, foretold 0.9 / 3.0 / 1.8 / 0.6. The five came 2 to
+  10.5 s behind 5,900 rpm and 20 to 30 s into a pull in 4th, so the heat of the hold and the
+  engine speed itself are not told apart. One drive; the lines stay as they are frozen.
 - **S1**: the cell's lively speed on `166` 2.6 / 5.2 / 5.7 % by band, "nothing changes"
   7.3 / 36.6 / 37.7.
 - **The cell taught on over the orders is under the kept one in every cell of both**: on
