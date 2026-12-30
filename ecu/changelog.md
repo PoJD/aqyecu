@@ -25,7 +25,8 @@ count today. Empty: not read.
 
 | Release | Recipe | SHA-256 | In the car | First capture | ECU's count |
 |---|---|---|---|---|---|
-| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | | 41 / 38 |
+| **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `d97a3ec6…f2d7` | not yet (built 30/12/2026) | | |
+| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | `165` (its first idle; the look before the start is on `raw-captures` alone), `166` (its first drive; read 30/12) | 41 / 38 |
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) | |
 | **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) | |
 | **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) | |
@@ -94,11 +95,45 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 18 is the image in the car** since 29/12/2026, 04:45; since 23:16 that day a spark of
-*the owner's* choice is kept over CAN in the place of its own at full throttle, cylinders at 0 / −2 / −2 / 0 on release 15's rows
-(`162` to `164`; `../docs/engine-health/refuted.md` D21). **Release 19 is built and waits for its write**: that
-spark in its maps and its set, and — built anew under the same number, 30/12 — the knock control's decisions counted
-and the camshaft's edge on a page, and that evening the crank's teeth on the fuel cut (below). Until it is in the car anything new joins it under the same number.
+**Release 19 is the image in the car** since 30/12/2026, 21:04, nothing kept over CAN beside it. **Release 20
+is built and waits for its write** (below): a fault of our own for a toothed belt that has jumped, and
+cylinder 3's spark later at the top. Until it is in the car anything new joins it under the same number.
+
+---
+
+## Release 20 — built 30/12/2026, not written
+
+SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`; 10,726 bytes from the
+original; **through the gate at its format 19, 77 of 77**, against release 19 with `--changes maps`.
+*The owner*, 30/12/2026, behind release 19's first drive (`docs/engine-health/plan.md`, *Release 20*).
+No map moves; the idle, the trim, the fuel, the frames and what the tuning begins on are release 19's.
+**The converter stays 9.1.** Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+
+- **P0016 where the toothed belt has jumped** (was `docs/proposals.md` C85): the factory's program files
+  nothing for a camshaft out of its place — it learns the new place and goes on. `165` and `166` showed
+  where this car's edge stands: **105 to 108 °CA behind the crank wheel's gap, at every engine speed and
+  temperature, and nowhere else in 85 minutes**; the factory's own figure is 108. The ECU now files a
+  fault where the edge stands at **93° and under or at 120° and over for two seconds** of the engine
+  running at 520 to 3,000 rpm (some four seconds at 2,600: the ECU comes round to it more seldom there).
+  A tooth of the belt is 15 to 18° (*general*; this engine's sprockets not counted), and the stretch of a
+  belt or the sender's delay is under 3°. **The engine lamp comes on at once**; the record's kind says the
+  side (2 early, 1 late); with the edge home again it turns sporadic by itself, and is cleared as any other.
+  VCDS shows it as 16400 / P0016, the fault page and the live page in words. **Nothing else follows from
+  it**: the spark, the injection and the ECU's own reading of the camshaft go on as before.
+- **Cylinder 3 two steps, 1.5°, later from 5,880 rpm at full throttle.** On `166` it knocked five times in
+  46 s over 5,900 rpm in 4th, the other three not once. Its two steps later were given there as one alone,
+  the load being only 120 to 127 so high up and the correction fading in from 110 to 138; now three. At
+  higher loads four. Of the engine's torque there it takes some 0.1 % (`sparkmap.py best`, *reasoned*).
+  Under 5,880 rpm, and on the other three, nothing changes. **Set 0 is the maps alone, there too**, and a
+  cell set to a step earlier over CAN has nothing taken off.
+- **The code is version 10** (`tel9_code.json`): 73 bytes of bank 3 written anew, bank 9 some hundred and
+  fifty longer; seven bytes of the ECU's own diagnosis of a camshaft adjuster, which this engine has not and
+  the calibration leaves out (`0x1CF54`), call it; the fault table's empty entry `0x56` filled in (six places
+  under `0x7BA0`). One byte of RAM.
+- **The gate's format 19, two checks more**: a camshaft out of its place filed — both sides, both ends of
+  what is allowed, at the idle and 2,600 rpm, over the speeds, at a start, with the sender dead, the lamp —,
+  and cylinder 3's spark at the top. The desk's camshaft pin stands where this car's does (105°; 171 to
+  format 18, which would have been a fault).
 
 ---
 

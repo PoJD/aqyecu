@@ -690,7 +690,9 @@ class Ecu:
         self.schedule()
 
     # ---- the crank
-    CAM = 60                        # the half tooth at which the camshaft's pin turns
+    CAM = 38                        # the half tooth at which the camshaft's pin turns: the car's own place,
+    #                                 `D3EB` 155, 105 degCA behind the gap (captures 165 and 166; 60, 171 degCA,
+    #                                 until 30/12/2026, when no capture had shown it)
 
     def crank(self, rpm):
         """The crank turning at `rpm` from now (0: it stands): 60 teeth less

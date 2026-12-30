@@ -91,6 +91,11 @@ this file at
 *Next*; what they gave is `evidence.md` S1, *Release 15's stops*, and *Release 15*,
 below, *Read*.
 
+**Release 19's write, the pulls and the ten minutes of overrun behind it** (30/12 evening; `165`,
+`166`): the eight steps, and what waited for its first drive, in this file at
+[`0d50b9a`](https://github.com/PoJD/aqyecu/blob/0d50b9a/docs/engine-health/plan.md); what they
+gave is *Release 19*, below, *Read*.
+
 **The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
 (25/12/2026), their reasons and what was to be seen: this file at
 [`plan.md` at 5e59867](https://github.com/PoJD/aqyecu/blob/5e59867/docs/engine-health/plan.md).
@@ -126,65 +131,40 @@ barometer beside the capture** (Part 2, *The road's slope from a phone*):
 - Said to the session: that they were made and about when, how many people in the
   car, how full the tank, and whether any wind was felt.
 
-## 2. Release 19 — its write, and the pulls behind it
+## 2. Release 20 — its write, and the top of 4th behind it
 
-Built 30/12/2026, **not written**; nothing of it hurries (*the owner*). The car runs the
-same spark at the map's cells meanwhile, kept over CAN (*Between the sessions*, below).
-Built anew the same day under the same number: the knock control's decisions counted and
-the camshaft's edge on a new page, **and the crank's teeth on the overrun's fuel cut** (a
-relative compression), **and once more on the audit's A035**; the SHA-256 below is the last
-build's.
-`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
-SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`.
+Built 30/12/2026, **not written**; nothing of it hurries. Release 19 with a fault of our own where the
+toothed belt has jumped, and cylinder 3's spark later over 5,880 rpm.
+`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
+SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
 1. **Before the black cable**: the fault memory (*The protocol after every change*, 1).
-2. **The verdict**: `python ecu/preflash.py --verdict 7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`
+2. **The verdict**: `python ecu/preflash.py --verdict d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`
    says *may be written*; anything else, no write.
 3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
    ignition off, the cable out at once, the ignition left off a minute (*After every write*).
 4. **The first ignition**: nothing touched until the positioner is quiet; then
-   `python tools/firstlook.py CAPTURE --release 19` — GO, or no start; `python
-   tools/ecutune.py --expect own --release 19` — the image's own set, nothing kept; the
-   first standing idle by `firstlook.py … --release 19 --idle`.
-5. **A captured drive by the protocol, the pulls**: once `standready.py` says GO the stand
-   of *After every write*, then **a hundred seconds and more of full throttle at 3,800 to
-   5,900 rpm in 4th and 5th**, where it is safe. No warm stop of 25 minutes: the idle is
-   release 18's.
-6. **From the write on every line at the car carries `--release 19`**, and nothing is kept
-   over CAN: the image begins on what was kept.
-7. **Nothing more is asked for the camshaft's edge or the knock's counts**: both are read
-   off that drive's capture.
-8. **For the compression, on that drive or any later one, the engine warm**: overrun in
-   3rd or 4th with the pedal let go, from some 2,500 rpm down until the engine pulls
-   again (about 1,350 rpm) — **about ten minutes of it in all** (*the owner*, 30/12/2026;
-   a minute or two is the least), in as many pieces and over as many drives as the road
-   gives, **a long descent held at 1,500 to 1,900 rpm worth the most**; the brake may be
-   used, the clutch not pressed, the A/C as it is. The live page's KOMPRESE says
-   READING while it counts and how many of each cylinder's 300 segments are in.
+   `python tools/firstlook.py CAPTURE --release 20` — GO, or no start; `python
+   tools/ecutune.py --expect own --release 20` — the image's own set, nothing kept; the
+   first standing idle by `firstlook.py … --release 20 --idle`. **The engine lamp out by the
+   end of that idle.**
+5. **A captured drive, the pulls**: once `standready.py` says GO the stand of *After every
+   write*, then full throttle where it is safe — **in 4th over 5,900 rpm some forty seconds in
+   all**, the rest at 3,800 to 5,900 rpm as it comes. No warm stop of 25 minutes.
+6. **From the write on every line at the car carries `--release 20`.**
+7. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
+   time: about ten minutes in all, over as many drives as the road gives.
 
-## Behind release 19's first drive — a cloud session's, nothing at the car
+**If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
 
-1. **The drive read** by the routine (`aftercapture.py NN --write`), the pulls first
-   (*Release 19*, below).
-2. **The compression**: `python tools/teethscan.py NN` — each pair's figure, or NOT ENOUGH
-   YET and how much overrun the next drive wants. First that the counts moved at all on the
-   first overrun: until then nothing has shown that those cells take a write on the car.
-   **Then the desk's model held to it** (`lab/compress.py`, its sizes never checked against
-   a car): the car's own scatter of a segment, by engine speed, in the place of the
-   assumed one; from it what a null rules out in bar, and how many seconds of overrun a
-   bar wants here — written into `lab/README.md`, *A relative compression on the overrun*.
-   **Then whether it stands still** (*A compression that comes and goes*, below): each
-   pair's figure overrun by overrun, by the seconds since the cut and since the last high
-   revs, and by the oil; and the scatter of 3 less 2 from frame to frame beside 1 less 4's.
-3. **The camshaft's edge**: its value and scatter written into `ecu/README.md`; then the
-   fault for a moved camshaft designed on it, built at the desk and put through the gate
-   (was `docs/proposals.md` C85) — into the image after release 19, on his word.
-4. **The road as a dynamometer** ("the virtual brake"): `lab/dyno.py` taken from a study to a tool on that
-   drive and the ones before — release 19 beside 18 in the same gear over the same
-   speeds, with the drive's own scatter beside the difference.
-5. **The knock's counts against the tool's telling**: `python tools/ecuframe.py NN
-   --knocks` — the ECU's own decisions by cylinder beside the rises read off the retard;
-   where they part by more than two, the tool's rule is what is mended.
-6. **The models held to the new capture** (`lab/held.py`, `lab/knock.py weigh NN`).
+## What `166` has left to give — a cloud session's, nothing at the car
+
+1. **The compression's model held to the car** (`lab/compress.py`): the car's own scatter of a
+   segment by engine speed in the place of the assumed one, and what a null then rules out in bar;
+   **and whether the figure stands still** (*A compression that comes and goes*, below): overrun by
+   overrun, by the seconds since the cut and since the last high revs, by the oil; the scatter of 3
+   less 2 from frame to frame beside 1 less 4's.
+2. **The road as a dynamometer**: `lab/dyno.py` taken from a study to a tool — release 19 beside 18
+   in the same gear over the same speeds, with the drive's own scatter beside the difference.
 
 ## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
 
@@ -255,49 +235,45 @@ within seven seconds**, released between; **Learn goes from 222 to 212** (from t
 converter's 9.0 on from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 18 --fix --confirm --persistent --out
+tools/ecufuel.py --release 19 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`,
-**release 18** (written 29/12, 04:28–04:45, SHA-256 `b45f7c41…53c7`; its drives `158`
-to `164`): release 17 — the spark found over CAN the night of 28–29/12, `full 4000 +1` and
-`full 5000 +1` in the main spark map — with cylinders 1 / 2 / 3 / 4 at **+2 / −2 / −1 / +2**
-steps of 0.75 °CA at full load as the image's set 1 and its default, the audit's A028 mended,
-the learnt idle air begun at −1.1 g/s behind a write. The
-idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4 of a
-unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130,
+`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
+**release 19** (written 30/12, 20:47–21:04, SHA-256 `7396aec8…5987`; `165`, `166`): release 18
+with the full-throttle spark that had been kept over CAN in its maps and its set — **cylinders
+1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, set 1 and the default —, the
+knock control's decisions and the camshaft's edge on page 11, the crank's teeth on the fuel cut
+on page 12. The idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4
+of a unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130,
 **`tooth48+early30`** by itself.
-**A spark of its own is kept over CAN since 29/12, 23:16**, in the place of the image's set: `full 4000` −2, `full 4600` −1,
-`full 5000` −1, **cylinders 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** (release 15's spark with 2 and 3 later; `162`, `164`). The
-check: `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-2, cyl 3=-2, cyl 4=0, full 4000=-2, full 4600=-1, full
-5000=-1" --release 18`. **A write or the battery off loses it** and the image's own four are back; `--load 1` and a KEEP
-bring them back at will, `--load 0` is the maps without the four — each on his word.
-**Release 19, built 30/12 and not written, has that spark in its maps and its set** (*2. Release 19*, above):
-behind its write nothing is kept, and the check is `--expect own --release 19`.
+**Nothing is kept over CAN**: `python tools/ecutune.py --expect own --release 19`. `--load 0` is
+the maps without the cylinders' four — on his word.
 **No setting of the idle kept**: the image's own is in force. The front probe's
 threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
 the image's own and no byte past 124 to 140; 0x6B2 says which.
-**Every line at the car carries `--release 18`.**
+**Every line at the car carries `--release 19`.**
 **The way back**:
 - **Release 12's idle at once, without a write** (each request on the owner's word):
-  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 18`, with the
+  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 19`, with the
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 18`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
+  --release 19`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
-  says so (`ecutry.py --expect tooth48+early30 --release 18`). **Before any work on the
+  says so (`ecutry.py --expect tooth48+early30 --release 19`). **Before any work on the
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 18 since 30/12:
-  releases 18 and 19 have passed it, **every earlier one, release 17 too, is run anew in the cloud
-  first** and is refused until then; release 17 begins on its own +3 for cylinder 1, SHA-256
+  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 19 since 30/12:
+  releases 19 and 20 have passed it, **every earlier one, release 18 too, is run anew in the cloud
+  first** and is refused until then; **release 18**, SHA-256
+  `b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`, begins on +2 / −2 / −1 / +2, and today's
+  spark is asked for over CAN and kept behind it, `refuted.md` D21; release 17 begins on its own +3 for cylinder 1, SHA-256
   `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`), every line then with its own
   `--release` — **release 16** (the spark at nought again: its cells are asked for over
   CAN, and nothing is kept behind a write), SHA-256
@@ -695,169 +671,94 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
-## Release 19 — why, and how it is read
+## Release 20 — why, and how it is read
+
+*The owner*, 30/12/2026, behind release 19's first drive: the function that watches for the belt,
+and cylinder 3 later at the top "if that is mainly where it knocks"; the rest of the spark left as
+it is. **Built 30/12/2026** (`../../ecu/README.md`, *Release 20*; `../../ecu/changelog.md`), the
+code version 10, through the gate at its format 19, 77 of 77; **not written**. Cylinders 1 / 2 / 3 /
+4 throughout, a step 0.75 °CA.
+
+**The fault for a jumped belt, why it is made so.** `165` and `166` show this car's edge at 105 or
+108 °CA behind the gap and nowhere else — one count and its neighbour, 98 % the lower, the same from
+500 to 6,000 rpm, from the first idle to the oil at 105 °C. The place is that near to the factory's
+own 108 and that still, so **no reference had to be learnt**: the limits are fixed, 94 to 119 kept,
+and a write, a battery off or a fresh start with the belt already out change nothing. A tooth of the
+belt, 15 to 18° (*general*), leaves them on either side from either place. Two seconds of the edge out
+of its place running, 520 to 3,000 rpm, the sender itself in order. **Predicted: it never comes.**
+A P0016 with the page's edge at 105 or 108 is a fault of the program, told him at once and looked at
+on the capture; one with the edge elsewhere is the belt, the crank's or the camshaft's wheel, or the
+sender moved.
+
+**Cylinder 3 at the top.** Five of `166`'s eight knocks at full throttle were its own, at 5,980 to
+6,357 rpm in 4th, in 46 s there; none of the others'. The load is only 120 to 127 so high, and the
+cylinders' own steps fade in from 110 to 138: its two steps later stood there as one. From 5,880 rpm
+it now has two more.
+- **Predicted**, on forty seconds over 5,900 rpm in 4th in air under 15 °C: **cylinder 3 knocks twice
+  at the most** (5 in 46 s before), 1 and 4 not at all, 2 no more than once.
+- At 3,800 to 5,900 rpm as on `166`: the four no more than 0.25 a 10 s, none of 1 and 4, one at most.
+- **Still three and more of 3's there**: its step was not what it lacked, and the common spark's row
+  at 6,200 rpm, or its fuel there, is looked at. **2 in its place**: the same step for 2.
+- The torque is not asked: some 0.1 % of the engine's there, no drive shows it.
+
+**The compression a second time**: *Release 19*, below, *Read*. A second drive that says 4 less than
+1 by as much bears it out; one that does not leaves it to `166`'s road.
+
+**The idle is release 19's**: `changecheck.py check NN --before 166 --expect grade= common_all= rpm=
+fuel_lh= air= advance= lambda= --record release20`, where the drive holds a standing idle of four
+minutes; none is asked for.
+
+**The way back** is release 19 by a write, nothing over CAN behind it.
+
+## Release 19 — why, and how it was read
 
 *The owner*, 30/12/2026: the full-throttle spark kept over CAN "baked into the image" (was
-`../proposals.md` C81), with the audit's A034 answered; **and, the same day, everything open
-for the ECU that an image could carry baked into it as well** — the knock control's own
-decisions counted (C83), the camshaft's edge on a page (C84), a pass relieved for them
-(C75), the gate's check on a fall of the engine speed (C79). **Built 30/12/2026, anew that
-day under the same number** (`../../ecu/README.md`, *Release 19*; `../../ecu/changelog.md`),
-the code version 9, **built once more that evening with the crank's teeth on the fuel cut
-(C82)** **and a fourth time on the audit's A035.2** (a cut back 2.56 s behind the last read as the
-same one), through the gate at its format 18, 75 of 75; the auditor has no objection left to it
-(said to *the owner*, 30/12/2026; no review of it in the repository); **not written**. Cylinders
-1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
+`../proposals.md` C81), and everything open for the ECU with it — the knock control's decisions
+counted (C83), the camshaft's edge on a page (C84), the crank's teeth on the fuel cut (C82).
+**Written 30/12, 20:47–21:04**; its reasons and its predictions in full: this file at
+[`0d50b9a`](https://github.com/PoJD/aqyecu/blob/0d50b9a/docs/engine-health/plan.md). Cylinders 1 /
+2 / 3 / 4 throughout.
 
-**Why.** Since 29/12, 23:16 the car has run `full 4000` −2, `full 4600` −1, `full 5000` −1 and
-cylinders at 0 / −2 / −2 / 0 out of the ECU's kept RAM (`162` to `164`; `refuted.md` D21,
-*Release 15's spark with 2 and 3 later, driven*). A write or the battery off brings release
-18's own +2 / −2 / −1 / +2 back with nothing said, and those knocked 5 / 2 / 1 / 1 on `159`.
-Release 19 has the common steps in its main spark map and the four as its set.
+**Read** (`166`, 85 minutes, the pulls in air of 11 to 13 °C, some ten minutes of overrun for the
+compression; `165`, its first idle):
+- **The knock: as predicted.** At 3,800 to 5,900 rpm 0 / 2 / 1 / 0 in 560 s, **0.05 a 10 s** for the
+  0.25 allowed; 1 and 4 none. **Over 5,900 rpm, where nothing had been predicted, cylinder 3 five
+  times in 46 s** — release 20's (above; `refuted.md` D21, *Release 19's drive*).
+- **Cylinder 2 at 12.75° of retard pulling away in 2nd**, twice, at 2,540 to 2,640 rpm: four decisions
+  in consecutive cycles that 12° less spark did not end — by that the exhaust's resonance and no knock
+  (*reasoned*; S17, `../proposals.md` C87, C88).
+- **The counts against the tool's telling: right.** The ECU's own 1 / 15 / 6 / 0 beside the tool's 1 /
+  12 / 6 / 0 (cylinder 2's three more lie most likely in those two bursts, one cycle after the next,
+  where a frame every 40 ms shows two rises as one, *reasoned*), stored retards put back 3 / 51 / 3 / 0 beside 3 / 40 / 3 / 0.
+  None by the level outright.
+- **The camshaft's edge: one value and its neighbour, as predicted**, 105 and 108 °CA, the learnt
+  place 105 to 106 within ten seconds of the start.
+- **The compression: not as predicted.** 1 less 4 **−0.108 ± 0.008 rpm, cylinder 4 gives back less**,
+  the same in each third of the drive; 3 less 2 +0.029 ± 0.007, **no difference resolved, and not
+  against 3**. By the rule written before it (*a miss*) the tool and the names are held first to a
+  second drive before anything is said of the engine; the names have the gate's planted case behind
+  them. **It is nought at 1,280 to 1,600 rpm**, where a leak would be plainest (*general*), and grows with the
+  engine speed. **It is small**: 0.3 µs a segment at 1,600 to 2,000 rpm, where the model, not yet held to the car,
+  gives a cylinder at 9.5 bar for 12 some 1.9.
+- **The idle: all seven as predicted** (`check 166 --before 159`), the grade 30 for 25.
+- Faults none, the converter's test at 560 s, no reopening carried lean of 28.
 
-**What moves on the car: the spark between the map's cells, by a step.** At each of the
-map's 256 cells release 19 fires where the kept correction did. Between them the folded map
-stands a step later at 6 % and a step earlier at 7 % of the inputs at 3,000 to 6,200 rpm and
-loads of 110 to 150 (the audit's A034.3; `../../ecu/README.md`, *Release 19*) — 37 of the
-steps earlier at 5,000 to 5,400 rpm, where 2 and 3 knock first. The fold was *the owner's*
-choice over a set that carries the common rows too, which would have kept the spark to the
-step.
-
-**Predicted** on a hundred seconds and more of full throttle at 3,800 to 5,900 rpm in 4th and
-5th, in air under 12 °C as `162` and `164` were:
-- the four together **no more than 0.25 knocks a 10 s** (`162` 0.10, `164` six in 445 s:
-  0.13), and **none of cylinders 1 and 4, one at the most**;
-- 2 and 3 from 5,300 rpm at his limit as they were, 0.3 to 0.4 a 10 s;
-- a stored retard put back at part throttle is no knock, and the live page says which
-  (`tools/livepage.py`, the audit's A034.1).
-**A drive with 1 or 4 knocking twice, or the four over 0.3 a 10 s, is told him at once**: the
-steps earlier between the cells are the first thing asked, and `full 5000=-1` over CAN, on
-his word, the first answer.
-
-**The knock control's counts, read on the first drive** (`python tools/ecuframe.py NN
---knocks`, its last table; 0x6B6's page 11):
-- by cylinder the knocks the ECU decided **within one or two of what the tool reads off the
-  retard's rises** — a count comes with one cylinder's page every 1.92 s, the retard every
-  40 ms — and the stored retards put back the same way. **Where they part by more, the
-  tool's telling of a knock from a value put back is what is looked at**, not the ECU;
-- **knocks by the level outright**: not predicted. None was made at the desk; a share of
-  them says the reference had already risen under a loud engine.
-
-**The camshaft's edge, read on the same capture** (`ecuframe.py NN --dump --page 11`; no
-prediction of its place — no capture has shown it, the desk's is 177):
-- **one value, or two a count apart**, at every engine speed, and the same at the next
-  start. That value is then this car's, written into `../../ecu/README.md`, *The camshaft's
-  edge on the crank wheel*;
-- the learnt place within some 3° of what the edge says (3 °CA a count, less the half
-  turn's 180), settled within a minute of the first idle;
-- **a scatter of two counts and more, or a place that moves with the engine speed**, is
-  told him: it decides what a fault of our own could be held to (below);
-- **an edge five counts from one drive to the next is a tooth of the belt** and is told him
-  at once — the ECU files nothing for it.
-- **the edge is read with the engine turning, and a place that only repeats is not yet a
-  camshaft that stays** (the audit's A035.5: with the sensor silent the page goes on
-  showing the last place): `ecuframe.py --knocks` keeps the frames with the engine
-  stopped apart, and the fault page is looked at for the camshaft sensor's code beside
-  it.
-
-**The crank's teeth on the fuel cut, read on any drive with overrun in it** (`python
-tools/teethscan.py NN`; 0x6B6's page 12; `../../ecu/README.md`, *The crank's teeth on the
-fuel cut*). On the cut nothing burns: a cylinder that loses charge gives back less behind
-its compression's dead centre than its pair's other, on the same teeth.
-- **Predicted: cylinder 3 GIVES BACK LESS than 2, or NO DIFFERENCE RESOLVED** — 3 is the
-  cylinder the idle, the misfires and the fuel it wants have named since October
-  (`open.md`). **A clear "3 less than 2" is the two unlike on the cut, to be borne out by a
-  second drive and then by a gauge or a leak-down test before it is called a seal. No
-  difference resolved rules out only what five of its errors would have shown** (the
-  audit's A035.4: in `lab/compress.py`'s model a cylinder two bars down gave none at 348
-  segments from 2,500 to 1,900 rpm, where the figure is small) — the tool prints that
-  size and the speeds it read at, and the mixture and the burn are left no likelier by
-  it. 1 against 4: no difference resolved.
-- **A miss**: 2 weaker than 3, or 1 and 4 apart — then the tool and the names are held
-  first to the gate's planted case and to a second drive, before anything is said of the
-  engine.
-- **What a minute gives** is the simulation's, not the car's (`lab/compress.py ecu`): a
-  cylinder a bar down at five errors in some forty seconds at 1,600 rpm. The first drive
-  also shows the scatter the car really has; the verdict's bounds are kept or moved on
-  it, once.
-- **It names a cylinder of a pair, no valve, no ring and no pair** — two of a pair alike
-  read as nothing.
-- **Before the first start** `firstlook.py --release 19` holds page 12's sums at nought,
-  both pairs heard twice and more, and page 11's four slots the same: their RAM stands
-  over the factory's own (`D600`). **Noughts say what the page sent, not that those cells
-  take a write** (the audit's A035.5) — that is seen on the first overrun, where the
-  counts have to move.
-
-**Behind the first drive** (*the owner*, 30/12/2026: what has to wait for it, written
-down; ten minutes of overrun for the compression in the place of a minute or two — the
-seconds asked for are the model's, not yet held to the car, and fourteen times the 42 s
-brings the error to a quarter; low speeds count most, at 2,200 rpm the same leak wants some
-fifteen times as long as at 1,600; the desk's part of the compression and the knock's counts added the same day): the
-reading; the compression, **and its model held to the car's own scatter**; the knock's counts
-beside the tool's; **the fault for a moved camshaft** (was
-`../proposals.md` C85) — designed once the capture has shown where this car's edge stands
-and how it scatters, built and put through the gate, for the image after release 19 on
-his word; **the road as a dynamometer** (`lab/dyno.py`, the audit's A034 study, part of
-`../proposals.md` F15) — from a study over the captures on file to a tool that sets one
-image beside another in the same gear over the same speeds and refuses a difference
-smaller than a drive's own scatter; the kept models held to the capture.
-
-**A compression that comes and goes** (*the owner*, 30/12/2026: he suspects one that is right
-most of the time and now and then not; H1's form, a valve that seats late or not cleanly —
-the garage's 12 bar on all four does not speak against it, a tester holds the best of its
-strokes, *general*). **Release 19's capture is enough for it, all at the desk**; the page
-sends sums of some 13 strokes a second at 1,600 rpm, not strokes. On the model
-(`lab/compress.py`'s crank at 1,600 rpm, its sizes not held to the car: a stroke of 3 less
-one of 2 scatters by 4.5 µs, a cylinder at 9.5 bar moves it by 1.9, one with no compression by 13):
-- **in stretches of ten seconds and more** — the figure of one overrun against another's,
-  4 bar down in ten seconds of it at some five errors;
-- **over the seconds behind the cut** — a tappet or a stem that lets its valve home only
-  slowly: every overrun laid on its start, from the first second on (0.3 s are thrown
-  away), those behind high revs apart. The cylinder itself fills anew every cycle, and at
-  the starter's speed nothing is read;
-- **strokes lost singly** — not one by one: by the scatter from frame to frame, which grows
-  for the pair that has them while the other's stays. In ten minutes of overrun 2 % of 3's
-  strokes lost whole stand at three errors, 5 % at seven; the mean is then off by 0.2 and
-  0.6 µs, and its sign names the cylinder. A steady leak moves the mean and leaves the
-  scatter.
-**The other pair is the control**: what moves both is the road or the wheel. Strokes counted
-or squared by the ECU itself are `../proposals.md` C86.
-
-**The fault for a moved camshaft, as it is meant** (was `../proposals.md` C85).
-*The owner*, 30/12/2026: **the factory's program files nothing for a camshaft that has
-moved** — it learns the edge's new place; P0341 is the sender's signal alone
-(`../../ecu/README.md`, *The camshaft's edge on the crank wheel*, read and run at the desk that
-day). Release 19 sends the edge and the learnt place (0x6B6's page 11); the fault itself is
-**the next image's, designed behind release 19's first drive** (*the owner*, the same day).
-- **What it would be**: a reference of our own, the edge's place taken once at a warm idle
-  behind a write and kept (the kept RAM, with its complement), which nothing learns again;
-  the edge 4 counts (12°) and more from it for some two seconds files entry `0x58` by the
-  factory's own routine (`0x033A0`), once a key. A tooth of the belt is 15 to 18° (*general*;
-  this engine's sprockets not counted); a belt's stretch and the sender's delay are under a
-  count.
-- **First, release 19's captures**: where this car's edge stands, and how far it moves with
-  the engine speed and from start to start. A scatter of two counts and more makes 12° too
-  near.
-- **Then the desk**: what the ECU does with a record of `0x58` it has not filed itself — its
-  own check heals that entry while the level turns over, and a filed one may stop the
-  phase's synchronisation (`C0F8` bit 1) until then. The gate's *the camshaft's edge on its
-  page* is the bench for it.
-- **The risk** is a fault that is none: the lamp, and a start without the camshaft's phase.
-  Hence the reference learnt on the car, the 12°, and nothing filed where the desk shows
-  the ECU's own handling of the entry going wrong.
-
-- **Where its code goes**: bank 8 is full with release 19 (the teeth's call took its last
-  nine bytes), so it is bank 9's, called through the dispatch as the teeth are; and its
-  reference wants two bytes of kept RAM under the window, as the knock's counts have.
-
-**The idle, the trim, the fuel and every other map are release 18's**: `changecheck.py
-check NN --before 159 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=
---record release19`; no warm stop is asked for it — where the drive holds a standing idle
-of four minutes it is read, else not.
-
-**The way back** is release 18 by a write and its KEEP made again
-(`ecutune.py --expect "cyl 1=0, cyl 2=-2, cyl 3=-2, cyl 4=0, full 4000=-2, full 4600=-1,
-full 5000=-1" --release 18`), or on release 19 a cell over CAN.
+**A compression that comes and goes** (*the owner*, 30/12/2026: he suspects one that is right most of
+the time and now and then not; H1's form, a valve that seats late or not cleanly — the garage's 12 bar
+on all four does not speak against it, a tester holds the best of its strokes, *general*). `166` is
+enough for it, all at the desk (Part 1, *What `166` has left to give*); the page sends sums of some 13
+strokes a second at 1,600 rpm, not strokes. On the model (`lab/compress.py`'s crank at 1,600 rpm, its
+sizes not held to the car: a stroke of 3 less one of 2 scatters by 4.5 µs, a cylinder at 9.5 bar moves
+it by 1.9, one with no compression by 13):
+- **in stretches of ten seconds and more** — one overrun's figure against another's, 4 bar down in ten
+  seconds at some five errors;
+- **over the seconds behind the cut** — a tappet or a stem that lets its valve home only slowly: every
+  overrun laid on its start, those behind high revs apart;
+- **strokes lost singly** — by the scatter from frame to frame, which grows for the pair that has them
+  while the other's stays: 2 % of 3's strokes lost whole in ten minutes stand at three errors, 5 % at
+  seven. A steady leak moves the mean and leaves the scatter.
+**The other pair is the control**: what moves both is the road or the wheel. Strokes squared by the
+ECU itself are `../proposals.md` C86.
 
 ## Release 18 — why, and how it is read
 
@@ -3366,10 +3267,13 @@ ranking is.
 - **Release 18** (written 29/12, 04:45; `159`, recorded as `release18`: `--before 156
   --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=`): **all seven as
   predicted**; the knock by cylinder, which no `--expect` holds, not (*Release 18*, above, *Read*).
-- **Release 19** (built 30/12, not written; the pulls alone, the idle read only where the drive holds
-  one: `--before 159 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda= --record
-  release19`): the knock by cylinder, which no `--expect` holds, is *Release 19*'s, above — the
-  four no more than 0.25 a 10 s at 3,800 to 5,900 rpm, 1 and 4 one at the most.
+- **Release 19** (written 30/12, 21:04; `166`, recorded as `release19`: `--before 159 --expect grade=
+  common_all= rpm= fuel_lh= air= advance= lambda=`): **all seven as predicted**, and the knock at 3,800 to
+  5,900 rpm, which no `--expect` holds; the compression not (*Release 19*, above, *Read*). **Not
+  foreseen**: cylinder 3's knocks over 5,900 rpm, 2's 12.75° pulling away.
+- **Release 20** (built 30/12, not written; the pulls alone, the idle read only where the drive holds
+  one: `--before 166 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda= --record release20`):
+  the knock over 5,900 rpm is *Release 20*'s, above.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

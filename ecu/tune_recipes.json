@@ -1247,5 +1247,22 @@
     }
    }
   }
+ },
+ "cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9": {
+  "from": "cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9",
+  "release": 20,
+  "code": 10,
+  "sets": [
+   {
+    "why": "release 19's own spark by cylinder, kept: 1 and 4 without a knock on 162 to 166, 2 and 3 a step or two under the limit to 5,900 rpm (docs/engine-health/refuted.md D21)",
+    "cyl 1": 0,
+    "cyl 2": -2,
+    "cyl 3": -2,
+    "cyl 4": 0
+   }
+  ],
+  "default": 1,
+  "why": "release 20 (the owner, 30/12/2026, after release 19's first drive; docs/engine-health/plan.md, Release 20; was docs/proposals.md C85): release 19 with two things and nothing else, version 10 of the code. A fault of our own for a camshaft that has left its place against the crank -- the sender's edge, 105 to 108 degCA behind the gap on this car at every engine speed, found at 93 and under or 120 and over for two seconds running between 520 and 3,000 rpm is filed as P0016 in the entry the ECU keeps for a camshaft adjuster this engine has not, confirmed at once and the lamp on, and taken back by itself where the edge comes home; and cylinder 3's own spark, where it is a step later at all, two steps of 0.75 degCA later still from 5,880 rpm on, where 3 alone knocked five times in 46 s on capture 166. The maps, the set and the idle are release 19's.",
+  "stands": "tooth48+early30"
  }
 }

@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 18                         # raised when a check is added or made harder: an older
+FORMAT = 19                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -1860,7 +1860,7 @@ def each(image, before, arg):
         for q in points:
             got = [outputs(e, *q) for _ in (0, 1)][1]
             term = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
-            want = tune.cyl_bytes(r["cells"], e.m[0xA4], e.m[0xA6])
+            want = tune.cyl_bytes(r["cells"], e.m[0xA4], e.m[0xA6], release=image.release)
             seen = []                               # a slot's sum is written at its own ignition, and
             for _ in range(25):                     # the map's value under it goes a count to and fro
                 e.run(0.013)
@@ -1907,7 +1907,7 @@ def each(image, before, arg):
         cells = tune.unpack(image.img[at:at + tune.CELL_BYTES])
         r, got = run([], own=True)
         (coils, term, want, _, load), (coils2, term2, _, _, load2) = got
-        steps = [tune.cyl_step(cells, c, FULL_AT // 40, load) for c in (1, 2, 3, 4)]
+        steps = [tune.cyl_step(cells, c, FULL_AT // 40, load, release=image.release) for c in (1, 2, 3, 4)]
         com = [tune.spark_step(cells, q[0] // 40, a) for q, a in zip(points, (load, load2))]
         d = [coils[moved[c]] - zero[0][0][moved[c]] + STEP_DEG * (v + com[0]) for c, v in zip((1, 2, 3, 4), steps)]
         d2 = [b - a + STEP_DEG * com[1] for a, b in zip(zero[1][0], coils2)]
@@ -2007,7 +2007,7 @@ def guarded(image, before, arg):
             r = record(e, image)
             runs += 1
             reads_n += len(seen)
-            want = tune.cyl_bytes(r["cells"], e.m[0xA4], e.m[0xA6], True)
+            want = tune.cyl_bytes(r["cells"], e.m[0xA4], e.m[0xA6], True, image.release)
             if any(v & 0x80 for _, v in wrote) or any(v & 0x80 for _, _, v in seen):
                 bad.append(f"cylinder {c}, the retard on slot {source} from before the load, moment {k}: a step "
                            f"earlier written {sum(1 for _, v in wrote if v & 0x80)} times and read by the "
@@ -2122,7 +2122,7 @@ def fallen(image, before, rpm):
 
     def over(four, at):
         """Whether a byte holds more steps earlier than the cells give at (the speed, the load)."""
-        due = tune.cyl_bytes(cells, at[0], min(255, at[1] + tune.CYL_SLACK))
+        due = tune.cyl_bytes(cells, at[0], min(255, at[1] + tune.CYL_SLACK), release=image.release)
         return [_steps_earlier(x) > _steps_earlier(y) for x, y in zip(four, due)]
     for to, plate in FALL_TO:
         for k in range(FALL_MOMENTS):
@@ -2163,7 +2163,7 @@ def fallen(image, before, rpm):
             elif r["fell"] or not r["whole"] or any(over(end, (e.m[0xA4], e.m[0xA6]))):
                 bad.append(f"{rpm:,} rpm to a load of {to}, moment {k}: at the end the four bytes {end.hex()} at "
                            f"a load of {e.m[0xA6]}, where the cells give "
-                           f"{bytes(tune.cyl_bytes(cells, e.m[0xA4], e.m[0xA6])).hex()}; the record {r}")
+                           f"{bytes(tune.cyl_bytes(cells, e.m[0xA4], e.m[0xA6], release=image.release)).hex()}; the record {r}")
             if e.resets:
                 bad.append(f"resets {e.resets[:2]}")
     return not bad, (f"{late} such reads in {runs} falls; " if late else "") + "; ".join(bad[:3]) if bad else (
@@ -2213,7 +2213,7 @@ def slowed(image, before, arg):
     bad, reads_n, behind, worst, most = [], 0, 0, 0.0, 0
 
     def over(four, at):
-        due = tune.cyl_bytes(cells, at[0], min(255, at[1] + tune.CYL_SLACK))
+        due = tune.cyl_bytes(cells, at[0], min(255, at[1] + tune.CYL_SLACK), release=image.release)
         return [_steps_earlier(x) - _steps_earlier(y) for x, y in zip(four, due)]
     for rate in SLOW_RATES:
         e.back(was)
@@ -2777,9 +2777,10 @@ def cam(image, before, arg):
     """**The camshaft's edge on page 11** (format 16; was docs/proposals.md
     C84): the desk's camshaft pin put `CAM_MOVES` half teeth from its
     place, from the start and at a jump with the engine running. The byte
-    of the page is the place by so many counts; **and the program files
-    nothing for it**, the engine running on as it did (docs/proposals.md
-    C85 is the fault this image does not file)."""
+    of the page is the place by so many counts, the engine running on as it
+    did; **and the program files nothing for it, but our own fault where
+    the image has one and the edge is out of its place** (`belts()`;
+    `moved` holds that by itself)."""
     if not image.sends or not counts(image):
         return nothing_for("the image does not send the camshaft's edge")
     bad, seen, base = [], [], None
@@ -2808,7 +2809,7 @@ def cam(image, before, arg):
         got = edge(e, since)
         if not got or set(got) != {(base + move + 5) & 0xFF}:
             bad.append(f"the pin jumped 5 half teeth from {move:+d}: the page says {sorted(set(got))}")
-        new = sorted(set(filed(e)) - set(known))
+        new = sorted(set(filed(e)) - set(known) - ({t.BELT_ENTRY} if belts(image) else set()))
         if new or e.resets or len(sparks_of(e, coils)) < 40:
             bad.append(f"the pin at {move:+d} and jumped: faults {[in_words(e, filed(e)[k]) for k in new]}, "
                        f"resets {e.resets[:2]}")
@@ -2816,8 +2817,196 @@ def cam(image, before, arg):
     return not bad, "; ".join(bad[:3]) if bad else (
         f"the camshaft's pin {', '.join(f'{m:+d}' for m in CAM_MOVES)} half teeth from its place at the start, "
         f"and jumped five more at an 820 rpm idle: page {m59bus.KNOCK_PAGE}'s byte {base} with the pin in its "
-        f"place and one more a half tooth every time; no fault filed for any of it, no reset, the sparks on"), {
+        f"place and one more a half tooth every time; no fault of the ECU's filed for any of it, no reset, the sparks on"), {
         "edge": base}
+
+
+def belts(image):
+    """Whether the image files a fault of our own for a camshaft out of
+    its place against the crank (version 10 of `...-tel9`'s code; release
+    20 on)."""
+    return bytes(image.img[y.BELT_HOOK:y.BELT_HOOK + 7]) != y.BELT_OLD
+
+
+#: (half teeth from the car's place, rpm, the kind of fault or None): the places either side of both
+#: ends, at the idle and where a car drives
+BELT_RUNS = ((6, 820, t.BELT_LATE), (-6, 820, t.BELT_EARLY), (5, 820, t.BELT_LATE), (4, 820, None),
+             (-3, 820, None), (-4, 820, t.BELT_EARLY), (6, 2600, t.BELT_LATE), (-6, 2600, t.BELT_EARLY),
+             (4, 2600, None), (12, 3400, None))
+#: filed within this, by the engine speed: 25 looks, one each time round the ECU's own diagnosis -- 80 ms at
+#: the idle, some 95 at 1,500 rpm and 170 at 2,600, the program having less time over
+BELT_S = {820: 2.4, 1500: 3.2, 2600: 5.6}
+
+
+def moved(image, before, arg):
+    """**A camshaft out of its place files our own fault** (format 19; was
+    docs/proposals.md C85), on the whole ECU with every other test of its
+    own running: the pin at the car's place, then jumped with the engine
+    running.
+
+    - **At the car's own place, and to +12 and -9 degCA of it, nothing is
+      filed**; a tooth of the belt either way, some 18 degCA, is filed
+      once within `BELT_S` (two seconds at the
+      idle, some four at 2,600 rpm), as `BELT_CODE` in the table VCDS's reading
+      takes, of the side it moved to, confirmed at once (byte 2), the
+      engine firing on and no other fault for it.
+    - **The lamp comes on** with it (0x480's b1 bit 3), and the record is
+      a present one until the edge is home again, a sporadic one from
+      then, as every record's.
+    - **Over the speeds it is read at nothing is filed**, and what jumped
+      there is once the engine is back under them.
+    - **A start with the belt already out** files it as well, not before
+      the start is over; a sender whose level stands files the ECU's own
+      P0341 and not ours; an engine stopped and started with the belt
+      right files nothing.
+    - The bus's page shows the record (`t.CODES`)."""
+    if not image.sends or not belts(image):
+        return nothing_for("the image files no fault of our own for the camshaft's place")
+    bad, said, mine = [], [], t.BELT_ENTRY
+    home = m59ecu.Ecu.CAM
+
+    def began(rpm, cam_=home, wait=3.4):         # the factory's own lamp test is 3.1 s of the engine running
+        e = engine(image.img, 0, kept=image.kept)
+        e.CAM = cam_
+        e.key()
+        e.crank(rpm)
+        e.run(wait)
+        return e
+
+    def lamp(e):
+        d = [d for _, i, d in e.sent if i == 0x480]
+        return bool(d and d[-1][1] & 0x08)
+
+    def until(e, seconds, want=True):
+        end = e.time + seconds
+        while e.time < end:
+            if (mine in filed(e)) == want:
+                return e.time
+            e.run(0.04)
+        return None
+    for move, rpm, kind in BELT_RUNS:
+        e = began(rpm)
+        known, dark = set(filed(e)), not lamp(e)
+        if mine in known or not dark:
+            bad.append(f"at the car's place, {rpm} rpm: {'filed' if mine in known else 'the lamp on'}")
+        e.CAM, at, coils = (home + move) % 120, e.time, len(e.coils)
+        most = BELT_S.get(rpm, 3.0)
+        got = until(e, most + 0.4)
+        e.run(1.0)
+        new = set(filed(e)) - known
+        if (got is None) == (kind is not None) or new - {mine} or e.resets \
+                or len(sparks_of(e, coils)) < rpm / 60 * 2 * (e.time - at) * 0.9 - 4:
+            bad.append(f"the pin {move:+d} half teeth at {rpm} rpm: filed after "
+                       f"{None if got is None else round(got - at, 2)} s, new faults {sorted(new)}, "
+                       f"resets {e.resets[:1]}, {len(sparks_of(e, coils))} sparks")
+            continue
+        if kind is None:
+            continue
+        a = filed(e)[mine]
+        r = bytes(e.m[a:a + 16])
+        if in_words(e, a)[:5] != t.BELT_CODE or r[1] & 0x0F != kind or not r[1] & 0x40 or not r[2] \
+                or r[7] != 1 or got - at > most or got - at < 1.6:
+            bad.append(f"the pin {move:+d} at {rpm} rpm: the record {r.hex()}, {in_words(e, a)}, "
+                       f"{got - at:.2f} s behind the jump")
+        if not lamp(e):
+            bad.append(f"the pin {move:+d} at {rpm} rpm: filed, and no lamp")
+        e.CAM = home
+        e.run(1.0)
+        if mine not in filed(e) or e.m[filed(e)[mine] + 1] & 0x40:
+            bad.append(f"the pin back from {move:+d}: the record {e.m[a + 1]:02X}, a present one still")
+        said.append(f"{move:+d} at {rpm:,} rpm in {got - at:.1f} s")
+    e = began(3400)                                 # what jumped over the speeds, found under them
+    e.CAM = (home + 6) % 120
+    e.run(1.5)
+    over = mine in filed(e)
+    e.crank(1500)
+    if over or until(e, BELT_S[1500] + 0.4) is None:
+        bad.append("a jump at 3,400 rpm: " + ("filed there" if over else "not filed at 1,500 rpm"))
+    e = began(820, (home - 6) % 120, 0.1)           # the belt out before the start
+    got = until(e, 6.0)
+    if got is None:
+        bad.append("the belt out before the start: not filed in 6 s of the engine turning")
+    e = began(820)                                  # the sender dead: the ECU's own fault alone
+    e.CAM = -1
+    e.run(4.0)
+    if mine in filed(e) or not e.m[0xC0F8] & 0x02:
+        bad.append(f"the sender's level standing: ours {mine in filed(e)}, P0341's bit {e.m[0xC0F8] & 2}")
+    e = began(820)                                  # stopped and started, the belt right
+    e.crank(0)
+    e.run(1.5)
+    e.crank(820)
+    e.run(3.5)
+    if mine in filed(e):
+        bad.append("stopped and started with the belt right: filed")
+    return not bad, "; ".join(bad[:4]) if bad else (
+        f"the camshaft's edge at the car's place ({t.BELT_LEAST}-{t.BELT_MOST} degCA are the belt's own): nothing "
+        f"filed, running, stopped and started again; {t.BELT_CODE} filed once, confirmed at once and the lamp on, "
+        f"for {', '.join(said)}, half teeth of 3 degCA, sporadic as soon as the edge is home; nothing at +4 and -3, "
+        f"nor over {t.BELT_RPM[1] * 40:,} rpm until the engine is back under it; at a start with the belt out "
+        f"{0 if got is None else got:.1f} s from the power on; the sender dead is P0341 alone; no reset, the engine "
+        f"firing on"), {"filed": said}
+
+
+TOP_RUNS = ((5600, False), (6000, True), (6200, True), (6400, True))   # rpm, whether over `TOP_FROM`
+
+
+def top(image, before, arg):
+    """**Cylinder 3's own spark at the top** (format 19; release 20 on; the
+    owner, 30/12/2026): at full throttle at the loads the car has there
+    (`TOP_LOADS`), with nothing asked, the ECU's four bytes are the
+    rule's, cylinder 3's `TOP_STEPS` later over `TOP_FROM` than its cell
+    gives and the others' what their cells do; what the ignition reads is
+    that. With the tuning on set 0 the four are nought there."""
+    if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.TOP_FIRST:
+        return nothing_for("the image has no step of cylinder 3's own at the top")
+    bad, said = [], []
+    names = tune.cell_names(image.release)
+    rd = m96dis.logical(CYL_READ) + 5
+    num, cells = own_set(image.img), own_cells(image)
+    cells = [cells.get(i, 0) for i in range(tune.CELLS)]
+    e = engine(image.img, 1000, kept=image.kept)
+    e.drive(5000 / 40)
+    e.analog[PLATE] = OPEN
+    for r in (2000, 3500, 5000):
+        e.load = 120
+        e.crank(centred(r))
+        e.run(0.3)
+    slot = t.FIRING.index(tune.TOP_CYL)
+    for rpm, over in TOP_RUNS:
+        for load in TOP_LOADS:
+            e.load = load
+            e.crank(centred(rpm))
+            e.drive(rpm / 40)
+            e.run(0.5)
+            read, end = {}, e.time + 0.06
+            while e.time < end:
+                if e.run(max(end - e.time, 1e-4), stop=(rd,)) == rd and e.bank == 3:
+                    read.setdefault(e.m[e.cpu.reg(0xE0)] & 3, set()).add(e.m[e.cpu.reg(0xF0)])
+            x, y_ = e.m[0xA4], e.m[0xA6]
+            got = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
+            want = tune.cyl_bytes(cells, x, y_, release=image.release)
+            plain = tune.cyl_bytes(cells, x, y_, release=tune.TOP_FIRST - 1)
+            more = want[slot] - plain[slot]
+            later = tune.TOP_STEPS if over and plain[slot] else 0
+            if got != want or more != later or [v for k, v in enumerate(want) if k != slot] \
+                    != [v for k, v in enumerate(plain) if k != slot]:
+                bad.append(f"{rpm} rpm, load {y_}: the four bytes {got.hex()}, the rule's {want.hex()}, "
+                           f"{plain.hex()} without the top's step")
+            elif over and not any(want[slot] in v for v in read.values()):
+                bad.append(f"{rpm} rpm, load {y_}: the ignition read {read}, never cylinder 3's {want[slot]}")
+            else:
+                said.append(f"{rpm:,} at {y_} {-want[slot]:+d}")
+    if e.resets:
+        bad.append(f"resets {e.resets[:2]}")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"cylinder {tune.TOP_CYL}'s own spark at full throttle, steps of 0.75 degCA, the image on its set {num}: "
+        f"{'; '.join(said)} -- its cell of {cells[names.index(f'cyl {tune.TOP_CYL}')]:+d} by the load, and "
+        f"{tune.TOP_STEPS} later still over {tune.TOP_FROM * tune.RPM:,} rpm; the others' four bytes as before, the "
+        f"ignition reading them"), {}
+
+
+TOP_LOADS = (110, 114, 118)         # the air given; `A6` comes out some eight over: at full throttle over 5,900
+#                                     rpm on capture 166 it was 120 to 127
 
 
 def pulsed(image, before, arg):
@@ -2897,7 +3086,7 @@ def pulsed(image, before, arg):
             last = max((x for x, _, v in seen if v & 0x80), default=rise)
             back = sum(1 for _, _, v in after[-40:] if v & 0x80)
             now = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
-            due = bytes(tune.cyl_bytes(cells, e.m[0xA4], e.m[0xA6]))
+            due = bytes(tune.cyl_bytes(cells, e.m[0xA4], e.m[0xA6], release=image.release))
             back_n += not stood and bool(back)
             where = f"the retard on slot {source} {d * 1000:+.0f} ms from the fall"
             if last - rise > PASS_S:
@@ -3863,6 +4052,8 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("each cylinder's own spark behind a fall of the engine speed", slowed, None),
              ("the knock control's decisions counted", counted, None),
              ("the camshaft's edge on its page", cam, None),
+             ("a camshaft out of its place filed", moved, None),
+             ("cylinder 3's spark at the top", top, None),
              ("the crank's teeth on the fuel cut", teeth, None)]
           + [("each cylinder's own spark, a retard about the fall", pulsed, None),
              ("the lambda controller at full load", fullload, None)]

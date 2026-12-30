@@ -2001,6 +2001,10 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   reach of six steps gives, at a roughness level with 2's. `164`'s 45 s at the end: 28. The spark kept over CAN begins at 3,280 rpm
   and has no part in an idle.
 
+- **Release 19's one stand** (`166`, 30/12, 9 minutes behind the write, no pull before it): the grade 30, all seven
+  predicted figures inside, 2.2 of the ECU's counts a minute, the weak strokes 10 / 4 / 0 / 7. The learnt air came
+  right with no touch of the accelerator, −1.11 to −1.28 g/s, about 14 minutes after the first start.
+
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first
@@ -5490,7 +5494,10 @@ probes (H2); a part vibrating near the engine reaches a knock sensor through the
 block (`refuted.md` C42, D22; S5's field is on G61 by the code), and S5's field-4-over-1 peak sat at 2,000–2,700 rpm on 26/11, the
 band S17 was heard in. 014 counts about 2.3 times as often at
 2,000–2,400 rpm on the road (p about 0.005, 6/11) — a candidate link,
-not shown.
+not shown. **30/12** (`166`): cylinder 2's knock control twice took 12.75° in consecutive cycles at
+2,540–2,640 rpm pulling away in 2nd, and less spark did not end it; *the owner*: "it may be only the
+exhaust's resonance, it is heard somewhere in this range" (`refuted.md` D21, *Release 19's drive*;
+*reasoned*: a noise at the sensor, no knock).
 
 ### S22. A tick once per engine cycle — reopened 11/11 night
 
@@ -6013,7 +6020,15 @@ spring; the lifter only removes the gap.
   them**. *Reasoned*: a dilution takes the place of a little fresh air
   and would read 3 a shade rich at equal fuel, as it reads — inside the
   reading's error.
-- **Against:** compression **13 bar in 2018 and 12 bar even on all four
+- **Against:** **the relative compression on the overrun's fuel cut, first read on `166`** (30/12, release 19's
+  page 12, `teethscan.py`; some 750 s of the cut in 3rd and 4th, 11,500 segments a cylinder; *measured*): how
+  much slower the crank leaves a compression's dead centre than it came to it, 3 against 2 on the same teeth,
+  +0.029 ± 0.007 rpm — **no difference resolved, and what there is is not against 3**: +0.089 ± 0.016 at 1,280–1,600
+  rpm, +0.061 ± 0.009 at 1,600–2,000, −0.061 ± 0.012 at 2,000–2,560. **1 against 4: −0.108 ± 0.008, 4 gives back
+  less**, −0.12 / −0.10 / −0.10 by thirds of the drive, nothing at 1,280–1,600 rpm (+0.010 ± 0.019), −0.119 and
+  −0.172 over it: a leak would be plainest at the low speeds (*general*), so it may be the wheel's teeth or the
+  charge and not a seal (*reasoned*). A seal of 3's that lost charge steadily would have shown; one that comes and
+  goes has not been looked for yet (`plan.md`, *What `166` has left to give*). One drive. Compression **13 bar in 2018 and 12 bar even on all four
   in 2026**; the vacuum gauge steady, no flick (H3); no ticking before
   18/10 or since (`refuted.md` D10); the idle never worst hot; **phone
   recordings 24/10 part-warm and 26/10 hot** (oil 100 °C): no
@@ -7131,9 +7146,13 @@ out 3 (H0). New:
   P0341" does not hold for this ECU, and there is no window in the
   calibration. What stood against a belt out was the full-throttle air,
   the acceleration and the garage's word 8/12 (C34), and stands. **VCDS
-  group 212, field 1** shows 108° less the edge's place; **release 19,
-  built and not written, sends the edge and the learnt place on the
-  bus** (`plan.md`, *Release 19*).
+  group 212, field 1** shows 108° less the edge's place; **release 19
+  sends the edge and the learnt place on the bus, and shows this car's
+  camshaft where it belongs**: 105 to 108 °CA behind the gap at every
+  engine speed through `166`, the factory's nominal 108 (*measured*,
+  30/12; `../../ecu/README.md`, *The camshaft's edge on the crank
+  wheel*). **No tooth of the belt is out.** Release 20 files a fault of
+  ours, P0016, should it ever move.
 - **What a tooth does at idle**, the direction only (Jankovic and
   Magner, IFAC 2002): retarded, more residual and a worse idle; advanced,
   exhaust back into the inlet. **No measured idle figure for a whole cam

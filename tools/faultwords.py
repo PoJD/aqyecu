@@ -22,6 +22,10 @@ come from:
             tank leak pump's five (P1471-P1476, a part this car does
             not have) from public lists of VW's codes that agree
 
+**`OURS` is the one code this project's own images add** (P0016, from
+release 20 on: `ecu/README.md`, *A fault for a moved camshaft*); it is in
+no original's table and not among the 99.
+
 `UNSURE` are the two whose meaning no source for this ECU gave: their
 line says so wherever it is printed.
 
@@ -141,6 +145,12 @@ WORDS = {
 
 #: The codes whose words no source for this ECU gave: P1560 by public
 #: lists of VW's codes alone, P1660 by one for later control units.
+#: the codes our own images file beside the ECU's (the original's table does not hold
+#: them; `m59try.fault_tables()`): from release 20, a belt that has jumped
+OURS = {
+    0x0016: "the camshaft (G40) out of its place against the crank (G28): the toothed belt "
+            "has jumped -- this project's own fault, release 20 on",
+}
 UNSURE = frozenset((0x1560, 0x1660))
 UNSURE_NOTE = "by public lists, not verified for this ECU"
 
@@ -148,7 +158,7 @@ UNSURE_NOTE = "by public lists, not verified for this ECU"
 def words(code):
     """The words for the ECU's `code` (BCD: 0x1240 is P1240), None for a
     code the list does not hold. An `UNSURE` code's say so."""
-    said = WORDS.get(code)
+    said = WORDS.get(code, OURS.get(code))
     if said is not None and code in UNSURE:
         said += f" ({UNSURE_NOTE})"
     return said
@@ -194,7 +204,7 @@ def against_table(image):
     """(codes of the table with no words, words with no code in the
     table), each sorted."""
     table = table_codes(image)
-    return sorted(table - set(WORDS)), sorted(set(WORDS) - table)
+    return sorted(table - set(WORDS) - set(OURS)), sorted(set(WORDS) - table)
 
 
 def line(code):

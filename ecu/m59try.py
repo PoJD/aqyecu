@@ -165,6 +165,38 @@ CYL_CALL = 0x05                   # the ECU's four bytes written, once a pass --
 # -- and, from version 9 as it was built anew (release 19; was C82), the crank's teeth on the
 # overrun's fuel cut:
 TEETH_CALL = 0x06                 # once a pass while the cut stands, from the tuning's `step`
+# -- and, from version 10 (release 20; was C85), the camshaft's place against the crank: a
+# fault of our own for a belt that has jumped. Called where the ECU's own diagnosis of a
+# camshaft adjuster, which this calibration leaves out, takes that entry's fault back every
+# 80 ms (0x1CF54), in the place of that
+BELT_CALL = 0x07
+BELT_HOOK, BELT_OLD = 0x1CF54, bytes.fromhex("A15600E0EFA666")   # LD E0,#0056; LCALL 03601
+FILE, HEAL = 0x33A0, 0x3601       # the ECU's own: a fault filed (E0 the entry, E5 its kind), taken back
+
+
+def fault_tables():
+    """{the place: (the original's bytes, ours)}: the entry `m59tel.BELT_ENTRY`
+    made a fault's own in the ECU's tables, as the crank sender's P0321 has
+    it -- confirmed at its first filing, the lamp at once --, its code in
+    both readers' tables and a number of its own in the one the last filed
+    is told by. To release 19 the entry has none (`FF00`): the filing
+    routine turns back from it."""
+    n = t.BELT_ENTRY
+    code = bytes.fromhex(t.BELT_CODE[1:])
+    code = code[:1] + code[1:] * 4
+    old = bytes.fromhex("8423232323")
+    return {0x7460 + 5 * n: (old, code), 0x79EE + 5 * n: (old, code),
+            0x7681 + n: (b"\x0f", b"\x10"), 0x76EE + n: (b"\x00", b"\x44"),
+            0x775B + n: (b"\x00", b"\x12"), 0x7386 + 2 * n: (b"\x00\xff", b"\x71\x00")}
+
+
+def belt(place):
+    """What the code says of an edge at `place` degCA: None in its place, else
+    the kind of fault (`BELT_LATE`, `BELT_EARLY`)."""
+    return (t.BELT_EARLY if place < t.BELT_LEAST else
+            t.BELT_LATE if place > t.BELT_MOST else None)
+
+
 #: -- and, from version 6, the lambda controller held at nought while the full-load flag
 #: stands (README, *Who closes the loop, and when*; plan.md, *Release 16*, C71 B): the
 #: update's own test of "the controller alive" (JBC FC,4,04C11, in the common area) goes
@@ -489,6 +521,7 @@ def data_bytes():
 
 # ------------------------------------------------------------- the code
 F0, F1, F2, F4, F5, F6, F7 = 0xF0, 0xF1, 0xF2, 0xF4, 0xF5, 0xF6, 0xF7
+E0, E5 = 0xE0, 0xE5
 F8, F9, FB = 0xF8, 0xF9, 0xFB
 F3 = 0xF3
 RICH_TEXT = f"CMPB {F0:02X},{RICH_CELL - 0x6D00:04X}[{RICH_BASE:02X}]"
@@ -808,6 +841,10 @@ def build_order():
     a.jne("o_boot")
     a.jump("teeth")                      # the crank's teeth on the fuel cut
     a.label("o_boot")
+    a.cmpb_imm(F7, BELT_CALL)
+    a.jne("o_boot2")
+    a.jump("belt")                       # the camshaft's place against the crank
+    a.label("o_boot2")
     a.cmpb_imm(F7, 0)
     a.je("boot")
     a.cmpb_imm(F7, CYL_CALL + 1)
@@ -1185,6 +1222,55 @@ def build_order():
     a.pop(F2)
     a.pop(F0)
     a.ret()
+    # ---- the camshaft's place against the crank (`BELT_CALL`, every 80 ms at the idle, from the ECU's own
+    #      diagnoses; version 10, was C85): an edge found out of its place `BELT_PASSES` times
+    #      running is filed by the ECU's own routine, once -- its bit then stands
+    #      --, and one back in its place taken back by the ECU's own, as every fault's test
+    #      does. With the engine out of the speeds, starting, or either sender not to be
+    #      trusted nothing is judged and the count begins anew. Uses F0, F1 and what the two
+    #      routines use
+    a.label("belt")
+    a.ldb_mem(F0, 0xC0F8)                # the crank sender's fault or the camshaft's: theirs
+    a.andb_imm(F0, 0x03)
+    a.jne("j_none")
+    a.jbs(*STARTING, "j_none")
+    a.cmpb_imm(t.X_REG, t.BELT_RPM[0])
+    a.jnc("j_none")                      # a borrow: under it
+    a.cmpb_imm(t.X_REG, t.BELT_RPM[1])
+    a.jc("j_none")
+    a.cmpb_imm(t.CAM_TURNS, 0x55)
+    a.je("j_turns")
+    a.cmpb_imm(t.CAM_TURNS, 0xAA)
+    a.jne("j_none")
+    a.label("j_turns")
+    a.ldb_mem(F0, t.CAM_PLACE)
+    a.ldb_imm(F1, t.BELT_EARLY)
+    a.cmpb_imm(F0, t.BELT_LEAST)
+    a.jnc("j_out")                       # a borrow: before its place
+    a.ldb_imm(F1, t.BELT_LATE)
+    a.cmpb_imm(F0, t.BELT_MOST + 1)
+    a.jc("j_out")                        # no borrow: behind it
+    a.ldb_mem(F0, t.BELT_BIT[0])         # in its place: a fault filed for it taken back
+    a.jbc(F0, t.BELT_BIT[1], "j_none")
+    a.ld_imm(E0, t.BELT_ENTRY)
+    a.lcall(HEAL)
+    a.label("j_none")
+    a.stb_mem(0x00, t.BELT_N)
+    a.ret()
+    a.label("j_out")
+    a.ldb_mem(F0, t.BELT_BIT[0])
+    a.jbs(F0, t.BELT_BIT[1], "j_none")   # filed already
+    a.ldb_mem(F0, t.BELT_N)
+    a.incb(F0)
+    a.stb_mem(F0, t.BELT_N)
+    a.cmpb_imm(F0, t.BELT_PASSES)
+    a.jnc("j_ret")                       # a borrow: not so long yet
+    a.ldb(E5, F1)
+    a.ld_imm(E0, t.BELT_ENTRY)
+    a.lcall(FILE)
+    a.sjmp("j_none")
+    a.label("j_ret")
+    a.ret()
     # ---- the trim's window before an evaluation is added (`SUMS_CALL`): begun, its sums
     #      cleared -- or, half made, held to the check the last evaluation left; one that
     #      does not fit is thrown away and counted, the four as they are. Uses F0, F4, F5
@@ -1410,6 +1496,13 @@ def _jump(at, to, old):
     return old, bytes((0xE7, d & 0xFF, d >> 8)) + b"\xfd" * (len(old) - 3)
 
 
+def belt_call():
+    """The seven bytes at `BELT_HOOK`: LDB F7,#`BELT_CALL`, the call of
+    `TRAMP9`, a NOP."""
+    d = (m96dis.logical(TRAMP9) - (m96dis.logical(BELT_HOOK) + 6)) & 0xFFFF
+    return bytes((0xB1, BELT_CALL, F7, 0xEF, d & 0xFF, d >> 8, 0xFD))
+
+
 def placed():
     """This part as `m59tel.placed()` lists the others: [(its place in
     erased flash, its bytes, {the place of a hook: (the original's bytes,
@@ -1425,7 +1518,8 @@ def placed():
             INJECT_HOOK: _jump(INJECT_HOOK, m96dis.logical(INJECT), INJECT_OLD)}),
         (LAW, lc, {LAW_HOOK: _call(LAW_HOOK, law.labels["bits"], LAW_OLD),
                    HALF_HOOK: _call(HALF_HOOK, law.labels["half"], HALF_OLD)}),
-        (ORDER, build_order()[1], {}),
+        (ORDER, build_order()[1], {
+            BELT_HOOK: (BELT_OLD, belt_call()), **fault_tables()}),
         (KNOCK, build_knock()[1], {
             KNOCK_HOOK: _jump(KNOCK_HOOK, m96dis.logical(KNOCK), KNOCK_OLD)}),
         (PUT, build_put()[1], {PUT_HOOK: _call(PUT_HOOK, m96dis.logical(PUT), PUT_OLD)}),
@@ -2052,6 +2146,76 @@ def _order_checks(rnd):
         out.append(("something foreign in the kept window: 0 in force, no request taken, not a "
                     "byte of it written", good and bytes(x.ecu.kam) == bytes(k)
                     and x.ecu.can[NOW] == 0))
+    return out + _belt_checks()
+
+
+def _belt_checks():
+    """The camshaft's place held to its belt (`BELT_CALL`), from the hook in
+    the ECU's own diagnoses to the instruction behind it, look by look on
+    one memory: the filing and the taking back of the ECU's own as two
+    stubs that note the call and turn the entry's bit."""
+    import random
+    out, rnd = [], random.Random(20)
+    f = bytearray(_parts())
+    for at, v in ((FILE, 1), (HEAL, 0)):
+        a = Asm(at)
+        a.stb_mem(E0, 0xD700), a.stb_mem(E5, 0xD701)
+        a.ldb_imm(E5, 0x80 | v), a.stb_mem(E5, 0xD702)
+        a.ldb_imm(E5, v), a.stb_mem(E5, t.BELT_BIT[0]), a.ret()
+        c = a.finish()
+        f[at:at + len(c)] = c
+    f = bytes(f)
+    good_at = {"rpm": 21, "turns": 0xAA, "own": 0, "flags": 0}
+
+    def cpu_():
+        return t._Banked(t._data6(f, {t.LATCH + 1: 0x37}), f)
+
+    def go(cpu, place, rpm, turns, own, flags):
+        """One look: what was called (None, `FILE`'s kind, 0 taken back)."""
+        cpu.wb(t.X_REG, rpm), cpu.wb(t.CAM_TURNS, turns), cpu.wb(STARTING[0], flags)
+        cpu.wb(0xC0F8, own), cpu.wb(t.CAM_PLACE, place), cpu.wb(0xD702, 0)
+        cpu.run(m96dis.logical(BELT_HOOK), {m96dis.logical(BELT_HOOK) + 7}, 400)
+        v = cpu.rb(0xD702)
+        fine[0] &= cpu.sp == cpu.STACK and cpu.rb(t.LATCH + 1) == 0x37 and (
+            not v or cpu.rb(0xD700) == t.BELT_ENTRY)
+        return None if not v else cpu.rb(0xD701) if v & 1 else 0
+
+    fine, good = [True], True
+    for place in range(0, 178, 3):
+        cpu, first, calls = cpu_(), None, 0
+        for n in range(1, 2 * t.BELT_PASSES + 30):
+            got = go(cpu, place, **good_at)
+            if got is not None:
+                calls, first = calls + 1, first or (n, got)
+        kind = belt(place)
+        good &= (first, calls) == (((t.BELT_PASSES, kind), 1) if kind else (None, 0))
+        back = [go(cpu, 105, **good_at) for _ in range(3)]
+        good &= back == [0 if kind else None, None, None]
+    out.append((f"the camshaft's place: every place an edge can have, in the {t.BELT_BIT[0]:04X} "
+                f"entry's own words -- at {t.BELT_LEAST} to {t.BELT_MOST} degCA nothing, out of it "
+                f"filed once, at the look number {t.BELT_PASSES} and as the side says, and taken back once when "
+                f"the edge is in its place again", good and fine[0]))
+    good = True
+    for bad in ({"rpm": t.BELT_RPM[0] - 1}, {"rpm": t.BELT_RPM[1]}, {"rpm": 160}, {"rpm": 0},
+                {"turns": 0}, {"turns": 0xFF}, {"turns": 0x5A}, {"own": 1}, {"own": 2},
+                {"flags": 1 << STARTING[1]}):
+        cpu = cpu_()
+        good &= not any(go(cpu, 0, **{**good_at, **bad}) is not None for _ in range(260))
+        for _ in range(t.BELT_PASSES - 1):   # and one such pass begins the count anew
+            good &= go(cpu, 123, **good_at) is None
+        good &= go(cpu, 123, **{**good_at, **bad}) is None
+        for _ in range(t.BELT_PASSES - 1):
+            good &= go(cpu, 123, **good_at) is None
+        good &= go(cpu, 123, **good_at) == t.BELT_LATE
+        good &= go(cpu, 105, **{**good_at, **bad}) is None      # nor is it taken back in one
+    for lo, hi in ((t.BELT_RPM[0], 0x55), (t.BELT_RPM[1] - 1, 0xAA)):
+        cpu = cpu_()
+        got = [go(cpu, 90, lo, hi, 0x20, 0) for _ in range(t.BELT_PASSES)]
+        good &= got[:-1] == [None] * (t.BELT_PASSES - 1) and got[-1] == t.BELT_EARLY
+    out.append((f"the camshaft's place is judged from {t.BELT_RPM[0] * 40} rpm to under "
+                f"{t.BELT_RPM[1] * 40:,} alone, not while starting, with neither sender at fault and "
+                f"the camshaft's level turning over; one look out of that and the count begins anew, "
+                f"and a fault filed is not taken back in one", good and fine[0]))
     return out
 
 
@@ -2069,6 +2233,8 @@ def _image_checks(img):
                 all(img[h:h + len(old)] == old for h, old in hooks.items())))
     inside = set()
     for h, old in hooks.items():
+        if h in fault_tables():          # the ECU's tables: no instruction stands there
+            continue
         base = m96dis.logical(h)
         bank = h // 0x4000 if h >= 0xC000 else None
         for lo, hi in (((0x200, 0x400), (0x500, 0x1F00), (0x2000, 0xC000)) if bank is None

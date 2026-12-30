@@ -1169,7 +1169,7 @@ class State:
 
         def both(c, s, a6):
             common = m59tune.spark_step(cells, s, a6)
-            return (min(common, 0) if fell else common) + m59tune.cyl_step(cells, c, s, a6, fell)
+            return (min(common, 0) if fell else common) + m59tune.cyl_step(cells, c, s, a6, fell, r["release"])
         out = {"rpm": list(m59tune.SPARK_FULL_RPM),
                "own": [cells[m59tune.cell_of("cyl", c)] for c in CYLS],
                "full": [[both(c, v // m59tune.RPM, top) for v in m59tune.SPARK_FULL_RPM] for c in CYLS],
@@ -1178,7 +1178,8 @@ class State:
             out["now"] = [both(c, speed, load) for c in CYLS]
             if self.f1.get("spark_all") is not None:
                 base = m59tel.scaled2("spark_all", self.f1["spark_all"])
-                out["deg"] = [round(base + 0.75 * m59tune.cyl_step(cells, c, speed, load, fell)
+                out["deg"] = [round(base + 0.75 * m59tune.cyl_step(cells, c, speed, load, fell,
+                                                                  r["release"])
                                     - 0.75 * (self.f0.get(f"retard{c}") or 0), 1) for c in CYLS]
         return out
 

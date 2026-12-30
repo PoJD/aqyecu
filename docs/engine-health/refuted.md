@@ -6994,9 +6994,35 @@ as often as on their steps of before.**
   the others**, so nothing here says the knock heats it; the pulls do (*reasoned*).
 - **Not known**: warm intake air on this spark (no pull over 20 °C but its first seconds), 2nd and 3rd, and a drive on another day.
 - **D21 stays closed**: what would have reopened it, 1 and 4 knocking, is gone; *the owner*, at the end of `164`: "I drive
-  no further, I am OK with it like this." **What stands is kept over CAN alone**: a write or the battery off brings
-  release 18's own spark back. **Release 19, built 30/12/2026 and not written, makes it the image's own** (`plan.md`,
-  *Release 19*: the same at the map's cells, a step either way between them at a seventh of the inputs).
+  no further, I am OK with it like this." **Release 19, written 30/12/2026, has it as its own** (below).
+
+**Release 19's drive** (30/12 evening, `166`, 85 minutes, the intake 11 to 13 °C in the pulls; `ecuframe.py
+--knocks`, `lab/knock.py weigh 166`; cylinders 1 / 2 / 3 / 4; *measured*). **As predicted to 5,900 rpm; over it
+cylinder 3 alone.**
+
+| rpm | s of pulls | knocks | a 10 s |
+|---|---|---|---|
+| 3,800–4,800 | 198 | none | 0 |
+| 4,800–5,300 | 206 | 0 / 2 / 0 / 0 | 0.10 |
+| 5,300–5,900 | 156 | 0 / 0 / 1 / 0 | 0.06 |
+| over 5,900, 4th | 54 | 0 / 0 / 5 / 0 | **0.92** |
+
+- **3,800 to 5,900 rpm: 3 in 560 s, 0.05 a 10 s** for the 0.25 allowed, none of 1 and 4. The map's fold, a step
+  either way between its cells, shows nothing.
+- **Cylinder 3 at 5,980 to 6,357 rpm**: five in 46 s, `A6` 120 to 127. Its two steps later are given there as
+  one: the cylinders' own steps fade in from a load of 110 to 138, and so high up the engine draws no more. **He held it there on purpose**, up to 21 s in one pull; before it no
+  capture held it over 5 s, 68 s in all and no knock. The five came 2 to 10.5 s behind 5,900 rpm and 20 to 30 s into
+  a pull, so the engine speed and the heat of the hold are not told apart (`../../lab/README.md`). **Release 20 gives it two steps more from 5,880 rpm** (`plan.md`).
+- **Cylinder 2 at part throttle: ten**, all in 2nd and 3rd at 2,350 to 2,640 rpm, `A6` 88 to 127. **Twice the
+  retard went to 12.75°**, at 2,651 and 4,538 s, by four decisions in consecutive cycles each time, the spark falling from some 24° to
+  12° and the last decided all the same. A knock would have ended (*reasoned*); a sound the sensor
+  hears at that engine speed would not. *The owner* the same evening: not in a pull, pulling away; perhaps the
+  exhaust's resonance, which lies in that range (S17; D22's window of cylinder 2, its loudest by a fifth to two
+  thirds from 2,500 rpm). **D22's own word of what would revive it — knocks booked to 2 alone again and again —
+  is met by it but for the cruise**: said to him 30/12, the symptom his to reopen. `../proposals.md` C87, C88.
+- One of 1's at 1,702 rpm, `A6` 68, in a light pull; 4 none anywhere.
+- The ECU's own count 1 / 15 / 6 / 0 beside the retard's rises 1 / 12 / 6 / 0; stored retards put back 3 / 51 / 3 / 0
+  beside 3 / 40 / 3 / 0; none by the level outright.
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —

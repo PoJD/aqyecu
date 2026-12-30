@@ -37,7 +37,7 @@ SHA-256; every image is checked against it before use.
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 75 checks of an image on that ECU at the car's pace (format 18), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 77 checks of an image on that ECU at the car's pace (format 19), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
 | `m59shift.py` | **an upshift at every moment** (*An upshift at every moment*, below; 28/12/2026): the gate's upshift begun at a hundred moments of a second, the original beside, the altitude factor the throttle model reads at its reset value and learnt — at which the ECU takes the model's load in the meter's place and for how long; the owner's images and side file, read only |
 | `m59replay.py` | **the ECU at the desk driven by a recording** (*The ECU at the desk driven by a recording*, below; 28/12/2026): a stretch of a `-tel9` capture put on the board every 10 ms — speed, air, plate, idle switch, both probes, intake air — and the desk's own frames set beside the car's: the load, the cap, the spark, the lambda controller; `--phases N` the stretch at N moments of the air mass meter's diagnosis; the owner's image and side file, read only |
 | `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
@@ -3230,14 +3230,43 @@ and files a fault only for a sender whose signal has stopped turning over.
 - **Release 19 sends it** (`frames.md`, 0x6B6's page 11; was `docs/proposals.md` C84):
   `D3EB` in b7 and the learnt reference in b1's upper six bits, °CA less 78. **3° a
   count**: a belt a tooth out, some 15° (*general*; this engine's sprockets not counted),
-  is five counts; a belt's stretch or the sender's delay is under one. No capture has
-  shown where this car's edge stands; the first on release 19 does. The gate's *the
+  is five counts; a belt's stretch or the sender's delay is under one. The gate's *the
   camshaft's edge on its page* holds the byte to the pin's place and the program to
   filing nothing.
-- **A fault of our own for a moved edge is not in release 19** (was `docs/proposals.md` C85;
-  `docs/engine-health/plan.md`, *Behind release 19's first drive*):
-  it wants the car's own edge and its scatter read first, and the ECU's handling of a
-  record it has not filed itself run at the desk.
+- **This car's edge** (`165`, `166`, 30/12/2026; 10,100 frames of page 11 through 85 minutes, 500 to
+  6,000 rpm, the oil cold to 105 °C): **`D3EB` less its half turns 35, seldom 36** — 105 °CA, or 108 —, the
+  share of 36 the greatest at the idle (a sixth) and under a twentieth driving, at no engine speed another
+  value; the learnt reference 105 to 106 from the first seconds. **The factory's nominal place is 108**: the
+  camshaft stands where it belongs.
+
+### A fault for a moved camshaft — release 20, built 30/12/2026
+
+*The owner*, 30/12/2026 (was `docs/proposals.md` C85): the ECU to file a fault of our own where the toothed belt
+has jumped. **`m59try.py`'s `belt` routine, 24 looks and the 25th files** (`m59tel.BELT_…`):
+
+- **The rule is a fixed window, no reference learnt**: `C4F2`, the place in °CA the factory's own code makes of
+  the edge at every turn, at any speed. Under 94 is EARLY (kind 2), over 119 LATE (kind 1). The car stands at 105
+  or 108, so 12 to 15° either way is let be and a tooth of the belt, 15 to 18° (*general*), is out on either
+  side. A learnt reference, as it was first meant, would have wanted kept RAM and forgotten a belt already out
+  behind a battery off.
+- **When it looks**: 520 to under 3,000 rpm, the start over (`88` bit 2), the ECU's own two verdicts on the
+  senders clear (`C0F8` bits 0 and 1), the level turning over (`A9` `55` or `AA`) — else the count begins anew.
+  25 looks running out of the window file it. A look comes with the ECU's own round of diagnoses: every 80 ms at
+  the idle, 95 at 1,500 rpm, 170 at 2,600 — two seconds, two and a half, four.
+- **Where it hangs**: at `0x1CF54` the factory, with the camshaft adjuster's diagnosis switched off
+  (`055D[24]`), heals the fault table's entry `0x56` on every such round — `LD E0,#0056` / `LCALL 03601`, seven
+  bytes. They call ours instead (`BELT_CALL` through the dispatch to bank 9). What follows them, the adjuster's
+  bits of `C119`, is as it was.
+- **How it is filed**: the ECU's own routine (`0x033A0`) with entry `0x56` and the kind; and once the edge is
+  in the window again its own healing (`0x03601`), so the record is sporadic then and leaves as every other. The
+  entry is filled in: **P0016 for every kind** (`0x79EE`'s table and its twin at `0x7460`), and class, lamp and
+  the two cells it keeps as P0321's — the crank sender's —, **confirmed at the first filing, the engine lamp at
+  once**. VCDS words it 16400 / P0016. `tools/faultwords.py` has it beside the 99 codes of the original's table
+  (`OURS`).
+- **What it does not do**: no spark, no injection, no substitute value; the ECU still learns the edge's new
+  place by itself.
+- **At the desk** the gate's *a camshaft out of its place filed* (below). `Ecu.CAM`, the pin's half tooth, is 38
+  from here on, the car's own place; it was 60, 171 °CA, which this image would call a jumped belt.
 
 ## The crank's teeth on the fuel cut — a relative compression, built 30/12/2026
 
@@ -8525,7 +8554,7 @@ version 7. Cylinders 1 / 2 / 3 / 4 below, a step 0.75 °CA.
   held with nothing to take away) — with the first two mends taken out of the code the
   first two fail —; the gate, format 14, 68 of 68.
 
-### Release 19 — the spark kept over CAN the image's own, the knock's decisions counted, the camshaft's edge, the crank's teeth on the fuel cut; built 30/12/2026, not written
+### Release 19 — the spark kept over CAN the image's own, the knock's decisions counted, the camshaft's edge, the crank's teeth on the fuel cut; built and written 30/12/2026
 
 *The owner*, 30/12/2026 (`docs/engine-health/plan.md`, *Release 19*; was
 `docs/proposals.md` C81): release 18 with the full-throttle spark that stood in its kept
@@ -8619,8 +8648,31 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_18 --release 19 --code 9
   on, each cylinder's spark within 0.25° of what the two images' maps say; by itself the
   image on its set 1; each of ours stepped with two interrupts behind it, nothing written
   outside our cells; the four new checks (*The gate before a write*, formats 16 to 18).
-- **Not in it**: a fault of our own for a moved camshaft (C85: after its first drive,
-  `docs/engine-health/plan.md`, *Behind release 19's first drive*).
+- **Not in it**: a fault of our own for a moved camshaft (release 20's).
+
+### Release 20 — a fault for a jumped belt, cylinder 3's spark at the top; built 30/12/2026, not written
+
+*The owner*, 30/12/2026, behind release 19's first drive (`docs/engine-health/plan.md`, *Release 20*).
+**`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`**,
+**release 20**, SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`; 10,726 bytes from the
+original. The code is version 10; no map differs from release 19's, and what the tuning, the idle and the learnt
+idle air begin on are the same.
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
+    --set "…: cyl 1=0, cyl 2=-2, cyl 3=-2, cyl 4=0" --default 1 --stands tooth48+early30
+```
+
+- **The fault for a jumped belt**: *A fault for a moved camshaft*, above. One byte of RAM behind the teeth's
+  (`D616`), bank 9, seven bytes in bank 7, six places of the fault table's.
+- **Cylinder 3 at the top** (`m59tune.TOP_CYL`, `TOP_STEPS`, `TOP_FROM`): from 147 of the ECU's speed byte,
+  5,880 rpm, cylinder 3's own step at full load, **where it is one later**, is two later still. The cells fade in
+  from `A6` 110 to 138, and at full throttle over 5,900 rpm the engine draws 120 to 127 (`166`): the cell's −2 was
+  given there as −1. Now −3; −4 from 138. A cell at nought or a step earlier is left as it is, so set 0 is the maps
+  alone. In bank 3, where the four bytes are made. It takes some 0.1 % of the engine's torque there (*reasoned*, by
+  `sparkmap.py best`'s curve). **A rule in the code, not a cell**: a cell of the map moves all four.
+- **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 19, 77 of
+  77**, with `--changes maps` against release 19.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
@@ -9059,7 +9111,9 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | a pass in time | 5,250 and 6,150 rpm at full throttle: a pass no more than 0.8 ms over the original's, no reset; **from the code's version 8 also with a retard held at 6 and at 15 °CA, on the image's own four and on set 0, the original with the same retard beside (format 14, A028.3), the three weighed on equal waits, the set in force read before the retard, on each cylinder's slot at 6,150 rpm (format 15); each the mean of four runs begun at as many moments of the ECU's 10 ms, the original's beside, the runs' spread kept (format 18, A035.7)** |
 | each cylinder's own spark behind a fall of the engine speed (format 16, the audit's A029.3; from the code's version 8) | full throttle from 4,300 to 2,900 rpm at 400, 1,500 and 4,000 rpm a second, a cylinder's step earlier acting above the fade: every read of the four bytes by the ignition held to what the cells give at the ECU's own speed byte then — a byte over it by a step at the most, and no later than five passes (60 ms) behind the write of the speed's byte that made it so; at the end no step earlier, the guard standing |
 | the knock control's decisions counted (an image that counts them; format 16, from release 19) | 5,000 rpm at full throttle, the knock sensor's level raised twice, a region left and entered again, and the same with the ECU's own bytes back in the two hooks: **the level raised at three moments, 0, 0.12 and 0.48 s apart (format 18, A035.1)**: the same decision at every ignition of each; from one ignition to the next the same retards wherever the ECU's own limits of them are the same; the sparks up to where the retards part; each count up by the slot it was decided for, the judged word by the ignitions; page 11 on the bus, a slot after the other |
-| the camshaft's edge on its page (the same images; format 16) | the camshaft's pin 0, +5, −5 and +10 half teeth from its place at the start, and jumped five more at an 820 rpm idle: page 11's byte by one a half tooth, no fault filed, no reset, the sparks on |
+| the camshaft's edge on its page (the same images; format 16) | the camshaft's pin 0, +5, −5 and +10 half teeth from its place at the start, and jumped five more at an 820 rpm idle: page 11's byte by one a half tooth, no fault filed — from release 20 none but our own (format 19) —, no reset, the sparks on |
+| a camshaft out of its place filed (an image that files it; format 19, from release 20) | the engine at the idle, at 2,600 and at 3,400 rpm, the camshaft's pin at the car's place and jumped there: +6, +5, −4 and −6 half teeth file P0016 once, of the right side, confirmed at once with the engine lamp on (its bulb test of 3.1 s waited out), within 2.4 s at the idle and 5.6 at 2,600 rpm, sporadic a second behind the way home; +4 and −3 file nothing; over 3,000 rpm nothing until the engine is back under it; the belt out before the start: filed; the sender's level standing: the ECU's own P0341 alone; stopped and started with the belt right: nothing; no reset, the sparks on |
+| cylinder 3's spark at the top (format 19, from release 20) | full throttle at 5,600, 6,000, 6,200 and 6,400 rpm at the loads the car has there: the ECU's four bytes the rule's, cylinder 3's two steps later than its cell gives over 5,880 rpm and as before under it, the other three's unmoved, the ignition reading them |
 | the crank's teeth on the fuel cut (an image that reads them; format 17, from release 19) | an overrun at 2,000 rpm with the fuel cut for four seconds, the crank uneven by cylinder (cylinder 3 slower behind its dead centre, 2 faster); the pedal let go at speed and pressed again; the idle, 2,000 rpm with the pedal held, the cut at 3,000 rpm; **the cut again (format 18, A035.2): once on the whole ECU, and 384 times on the routine by itself, 30 to 768 passes behind the last, on three speeds of an even ring, the cut away or the engine out of the speeds** | each figure added is what the ECU's own four stamps of that segment give, to the count, none twice, 85 % and more of the segments in; by the page's names 3 less 2 and 1 less 4 as given; page 12 a pair after the other; the first segment 0.3 s behind the cut's coming and none behind its end; a pass no more than 0.3 ms over the original's; the sums at nought everywhere else; no fault, no reset; the wait begun anew at every cut and no segment put together of two |
 | the learnt idle air at its reset (format 14) | the 54 bytes at `0x0C40E` the factory's or a recipe's; a power on with the RAM all `00`, all `FF` and noise: the working word, where an idle began and the two kept cells of the A/C off on the image's word, the A/C's two on `8000`, the remainders nought, the original beside; half a minute of a warm idle: the word within one step of it, no fault the original does not file |
 | the bus and the processor under their ceilings (format 8) | the image and the original each for two seconds at the warm idle, the trim's conditions met, and at 6,150 rpm and full throttle, half a second of each instruction by instruction: **the frames that are not the factory's four take no more than 8 % of the bus's bits** — every bit on the wire, the stuffed ones too, each frame at its own period — and **the processor spends no more than 4 % of its time in the image's own bytes**; no reset (*What an image costs*, below) |
@@ -9311,8 +9365,8 @@ C84): three checks more, 74.
   ignitions. The decisions, which are the crank's, are held at every ignition; retards
   and sparks while the engine stands in one region.
 - **The camshaft's pin moved** (`Ecu.CAM`): what the page shows, and that the program
-  files nothing — the factory's own answer, held so that a later image which does file
-  something (`plan.md`, *Behind release 19's first drive*) is measured against it.
+  files nothing for it but our own fault, from release 20 on (*a camshaft out of its place
+  filed*). The pin stands where this car's does from format 19 on.
 - The tracer's own cells take `C6F1`–`C6FF` and the knock control's stored retards'
   `CDEF`–`CDF6` on an image that counts (`OURS_KNOCK`): a write to them from the two
   hooks is the hooks' work.

@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C86, D3, E16, F31.
+- **A new number follows the highest ever used**: A8, C88, D3, E16, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -45,7 +45,9 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | release 19's first captures; the next image |
+| C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` read further (`plan.md`, *What `166` has left to give*); an image |
+| C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | C88 first, or a drive that hears it; an image |
+| C88 | how loud each decided knock was, on the bus, beside the reference it was held to | an image |
 
 ## D. A record of every drive
 
@@ -64,7 +66,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | E12 | the display off the idle: roughness less the wheel's part, misfires standing and moving, knocks outside a pull | program memory (E7) |
 | E13 | the four's status judged stale at once | with the next converter |
 | E14 | Learn's idle digit told the reset word, and its seconds, by the release | with the next converter |
-| E16 | release 19's new pages on the display: the compression by pair, the ECU's own knocks by cylinder, the camshaft's edge | release 19 driven first; a new converter, program memory (E7) and rows given up for it, chosen with the owner |
+| E16 | release 19's new pages on the display: the compression by pair, the ECU's own knocks by cylinder, the camshaft's edge | a new converter, program memory (E7) and rows given up for it, chosen with the owner |
 
 ## F. The tools
 
@@ -126,9 +128,9 @@ four fifths of it leaves with the electrical load on
   there stops the engine. **Tried first at the desk**: a steady 800 Hz from a phone through
   the divider, the recording's periods even or not. A bought card needs a stereo line
   input; the cheapest USB ones have a microphone's alone.
-- **After release 19's first reading**: its page 12 compares the compression on the fuel cut
-  with nothing connected (`plan.md`, *Release 19*); A1 is then for the burn at the idle, or
-  for a compression it leaves unclear.
+- **Release 19 compares the compression on the fuel cut with nothing connected** (`166`: 3 no
+  weaker than 2, `plan.md`, *Release 19*); A1 is then for the burn at the idle, or for a
+  compression it leaves unclear.
 
 ### A2. The manifold's pulses, on the second channel
 
@@ -271,6 +273,24 @@ stroke, several times sooner (*reasoned*), in bank 9 and on a page of its own, w
 every other page slower. **Only where release 19's captures leave it open**, and never on a
 compression already found even.
 
+### C87. Cylinder 2 at 2,000 to 3,000 rpm: a knock, or the exhaust's resonance
+
+On `166` cylinder 2's retard went to 12.75° twice, in 2nd gear at 2,540–2,640 rpm and a middling
+to full load, the four decisions in consecutive cycles and the spark falling from some 24° to 12°
+without ending them: a real knock ends long before (*reasoned*). *The owner*: the exhaust resonates
+in that range (S17). Two ways, neither taken into release 20 at his word: the threshold of cylinder
+2's own at 2,040 rpm raised to the highest the factory gives any cylinder there, and the limit of
+the retard at 2,000 to 3,000 rpm lowered to 6°. **The first deafens it to a real knock by as much,
+the second leaves one 6° to end in.** What it costs as it is: a second of some 12° less spark in a
+pull away.
+
+### C88. The loudness of each decided knock
+
+Release 19 counts the knocks; how far over its threshold each was is not sent. The integral and the
+reference of the last decided one, by cylinder, tell a knock (loud, one at a time, gone with a step
+later) from a resonance (the same level cycle after cycle whatever the spark). A page's worth of
+bytes; it is what C87 wants to be decided on.
+
 ## D. A record of every drive — why
 
 ### D1. A stub in the loom for the USBtin
@@ -372,14 +392,14 @@ In the order of what each is worth:
    may free program memory (*not weighed*). A cylinder's count comes every 1.92 s. A row
    more for the four as digits. An image before release 19 shows "not known" then.
 3. **The camshaft's edge** (page 11): it moves over years or in one jump, and the captures
-   have it. Once the next image files a fault of its own (`plan.md`, *Behind release 19's
-   first drive*) the row Fault shows that with no change here.
+   have it. Release 20 files a fault of its own, P0016 (`plan.md`, *Release 20*), and the row
+   Fault shows that with no change here.
 
 **Not for the display**: the road as a dynamometer — it wants the slope and many pulls.
 **What it costs**: canfuel's 9.1 has 168 bytes of program memory left, and the display's 63
 rows and eight pages are full, so each new row takes one's place and E7 comes first.
-**First release 19 driven**: whether the compression reads at all, and at what size, sets
-the rows' scale. E13 and E14 go into the same converter.
+**The size is known** (`166`): the pairs stand a tenth of an rpm apart, so the rows want
+thousandths of an rpm. E13 and E14 go into the same converter.
 
 ## F. The tools — why
 
@@ -467,7 +487,7 @@ that are not here were done or taken into the plan. The figures behind each:
 
 - **C82** the crank's teeth round each dead centre on the overrun's fuel cut (30/12) — done, in release 19:
   0x6B6's page 12, `tools/teethscan.py` (`ecu/README.md`, *The crank's teeth on the fuel cut*). Bank 8 is full with it.
-- **C85** a fault of our own for a moved camshaft (30/12) — taken into `plan.md`, *Behind release 19's first drive*.
+- **C85** a fault of our own for a moved camshaft (30/12) — built into release 20 (`ecu/README.md`, *A fault for a moved camshaft*).
 - **C26** the knock at part throttle (24/12) — no cell of the map knocks.
 - **C30** the closed-throttle spark's column at load 22, and a time on the switch (24/12) —
   release 7's raise did not soften the release, and the engine would hang in the changes (`refuted.md` D28).
