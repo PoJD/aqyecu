@@ -4,6 +4,8 @@
 
 **Hold `5588b504…a582` for a paired replay and a repeated-cut correction.** The rebuild matches the stored 75/75 record. In the public model the two runs agree on 1,161 decisions but differ on 213 of 498 steady retard observations. The owner's desk configuration is needed to resolve this. Separately, a 256-pass break lets the tooth routine report +276 µs on a uniform ring. A034.1–3 are closed. No car or calibration change was made.
 
+[Follow-up at `654517c6`](A035-followup.md) · The limit updates straddle decision 284. A 225-pass gap can give the same +276 µs even after a fresh wait. [Limit trace](A035-limit.py) · [Repeated cuts](A035-reentry.py)
+
 [Image and coils](A035-image.py) · [Knock and cam](A035-counts.py) · [Tooth timing](A035-teeth.py) · [Live page](A035-live.py) · [Road](A035-road.py) · [Reproduction](A035-readers.md#reproduction-and-limits)
 
 ## R18 beyond idle

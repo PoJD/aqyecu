@@ -4,8 +4,8 @@
 
 Reviewed at `4e25de99`, image `5588b504…a582`. Please respond by ID in [the response log](../../engine-health/audit-responses.md). Prioritize A035.1 and A035.2 before a write. [Reproduction and scope](A035-readers.md#reproduction-and-limits).
 
-- A035.1 · P2 · [Counting and ignition](A035-counts.py) · Reconcile the paired retard and coil differences at 0, 120 and 480 ms with the owner's configuration. Include the first divergent state.
-- A035.2 · P2 · [Repeated cut](A035-teeth.py) · Check 255, 256, 257 and 512 skipped passes and invalidate partial measurements after interruptions.
+- A035.1 · P2 · [Counting and ignition](A035-counts.py) · Reconcile the paired retard and coil differences at 0, 120 and 480 ms with the owner's configuration. Include the first divergent state. [Limit write times](A035-followup.md) · [Replay](A035-limit.py)
+- A035.2 · P2 · [Repeated cut](A035-teeth.py) · Check 225, 256, 481 and 512 skipped passes and their neighbors. Verify both settling and partial invalidation after interruptions. [Follow-up](A035-followup.md) · [Replay](A035-reentry.py)
 - A035.3 · P2 · [Page 11](A035-counts.py) · Match counts to observed exposure and show when a rate is unavailable.
 - A035.4 · P2 · [Compression inference](A035-teeth.py) · A null after 300 segments cannot exclude a planted loss. State resolution and uncertainty.
 - A035.5 · P3 · [Page validity](A035-readers.md) · Require every selector and separate a retained cam reading from a fresh one.
