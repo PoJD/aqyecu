@@ -787,7 +787,7 @@ its compression's dead centre than its pair's other, on the same teeth.
 
 **Behind the first drive** (*the owner*, 30/12/2026: what has to wait for it, written
 down; ten minutes of overrun for the compression in the place of a minute or two — the
-seconds asked for are the model's, not yet held to the car, and fifteen times the 42 s
+seconds asked for are the model's, not yet held to the car, and fourteen times the 42 s
 brings the error to a quarter; low speeds count most, at 2,200 rpm the same leak wants some
 fifteen times as long as at 1,600; the desk's part of the compression and the knock's counts added the same day): the
 reading; the compression, **and its model held to the car's own scatter**; the knock's counts
