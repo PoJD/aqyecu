@@ -132,12 +132,13 @@ Built 30/12/2026, **not written**; nothing of it hurries (*the owner*). The car 
 same spark at the map's cells meanwhile, kept over CAN (*Between the sessions*, below).
 Built anew the same day under the same number: the knock control's decisions counted and
 the camshaft's edge on a new page, **and the crank's teeth on the overrun's fuel cut** (a
-relative compression); the SHA-256 below is the last build's.
+relative compression), **and once more on the audit's A035**; the SHA-256 below is the last
+build's.
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
-SHA-256 `5588b504565bbcd9f2665c449305631e222876d92d0dae2a041614e2e3cba582`.
+SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`.
 1. **Before the black cable**: Adapt1 and Adapt2 off the MFD's page 6, said to the session;
    the fault memory (*The protocol after every change*, 1).
-2. **The verdict**: `python ecu/preflash.py --verdict 5588b504565bbcd9f2665c449305631e222876d92d0dae2a041614e2e3cba582`
+2. **The verdict**: `python ecu/preflash.py --verdict 7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`
    says *may be written*; anything else, no write.
 3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
    ignition off, the cable out at once, the ignition left off a minute (*After every write*).
@@ -693,7 +694,8 @@ decisions counted (C83), the camshaft's edge on a page (C84), a pass relieved fo
 (C75), the gate's check on a fall of the engine speed (C79). **Built 30/12/2026, anew that
 day under the same number** (`../../ecu/README.md`, *Release 19*; `../../ecu/changelog.md`),
 the code version 9, **built once more that evening with the crank's teeth on the fuel cut
-(C82)**, through the gate at its format 17, 75 of 75; **not written**. Cylinders
+(C82)** **and a fourth time on the audit's A035.2** (a cut back 2.56 s behind the last read as the
+same one), through the gate at its format 18, 75 of 75; **not written**. Cylinders
 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
 
 **Why.** Since 29/12, 23:16 the car has run `full 4000` −2, `full 4600` −1, `full 5000` −1 and

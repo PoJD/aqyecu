@@ -20,7 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
-| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `5588b504…a582` | not written: built 30/12/2026, anew the same day with the knock control's counts and the camshaft's edge, and once more with the crank's teeth on the fuel cut, with the converter's 9.1 | |
+| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | not written: built 30/12/2026, anew the same day with the knock control's counts and the camshaft's edge, once more with the crank's teeth on the fuel cut, and on the audit's A035, with the converter's 9.1 | |
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) |
 | **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) |
 | **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
@@ -99,7 +99,7 @@ and the camshaft's edge on a page, and that evening the crank's teeth on the fue
 
 ## Release 19 — built 30/12/2026, not written
 
-SHA-256 `5588b504565bbcd9f2665c449305631e222876d92d0dae2a041614e2e3cba582`; 10,615 bytes from the original; **through the gate at its format 17, 75 of
+SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`; 10,620 bytes from the original; **through the gate at its format 18, 75 of
 75**, against release 18 with `--changes maps`. *The owner*, 30/12/2026
 (`docs/engine-health/plan.md`, *Release 19*): **the full-throttle spark that has stood in
 release 18's kept RAM since 29/12, 23:16, made the image's own** (was `docs/proposals.md` C81)
@@ -108,7 +108,8 @@ counted by cylinder and the camshaft's edge on the bus** (were C83, C84, with C7
 **— and, anew once more that evening, the crank's teeth on the overrun's fuel cut: a
 relative compression** (was C82).
 The first build, `2287b827…9905`, release 18's code byte for byte, and the second,
-`9aff03cc…075f`, without the teeth, were never written and are no images any more. The idle's setting, the trim, the fuel, the learnt idle air's beginning
+`9aff03cc…075f`, without the teeth, **and the third, `5588b504…a582`, held by the audit's A035
+before its write**, were never written and are no images any more. The idle's setting, the trim, the fuel, the learnt idle air's beginning
 and every other map are release 18's. **The converter stays 9.1** and the MFD's file as it
 is: the converter reads none of the new page and takes the frames as before. Cylinders
 1 / 2 / 3 / 4, a step 0.75 °CA.
@@ -129,6 +130,12 @@ is: the converter reads none of the new page and takes the frames as before. Cyl
   2,500 rpm down, a minute or two of it in all (`README.md`, *The crank's teeth on the
   fuel cut*). Its sums stand in RAM over the factory's own (`D600`), which
   `tools/firstlook.py` holds at nought before the first start.
+- **Mended in the fourth build** (the audit's A035.2): a cut that came back exactly 256 passes
+  of the ECU's program (2.56 s) behind the last, or a multiple of it, was taken for the same
+  cut going on — the 0.3 s of waiting left out and a half-read segment finished with stamps
+  of another one, +276 µs on an even crank; 225 and 481 passes gave the second alone. Every
+  pass that takes no stamps now drops what was kept, and with the cut away the wait begins
+  anew, once in four passes, the bus alive or not.
 - **The camshaft's edge: the first time it can be read off a drive.** The factory's program
   files nothing where the belt has jumped — it learns the edge's new place and goes on;
   P0341 is the sender's signal alone (`README.md`, *The camshaft's edge on the crank
@@ -138,21 +145,25 @@ is: the converter reads none of the new page and takes the frames as before. Cyl
 - **The knock's counts cost a pass nothing**: the status's CRC is made a half byte at a
   time, the trim's part leaves a pass at once where it has nothing to do, and the tuning's
   tests are in the order that ends them soonest (was C75). At the desk a pass is
-  11.24 ms at 4,500 rpm and a light load (the first build's 11.33, 11.35 allowed), 10.81
-  at 5,250 and 11.92 at 6,150 rpm at full throttle (10.78 and 11.97), with a retard held
-  0.60 to 0.74 ms over the original's (0.63 to 0.77, 0.80 allowed); our share of the
-  processor at the idle 2.7 % (3.1). **At full throttle that is the desk's scatter, 0.05
-  ms: no room was won there**, what was saved the counts took.
-- **The code is version 9** (`tel9_code.json`): bank 3 holds 95 bytes more, bank 9 331,
+  11.22 ms at 4,500 rpm and a light load (the original's 10.55, 11.35 allowed), 10.87
+  at 5,250 and 11.96 at 6,150 rpm at full throttle (10.16 and 11.25), with a retard held
+  0.68 to 0.74 ms over the original's (0.80 allowed); our share of the
+  processor at the idle 2.8 % (release 18's 3.0). **All of them this build's own, those at full
+  throttle and with a retard held the mean of four runs, which part by up to 0.15 ms** (the
+  audit's A035.7): at full throttle no room was won, what was saved the counts took.
+- **The code is version 9** (`tel9_code.json`): bank 3 holds 95 bytes more than release 18's, bank 9 644,
   bank 8 nine, and is full. **Fifteen bytes of the kept RAM under our window,
   `C6F1`–`C6FF`**, which no instruction of the ECU's names: counts that turn over, never
   set, read by no earlier release — a write back to release 18 finds everything of its own.
+- **The gate's format 18** (the audit's A035): the knock's decisions held with the sensor's
+  level raised at three moments, the retards wherever the ECU's own limits are alike; the fuel
+  cut made again 30 to 768 passes behind the last; a pass weighed at four moments, by the mean.
 - **The gate's format 17, a check more**: the crank's teeth on the fuel cut — every figure
   added the ECU's own four stamps' to the count, a planted difference found under the
   right cylinders' names, nothing added at the cut's two ends, at the idle or under load.
 - **The gate's format 16, three checks more**: each cylinder's own spark behind a fall of
   the engine speed, measured from the write of the speed's byte (the audit's A029.3, was
-  C79: a step earlier read 4 times of 615, 12 ms behind it at the latest of the 60 a pass
+  C79: a step earlier read 3 times of 615, 10.0 ms behind it at the latest of the 60 a pass
   of four may leave); the knock control's decisions with the counts and with the ECU's own
   bytes in their place (1,161 ignitions, the same decision at each); the camshaft's pin
   moved by half teeth and jumped at the idle (the byte follows, no fault, no reset).

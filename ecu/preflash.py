@@ -487,9 +487,9 @@ def by_phase(rpm, load, now, was):
     `now` and `was` the image's and the original's runs, one a moment. **The
     means are set against each other and the runs' spread is kept** (format
     18; the audit's A035.7): to format 17 one run of each decided, and by the
-    moment it began at it reads up to 0.05 ms either side of its mean -- the
-    third build of release 19 passed its nearest point by 0.01 ms, the fourth,
-    which runs nothing more at full throttle, was refused by 0.04 at another.
+    moment it began at it reads up to 0.08 ms either side of its mean -- the
+    third build of release 19 passed its nearest point by 0.01 ms, a first mend
+    of it, next to nothing more at full throttle, was refused by 0.04 at another.
     The limit is as it was, `PASS_LIMIT` over the original's."""
     n, w = sum(now) / len(now), sum(was) / len(was)
     row = weighed(rpm, load, n, w, w + PASS_LIMIT)

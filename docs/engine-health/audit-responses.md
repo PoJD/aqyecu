@@ -152,6 +152,17 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A034.1 | accepted | 30/12/2026 | `tools/livepage.py` (`Knocks`), `tools/livepage.html`, `tools/test_livepage.py` |
 | A034.2 | accepted | 30/12/2026 | `ecu/README.md`, *What 0x480's counter counts*; `evidence.md` S1, *The ECU's own command, off the bus*; canfuel's `fuel-check.md` |
 | A034.3 | accepted | 30/12/2026 | `ecu/m59tune.py` (`fold_between`), `ecu/test_m59tune.py`; `ecu/README.md` and `plan.md`, *Release 19* |
+| A035.1 | accepted; the difference is the factory's limit against its background's moment, no change of the image | 30/12/2026 | `ecu/preflash.py` (`_knocked`, `_beside`, `KNOCK_LATE`), format 18; `ecu/README.md`, *The gate before a write* |
+| A035.2 | accepted; **release 19 built anew** | 30/12/2026 | `ecu/m59try.py`, `ecu/tel9_code.json`, `ecu/preflash.py` (`cut_again`); `ecu/README.md`, *The crank's teeth on the fuel cut* |
+| A035.3 | accepted | 30/12/2026 | `tools/ecuframe.py` (`own_counts`), `tools/test_ecuframe.py` |
+| A035.4 | accepted | 30/12/2026 | `tools/teethscan.py`, `tools/livepage.html`; `plan.md` Part 2 *Release 19*; `ecu/README.md` |
+| A035.5 | accepted | 30/12/2026 | `tools/firstlook.py`, `tools/ecuframe.py`, their tests; `plan.md` Part 2 *Release 19* |
+| A035.6 | accepted | 30/12/2026 | `tools/teethscan.py`, `lab/compress.py`, `tools/test_teethscan.py` |
+| A035.7 | accepted | 30/12/2026 | `ecu/preflash.py` (`by_phase`), `ecu/test_preflash.py`; `ecu/README.md`, `ecu/changelog.md` |
+| A035.8 | accepted | 30/12/2026 | `tools/livepage.py` (`Knocks`), `tools/test_livepage.py` |
+| A035.9 | accepted | 30/12/2026 | `lab/bus.py`, `lab/dyno.py` (`slip`, `_compare`), `lab/README.md` |
+| A035.10 | accepted | 30/12/2026 | `lab/bus.py` (`use`), `lab/dyno.py`, `lab/test_dyno.py`, `lab/README.md` |
+| A035.11 | accepted | 30/12/2026 | `tools/revmatch.py`, `lab/dyno.py` (`shift`), their tests |
 
 ---
 
@@ -4622,3 +4633,96 @@ set that would have carried the common rows to the step was the other way. The g
 *Not done*: release 18 with the kept record run beside release 19 at the desk's coils between the cells — the comparison is the lookup's
 arithmetic, which the gate's own reading of the maps rests on too; the drive behind the write is what reads it on the car.
 
+## A035 — release 19, the third build (the audit's [`A035-R19.md`](../audit/engine-health/A035-R19.md), its [readers](../audit/engine-health/A035-readers.md) and its [follow-up](../audit/engine-health/A035-followup.md); reviewed at `4e25de9` and `654517c`; answered 30/12/2026)
+
+Its scripts run read-only at `654517c`, `A035-limit.py` and `A035-reentry.py` at `4f9088b`: every figure as printed, on the public model.
+Then `A035-counts.py`, `A035-image.py` and `A035-limit.py` with the owner's side file in force.
+**All eleven accepted; the build `5588b504…a582` is held and is no image any more.** The digest in its place, never written either:
+`7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`, 10,620 bytes from the original, through the gate at its format 18, 75 of 75.
+Release 18 stays the image in the ECU and was run at format 18 again.
+
+### A035.1 — Equal knock decisions, different retard: **accepted; explained, the image unchanged for it**
+
+On the owner's desk, the third build: at 0 and 120 ms the four retards alike at all 498 ignitions and every spark matched (12 and 51 knocks);
+**at 480 ms they part from ignition 199 on**, the decisions alike at all 1,161. So the difference is not the public model's alone, and where it
+shows moves with the moment. **The first divergent state is the limit**, as the follow-up found: `D2B7` and `D2B8`, the four retards' mean and
+eight steps, made by the original's own routine at `0x118E0`–`0x119B4` in the program's background, at 0.2 to 1.2 s from one to the next — written
+at 2.666, 3.891 and 4.579 s in one run and at 3.796, 4.650 and 5.853 s in the other. A burst of knock that straddles a
+write is clipped at eight steps in the one and goes to sixteen in the other. *Why the writes move*: the
+background gets what the passes leave of the processor, and at full throttle over 5,000 rpm that is next to nothing; an instruction more in an
+interrupt moves its round. **No instruction of ours writes the
+limit, the step or a retard**, and on the new build, a few instructions elsewhere, the retards are alike at all three moments. Not accepted as a fault of the image, then, and nothing in it is changed for it. *What was wrong is the gate's
+check*, which asked for retards the program does not promise and passed by the moment it was begun at. *Applied*, format 18: the level raised at
+0, 0.12 and 0.48 s; the decision alike at every ignition to the run's end; the four retards of the next ignition alike wherever the four and every
+state the limiting reads (`D2B2`, `D2B7`, `D2B8`, `D2BD`, `D2AE` and three flags) stood alike before it; the sparks both ways, up to where the
+retards part, two lone late sparks of up to 1.6° a run let by where the same cylinder's next is in its place again. **Those are the original's
+own**: of some 9,150 sparks at full throttle ten over 1° off in the original (to 1.30°) and ten on this build (to 1.21°); the farthest met in the
+check, 1.44° or 48 µs, for which the build was refused at a first limit of 1.2°, had not one byte of ours run in the 0.3 ms about it.
+*The two dwell patterns of the coil comparison* were run on the owner's desk on the new build (`A035-image.py --coils`, with
+`--short`; a copy with the new digest, its check of the format 17 record left out): held 2.5 s, release 19 against release 18 with the kept record
+stands within 0.05° at the six points with no residual, 0.63 to 0.77° earlier at 5,280 rpm and 0.74 to 0.87° later at 5,320 — his figures and the
+grid's. Held 600 ms, 5,000 rpm at a load of 129 is 1.20 to 1.33° earlier, 4,600 at 147 0.32 to 0.39° earlier and 4,320 at 151 0.49 to 0.63° later,
+all three gone with the longer stand: the slower loops' terms on their way, at other sizes and in one place the other way than on the public model.
+
+### A035.2 — A repeated cut can reuse a partial segment: **accepted, and the image built anew**
+
+Reproduced on the compiled routine: 256 passes away give the wait at 30 and +276 µs a segment at 19,365 µs, and 225 passes, the follow-up's, a
+whole wait and the same +276. *Applied*: every pass that takes no stamps drops the partial — the cut not standing, the wait, the engine out of the
+speeds, the pointer at the mark —, and with the cut away the cylinders' part of bank 9 (one pass in four, the bus alive or not) begins the wait
+anew. The totals are kept. The first mend hung the second half on the filling of a page, and the auditor's replay, which fills none, still failed 6 of
+144: a silent bus would have left it so. On this build `A035-reentry.py --require-fixed` gives **0 of 144** (18 on the third). *The gate*: the cut
+again on the whole ECU, and the routine by itself 384 times — 30, 225, 255, 256, 257, 481, 512 and 768 passes, three rings, the cut away or the
+engine out of the speeds, at eight places of a segment: 78 wrong on the third build, none on this one.
+
+### A035.3 — Page 11 divides by a longer interval: **accepted**
+
+Both streams as he has them. *Applied*: a cylinder's exposure is the judged ignitions between its own first and last page; the rate is printed
+where all four have a stretch, else which came once or never. Tests: the four and the eight pages, the counters' wrap.
+
+### A035.4 — A null cannot exclude a sealing loss: **accepted**
+
+His four rows and the lab's own table say it. *Applied*: NO DIFFERENCE RESOLVED, with the size five errors would have shown and the speeds read
+at; a positive names the two as unlike and says it does not say of what; `plan.md` no longer sends a null to the mixture and the burn, and asks a
+second drive and a gauge or a leak-down test before a "3 less than 2" is called a seal.
+
+### A035.5 — Every selector, and a retained camshaft reading: **accepted**
+
+`firstlook.py` gave GO on a page 11 with one slot: it now wants all four slots and both pairs twice each, and gives NO GO on the counterexample.
+The camshaft's place is printed for the engine turning and stopped apart, with the note that a repeating place may be a silent sensor.
+Noughts on page 12 are said to be what the page sent; that `D600` takes a write is the first overrun's to show.
+
+### A035.6 — The reader's gaps, wraps and thirds: **accepted**
+
+*Applied*: a step between two pages is dropped where a pair's count could have turned (over 63, or more than the time at the highest speed heard
+allows), and the dropped are counted aloud; the sign has to be kept strictly in each third, in both directions alike, here and in `lab/compress.py`.
+
+### A035.7 — One set of margins per digest: **accepted**
+
+The prose mixed three builds; it is written from this digest's record alone. **The spread**: the same point of one image begun at six moments of
+the ECU's 10 ms reads up to 0.08 ms either side of its mean, 0.05 on the original — so a margin of 0.01 ms said nothing, either way. *Applied*, format
+18: at full throttle and with a retard held each image is run at four moments and the means are compared, the spread kept in the record; **the limit
+is not moved**. It was made after a refusal, which is said in `ecu/README.md`: the first mend above stood 0.04 ms over at one point in one run. On this
+digest the nearest point is 5,250 rpm, full throttle, a retard held at 15.00 deg on cylinder 3, its own tuning: 10.86 ms of 10.92; the widest spread of one
+point's runs 0.15 ms. Bank 9's code covers 644 bytes more than version 8's, for the 331 that was printed.
+
+### A035.8 — A late decision delays the minute's expiry: **accepted**
+
+*Applied*: the minute's queue is kept in the order the retards rose and expires by that time. Test: his C2 and C3.
+
+### A035.9 — What the road filters can tell: **accepted**
+
+His 0.5 s at +4 % follows from the gear's own bounds (4.5 %). *Applied*: every second at full throttle with the engine 4.5 to 15 % over a gear's
+speed is counted before the selection and printed under the table — **0.8 s of 9,848 in 157 captures**, the shifts' own among them — and "no slip" is
+said of the seconds a gear was read in. For the images: the seconds by gear stand beside every comparison, and two images with no gear in
+common are not compared. *Not done*: the support by engine speed inside the band, which the one curve for all rows carries.
+
+### A035.10 — Running before the capture left out of the cold: **accepted**
+
+*Applied*: summed over every second the engine ran with the oil heard. The table read again: **7.9 h for 7.7, and 12.6 min under load as before**.
+Test: ten minutes already running at 3,200 rpm and 30 °C.
+
+### A035.11 — A shift across a gap, and the summary from the fit: **accepted**
+
+*Applied*: a shift with more than 0.12 s between two frames about it is not graded, and the miss is read only off a sample before the lock;
+his two masked cases come out ungraded, and the 57 shifts of `159` and `164` as they were. `dyno.py shift` says its last line shift by shift
+from the band; on the captures it still says the lower gear pulls harder to 5,800 rpm.
