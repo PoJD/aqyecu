@@ -17,7 +17,12 @@ recordings it learnt from beside something new:
   setting block by block** (`ORDERED`): there the spark went by the speed
   under two laws in turn, so no one law read backwards fits both.
 
-    python lab/teach.py --also law | orders [--write]   # the teaching: PyTorch's
+* `again`   **the control, thought of when the score of the two was in**: the
+  same teaching on, on the recordings the kept cell learnt from and nothing
+  else. What `orders` gains and this does not is the orders' and the later
+  captures'; what both gain is only more teaching.
+
+    python lab/teach.py --also law | orders | again [--write]   # the teaching: PyTorch's
     python lab/causes.py [--write]                       # the rules below, read; kept in lab/causes.json
 
 **The rules, written before either was taught** (`TESTED`: held-out
@@ -47,7 +52,8 @@ sys.path.insert(0, HERE)
 import engine  # noqa: E402
 
 KEPT = os.path.join(HERE, "causes.json")
-WAYS = {"law": os.path.join(HERE, "engine-net-law.json"), "orders": os.path.join(HERE, "engine-net-orders.json")}
+WAYS = {"law": os.path.join(HERE, "engine-net-law.json"), "orders": os.path.join(HERE, "engine-net-orders.json"),
+        "again": os.path.join(HERE, "engine-net-again.json")}
 #: The stops with an order of two settings, and what is left of `engine.TEST` without the one of them in it.
 ORDERED = (135, 137, 141, 142, 144, 145)
 TESTED = tuple(n for n in engine.TEST if n not in ORDERED)
@@ -151,6 +157,8 @@ def score(tables_dir=None, out=sys.stdout):
                 pool[n].setdefault(k, []).append(x)
     pooled = {n: {k: held._cell(np.concatenate(x)) for k, x in each.items()} for n, each in pool.items()}
     found["pooled"] = pooled
+    found["orders | again"] = {k: held.gains(by, pooled, "orders", "again", k) for k in CELLS}
+    print("\norders against again: " + "; ".join(f"{k} {v[0]} ({v[1]} of {v[2]})" for k, v in found["orders | again"].items()), file=out)
     for n, m in models.items():
         print(f"\n{n}:", file=out)
         found["ways"][n] = {"score": engine.as_rows(scores[n]), "nudge": nudged(m, cols, out)}

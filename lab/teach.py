@@ -813,7 +813,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--lm", choices=("idle", "text", "larger"), help="step 5's language model (lab/lm.py): the idle's, kept as "
                     "lab/idle-lm.json, a larger one's (its score alone, lab/idle-lm-larger.json), or the text's, whose score alone is kept there")
-    ap.add_argument("--also", choices=("law", "orders"), help="step 3's kept cell taught on, by a way of lab/causes.py")
+    ap.add_argument("--also", choices=("law", "orders", "again"), help="step 3's kept cell taught on, by a way of lab/causes.py")
     ap.add_argument("--steps", type=int, help="with --lm: the steps taken")
     ap.add_argument("--held", type=int, help="with --lm text: the characters of the held files scored (all)")
     ap.add_argument("--write", action="store_true", help="keep the model as lab/engine-net.json")

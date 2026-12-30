@@ -1,0 +1,487 @@
+{
+ "what": "the two other ways of teaching step 3's cell, by the rules of lab/causes.py",
+ "tested_on": [
+  129,
+  132,
+  134
+ ],
+ "ways": {
+  "kept": {
+   "score": {
+    "air moving": [
+     2.52,
+     6.4,
+     110382
+    ],
+    "air standing": [
+     2.06,
+     4.75,
+     158830
+    ],
+    "speed calm 0": [
+     0.68,
+     3.02,
+     4583
+    ],
+    "speed calm 100": [
+     0.98,
+     10.44,
+     20257
+    ],
+    "speed calm 500": [
+     0.87,
+     9.65,
+     121306
+    ],
+    "speed lively 0": [
+     3.76,
+     11.69,
+     9182
+    ],
+    "speed lively 100": [
+     12.01,
+     23.01,
+     5881
+    ],
+    "speed lively 500": [
+     11.03,
+     30.33,
+     4594
+    ],
+    "air moving A/C": [
+     1.72,
+     4.52,
+     70717
+    ],
+    "air standing A/C": [
+     2.16,
+     4.52,
+     11553
+    ],
+    "speed calm A/C 0": [
+     0.64,
+     1.41,
+     251
+    ],
+    "speed calm A/C 100": [
+     0.77,
+     7.21,
+     1221
+    ],
+    "speed calm A/C 500": [
+     0.68,
+     2.25,
+     8647
+    ],
+    "speed lively A/C 0": [
+     3.56,
+     14.01,
+     3037
+    ],
+    "speed lively A/C 100": [
+     18.26,
+     26.85,
+     2437
+    ],
+    "speed lively A/C 500": [
+     14.65,
+     25.72,
+     1305
+    ]
+   },
+   "nudge": {
+    "spark": {
+     "by": 3.0,
+     "rpm_1s": -21.6,
+     "rpm_6s": -11.1,
+     "up_share": 0.0,
+     "air_pct": 0.03,
+     "up_1s": 0.0
+    },
+    "plate": {
+     "by": 0.434,
+     "rpm_1s": -1.5,
+     "rpm_6s": 0.3,
+     "up_share": 0.62,
+     "air_pct": 6.97
+    },
+    "twin_rpm": 25.3,
+    "recorded_deg_per_rpm": -0.1453
+   }
+  },
+  "law": {
+   "score": {
+    "air moving": [
+     2.52,
+     6.39,
+     110382
+    ],
+    "air standing": [
+     2.05,
+     4.72,
+     158830
+    ],
+    "speed calm 0": [
+     1.55,
+     5.0,
+     4583
+    ],
+    "speed calm 100": [
+     2.35,
+     14.35,
+     20257
+    ],
+    "speed calm 500": [
+     2.11,
+     12.92,
+     121306
+    ],
+    "speed lively 0": [
+     3.99,
+     12.72,
+     9182
+    ],
+    "speed lively 100": [
+     11.08,
+     20.41,
+     5881
+    ],
+    "speed lively 500": [
+     12.82,
+     33.85,
+     4594
+    ],
+    "air moving A/C": [
+     1.72,
+     4.56,
+     70717
+    ],
+    "air standing A/C": [
+     2.18,
+     4.68,
+     11553
+    ],
+    "speed calm A/C 0": [
+     2.77,
+     3.72,
+     251
+    ],
+    "speed calm A/C 100": [
+     3.64,
+     4.8,
+     1221
+    ],
+    "speed calm A/C 500": [
+     3.83,
+     5.2,
+     8647
+    ],
+    "speed lively A/C 0": [
+     3.75,
+     13.16,
+     3037
+    ],
+    "speed lively A/C 100": [
+     15.32,
+     22.79,
+     2437
+    ],
+    "speed lively A/C 500": [
+     11.22,
+     21.93,
+     1305
+    ]
+   },
+   "nudge": {
+    "spark": {
+     "by": 3.0,
+     "rpm_1s": 0.1,
+     "rpm_6s": 3.0,
+     "up_share": 0.77,
+     "air_pct": -0.05,
+     "up_1s": 0.58
+    },
+    "plate": {
+     "by": 0.434,
+     "rpm_1s": 15.6,
+     "rpm_6s": 16.2,
+     "up_share": 1.0,
+     "air_pct": 6.89
+    },
+    "twin_rpm": 25.3,
+    "recorded_deg_per_rpm": -0.1453
+   },
+   "C1": "does not hold",
+   "C2": "does not hold: calm 0, calm 100, calm 500, lively 500",
+   "C3": {
+    "calm 0-1 s": [
+     "loses",
+     0,
+     15
+    ],
+    "calm 1-5 s": [
+     "loses",
+     1,
+     17
+    ],
+    "calm 5-30 s": [
+     "loses",
+     0,
+     18
+    ],
+    "lively 0-1 s": [
+     "gains",
+     10,
+     15
+    ],
+    "lively 1-5 s": [
+     "loses",
+     5,
+     15
+    ],
+    "lively 5-30 s": [
+     "loses",
+     2,
+     11
+    ]
+   },
+   "C3_holds": false
+  },
+  "orders": {
+   "score": {
+    "air moving": [
+     2.52,
+     6.2,
+     110382
+    ],
+    "air standing": [
+     2.07,
+     4.62,
+     158830
+    ],
+    "speed calm 0": [
+     0.67,
+     3.4,
+     4583
+    ],
+    "speed calm 100": [
+     0.82,
+     9.73,
+     20257
+    ],
+    "speed calm 500": [
+     0.7,
+     7.25,
+     121306
+    ],
+    "speed lively 0": [
+     3.93,
+     11.53,
+     9182
+    ],
+    "speed lively 100": [
+     10.26,
+     21.75,
+     5881
+    ],
+    "speed lively 500": [
+     8.26,
+     27.21,
+     4594
+    ],
+    "air moving A/C": [
+     1.8,
+     4.68,
+     70717
+    ],
+    "air standing A/C": [
+     2.06,
+     4.37,
+     11553
+    ],
+    "speed calm A/C 0": [
+     0.48,
+     0.99,
+     251
+    ],
+    "speed calm A/C 100": [
+     0.58,
+     7.28,
+     1221
+    ],
+    "speed calm A/C 500": [
+     0.56,
+     2.21,
+     8647
+    ],
+    "speed lively A/C 0": [
+     3.0,
+     12.69,
+     3037
+    ],
+    "speed lively A/C 100": [
+     16.26,
+     26.68,
+     2437
+    ],
+    "speed lively A/C 500": [
+     12.74,
+     25.71,
+     1305
+    ]
+   },
+   "nudge": {
+    "spark": {
+     "by": 3.0,
+     "rpm_1s": -22.7,
+     "rpm_6s": -11.8,
+     "up_share": 0.0,
+     "air_pct": 0.07,
+     "up_1s": 0.0
+    },
+    "plate": {
+     "by": 0.434,
+     "rpm_1s": -0.1,
+     "rpm_6s": 2.1,
+     "up_share": 0.85,
+     "air_pct": 6.67
+    },
+    "twin_rpm": 25.3,
+    "recorded_deg_per_rpm": -0.1453
+   },
+   "C1": "does not hold",
+   "C2": "holds",
+   "C3": {
+    "calm 0-1 s": [
+     "gains",
+     10,
+     15
+    ],
+    "calm 1-5 s": [
+     "gains",
+     15,
+     17
+    ],
+    "calm 5-30 s": [
+     "gains",
+     15,
+     18
+    ],
+    "lively 0-1 s": [
+     "gains",
+     11,
+     15
+    ],
+    "lively 1-5 s": [
+     "gains",
+     11,
+     15
+    ],
+    "lively 5-30 s": [
+     "gains",
+     8,
+     11
+    ]
+   },
+   "C3_holds": true
+  }
+ },
+ "pooled": {
+  "kept": {
+   "calm 0-1 s": [
+    23214,
+    0.53,
+    2.02
+   ],
+   "calm 1-5 s": [
+    100201,
+    0.71,
+    3.35
+   ],
+   "calm 5-30 s": [
+    580436,
+    0.68,
+    2.16
+   ],
+   "lively 0-1 s": [
+    52754,
+    3.11,
+    11.51
+   ],
+   "lively 1-5 s": [
+    44965,
+    5.92,
+    22.56
+   ],
+   "lively 5-30 s": [
+    19823,
+    14.79,
+    70.52
+   ]
+  },
+  "law": {
+   "calm 0-1 s": [
+    23214,
+    1.03,
+    3.19
+   ],
+   "calm 1-5 s": [
+    100201,
+    1.47,
+    6.25
+   ],
+   "calm 5-30 s": [
+    580436,
+    1.35,
+    3.63
+   ],
+   "lively 0-1 s": [
+    52754,
+    3.07,
+    11.9
+   ],
+   "lively 1-5 s": [
+    44965,
+    6.02,
+    22.2
+   ],
+   "lively 5-30 s": [
+    19823,
+    15.65,
+    84.27
+   ]
+  },
+  "orders": {
+   "calm 0-1 s": [
+    23214,
+    0.45,
+    1.62
+   ],
+   "calm 1-5 s": [
+    100201,
+    0.55,
+    3.17
+   ],
+   "calm 5-30 s": [
+    580436,
+    0.52,
+    1.97
+   ],
+   "lively 0-1 s": [
+    52754,
+    2.93,
+    11.47
+   ],
+   "lively 1-5 s": [
+    44965,
+    5.23,
+    20.83
+   ],
+   "lively 5-30 s": [
+    19823,
+    13.3,
+    67.12
+   ]
+  }
+ }
+}
