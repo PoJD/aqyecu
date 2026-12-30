@@ -44,9 +44,38 @@ that needs it; the air as the sensor measures it.
 |---|---|---|
 | `0x6B4` | every pass, 10 ms | the engine: the air, the plate, the spark, the front probe, the lambda controller |
 | `0x6B5` | every pass, one cylinder each: 1, 2, 3, 4, 1 … (40 ms a cylinder) | roughness, misfires, knock retard, knock level, the fuel factor the injection took |
-| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms; **from release 16 pages 1 to 10, 400 ms**) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
+| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms; **from release 16 pages 1 to 10, 400 ms; from release 19 pages 1 to 12, 480 ms**) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
 | `0x6B2` | every 160 ms, as before | the idle's four bytes, whose they are, the release |
 | `0x6B8` | into the ECU | the requests: the clearing, the idle's four, **and the tuning's** (below) |
+
+### How often each comes round
+
+Where the program keeps its 10 ms. A page of 0x6B6 but page 0 comes every fourth pass, so
+it comes round in 40 ms × the image's last page (`m59bus.page_ms()`): each page more slows
+all the others.
+
+| | to release 10 | 11 to 15 | 16 to 18 | from 19 |
+|---|---|---|---|---|
+| `0x6B4` | 10 ms | 10 ms | 10 ms | 10 ms |
+| `0x6B5`, each cylinder | 40 ms | 40 ms | 40 ms | 40 ms |
+| `0x6B2` | 160 ms | 160 ms | 160 ms | 160 ms |
+| `0x6B6` page 0 | 40 ms | 40 ms | 40 ms | 40 ms |
+| `0x6B6`, the last page | 8 | 9 | 10 | 12 |
+| each page from 1 on | 320 ms | 360 ms | 400 ms | 480 ms |
+| page 6: a fault's record, three parts | 0.96 s | 1.08 s | 1.20 s | 1.44 s |
+| page 6: a freeze frame, four parts (from release 14) | — | 1.44 s | 1.60 s | 1.92 s |
+| pages 7 and 8: the tuning's record, a half each | 320 ms | 360 ms | 400 ms | 480 ms |
+| page 11: the knocks, each cylinder | — | — | — | 1.92 s |
+| page 12: the compression, each pair | — | — | — | 0.96 s |
+
+- **Frames a second**: `0x6B4` 100, `0x6B5` 100, `0x6B6` 50, `0x6B2` 6, some 256 of ours
+  beside the factory's 400 (`0x280`, `0x288`, `0x480`, `0x488`, one of each a pass).
+- **At high engine speeds everything is slower**: from some 4,500 rpm a pass outlasts its
+  10 ms, in the original too, and every frame and page with it — release 19 at full
+  throttle 10.9 ms at 5,250 rpm and 12.0 at 6,150 (the original 10.2 and 11.3; at the desk,
+  [`../README.md`](../README.md)'s table of what a release costs), a fifth slower at the top.
+- **What was sent is not what was caught**: the adapter loses some of it
+  (`tools/ecuframe.py CAPTURE` says how much by the frames' own counter).
 
 **b0 of the three**: the low half is the ECU's burst counter, 0 to 15 — the
 same number, the same pass, and the pass `0x280` went out in. The high half,
@@ -169,7 +198,7 @@ shows it only where the sum ran between the two; a reader takes it as nought, ne
 **Page 6, the fault memory**, is `0x6B1`'s page 5 as it was: b1 the records,
 b2 which record and which part of it, the part's cells; the code looked up in
 the ECU's own table — the one value here that is not a cell. A record is
-three parts, 1.08 s (0.96 s to release 10, 1.2 s from release 16).
+three parts, 1.08 s (0.96 s to release 10, 1.2 s from release 16, 1.44 s from release 19).
 
 **From release 14 the page shows the ECU's freeze frames as well** (*the owner*,
 27/12/2026: the conditions at a fault into a frame; `README.md`, *The conditions at a
@@ -186,7 +215,7 @@ comes again, **a fourth kind of part**, bits 7–6 of b2 both set:
             b5 = the trim's windows thrown away since the start (E8F4), b6-b7 = 0
 ```
 
-A slot is four pages, 1.44 s (1.6 s from release 16); each of the slots the ECU holds (`C0E6`, ten at the
+A slot is four pages, 1.44 s (1.6 s from release 16, 1.92 s from release 19); each of the slots the ECU holds (`C0E6`, ten at the
 most) is shown, in the table's order, a confirmed misfire's first. **No slot is shown
 with no record in the list** (the empty page is the only one then), nor while `C0E6`
 reads over ten, as the cleared table's `FF` does. **The empty page's b4** (b2 = `FF`,
@@ -195,7 +224,7 @@ count is on the bus with an empty memory or with a slot shown; **with a record i
 list and no slot it is nowhere** (*corrected 27/12*, the audit's A023.4: this said
 "whatever the fault memory holds"), and `ecuframe.Freeze` says so, never nought. **One
 round** is 0.36 s × (3 a record + 4 a slot): 2.5 s with one of each, 25 s with ten
-(from release 16 0.4 s ×: 2.8 s and 28 s); a
+(from release 16 0.4 s ×: 2.8 s and 28 s; from release 19 0.48 s ×: 3.4 s and 34 s); a
 slot is taken when two showings of its whole sixteen bytes agree. A reader of an older release sees parts it does not
 know and passes them by: `ecuframe.py` reads parts 0 to 2 for the list, and the
 converter takes a page only where b2 is the record it waits for (canfuel's

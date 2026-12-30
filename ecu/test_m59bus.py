@@ -84,6 +84,21 @@ class TheFrames(unittest.TestCase):
         for ln in b.layout().splitlines():
             self.assertIn(ln.rstrip(), text)
 
+    def test_the_document_says_how_often_each_comes(self):
+        """frames.md, *How often each comes round*, against `page_ms()` and `last_page()`."""
+        with open(os.path.join(HERE, "frames.md"), encoding="utf-8") as f:
+            text = f.read().split("### How often each comes round")[1].split("**b0 of the three**")[0]
+        rows = {c[0].strip(): [x.strip() for x in c[1:]] for c in
+                (line.strip("|\n ").split("|") for line in text.splitlines() if line.startswith("|"))}
+        each = [b.page_ms(r) for r in (10, 15, 18, 19)]
+        self.assertEqual(rows["`0x6B6`, the last page"], [str(b.last_page(r)) for r in (10, 15, 18, 19)])
+        self.assertEqual(rows["each page from 1 on"], [f"{ms} ms" for ms in each])
+        self.assertEqual(rows["page 6: a fault's record, three parts"], [f"{3 * ms / 1000:.2f} s" for ms in each])
+        self.assertEqual(rows["page 6: a freeze frame, four parts (from release 14)"][1:],
+                         [f"{4 * ms / 1000:.2f} s" for ms in each[1:]])
+        self.assertEqual(rows["page 11: the knocks, each cylinder"][3], f"{4 * each[3] / 1000:.2f} s")
+        self.assertEqual(rows["page 12: the compression, each pair"][3], f"{2 * each[3] / 1000:.2f} s")
+
     def test_the_older_images_are_not_touched(self):
         with t.tel8():
             was = t.place(second=True)
