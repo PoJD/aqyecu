@@ -716,7 +716,9 @@ def traced(image, before, arg):
             e.run(3.0)
             tr.run(e, 1.6)
             order = y.build_order()[0]
-            added = y.ORDER + order.labels["t_add"] - m96dis.logical(y.ORDER)
+            at = order.labels["t_add"] - m96dis.logical(y.ORDER)
+            # by its bytes: bank 9's code before it is longer or shorter in an image of another version
+            added = image.img.find(bytes(order.code[at:at + 12]), y.ORDER, y.ORDER + len(order.code) + 256)
             if not e.m[t.CUT[0]] >> t.CUT[1] & 1 or added not in tr.seen:
                 bad.append("the overrun's fuel cut did not come, or no segment's figure was added in it")
     if e.resets:
