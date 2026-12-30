@@ -962,6 +962,10 @@ class TheImage(unittest.TestCase):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
         self.assertEqual(len(p.CHECKS), 75)
+        # format 18 (the audit's A035): the counts at three moments, the cut again, a pass by the mean of four
+        self.assertEqual(p.KNOCK_LATE[0], 0.0)
+        self.assertEqual((len(p.KNOCK_LATE), len(p.PASS_PHASES)), (3, 4))
+        self.assertTrue({225, 256, 481, 512} <= set(p.TEETH_GAPS))
         # format 17 (release 19 built anew; was docs/proposals.md C82): the crank's teeth on the fuel cut
         self.assertIn(("the crank's teeth on the fuel cut", p.teeth, None), p.CHECKS)
         import m59loop
@@ -988,7 +992,7 @@ class TheImage(unittest.TestCase):
             self.assertIn((name, f, arg), p.CHECKS)
         for f in (p.fallen, p.pulsed, p.in_time_held):
             self.assertIn(f, p.SLOW)
-        self.assertEqual(p.FORMAT, 17)
+        self.assertEqual(p.FORMAT, 18)
         # the fall's moments reach through the four passes version 7 made the bytes in
         self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)
