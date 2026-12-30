@@ -7019,7 +7019,7 @@ cylinder 3 alone.**
   hears at that engine speed would not. *The owner* the same evening: not in a pull, pulling away; perhaps the
   exhaust's resonance, which lies in that range (S17; D22's window of cylinder 2, its loudest by a fifth to two
   thirds from 2,500 rpm). **D22's own word of what would revive it — knocks booked to 2 alone again and again —
-  is met by it but for the cruise**: said to him 30/12, the symptom his to reopen. `../proposals.md` C87, C88.
+  is met by it but for the cruise**; *the owner*, 30/12: not reopened, the likely link with the resonance written into D22. `../proposals.md` C87, C88.
 - One of 1's at 1,702 rpm, `A6` 68, in a light pull; 4 none anywhere.
 - The ECU's own count 1 / 15 / 6 / 0 beside the retard's rises 1 / 12 / 6 / 0; stored retards put back 3 / 51 / 3 / 0
   beside 3 / 40 / 3 / 0; none by the level outright.
@@ -7200,6 +7200,13 @@ control judges a window against its own running level, so a steady excess costs
 nothing (*reasoned*). Which part makes the noise was not found. The one real knock
 is D21's. **What would revive it**: knocks booked to cylinder 2 at a cruise, again
 and again, with none on the others.
+
+**A likely link with the exhaust's resonance** (*the owner*, 30/12/2026: not reopened, the link written
+down): `166` booked cylinder 2 ten knocks at part throttle in 2nd and 3rd at 2,350 to 2,640 rpm, twice to a
+retard of 12.75°, by decisions in consecutive cycles that 12° less spark did not end (*measured*; D21,
+*Release 19's drive*). The exhaust resonates in that range (S17, *owner*), and cylinder 2's window is
+the one this sensor hears more in anyway. *Reasoned*: a sound of the body or the exhaust in that window, not a
+burn; not shown, the loudness of a decided knock being on no frame (`../proposals.md` C87, C88).
 
 **S5 as it stood** (moved here whole; a symptom or a hypothesis named below
 without a file is `open.md`'s unless it has been settled since, in *Hypotheses
