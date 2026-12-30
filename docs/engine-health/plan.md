@@ -172,6 +172,9 @@ SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`.
    a car): the car's own scatter of a segment, by engine speed, in the place of the
    assumed one; from it what a null rules out in bar, and how many seconds of overrun a
    bar wants here — written into `lab/README.md`, *A relative compression on the overrun*.
+   **Then whether it stands still** (*A compression that comes and goes*, below): each
+   pair's figure overrun by overrun, by the seconds since the cut and since the last high
+   revs, and by the oil; and the scatter of 3 less 2 from frame to frame beside 1 less 4's.
 3. **The camshaft's edge**: its value and scatter written into `ecu/README.md`; then the
    fault for a moved camshaft designed on it, built at the desk and put through the gate
    (was `docs/proposals.md` C85) — into the image after release 19, on his word.
@@ -798,6 +801,27 @@ his word; **the road as a dynamometer** (`lab/dyno.py`, the audit's A034 study, 
 `../proposals.md` F15) — from a study over the captures on file to a tool that sets one
 image beside another in the same gear over the same speeds and refuses a difference
 smaller than a drive's own scatter; the kept models held to the capture.
+
+**A compression that comes and goes** (*the owner*, 30/12/2026: he suspects one that is right
+most of the time and now and then not; H1's form, a valve that seats late or not cleanly —
+the garage's 12 bar on all four does not speak against it, a tester holds the best of its
+strokes, *general*). **Release 19's capture is enough for it, all at the desk**; the page
+sends sums of some 13 strokes a second at 1,600 rpm, not strokes. On the model
+(`lab/compress.py`'s crank at 1,600 rpm, its sizes not held to the car: a stroke of 3 less
+one of 2 scatters by 4.5 µs, a cylinder at 9.5 bar moves it by 1.9, one with no compression by 13):
+- **in stretches of ten seconds and more** — the figure of one overrun against another's,
+  4 bar down in ten seconds of it at some five errors;
+- **over the seconds behind the cut** — a tappet or a stem that lets its valve home only
+  slowly: every overrun laid on its start, from the first second on (0.3 s are thrown
+  away), those behind high revs apart. The cylinder itself fills anew every cycle, and at
+  the starter's speed nothing is read;
+- **strokes lost singly** — not one by one: by the scatter from frame to frame, which grows
+  for the pair that has them while the other's stays. In ten minutes of overrun 2 % of 3's
+  strokes lost whole stand at three errors, 5 % at seven; the mean is then off by 0.2 and
+  0.6 µs, and its sign names the cylinder. A steady leak moves the mean and leaves the
+  scatter.
+**The other pair is the control**: what moves both is the road or the wheel. Strokes counted
+or squared by the ECU itself are `../proposals.md` C86.
 
 **The fault for a moved camshaft, as it is meant** (was `../proposals.md` C85).
 *The owner*, 30/12/2026: **the factory's program files nothing for a camshaft that has

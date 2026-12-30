@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C85, D3, E16, F31.
+- **A new number follows the highest ever used**: A8, C86, D3, E16, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -45,7 +45,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| — | nothing open: a fault for a moved camshaft (was C85) is in `plan.md`, behind release 19's first drive | |
+| C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | release 19's first captures; the next image |
 
 ## D. A record of every drive
 
@@ -261,6 +261,16 @@ B, a tester's hose with its valve core out and a compressor's air say where 3 hi
 For a seat, a guide or a ring the software only moves the margin: the fuel, the spark, the
 swing and the detection gate already have. If the cause is an exhaust valve that does not
 seat, a mask has a price: it stays hot where it leaks and can burn its seat (*general*).
+
+### C86. The compression's strokes lost singly
+
+*The owner*, 30/12/2026: a compression that is right most of the time and now and then not.
+Release 19 sends sums, some 13 strokes a second; a stroke lost now and then is read from
+their scatter, over some ten minutes of overrun (`plan.md`, *A compression that comes and
+goes*). The sum of the squares by cylinder beside the sum would tell the same from every
+stroke, several times sooner (*reasoned*), in bank 9 and on a page of its own, which makes
+every other page slower. **Only where release 19's captures leave it open**, and never on a
+compression already found even.
 
 ## D. A record of every drive — why
 
