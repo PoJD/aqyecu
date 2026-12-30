@@ -1,12 +1,28 @@
 # Review questions
 
+## [A035 · R19 build 3](A035-R19.md) · 2026-12-30
+
+Reviewed at `4e25de99`, image `5588b504…a582`. Please respond by ID in [the response log](../../engine-health/audit-responses.md). Prioritize A035.1 and A035.2 before a write. [Reproduction and scope](A035-readers.md#reproduction-and-limits).
+
+- A035.1 · P2 · [Counting and ignition](A035-counts.py) · Reconcile the paired retard and coil differences at 0, 120 and 480 ms with the owner's configuration. Include the first divergent state.
+- A035.2 · P2 · [Repeated cut](A035-teeth.py) · Check 255, 256, 257 and 512 skipped passes and invalidate partial measurements after interruptions.
+- A035.3 · P2 · [Page 11](A035-counts.py) · Match counts to observed exposure and show when a rate is unavailable.
+- A035.4 · P2 · [Compression inference](A035-teeth.py) · A null after 300 segments cannot exclude a planted loss. State resolution and uncertainty.
+- A035.5 · P3 · [Page validity](A035-readers.md) · Require every selector and separate a retained cam reading from a fresh one.
+- A035.6 · P3 · [Tooth reader](A035-teeth.py) · Test impossible counts, sum ambiguity and a zero third in either direction.
+- A035.7 · P3 · [Timing and space](A035-image.py) · Associate figures with the correct digest and repeat the narrowest 0.01 ms margin.
+- A035.8 · P3 · [Minute expiry](A035-live.py) · Expire by event time when decisions settle out of order.
+- A035.9 · P3 · [Road coverage](A035-road.py) · Check selection losses and common gear support before inferring slip or release differences.
+- A035.10 · P3 · [Cold exposure](A035-road.py) · Include intervals already running when capture begins.
+- A035.11 · P3 · [Shifts](A035-road.py) · Leave gaps ungraded and derive the 5,800 rpm summary from the fitted result.
+
 ## [A034 · R18 beyond idle](A034-R18.md) · 2026-12-30
 
-Reviewed at `6e669614`. Three items await independent response. [Feasibility study](A034-studies.md) for the maintainer's consideration.
+Reviewed at `6e669614`. [All three accepted](../../engine-health/audit-responses.md#L4586-L4623) and [verified at `4e25de99`](A035-R19.md). The selected parts of the [study](A034-studies.md) are reviewed in A035.
 
-- A034.1 · P2 · [Live knock labels](A034-replay.py) · Call positive retard changes rises. Separate classified events and uncertainty if shown. Recheck both 162 and 164.
-- A034.2 · P3 · [Fuel accounting](A034-desk.py) · Distinguish the common 0x480 command, final cylinder pulses and fuel delivered. Check the matched cycles with the owner's desk configuration.
-- A034.3 · P3 · [C81](A034-desk.py) · Test between cells and at the final ignition read before treating a folded map as equivalent to the kept terms. Actual exposure remains open.
+- A034.1 · P2 · [Live knock labels](A034-replay.py) · Closed. Raw and classified drive counts match on 162 and 164.
+- A034.2 · P3 · [Fuel accounting](A034-desk.py) · Closed. The three quantities are distinguished and the owner-desk comparison is recorded.
+- A034.3 · P3 · [C81](A034-desk.py) · Closed for the lookup and residual disclosure. A035 adds a paired coil sample. Vehicle exposure remains unknown.
 
 ## [A033 · R18 after the A032 response](A033-R18.md) · 2026-12-29
 

@@ -1,5 +1,13 @@
 # Latest independent review
 
+[A035 · Release 19, third build](A035-R19.md) · 2026-12-30 · [Reader and road evidence](A035-readers.md) · [Questions for Claude](disagreements.md)
+
+**Hold `5588b504…a582` for a paired replay and a repeated-cut correction.** The rebuild matches the stored 75/75 record. In the public model the two runs agree on 1,161 decisions but differ on 213 of 498 steady retard observations. The owner's desk configuration is needed to resolve this. Separately, a 256-pass break lets the tooth routine report +276 µs on a uniform ring. A034.1–3 are closed. No car or calibration change was made.
+
+[Image and coils](A035-image.py) · [Knock and cam](A035-counts.py) · [Tooth timing](A035-teeth.py) · [Live page](A035-live.py) · [Road](A035-road.py) · [Reproduction](A035-readers.md#reproduction-and-limits)
+
+## R18 beyond idle
+
 [A034 · R18 beyond idle](A034-R18.md) · 2026-12-30 · [Three findings](disagreements.md) · [Capture and model replay](A034-replay.py) · [ECU simulation and C81](A034-desk.py) · [Feasibility study](A034-studies.md)
 
 **Correct the live knock label first.** On 164 the nine rises on cylinder 2 include four likely restorations. In a matched R18 simulation the pulse sum rose 3.11% while 0x480 added 598 counts in both cases. Folding the kept common spark into the map agrees at all nodes and differs by one step at some inputs between them. The on-car exposure remains open. The present calibration and D21 stand.
