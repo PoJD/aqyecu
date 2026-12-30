@@ -72,6 +72,7 @@ python lab/held.py drive [--write]          # step 7's two models on the capture
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
 python lab/held.py next [--write]           # the next round: the same weights on `143`-`146`, by the rules the first score left (lab/held-next.json)
 python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
+python lab/causes.py [--write]               # the two other ways of teaching step 3's cell, scored (lab/causes.json); taught by `teach.py --also law | orders | again`
 python lab/fourth.py knock | calm CAPTURE...   # the fourth round, on captures behind `164` alone; freeze: the knock's lines it asks (lab/knock-next.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
@@ -1122,6 +1123,54 @@ kept one learnt from. *Worth its numbers* where its likelihood is the higher on 
 thirds of the third round's captures with 5,000 half turns and by a hundredth of a nat
 over all of them. Those captures are behind both networks' lessons, and their score for
 the kept one had been read: no blind test.
+
+## The two other ways of teaching the cell, tried (`causes.py`; 30/12/2026)
+
+Step 3's cell learnt the regulator: a spark 3° earlier with nothing answering, and it
+has the speed fall. F15 named two rivals to teaching it on recordings alone. Both start
+from the kept cell and teach it on; the rules went to `main` before either was taught.
+
+- **`law`**: every recorded window once more with a spark, a plate or both moved by a
+  chance amount for a stretch of it, and what step 4's engine says that does put on the
+  car's own air and speed.
+- **`orders`**: the stops in which the ECU changed its idle's setting block by block
+  (`135`, `137`, `141`, `142`, `144`, `145`), so that no one law read backwards fits.
+- **`again`**, the control, *thought of when the two had been scored*: the same teaching on
+  the old recordings and nothing else.
+
+The median miss of the engine's own speed on `129`, `132` and `134`, %, and what each
+says of the spark there:
+
+| | calm to 1 s | 1–5 s | 5–30 s | lively to 1 s | 1–5 s | 5–30 s | 3° earlier, after 1 s / 6 s |
+|---|---|---|---|---|---|---|---|
+| the kept cell | 0.7 | 1.0 | 0.9 | 3.8 | 12.0 | 11.0 | −22 / −11 rpm |
+| `law` | 1.6 | 2.4 | 2.1 | 4.0 | 11.1 | 12.8 | 0 / +3 |
+| `orders` | 0.7 | 0.8 | 0.7 | 3.9 | 10.3 | 8.3 | −23 / −12 |
+| `again` | 0.7 | 0.9 | 0.8 | 3.9 | 11.3 | 8.9 | −22 / −13 |
+
+| | C1, the cause (+15 to +45 rpm) | C2, the price | C3, on `147`–`164` against the kept cell |
+|---|---|---|---|
+| `law` | *does not hold* | *does not hold* | *does not hold*: loses in five cells of six |
+| `orders` | *does not hold* | holds | holds, and gains in all six |
+| `again` | *does not hold* | holds | holds, and gains in four |
+
+- **One spark cannot be both a cause and a gauge.** In every recording an earlier spark
+  says the car was slow; in the simulated half it makes the engine faster. The cell is
+  shown no difference between the two, and answers with their mean: nothing for the
+  spark, and a calm idle followed twice as badly. The plate, which no regulator had
+  moved against the speed so tightly, it did learn: +16 rpm for a count.
+- **The orders teach no cause either.** They change *how* the regulator answers, never
+  whether it does.
+- **Most of what `orders` gained was more teaching.** Against the control it gains at the
+  calm idle, to a second and past five, and nothing is shown elsewhere. The kept cell
+  had not been taught to the end.
+- **What would do it** (*reasoned*): the regulator's own part of the spark given to the
+  cell apart from the rest — the speed it answered and what it added are both on the
+  frame —, or the law written, which is step 4 and answers it today with nothing learnt.
+
+**Step 4's engine stays the one under a program**, and the kept cell stays kept: the
+fourth round's S1 and S3″ are asked of frozen weights. `orders` is its rival there
+(`causes.WAYS`; learnt to `145`), and only captures behind `164` decide between them.
 
 ## A small language model (`lm.py`)
 

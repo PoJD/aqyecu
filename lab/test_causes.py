@@ -66,6 +66,18 @@ class Rules(unittest.TestCase):
         import engine
         self.assertFalse(set(causes.TESTED) & (set(engine.learnt_from()) | set(causes.ORDERED)))
 
+    def test_the_kept_verdicts_are_the_rules_on_the_kept_figures(self):
+        import json
+        import engine
+        with open(causes.KEPT, encoding="utf-8") as fh:
+            kept = json.load(fh)
+        ways = kept["ways"]
+        self.assertEqual(set(ways), {"kept", *causes.WAYS})
+        for n in causes.WAYS:
+            self.assertEqual(causes.cause(ways[n]["nudge"]["spark"]), ways[n]["C1"])
+            self.assertEqual(causes.price(engine.from_rows(ways[n]["score"]), engine.from_rows(ways["kept"]["score"]))[0], ways[n]["C2"])
+            self.assertEqual(all(v[0] != "loses" for v in ways[n]["C3"].values()), ways[n]["C3_holds"])
+
 
 if __name__ == "__main__":
     unittest.main()

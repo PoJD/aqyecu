@@ -384,6 +384,144 @@
     ]
    },
    "C3_holds": true
+  },
+  "again": {
+   "score": {
+    "air moving": [
+     2.54,
+     6.46,
+     110382
+    ],
+    "air standing": [
+     2.06,
+     4.7,
+     158830
+    ],
+    "speed calm 0": [
+     0.65,
+     2.92,
+     4583
+    ],
+    "speed calm 100": [
+     0.95,
+     9.92,
+     20257
+    ],
+    "speed calm 500": [
+     0.81,
+     8.44,
+     121306
+    ],
+    "speed lively 0": [
+     3.89,
+     11.83,
+     9182
+    ],
+    "speed lively 100": [
+     11.34,
+     22.62,
+     5881
+    ],
+    "speed lively 500": [
+     8.9,
+     31.87,
+     4594
+    ],
+    "air moving A/C": [
+     1.71,
+     4.5,
+     70717
+    ],
+    "air standing A/C": [
+     2.18,
+     4.54,
+     11553
+    ],
+    "speed calm A/C 0": [
+     0.54,
+     1.01,
+     251
+    ],
+    "speed calm A/C 100": [
+     0.63,
+     7.59,
+     1221
+    ],
+    "speed calm A/C 500": [
+     0.62,
+     2.3,
+     8647
+    ],
+    "speed lively A/C 0": [
+     3.66,
+     14.07,
+     3037
+    ],
+    "speed lively A/C 100": [
+     17.16,
+     26.52,
+     2437
+    ],
+    "speed lively A/C 500": [
+     13.83,
+     26.02,
+     1305
+    ]
+   },
+   "nudge": {
+    "spark": {
+     "by": 3.0,
+     "rpm_1s": -21.9,
+     "rpm_6s": -13.0,
+     "up_share": 0.0,
+     "air_pct": -0.02,
+     "up_1s": 0.0
+    },
+    "plate": {
+     "by": 0.434,
+     "rpm_1s": 0.3,
+     "rpm_6s": 2.0,
+     "up_share": 0.78,
+     "air_pct": 6.94
+    },
+    "twin_rpm": 25.3,
+    "recorded_deg_per_rpm": -0.1453
+   },
+   "C1": "does not hold",
+   "C2": "holds",
+   "C3": {
+    "calm 0-1 s": [
+     "gains",
+     11,
+     15
+    ],
+    "calm 1-5 s": [
+     "gains",
+     13,
+     17
+    ],
+    "calm 5-30 s": [
+     "gains",
+     17,
+     18
+    ],
+    "lively 0-1 s": [
+     "nothing shown",
+     8,
+     15
+    ],
+    "lively 1-5 s": [
+     "gains",
+     12,
+     15
+    ],
+    "lively 5-30 s": [
+     "nothing shown",
+     7,
+     11
+    ]
+   },
+   "C3_holds": true
   }
  },
  "pooled": {
@@ -482,6 +620,70 @@
     13.3,
     67.12
    ]
+  },
+  "again": {
+   "calm 0-1 s": [
+    23214,
+    0.51,
+    1.81
+   ],
+   "calm 1-5 s": [
+    100201,
+    0.63,
+    2.79
+   ],
+   "calm 5-30 s": [
+    580436,
+    0.59,
+    1.89
+   ],
+   "lively 0-1 s": [
+    52754,
+    3.03,
+    11.65
+   ],
+   "lively 1-5 s": [
+    44965,
+    5.58,
+    22.8
+   ],
+   "lively 5-30 s": [
+    19823,
+    14.04,
+    74.43
+   ]
   }
+ },
+ "orders | again": {
+  "calm 0-1 s": [
+   "gains",
+   11,
+   15
+  ],
+  "calm 1-5 s": [
+   "nothing shown",
+   12,
+   17
+  ],
+  "calm 5-30 s": [
+   "gains",
+   12,
+   18
+  ],
+  "lively 0-1 s": [
+   "nothing shown",
+   9,
+   15
+  ],
+  "lively 1-5 s": [
+   "nothing shown",
+   7,
+   15
+  ],
+  "lively 5-30 s": [
+   "nothing shown",
+   7,
+   11
+  ]
  }
 }
