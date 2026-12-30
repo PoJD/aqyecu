@@ -72,6 +72,7 @@ python lab/held.py drive [--write]          # step 7's two models on the capture
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
 python lab/held.py next [--write]           # the next round: the same weights on `143`-`146`, by the rules the first score left (lab/held-next.json)
 python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
+python lab/fourth.py knock | calm CAPTURE...   # the fourth round, on captures behind `164` alone; freeze: the knock's lines it asks (lab/knock-next.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
 python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the trim's target, asked of stops already driven (no network)
@@ -1024,6 +1025,72 @@ day it was driven, and `docs/engine-health/refuted.md` D21 has their knocks by c
 and says of the evening's hot part that it knocked no more than the cool. No weight,
 input or constant was chosen on them, but for the heat's two lines, whose form comes
 from `91`–`161`. **From release 19's first drive on a score is blind again.**
+
+### The third round, scored (30/12/2026)
+
+`lab/held-third.json`; every verdict is the rule's on the kept figures
+(`test_third.py`). In a sentence: **the mean engine carries over to three releases it
+never saw, the idle's transformer does too, and the knock's line does not count
+cylinders 1 and 4.**
+
+| | what was asked | the verdict |
+|---|---|---|
+| A1′ | the air's network against a map read between its points | *does not stand* at the idle (9 of 17 captures), at part throttle (10 of 16) and over all (14 of 18); **stands with the plate open** (8 of 8, 3.4 % for 14.9) |
+| S1 | step 3's cell against "nothing changes" | calm: nothing shown to 5 s, *gains* at 5–30 s (13 of 18); **lively: gains in all three bands**, the last shown for the first time (4 of 4, 24.5 % for 54.3) |
+| S1 | the same against a line | gains in all six |
+| S1 | step 4's hybrid against the twin's own burn | gains lively at once and at 5–30 s; else nothing shown |
+| S1 | the hybrid against the cell | loses, but for lively at 5–30 s, where it gains (3 of 4, 16.7 % for 24.5) |
+| S2 | a touch's peak, 23 of them | **holds**: the hybrid 7.9 %, the twin's burn 12.7, the cell 31.0 |
+| S3 | the cell's calm idle within its bound | *does not hold*, on `162` alone (below) |
+| B1′, B2 | the burn's scatter by its conditions | *does not hold*, no more than a line in the controller, for all three answers |
+| P1 | the torque in a pull | step 4's law and the network over the ECU's own figure (15 of 15 each); **the network loses to the curve** (5 of 15) and is not told from step 4's law |
+| P2 | the top, past 6,000 rpm since `136` | six pulls: the curve and the network hold, the law not shown |
+| P3 | a pull's gain in speed | *does not*: half the pulls within 10.5 % |
+| K1, K2 | the knock's line against one rate, against the table | **hold** (11 and 12 of 14) |
+| K3 | the count | **outside**: 72 for 27; cylinders 1 / 2 / 3 / 4 counted 20 / 22 / 17 / 13, foretold 5 / 12 / 8 / 1 |
+| KL | the line with the load | passes K1, and so does the kept line: *not shown to know the charge* |
+| KH | the evening's heat | the full throttle made: *nothing is shown*; the oil: ***is against it*** |
+| L1 | the transformer's likelihood | **gains on every rival, 11 of 11** |
+| L2 | its draw | the grade and the falls *the car's*, 8 of 11 each |
+
+- **The line knows when it knocks and not who.** It ranks the seconds right and counts
+  1 and 4 at a quarter and a tenth. It was taught on captures in which all four had one
+  spark; 1 and 4 hardly knocked there, so their levels rested on next to nothing, and
+  releases 16 to 18 gave just those two an earlier spark of their own. **A level
+  learnt from no event is no knowledge that there will be none.**
+- **The hot evening does not knock more, and the model that said so is refused.** Over
+  17 minutes of full throttle eleven knocks came; three conditions foretell 15, with the
+  oil 18, with the throttle already made 21. What `91`–`161` showed as heat went with a
+  spark that was being moved up as those evenings went on (*reasoned*). It agrees with
+  D21's reading of the same drives and is not independent of it.
+- **S3's miss is a cold idle, looked at after the score.** All of `162`'s calm passes
+  in its first four minutes are at 48 to 73 °C of coolant, and are missed by 5 to 17 %;
+  its warm idle at the end by 0.6. The rule had asked of the intake air and the learnt
+  idle air and not of the coolant.
+- **B1′ was a rule for three captures.** "All but one" of fourteen lets one be wrong
+  where the network is over its doubt on 11 for the weak strokes. That does not rescue
+  it: B2 asks what matters, and a line in the lambda controller alone does as much.
+- **A network is not worth its weights in a pull.** 115 pulls, and the curve of three
+  numbers is nearer. What is left between any model and the road, 8 Nm from capture to
+  capture, is the road's.
+
+### The fourth round, written before release 19 had driven
+
+`fourth.py`, and this one is blind: no capture behind `164` exists as it is written.
+S1, S2, B2, L1 and L2 stay as they are; the rest:
+
+- **K1″ and K3″ with the knock's line fitted anew** on everything to `164`
+  (`lab/knock-next.json`, frozen; 4,406 s of pulls, 23 / 58 / 38 / 13 knocks): × 0.25
+  a 1,000 rpm (0.17 to 0.42), × 1.63 a degree of the cylinder's own spark (1.46 to
+  1.73), × 1.70 for 10 °C of intake air (1.09 to 2.09). At 5,000 rpm, 22° and 15 °C:
+  0.028 / 0.130 / 0.077 / 0.018 knocks a 10 s.
+- **KO, a slope by the spark of each cylinder's own**, frozen beside it: × 1.70 / 1.55 /
+  1.72 / 1.77 a degree as fitted — alike, and worth its numbers only if the new drives
+  say so.
+- **S3″ asks of a warm idle**: the coolant at 80 °C and over besides. Read so, the third
+  round has `162` not asked and the rule holds — after the fact, so it counts for nothing.
+- **B1″**: over its own doubt on two thirds of the captures.
+- P1 to P3 are not asked again without a network taught again: what stood was a curve.
 
 ## A small language model (`lm.py`)
 

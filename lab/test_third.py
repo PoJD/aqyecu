@@ -95,5 +95,43 @@ class Frozen(unittest.TestCase):
         self.assertEqual(pull.HELD[-1], 146)
 
 
+@unittest.skipIf(np is None, "numpy is not installed")
+class TheScore(unittest.TestCase):
+    """`lab/held-third.json`: the frozen weights on `147` to `164`, its
+    verdicts those of the rules on its own figures."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(third.KEPT, encoding="utf-8") as fh:
+            cls.kept = json.load(fh)
+
+    def test_the_frozen_weights_and_the_captures(self):
+        self.assertEqual(self.kept["frozen"], {**held.FROZEN, **held.FROZEN_DRIVE, **third.FROZEN})
+        self.assertEqual(tuple(self.kept["captures"]), third.NEXT3)
+        self.assertEqual(set(third.PARTS), set(self.kept) - {"what", "frozen", "captures"})
+
+    def test_the_airs_and_the_speeds_verdicts(self):
+        air, speed = self.kept["air"], self.kept["speed"]
+        again = held.air_rules(air, air["rival"])["A1"]
+        self.assertEqual({r: list(v) for r, v in again.items()}, air["rules"]["A1'"])
+        for cell, pairs in speed["rules"].items():
+            for pair, verdict in pairs.items():
+                a, b = pair.split(" | ")
+                self.assertEqual(list(held.gains(speed["by_capture"], speed["pooled"], a, b, cell)), verdict, (cell, pair))
+        s3 = speed["S3"]
+        again = held.calm_rule(speed["by_capture"], {n: v[:2] for n, v in s3["inside"].items()}, "the cell, taught running free", "nothing changes")
+        self.assertEqual({k: (list(v) if isinstance(v, tuple) else v) for k, v in again.items()}, s3["rule"])
+
+    def test_the_burns_and_the_knocks_verdicts(self):
+        b = self.kept["burn"]
+        again = held.burn_rules_next(b["the network"], b["doubt"], b[held.Controller.name], [str(c) for c in b["captures"]])
+        self.assertEqual({k: list(v) for k, v in again.items()}, b["rules"])
+        for heat in ("made", "oil"):
+            h = self.kept["knock"]["heat"][heat]
+            self.assertEqual(third.heat_rule(h["gain"], h["captures"], h["spread"]), h["verdict"])
+        self.assertEqual(sum(self.kept["knock"]["kept"]["knocks"]), self.kept["knock"]["kept"]["k3"]["the four"]["counted"])
+
+
+
 if __name__ == "__main__":
     unittest.main()
