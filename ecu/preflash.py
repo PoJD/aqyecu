@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 15                         # raised when a check is added or made harder: an older
+FORMAT = 16                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -108,6 +108,10 @@ OURS = ((t.KAM[0], t.KAM[1]), (0xE890, 0xE900), (t.LATCH, t.LATCH + 1),
 #: and, in an image with a spark of each cylinder's own (`cyls()`; release 16 on), the
 #: ECU's four bytes of it, which its own program only reads
 OURS_CYL = (tune.CYL_TERM, tune.CYL_TERM + 4)
+#: and, in one that counts the knock control's decisions (`counts()`; release 19 on), its
+#: counts -- and the slots' bytes the ECU's own store of a retard put back writes, which
+#: stands in our code there (`m59try.build_put`)
+OURS_KNOCK = (t.K_CELLS, (0xCDEF, 0xCDF6))
 STACK = (0x0400, 0x0500)            # the processor's own RAM: the stack from its top down
 SPARE = 16                          # bytes to be left between the deepest stack and the RAM's use
 #: what an image may take of the bus and of the processor beside the original
@@ -549,7 +553,7 @@ class Trace:
         self.image, self.push = image, push
         self.seen, self.pushed = set(), set()
         self.strays, self.clash = {}, {}
-        self.ours = OURS + ((OURS_CYL,) if cyls(image) else ())
+        self.ours = OURS + ((OURS_CYL,) if cyls(image) else ()) + (OURS_KNOCK if counts(image) else ())
         self.deep = 0x500
         self.live = 0
         self.kept = set()                   # the kept window's bytes our instructions gave something but nought
@@ -2138,6 +2142,278 @@ def fallen(image, before, rpm):
         f"of a step earlier at the most; at the end no byte over what the cells give there, the guard standing")
 
 
+SLOW_RATES = (400, 1500, 4000)      # rpm a second the engine speed falls at through the cells' fade
+SLOW_FROM, SLOW_TO = 4300, 2900     # at full throttle: over the fade's top to under its foot
+SLOW_BOUND = (tune.CYL_EVERY + 1) * PASS_S
+
+
+def slowed(image, before, arg):
+    """**The engine speed falling at a standing full load** (format 16; the
+    audit's A029.3, was docs/proposals.md C79): what the ignition reads of
+    the ECU's four bytes while the speed comes down through the cells'
+    fade, **measured from the write of the engine speed's byte** (`A4`,
+    looked at every half millisecond) that first left a byte with more
+    steps earlier than the cells give there. A fall of the load makes the
+    bytes anew at once (`fallen`); **a fall of the speed waits for the one
+    pass of `m59tune.CYL_EVERY`**, and this check says how far behind that
+    is and holds it there:
+
+    - no read of a byte **two steps** or more over what the cells give at
+      the ECU's own speed and load;
+    - no read of one a step over **later than `SLOW_BOUND`** behind the
+      write that made it so -- the passes between two makings and one
+      more;
+    - at the end, under the fade's foot, no step earlier in any byte, and
+      the guard standing."""
+    if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
+        return nothing_for("the image has no spark of each cylinder's own made at once on a fall of the load")
+    names = tune.cell_names(image.release)
+    rd = m96dis.logical(CYL_READ) + 5
+    e, cells = _edge_engine(image, names)
+    e.load, e.analog[PLATE] = full(SLOW_FROM), OPEN
+    e.drive(SLOW_FROM / 40)
+    e.crank(centred(SLOW_FROM))
+    e.run(0.7)
+    if not any(b & 0x80 for b in e.m[tune.CYL_TERM:tune.CYL_TERM + 4]):
+        raise OffThePoint(f"{SLOW_FROM:,} rpm: no step earlier in the four bytes at full throttle")
+    was = e.save()
+    bad, reads_n, behind, worst, most = [], 0, 0, 0.0, 0
+
+    def over(four, at):
+        due = tune.cyl_bytes(cells, at[0], min(255, at[1] + tune.CYL_SLACK))
+        return [_steps_earlier(x) - _steps_earlier(y) for x, y in zip(four, due)]
+    for rate in SLOW_RATES:
+        e.back(was)
+        e.analog[PLATE] = OPEN
+        start, rpm, since, four, a4 = e.time, float(SLOW_FROM), None, None, e.m[0xA4]
+        while rpm > SLOW_TO or e.time < start + (SLOW_FROM - SLOW_TO) / rate + 0.15:
+            if rpm > SLOW_TO:
+                rpm = max(SLOW_TO, SLOW_FROM - rate * (e.time - start))
+                e.load = full(int(rpm))
+                e.crank(rpm)
+            at = e.run(0.0005, stop=(rd,))
+            now, has = bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4]), (e.m[0xA4], e.m[0xA6])
+            if now != four:
+                four, since = now, None
+            if has[0] != a4:                         # the speed's byte written anew
+                a4 = has[0]
+                if since is None and max(over(four, has)) > 0:
+                    since = e.time
+            if since is not None and max(over(four, has)) <= 0:
+                since = None
+            if at == rd and e.bank == 3:
+                slot = e.m[e.cpu.reg(0xE0)]
+                reads_n += 1
+                by = over(four, has)[slot]
+                if by > 0 and since is not None:
+                    behind += 1
+                    most = max(most, by)
+                    worst = max(worst, e.time - since)
+                    if by > 1 or e.time - since > SLOW_BOUND:
+                        bad.append(f"{rate:,} rpm/s: slot {slot} read {by} steps over what the cells give at "
+                                   f"{has[0] * 40:,} rpm, {1000 * (e.time - since):.1f} ms behind the speed's byte")
+        r, end = record(e, image), bytes(e.m[tune.CYL_TERM:tune.CYL_TERM + 4])
+        if r["fell"] or not r["whole"] or any(b & 0x80 for b in end):
+            bad.append(f"{rate:,} rpm/s: at the end the four bytes {end.hex()} at {e.m[0xA4] * 40:,} rpm; the record {r}")
+        if e.resets:
+            bad.append(f"resets {e.resets[:2]}")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"full throttle from {SLOW_FROM:,} to {SLOW_TO:,} rpm at {', '.join(f'{x:,}' for x in SLOW_RATES)} rpm a "
+        f"second with a cylinder's step earlier acting, {reads_n} reads by the ignition: a byte over what the "
+        f"cells give at the ECU's own speed read {behind} times, by {most} step at the most, the latest "
+        f"{worst * 1000:.1f} ms behind the write of the speed's byte that made it so, of the "
+        f"{SLOW_BOUND * 1000:.0f} ms the pass of {tune.CYL_EVERY} may leave it; at the end no step earlier in any "
+        f"byte, the guard standing"), {"reads": reads_n, "behind": behind, "steps": most, "ms": round(worst * 1000, 1)}
+
+
+KNOCK_BACK = m96dis.logical(y.KNOCK_BACK)
+PUT_AT = m96dis.logical(y.PUT_HOOK)
+KNOCKS = ((QUIET, 0.6), (300, 0.25), (QUIET, 0.8), (500, 0.15), (QUIET, 1.2))   # the sensor's level, for so long
+
+
+def counts(image):
+    """Whether the image counts the knock control's decisions (version 9
+    of `...-tel9`'s code; release 19 on): the hook in the decision's place."""
+    return bytes(image.img[y.KNOCK_HOOK:y.KNOCK_HOOK + 3]) != y.KNOCK_OLD[:3] and bool(image.own[y.KNOCK])
+
+
+def _knocked(img, cam=None):
+    """One run of the knock control at 5,000 rpm and full throttle with the
+    sensor's level by `KNOCKS`, then a light load and back (a region left
+    and entered again): ([each decision: (the slot, whether a knock)], [the
+    slot of each stored retard put back], the four retards at each
+    decision, the engine)."""
+    e = engine(img, 1000)
+    if cam is not None:
+        e.CAM = cam
+    e.drive(5000 / 40)
+    e.analog[PLATE] = OPEN
+    for r in (2000, 3500, 5000):
+        e.load = full(r)
+        e.crank(centred(r))
+        e.run(0.3)
+    e.since = len(e.sent)
+    judged, put, trace = [], [], []
+    e.first = {a: e.m[a] for a in range(*t.K_CELLS)}
+
+    def go(seconds):
+        end = e.time + seconds
+        while end - e.time > 1e-5:
+            at = e.run(end - e.time, stop=(KNOCK_BACK, PUT_AT))
+            if at == KNOCK_BACK and e.bank == 3:
+                judged.append((e.m[e.cpu.reg(0xE0)] >> 1, e.m[e.cpu.reg(0xFC)] >> 7))
+                trace.append(bytes(e.m[a] for a in RETARD))
+            elif at == PUT_AT and e.bank == 8:
+                if e.m[e.cpu.reg(0xFB)] & 0x20 and e.m[e.cpu.reg(0xF2)]:
+                    put.append(e.m[e.cpu.reg(0xFE)])
+    for level, seconds in KNOCKS:
+        e.analog[KNOCK] = level
+        go(seconds)
+    e.steady = (len(judged), len(e.coils))          # to here one region, the two images' runs side by side
+    e.load = 60
+    e.crank(centred(2500))
+    go(1.0)
+    e.load = full(5000)
+    e.crank(centred(5000))
+    go(1.0)
+    e.moved = (len(judged), len(put), sum(k for _, k in judged))
+    go(2.5)                                         # every slot's page behind the last count
+    return judged, put, trace, e
+
+
+def counted(image, before, arg):
+    """**The knock control's decisions counted** (format 16; was
+    docs/proposals.md C83): the sensor's level raised twice at 5,000 rpm
+    and full throttle, a region left and entered again.
+
+    - **The counts change nothing**: the same run on the image with the
+      ECU's own eighteen bytes and its store back in the hooks' places
+      gives, while the engine stands in one region, the same decision at
+      every ignition judged, the same four retards at each and the same
+      sparks at the coils (`SPARK_LIMIT`; a step the 10 ms loop makes in
+      the spark's sum within two sparks of the same pair of coils), and
+      the same decisions to the end. **Behind a change of the region the two are not held side by
+      side**: at 5,000 rpm and full throttle the 10 ms loop runs free, the
+      few instructions more move it against the crank, and which pass
+      first sees the new region is then another -- the retards go through
+      the same values some milliseconds apart.
+    - **The counts are the decisions**: by slot, the knocks counted (by
+      the reference and by the level together) are the decisions that
+      set the knock's bit; the ignitions judged are the passes through
+      the decision; the stored retards put back are the stores of a value
+      not nought on entering a region.
+    - **Page 11 sends them**: every frame of it the cells of its slot as
+      they stood, a slot after the other, and the camshaft's edge."""
+    if not image.sends or not counts(image):
+        return nothing_for("the image does not count the knock control's decisions")
+    bare = bytearray(image.img)
+    for at, old in ((y.KNOCK_HOOK, y.KNOCK_OLD), (y.PUT_HOOK, y.PUT_OLD)):
+        bare[at:at + len(old)] = old
+    judged, put, trace, e = _knocked(image.img)
+    judged0, put0, trace0, e0 = _knocked(bytes(bare))
+    bad = []
+    if e.resets or e0.resets:
+        bad.append(f"resets {e.resets[:2]} {e0.resets[:2]}")
+    (nj, nc), (nj0, nc0) = e.steady, e0.steady
+    if judged != judged0:
+        k = next((i for i, (a, b) in enumerate(zip(judged, judged0)) if a != b), min(len(judged), len(judged0)))
+        bad.append(f"the decisions differ from the image without the counts, first at ignition {k} of "
+                   f"{len(judged)} and {len(judged0)}")
+    if nj != nj0 or trace[:nj] != trace0[:nj]:
+        k = next((i for i, (a, b) in enumerate(zip(trace[:nj], trace0[:nj0])) if a != b), min(nj, nj0))
+        bad.append(f"the retards differ from the image without the counts in one region, first at ignition {k} "
+                   f"of {nj} and {nj0}")
+    a, b = sparks_of(e, 0), sparks_of(e0, 0)
+    a, b = [x for x in a if x[0] <= e.coils[nc - 1][0]], [x for x in b if x[0] <= e0.coils[nc0 - 1][0]]
+    near = lambda p, q: abs((p[1] - q[1] + 360) % 720 - 360) <= SPARK_LIMIT  # noqa: E731
+    far = [round(p[1] - b[i][1], 2) for i, p in enumerate(a[:len(b)])       # a step the 10 ms loop makes in
+           if not any(near(p, b[k]) for k in range(i - 4, i + 5, 2) if 0 <= k < len(b))]   # the spark's sum
+    #                                                 may fall a few ignitions apart: the coil's pair, two either way
+    if len(a) != len(b) or far:
+        bad.append(f"the sparks differ from the image without the counts: {len(a)} and {len(b)}, {far[:4]}")
+    knocks = sum(k for _, k in judged)
+    if not knocks or not put:
+        raise OffThePoint(f"{knocks} knocks decided and {len(put)} stored retards put back: nothing to count")
+    cell = lambda at: (e.m[at] - e.first[at]) & 0xFF  # noqa: E731
+    for slot in range(4):
+        want = sum(k for s, k in judged if s == slot)
+        got = cell(t.K_COUNTS + 2 * slot) + cell(t.K_COUNTS + 2 * slot + 1)
+        if got != want:
+            bad.append(f"slot {slot}: {got} knocks counted, {want} decided")
+        if cell(t.K_PUT + slot) != put.count(slot):
+            bad.append(f"slot {slot}: {cell(t.K_PUT + slot)} put back counted, {put.count(slot)} made")
+    n = (word(e, t.K_JUDGED) - (e.first[t.K_JUDGED] | e.first[t.K_JUDGED + 1] << 8)) & 0xFFFF
+    if n != len(judged):
+        bad.append(f"{n} ignitions counted as judged, {len(judged)} were")
+    pages = [m59bus.decode(m59bus.REST, d) for _, i, d in e.sent[e.since:] if i == m59bus.REST]
+    pages = [d for d in pages if d and d["page"] == m59bus.KNOCK_PAGE]
+    turn = [d["knock_slot"] for d in pages]
+    if len(pages) < 8 or any(y_ != (x + 1) % 4 for x, y_ in zip(turn, turn[1:])):
+        bad.append(f"page {m59bus.KNOCK_PAGE}: {len(pages)} frames, the slots {turn[:12]}")
+    last = {d["knock_slot"]: d for d in pages}
+    for slot, d in sorted(last.items()):
+        if (d["knock_ref"] + d["knock_level"] - e.m[t.K_COUNTS + 2 * slot] - e.m[t.K_COUNTS + 2 * slot + 1]) & 0xFF \
+                or d["knock_put"] != e.m[t.K_PUT + slot] or d["cam_edge"] != e.m[t.CAM_EDGE]:
+            bad.append(f"page {m59bus.KNOCK_PAGE}'s last frame of slot {slot} is not the cells: {d}")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"5,000 rpm at full throttle, the knock sensor's level raised twice, a region left and entered again: "
+        f"{len(judged)} ignitions judged, {knocks} knocks decided, {len(put)} stored retards put back -- the same "
+        f"decisions, the same four retards at each and the same {len(a)} sparks as with the ECU's own bytes in "
+        f"the hooks' places; counted by slot as decided, {n} judged; page {m59bus.KNOCK_PAGE} {len(pages)} times, "
+        f"a slot after the other, its last frames the cells"), {
+        "judged": len(judged), "knocks": knocks, "put": len(put), "pages": len(pages)}
+
+
+CAM_MOVES = (0, 5, -5, 10)          # half teeth of the crank wheel, 3 degCA each: a belt a tooth out is some five
+
+
+def cam(image, before, arg):
+    """**The camshaft's edge on page 11** (format 16; was docs/proposals.md
+    C84): the desk's camshaft pin put `CAM_MOVES` half teeth from its
+    place, from the start and at a jump with the engine running. The byte
+    of the page is the place by so many counts; **and the program files
+    nothing for it**, the engine running on as it did (docs/proposals.md
+    C85 is the fault this image does not file)."""
+    if not image.sends or not counts(image):
+        return nothing_for("the image does not send the camshaft's edge")
+    bad, seen, base = [], [], None
+
+    def edge(e, since):
+        pages = [m59bus.decode(m59bus.REST, d) for _, i, d in e.sent[since:] if i == m59bus.REST]
+        return [d["cam_edge"] for d in pages if d and d["page"] == m59bus.KNOCK_PAGE]
+    for move in CAM_MOVES:
+        e = engine(image.img, 0, kept=image.kept)
+        e.CAM = (m59ecu.Ecu.CAM + move) % 120
+        e.key()
+        e.crank(820)
+        e.run(2.5)
+        known, since = filed(e), len(e.sent)
+        e.run(2.0)
+        got = edge(e, since)
+        if base is None:
+            base = got[-1] if got else None
+        if not got or set(got) != {(base + move) & 0xFF}:
+            bad.append(f"the pin {move:+d} half teeth from the start: the page says {sorted(set(got))}, "
+                       f"{base} with the pin in its place")
+        e.CAM = (e.CAM + 5) % 120                   # and a jump of a tooth with the engine running
+        e.run(1.0)
+        since, coils = len(e.sent), len(e.coils)
+        e.run(2.0)
+        got = edge(e, since)
+        if not got or set(got) != {(base + move + 5) & 0xFF}:
+            bad.append(f"the pin jumped 5 half teeth from {move:+d}: the page says {sorted(set(got))}")
+        new = sorted(set(filed(e)) - set(known))
+        if new or e.resets or len(sparks_of(e, coils)) < 40:
+            bad.append(f"the pin at {move:+d} and jumped: faults {[in_words(e, filed(e)[k]) for k in new]}, "
+                       f"resets {e.resets[:2]}")
+        seen.append((move, got[-1] if got else None))
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"the camshaft's pin {', '.join(f'{m:+d}' for m in CAM_MOVES)} half teeth from its place at the start, "
+        f"and jumped five more at an 820 rpm idle: page {m59bus.KNOCK_PAGE}'s byte {base} with the pin in its "
+        f"place and one more a half tooth every time; no fault filed for any of it, no reset, the sparks on"), {
+        "edge": base}
+
+
 def pulsed(image, before, arg):
     """**A retard at the guard about a fall of the load** (format 14; the
     audit's A028.2): a cylinder's retard at 6 degCA for `PULSE_S`, begun at
@@ -3172,6 +3448,9 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
              ("each cylinder's own spark at the coils", each, None),
              ("each cylinder's own spark and the guard", guarded, None)]
           + [(f"each cylinder's own spark behind a fall of the load, {r:,} rpm", fallen, r) for r in (4600, 5600)]
+          + [("each cylinder's own spark behind a fall of the engine speed", slowed, None),
+             ("the knock control's decisions counted", counted, None),
+             ("the camshaft's edge on its page", cam, None)]
           + [("each cylinder's own spark, a retard about the fall", pulsed, None),
              ("the lambda controller at full load", fullload, None)]
           + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None),

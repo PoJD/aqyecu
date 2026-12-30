@@ -182,6 +182,10 @@ CELLS = {
     # the rest is the engine's own from the last trip, read and not judged -- no capture has them yet
     "cat_count": (span(0, 2500), span(0, 2500)), "cat_mean": (ANY, ANY), "cat_temp": (ANY, ANY),
     "cat_state": (ANY, ANY), "cat_rear": (ANY, ANY), "cat_model": (ANY, ANY),
+    # the knock control's counts and the camshaft's edge (page 11, release 19 on): counts that turn
+    # over and are never set, and an edge no capture has shown yet -- read, not judged
+    "knock_at": (ANY, ANY), "knock_ref": (ANY, ANY), "knock_level": (ANY, ANY), "knock_put": (ANY, ANY),
+    "knock_judged": (ANY, ANY), "cam_edge": (ANY, ANY),
 }
 #: What the ECU's memory holds after a write or a battery off.
 FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,

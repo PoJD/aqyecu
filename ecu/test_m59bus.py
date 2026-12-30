@@ -24,17 +24,25 @@ class TheFrames(unittest.TestCase):
     def test_what_is_no_frame(self):
         self.assertIsNone(b.decode(0x6B0, bytes(8)))
         self.assertIsNone(b.decode(b.FAST, bytes(7)))
-        self.assertIsNone(b.decode(b.REST, bytes((0xB1, *bytes(7)))))
+        self.assertIsNone(b.decode(b.REST, bytes((0xC1, *bytes(7)))))      # page 12: none (11 from release 19)
         self.assertEqual(b.decode(b.CYL, bytes(8))["cylinder"], 1)
         with self.assertRaises(ValueError):
             b.encode(b.REST, 0, {"page": b.FAULT_PAGE})
+
+    def test_page_11(self):
+        # the knock control's counts and the camshaft's edge (release 19)
+        d = b.decode(b.REST, bytes((0xB3, 41 << 2 | 2, 7, 1, 3, 0x34, 0x12, 177)))
+        self.assertEqual((d["page"], d["knock_slot"], d["knock_cylinder"], d["cam_ref"]), (11, 2, 4, 119))
+        self.assertEqual((d["knock_ref"], d["knock_level"], d["knock_put"], d["knock_judged"], d["cam_edge"]),
+                         (7, 1, 3, 0x1234, 177))
+        self.assertEqual(b.FAR_PAGES, (b.FAULT_PAGE, b.KNOCK_PAGE))
 
     def test_the_pages_by_the_release(self):
         """Release 11 sends the image's own four and the scan's place; those before it do
         not. Release 16 sends the converter's test on page 10, and a page then comes
         round every 400 ms."""
-        self.assertEqual([b.last_page(r) for r in (10, 11, 15, 16, 255)], [8, 9, 9, 10, 10])
-        self.assertEqual([b.page_ms(r) for r in (10, 15, 16)], [320, 360, 400])
+        self.assertEqual([b.last_page(r) for r in (10, 11, 15, 16, 18, 19, 255)], [8, 9, 9, 10, 10, 11, 11])
+        self.assertEqual([b.page_ms(r) for r in (10, 15, 16, 19)], [320, 360, 400, 440])
         d = b.decode(b.REST, bytes((0xA3, 98, 110, 0xC4, 0x09, 0x80, 7, 9)))
         self.assertEqual((d["page"], d["cat_mean"], d["cat_temp"], d["cat_count"],
                           d["cat_state"], d["cat_rear"], d["cat_model"]),

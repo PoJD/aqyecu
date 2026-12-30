@@ -138,8 +138,17 @@ REST_PAGES = {
          Field("cat_state", "byte", 0xC8FC, 5, "the test's states: bit 7 it is running"),
          Field("cat_rear", "byte", 0xC8C5, 6, "the rear probe's amplitude as the test has it"),
          Field("cat_model", "byte", 0xC8C7, 7, "and the model's: what a converter at the limit would let through")),
+    11: (Field("knock_at", "byte", t.K_TURN, 1, "bits 1-0 the slot this page's counts are of, the firing order (cylinders 1, 3, 4, 2), the next each time the page comes; bits 7-2 the camshaft edge's place as the ECU has learnt it, degCA less 78 (108 at a reset, held to 78-138)"),
+         Field("knock_ref", "byte", t.K_COUNTS, 2, "the slot's knocks by the reference: the window's integral over the slot's reference times its threshold; a count that turns over"),
+         Field("knock_level", "byte", t.K_COUNTS + 1, 3, "its knocks by the level outright (over 179), the reference's threshold not passed; turns over"),
+         Field("knock_put", "byte", t.K_PUT, 4, "the times a stored retard that is not nought was put back into it on entering a region; turns over"),
+         Field("knock_judged", "word", t.K_JUDGED, 5, "the ignitions the knock control has judged, all four slots'; turns over"),
+         Field("cam_edge", "byte", t.CAM_EDGE, 7, "the camshaft's edge on the crank wheel, half teeth behind the gap, 3 degCA a count")),
 }
-FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 10
+FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, KNOCK_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 11, 11
+FAR_PAGES = (FAULT_PAGE, KNOCK_PAGE)   # filled by bank 9's part (`m59try.build_order`'s `page`)
+KNOCK_RELEASE = 19                # the first that sends page 11, the knock control's counts and the
+#                                   camshaft's edge (version 9 of the code): a page every 440 ms
 OWN_RELEASE = 11                  # the first release that sends page 9
 CAT_RELEASE = 16                  # the first that sends page 10, the converter's test (version 6
 #                                   of the code): from it a page comes round every 400 ms, not 360
@@ -163,8 +172,8 @@ def place_of(cylinder):
 
 def last_page(release):
     """The last of 0x6B6's pages that an image of a release sends: 8 to
-    release 10, 9 from 11 on, 10 from 16."""
-    return (CAT_PAGE if release >= CAT_RELEASE else
+    release 10, 9 from 11 on, 10 from 16, 11 from 19."""
+    return (KNOCK_PAGE if release >= KNOCK_RELEASE else CAT_PAGE if release >= CAT_RELEASE else
             OWN_PAGE if release >= OWN_RELEASE else OWN_PAGE - 1)
 
 
@@ -226,6 +235,10 @@ def decode(can_id, data):
         out.update(fields if isinstance(fields, dict) else fields[-1])
     elif out["page"] in REST_PAGES:
         out.update(_values(REST_PAGES[out["page"]], data))
+        if out["page"] == KNOCK_PAGE:
+            at = out["knock_at"]
+            out["knock_slot"], out["cam_ref"] = at & 3, t.CAM_REF_LEAST + (at >> 2)
+            out["knock_cylinder"] = t.FIRING[at & 3]
     else:
         return None
     return out
@@ -407,7 +420,7 @@ def emit_rest(a):
             continue
         a.cmpb_imm(F7, n)
         a.jne(f"r_not{n}")
-        if n == FAULT_PAGE:
+        if n in FAR_PAGES:
             a.jump("r_fault")            # behind everything: a short jump's reach
         else:
             for f in fields:
@@ -642,6 +655,10 @@ def checks(img=None):
                     and x >> n - 1 else x
         c = rnd.randrange(16)
         d = decode(i, encode(i, c, v))
+        if i == REST and page == KNOCK_PAGE:    # what `decode` makes of b1 beside it
+            at = d["knock_at"]
+            good &= (d.pop("knock_slot"), d.pop("cam_ref"), d.pop("knock_cylinder")) == (
+                at & 3, t.CAM_REF_LEAST + (at >> 2), t.FIRING[at & 3])
         good &= d.pop("counter") == c and (i != CYL or d.pop("cylinder") == (c & 3) + 1) \
             and d == v
     out.append(("400 frames of random cells written and read back the same", good))
@@ -678,7 +695,7 @@ def checks(img=None):
                       t.BAND: rnd.randrange(256), t.TIMED[0]: rnd.randrange(256),
                       t.IDLE_SPARK: rnd.randrange(256),
                       t.CLEARED: 0})     # (the clearing's own cell: nought since the key)
-            for r in (0x5D,):
+            for r in (0x5D, *range(*t.K_CELLS), t.CAM_REF + 1):
                 c[r] = rnd.randrange(256)
             c[TRIAL_NOW] &= 0x3F           # a setting in force, whole, and no order running
             c[TRIAL_NOW + 1] = c[TRIAL_NOW] ^ 0xFF       # (`m59try.py` has its own desk)
@@ -701,6 +718,12 @@ def checks(img=None):
                 return False
             if page == FAULT_PAGE:
                 return True
+            if page == KNOCK_PAGE:           # bank 9's: the next slot's counts each time
+                k = c[t.K_TURN] + 1 & 3
+                return got[1:] == bytes((
+                    (c[t.CAM_REF + 1] - t.CAM_REF_LEAST & 0x3F) << 2 | k, c[t.K_COUNTS + 2 * k],
+                    c[t.K_COUNTS + 2 * k + 1], c[t.K_PUT + k], c[t.K_JUDGED],
+                    c[t.K_JUDGED + 1], c[t.CAM_EDGE]))
             mem = {**{TUNE + k: ecu.kam[TUNE - t.KAM[0] + k] for k in range(TUNE_SIZE + 1)},
                    **c, t.SCAN_AT: ecu.can.get(t.SCAN_AT)}
             if can_id == REST and page == OWN_PAGE and got[1:5] != bytes(t.DESK_IDLE):

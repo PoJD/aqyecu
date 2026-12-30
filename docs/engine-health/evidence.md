@@ -7112,6 +7112,28 @@ out 3 (H0). New:
   memory rules out a large error only — not one tooth, perhaps not
   two.** Against two teeth stand the full-throttle air and the
   acceleration, not the memory.
+- **Settled on this ECU's own code, 30/12/2026** (*the owner's question*
+  again: does it check, and file a fault when the belt jumps;
+  `../../ecu/README.md`, *The camshaft's edge on the crank wheel*): **it
+  files nothing for a moved camshaft, at any number of teeth.** The
+  program times G40's edge on the crank wheel (3 °CA a count) and learns
+  its place — 108° at a reset, held to 78–138°, a 51st of the difference
+  an edge under 2,800 rpm; the only diagnosis that reads the difference
+  is the camshaft adjuster's, which this calibration leaves out; **P0341
+  is filed where the sender's level stops turning over from one
+  revolution to the next, for twelve revolutions, and for nothing
+  else**. P0340 and P1340 are not in this image's table of 99 codes
+  (ME7.5's, then). The original run at the desk with the edge put 15° to
+  174° either way, from the start and at a jump with the engine running:
+  no fault, the sparks and injections as before; the sender held low or
+  high: P0341 within a second. **So the empty memory said nothing about
+  the belt, a tooth or ten**, the magazine's "very likely to trigger a
+  P0341" does not hold for this ECU, and there is no window in the
+  calibration. What stood against a belt out was the full-throttle air,
+  the acceleration and the garage's word 8/12 (C34), and stands. **VCDS
+  group 212, field 1** shows 108° less the edge's place; **release 19,
+  built and not written, sends the edge and the learnt place on the
+  bus** (`plan.md`, *Release 19*).
 - **What a tooth does at idle**, the direction only (Jankovic and
   Magner, IFAC 2002): retarded, more residual and a worse idle; advanced,
   exhaust back into the inlet. **No measured idle figure for a whole cam

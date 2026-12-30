@@ -178,6 +178,13 @@ TOOTH_ON = 0xF3FF                 # the logical address the law goes on at, past
 INJECT_HOOK, INJECT_OLD = 0x106C6, bytes.fromhex("328B1A")      # JBC 8B,2,106E3
 INJECT_ON = (0xC6C9, 0xC6E3)      # bit set, bit clear
 LAW_HOOK, LAW_OLD = 0x213D0, bytes.fromhex("B30146D3F9")        # LDB F9,D346
+# ---- the knock control's decisions counted (version 9 of the code, release 19; was
+# docs/proposals.md C83)
+KNOCK = 0x0FD80                   # bank 3, behind `TOOTH`'s: the decision itself, with its counts
+KNOCK_HOOK, KNOCK_BACK = 0x0F817, 0x0F829      # CMPB F5,F1 .. LDB FA,F5: the decision, 18 bytes
+KNOCK_OLD = bytes.fromhex("98F1F5D9079B0196D2FAD1069180FCB0F5FA")
+PUT = 0x228C8                     # bank 8, between `LAW`'s part and `m59tel.SEL`: a stored retard
+PUT_HOOK, PUT_OLD = 0x2194E, bytes.fromhex("C7FDEFCDF2")   # put back, STB F2,CDEF[FC]
 HALF_HOOK, HALF_OLD = 0x2146C, bytes.fromhex("B3011D00FB")      # LDB FB,001D
 #: the lambda controller's compare of the front probe's byte with its threshold, in
 #: the common area (README, *The update*): CMPB F0,04A9[24], and the JC behind it
@@ -602,6 +609,70 @@ def build_inject():
     return a, a.finish()
 
 
+def build_knock():
+    """The knock control's decision with its counts (bank 3, entered by a
+    jump from `KNOCK_HOOK` and left for `KNOCK_BACK`): the ECU's own
+    eighteen bytes instruction for instruction -- the integral over the
+    slot's reference times its threshold (F5 over F1), else the level
+    over `D296` outright; a knock sets FC's bit 7 and takes F5 for FA --
+    and beside them, **which of the two it was**, a byte each for the slot
+    (E0 is twice it: `m59tel.K_COUNTS`), and **every ignition judged**, a
+    word (`K_JUDGED`). FD is the scratch: the ECU loads it anew with its
+    next instruction. The counts turn over and are never set; nothing the
+    ECU's own reads them."""
+    E0, FA, FC, FD, F1, F5 = 0xE0, 0xFA, 0xFC, 0xFD, 0xF1, 0xF5
+    a = Asm(m96dis.logical(KNOCK))
+    a.cmpb(F5, F1)
+    a.jh("k_ref")
+    a.cmpb_mem(FA, 0xD296)
+    a.jh("k_level")
+    a.sjmp("k_judged")
+    a.label("k_level")
+    a.ldb_idx(FD, t.K_COUNTS + 1, E0)
+    a.incb(FD)
+    a.stb_idx(FD, t.K_COUNTS + 1, E0)
+    a.sjmp("k_knock")
+    a.label("k_ref")
+    a.ldb_idx(FD, t.K_COUNTS, E0)
+    a.incb(FD)
+    a.stb_idx(FD, t.K_COUNTS, E0)
+    a.label("k_knock")
+    a.orb_imm(FC, 0x80)
+    a.ldb(FA, F5)
+    a.label("k_judged")
+    a.ldb_mem(FD, t.K_JUDGED)
+    a.incb(FD)
+    a.stb_mem(FD, t.K_JUDGED)
+    a.jne("k_out")
+    a.ldb_mem(FD, t.K_JUDGED + 1)
+    a.incb(FD)
+    a.stb_mem(FD, t.K_JUDGED + 1)
+    a.label("k_out")
+    a.ljmp(m96dis.logical(KNOCK_BACK))
+    return a, a.finish()
+
+
+def build_put():
+    """A stored retard put back, counted (bank 8, called from `PUT_HOOK`
+    in the place of the ECU's store of F2 at `CDEF` + FC): the store, and
+    where the region is entered (FB's bit 5: the value goes into the slow
+    retard as well) with a value that is not nought, the slot's count one
+    up (`m59tel.K_PUT` + FE, the slot). F2 comes back as it went in."""
+    FB, FC, FE = 0xFB, 0xFC, 0xFE
+    a = Asm(m96dis.logical(PUT))
+    a.stb_idx(F2, 0xCDEF, FC)
+    a.jbc(FB, 5, "u_out")
+    a.cmpb_imm(F2, 0)
+    a.je("u_out")
+    a.ldb_idx(F2, t.K_PUT, FE)
+    a.incb(F2)
+    a.stb_idx(F2, t.K_PUT, FE)
+    a.ldb_idx(F2, 0xCDEF, FC)
+    a.label("u_out")
+    a.ret()
+    return a, a.finish()
+
+
 def build_law():
     """Bank 8's part. `bits`, in the place of the stabiliser's load of its
     flags (`LAW_HOOK`, every 20 ms): the flags with the setting's bits 2-0
@@ -714,6 +785,7 @@ def build_order():
     bytes in `REQ`, its frame, number, the standing car and the idle's
     speed judged by the tuning's code, the window ours; back with F5 0
     taken, 1 refused. Uses F0-F7."""
+    import m59bus
     import m59tune
     a = Asm(m96dis.logical(ORDER))
     a.cmpb_imm(F7, RICH_CALL)
@@ -989,6 +1061,36 @@ def build_order():
     #      F0, F1, F6 and F7
     d = t.OBJ6 + 7
     a.label("page")
+    a.ldb_mem(F0, m59bus.TURN)           # the page being filled
+    a.cmpb_imm(F0, m59bus.KNOCK_PAGE)
+    a.jne("g_faults")
+    # ---- page 11 (version 9; was C83, C84): the knock control's counts, a slot each time
+    #      the page comes, and the camshaft's edge
+    a.ldb_mem(F0, t.K_TURN)
+    a.incb(F0)
+    a.andb_imm(F0, 0x03)
+    a.stb_mem(F0, t.K_TURN)
+    a.ldbze(F6, F0)
+    a.ldb_idx(F1, t.K_PUT, F6)
+    a.stb_mem(F1, d + 4)
+    a.add(F6, F6)
+    a.ldb_idx(F1, t.K_COUNTS, F6)
+    a.stb_mem(F1, d + 2)
+    a.ldb_idx(F1, t.K_COUNTS + 1, F6)
+    a.stb_mem(F1, d + 3)
+    a.ldb_mem(F1, t.CAM_REF + 1)         # the learnt place, 78-138 degCA, in b1's six bits
+    a.subb_imm(F1, t.CAM_REF_LEAST)      # over the slot
+    a.andb_imm(F1, 0x3F)
+    a.shlb(F1, 2)
+    a.orb(F1, F0)
+    a.stb_mem(F1, d + 1)
+    a.ld_mem(F0, t.K_JUDGED)
+    a.stb_mem(F0, d + 5)
+    a.stb_mem(F1, d + 6)
+    a.ldb_mem(F1, t.CAM_EDGE)
+    a.stb_mem(F1, d + 7)
+    a.ret()
+    a.label("g_faults")
     a.ld_mem(F6, t.FAULTS_END)           # behind the last record
     a.sub_imm(F6, t.FAULTS)
     a.jnc("g_none")                      # below the list: as the ECU's own readers, nothing
@@ -1128,6 +1230,9 @@ def placed():
         (LAW, lc, {LAW_HOOK: _call(LAW_HOOK, law.labels["bits"], LAW_OLD),
                    HALF_HOOK: _call(HALF_HOOK, law.labels["half"], HALF_OLD)}),
         (ORDER, build_order()[1], {}),
+        (KNOCK, build_knock()[1], {
+            KNOCK_HOOK: _jump(KNOCK_HOOK, m96dis.logical(KNOCK), KNOCK_OLD)}),
+        (PUT, build_put()[1], {PUT_HOOK: _call(PUT_HOOK, m96dis.logical(PUT), PUT_OLD)}),
         (RICH_STUB, build_rich()[1], {
             RICH_HOOK: _call(RICH_HOOK, m96dis.logical(RICH_STUB), RICH_OLD)}),
         (FULL_STUB, build_full()[1], {

@@ -19,6 +19,7 @@ import unittest.mock
 
 import ecuframe
 import m59tel
+from busframes import m59bus
 from canlog import Frame
 
 
@@ -791,6 +792,38 @@ class AgainstVcds(unittest.TestCase):
                          [1, 0])
         self.assertEqual(ecuframe.vcds_counts([(1.0, ["x", "0.8"]), (2.0, ["", "1.6"])],
                                               1, cells[("033", 1)][2]), [])
+
+
+class TheKnockControlsOwnCounts(unittest.TestCase):
+    """0x6B6's page 11 (release 19): counts that turn over, a slot a frame."""
+
+    @staticmethod
+    def rows(frames):
+        Row = ecuframe.Row
+        return [Row(0.44 * i, i & 15, 0, m59bus.decode(m59bus.REST, bytes((0xB0 | i & 15, *b))))
+                for i, b in enumerate(frames)]
+
+    def test_no_page_no_counts(self):
+        self.assertIsNone(ecuframe.own_counts([ecuframe.Row(0.0, 0, 0, {"intake": 100})]))
+
+    def test_the_counts_are_the_steps_between_two_frames_of_a_slot(self):
+        at = lambda slot, deg=119: (deg - 78) << 2 | slot     # noqa: E731
+        frames = [(at(0), 250, 0, 9, 0xF0, 0xFF, 177), (at(1), 4, 0, 0, 0x10, 0x00, 177),
+                  (at(2), 0, 0, 0, 0x30, 0x00, 177), (at(3), 7, 1, 0, 0x50, 0x00, 177),
+                  # slot 0 turns over at 256: 250 -> 3 is 9 knocks; its put back 9 -> 10
+                  (at(0), 3, 0, 10, 0x70, 0x00, 177), (at(1), 4, 0, 0, 0x90, 0x00, 177),
+                  (at(2), 2, 1, 0, 0xB0, 0x00, 178), (at(3), 7, 1, 2, 0xD0, 0x00, 177)]
+        own = ecuframe.own_counts(self.rows(frames))
+        self.assertEqual(own["cylinders"], {1: [9, 0, 1], 3: [0, 0, 0], 4: [2, 1, 0], 2: [0, 0, 2]})
+        self.assertEqual(own["judged"], (0xD0 - 0xFFF0) & 0xFFFF)      # the word turns over too
+        self.assertEqual((own["frames"], dict(own["edge"]), own["learnt"]), (8, {177: 7, 178: 1}, [119]))
+        out = io.StringIO()
+        ecuframe.report_own_counts(self.rows(frames), out, found=[(1.0, 1, 3.0, "knock"), (2.0, 2, 9.0, "put back")])
+        text = out.getvalue()
+        self.assertIn("224 ignitions judged, a knock decided in one of 19", text)
+        self.assertRegex(text, r"\n +1 +9 +0 +1 +1 / 0\n")
+        self.assertRegex(text, r"\n +2 +0 +0 +2 +0 / 1\n")
+        self.assertIn("177 in 7 frames, 178 in 1 frames; the place the ECU has learnt for it 119 degCA", text)
 
 
 if __name__ == "__main__":

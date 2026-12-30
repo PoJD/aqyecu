@@ -45,12 +45,8 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| C75 | room in a pass: the tuning's part out of the passes that need none of it | the desk; for the next thing that runs with every pass |
-| C79 | the cylinders' spark on a fall of the engine speed: a check in the gate | with the next image |
-| C82 | the crank wheel's teeth round each dead centre on the overrun's fuel cut, on a frame | room in a pass and in bank 8 (C75); after A1, or in its place |
-| C83 | the knock control's own decisions counted in the ECU, by cylinder: new, put back, the firings it could have judged | bank 3 has the room; a page for it wants bank 8's (C75); joins release 19 while it is not written |
-| C84 | the camshaft edge's place on the crank wheel, the ECU's own cell, on a page | a byte of a page (C75) |
-| C85 | a fault filed by our own code where the camshaft's edge has moved against the crank wheel | C84's cell on a page first; a reference of our own in the kept RAM; with release 19 if the desk bears it out |
+| C82 | the crank wheel's teeth round each dead centre on the overrun's fuel cut, on a frame | code in bank 9 and a page; after A1, or in its place |
+| C85 | a fault filed by our own code where the camshaft's edge has moved against the crank wheel | release 19's captures of the edge first; a later image |
 
 ## D. A record of every drive
 
@@ -68,7 +64,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | E8 | sensors on the display's analog inputs: wideband, fuel pressure, oil pressure | a sensor each, no converter change |
 | E12 | the display off the idle: roughness less the wheel's part, misfires standing and moving, knocks outside a pull | program memory (E7) |
 | E13 | the four's status judged stale at once | with the next converter |
-| E14 | Learn's idle digit told the reset word by the release | with the next converter |
+| E14 | Learn's idle digit told the reset word, and its seconds, by the release | with the next converter |
 
 ## F. The tools
 
@@ -253,31 +249,6 @@ For a seat, a guide or a ring the software only moves the margin: the fuel, the 
 swing and the detection gate already have. If the cause is an exhaust valve that does not
 seat, a mask has a price: it stays hot where it leaks and can burn its seat (*general*).
 
-### C75. Room in a pass — the tuning's part out of the passes that need none of it
-
-The processor is the budget at its limit: release 17's pass stood 0.02 ms under the gate's
-at 6,150 rpm and full throttle and 0.01 at 4,500 rpm at a light load; release 18 gave some
-back (0.79 ms at the most over the original's pass for release 17's 1.00, 0.80 allowed) and
-has 9 bytes left in bank 8. The limit is the gate's own margin, and no fault has been
-traced to a long pass, but nothing more that runs with every pass fits under it.
-
-- **Cheapest first**: the way into bank 9 left out where the cylinders' bytes are nought
-  (under 3,000 rpm or a load of 110; bank 8 laid out anew for it); the tuning's CRC spread over two passes; the
-  trim's part left out while the car moves.
-- **First**: `preflash.py IMAGE ORIG --only "a pass in time" --only "speeds"` on a build
-  with it. A gain under 0.1 ms is none: the measurement moves by 0.05 from build to build.
-
-### C79. The cylinders' spark followed down the engine speed as well
-
-The audit's A029.3. Release 18 makes the four bytes anew at once on a fall of the load; on
-a fall of the engine speed at a standing load they wait for the pass of four. In the
-speed's fade (some 3,300 and 3,800 rpm) that is **one step, 0.75°, too early for one or two
-of the ignition's reads**, never two steps, some 24 to 26 ms behind the lower speed by the
-clock taken — what was found, no bound (`audit-responses.md` A030.2, A031.3). Nothing on
-file knocks for it. **Enough**: it written down as it is and a check of the gate that
-measures from the write of `A4`. The speed in `LIVE`'s comparison instead wants room in
-bank 8 and the pass weighed again. No reason for an image.
-
 ### C82. The teeth round a dead centre on the overrun — a relative compression
 
 The audit's A034 study, tried in simulation first (`lab/README.md`, *A relative compression
@@ -287,78 +258,32 @@ names it — a cylinder at 11 bar for 13 in a minute or two of overruns at 1,500
 rpm with the ECU's 1 µs tooth times, nothing else naming one. The 180° segments on file
 cannot (the weak cylinder's own segment cancels). **What it needs is the teeth**: A1's
 sound card through an overrun, with nothing built, or the thirty tooth times round a dead
-centre kept by the ECU on the cut and sent a page at a time. The second wants bytes bank 8
-does not have and a pass with room (C75). *Not checked*: the model's sizes against the car.
-
-### C83. The knock control's decisions counted where they are made
-
-The audit's A034.1, its optional part; *the owner*, 30/12/2026: yes. The frames carry each
-cylinder's retard, and a rise of it is a knock or a stored value put back — told apart
-afterwards by size and by what follows (`ecuframe.knocks()`, and the live page since A034.1).
-**The ECU knows which**: the decision is one instruction, `0x0F823`, reached by the threshold
-on the slot's reference or by the level at 179 outright (`ecu/README.md`, *Knock control*).
-- **Tried at the desk** (release 18 on the emulator, 5,000 rpm at full load, slot 1's
-  integrator held at 200 for 60 ms): three passes through `0x0F823`, one an ignition of that
-  cylinder, and three rises of its retard, 0 → 6 → 12 → 13 steps; none with the integrator
-  left alone. *Not reproduced there*: a stored value put back — the desk's load does not
-  come back behind a lift as the car's does.
-- **What it would be**: at that instruction a count for the slot, by which of the two
-  thresholds; at the region's recall (`0x217EC`–`0x21961`) a count of values put back; a
-  count of the ignitions judged at all, so a rate has its denominator; a few bytes a cylinder
-  in RAM. The routine is bank 3's, which has 652 bytes left; a hook there costs a call an
-  ignition and nothing in a pass.
-- **What it needs**: a page of 0x6B6 to send them, and the pages' code is bank 8's with 9
-  bytes left (C75's layout first), a reader in the tools, the gate's checks — the spark and
-  the retard at every coil the same with the counts as without. **Counts of the ECU's
-  decisions, not of knocks**: what the engine did is still the sensors' to say.
-
-### C84. Where the camshaft's edge stands on the crank wheel
-
-The audit's A034 study of the crank and camshaft phase; *the owner*, 30/12/2026: yes.
-**There is a real edge, and the ECU already times it**: the camshaft sender's falling edge
-is captured on EPA5 against TIMER2, which counts the crank wheel's half teeth, and the
-program keeps its place less the gap's as a byte, `D3EB` (`0x024E6`–`0x024F0`; 177 at the
-desk, and one more for every half tooth the edge is put later, at 800 and at 3,000 rpm
-alike) — and its half turn, `D3EC`, which it holds to its own plausibility.
-- **What that reads**: 3° of crank a count. A timing belt a tooth out is some 15° (*general*;
-  this engine's sprockets not counted) — five counts, unmistakable; a belt's stretch or a tensioner's drift, a degree or two, is under
-  one count and is not read. No trend finer than 3° can be had from this cell.
-- **Finer** would want the edge timed in microseconds by code of our own (TIMER1 read at
-  the capture, set against the teeth either side: 0.005° at the idle), and then the
-  sender's own delay, which goes with the engine speed, to be fitted out — a study on
-  `lab/compress.py`'s wheel before any image.
-- **What it needs**: one byte of a page. Nothing on any frame carries it today, so no
-  capture on file says where this car's edge stands.
+centre kept by the ECU on the cut and sent a page at a time. The second wants its code in bank 9 (bank 8 has 9 bytes at its end) and a page; at
+1,500 to 2,000 rpm a pass has the time. *Not checked*: the model's sizes against the car.
 
 ### C85. A fault where the camshaft has moved against the crank
 
-*The owner*, 30/12/2026, on what the code and the desk said the same day: **the factory's
-program files nothing for a camshaft that has moved.** P0341 (entry `0x58`, `0x1C389`) is
-filed only where the sender's level stops turning over from one revolution to the next
-(register `A9` not `55` or `AA` for twelve revolutions; at the desk within a second of a
-sender with no signal). The edge's place is measured at every edge (`D3EB`, 3° a count;
-`C4F2` in degrees) and set against a reference the ECU itself learns (`C4EC`, 108° at a
-reset, held to 78–138°, a 51st of the difference an edge under 2,800 rpm) — a belt a tooth
-out is learnt away. The one diagnosis that reads the difference is the camshaft adjuster's
-(`0x1CC5A`, entries `0x56`, `0x57`, no code of their own in the table), and this calibration
-leaves it out (`055D[24]` is nought). At the desk the edge put 15° to 174° either way, from
-the start or at a jump with the engine running, at 820 and 3,000 rpm: no fault, the sparks
-and injections as before. **VCDS shows the difference today**: group 212, field 1 (`C4EF`,
-108° less the edge's place, °CA, under 2,800 rpm).
+*The owner*, 30/12/2026: **the factory's program files nothing for a camshaft that has
+moved** — it learns the edge's new place; P0341 is the sender's signal alone
+(`ecu/README.md`, *The camshaft's edge on the crank wheel*, read and run at the desk that
+day). Release 19 sends the edge and the learnt place (0x6B6's page 11); the fault itself is
+**a later image's** (*the owner*, the same day).
 - **What it would be**: a reference of our own, the edge's place taken once at a warm idle
   behind a write and kept (the kept RAM, with its complement), which nothing learns again;
   the edge 4 counts (12°) and more from it for some two seconds files entry `0x58` by the
   factory's own routine (`0x033A0`), once a key. A tooth of the belt is 15 to 18° (*general*;
   this engine's sprockets not counted); a belt's stretch and the sender's delay are under a
   count.
-- **What is not known**: where this car's edge stands and how far it moves with the engine
-  speed — no capture carries it (C84 first); what the ECU does with a record of `0x58` it
-  has not filed itself — its own check heals that entry while the level turns over, and a
-  filed one may stop the phase's synchronisation (`C0F8` bit 1) until then. The desk says
-  both before an image has it.
+- **First, release 19's captures**: where this car's edge stands, and how far it moves with
+  the engine speed and from start to start. A scatter of two counts and more makes 12° too
+  near.
+- **Then the desk**: what the ECU does with a record of `0x58` it has not filed itself — its
+  own check heals that entry while the level turns over, and a filed one may stop the
+  phase's synchronisation (`C0F8` bit 1) until then. The gate's *the camshaft's edge on its
+  page* is the bench for it.
 - **The risk** is a fault that is none: the lamp, and a start without the camshaft's phase.
-  Hence the reference learnt on the car, the 12°, and the check left out where the desk
-  shows the record doing more than standing in the memory.
+  Hence the reference learnt on the car, the 12°, and nothing filed where the desk shows
+  the ECU's own handling of the entry going wrong.
 
 ## D. A record of every drive — why
 
@@ -440,6 +365,8 @@ The converter takes the learnt word on `8000` for "not learnt"; release 18 leave
 behind a write, so Learn calls the air learnt from the first idle (`159`; the audit's
 A029.4). The tools are mended (29/12); the converter's Learn is left. It shows only behind
 a write or a battery off, for a stand's first minutes, and the live page says it right.
+**Its seconds are pages counted**: release 19 sends a page every 440 ms for 400, so the
+rule's 20, 10 and 60 s are 24, 12 and 73 s there (22, 11 and 67 on releases 16 to 18).
 
 ## F. The tools — why
 
@@ -547,11 +474,15 @@ that are not here were done or taken into the plan. The figures behind each:
 - **C80** the cylinders' added spark taken back by the ECU itself in a long, hot drive — by its
   knocks or its own count of full throttle, back with the cooling (29/12, *the owner's* idea, and
   his condition: only if it gains) — every way of setting the four lies within 0.4 % of torque
-  and a fixed later four knocks least; no room in bank 8 or in a pass either (C75)
+  and a fixed later four knocks least; no room in bank 8 or in a pass either
   (`refuted.md` D21, *The heat of a long drive*). C38's kin. Back if a captured motorway drive
   shows a fixed four that is clean cold and over the limit hot.
 - **C52** the air let go more slowly at a release (27/12) — its model failed its one test; S31 is accepted.
-- **C57** time back in a pass at speed (27/12) — not needed then; C75 has it now.
+- **C57** time back in a pass at speed (27/12) — not needed then; taken up as C75.
+- **C75** room in a pass (30/12) — tried in release 19: the status's CRC a half byte at a time, the trim's
+  part out of a pass with nothing for it. It paid for the knock's counts and gave 0.1 ms at a light load;
+  **nothing to speak of at full throttle** (`ecu/README.md`, *Release 19*). Back when something has to run with every
+  pass at speed: the frames are 1,100 of our 2,660 states there, and only fewer of them would give more.
 - **C59** the spark at 5,600 rpm a step back in cold air (27/12) — the knock as it is is
   acceptable; back on a drive that reads like `136` (17 in 175 s).
 - **C69** fuel for two cylinders at full throttle (28/12) — +3.1 % left cylinder 2's knocks

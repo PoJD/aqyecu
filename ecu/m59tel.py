@@ -495,6 +495,23 @@ TRIM13 = 0x230A0                  # and from version 4 on, release 13: the rule'
 #                                   bank 8's frames at 235F8
 SCAN_AT = OBJ + 0x12              # object 10's first arbitration byte, E8A2 (the object is never
 #                                   valid): the scan's place as 0x6B4 took the front probe
+FAST_CRC = 0x23050                # bank 8, between page 9's code and the trim: the CRC-8 by
+#                                   half bytes, from version 9 of `...-tel9`'s code (release 19,
+#                                   was docs/proposals.md C75; `build_crc`)
+K_TURN = 0xC6F1                   # the knock control's decisions counted (version 9; was C83):
+K_COUNTS = 0xC6F2                 # kept RAM under the window that no instruction of the ECU's
+K_PUT = 0xC6FA                    # names (`KAM_GAP`: a byte index reaches C6F0 at most) and no
+K_JUDGED = 0xC6FE                 # release's records read -- `K_COUNTS` + 2 x the slot a knock
+#                                   by the reference's threshold and, a byte on, one by the
+#                                   level outright; `K_PUT` + the slot a stored retard put back;
+#                                   `K_JUDGED` a word, the ignitions judged; `K_TURN` the slot
+#                                   0x6B6's page 11 showed last. Counts that turn over and are
+#                                   never set: who reads them takes the difference
+K_CELLS = (K_TURN, K_JUDGED + 2)
+CAM_EDGE = 0xD3EB                 # the camshaft's edge on the crank wheel, half teeth behind the
+#                                   gap, 3 degCA a count (0x024E6; was C84)
+CAM_REF = 0xC4EC                  # a word: the place the ECU has learnt for it, its high byte
+CAM_REF_LEAST = 78                # degCA, 108 at a reset, held to 78-138 (`0657[24]`, `0658[24]`)
 _TEL9 = False
 
 
@@ -2025,6 +2042,12 @@ def build_sel():
     a.orb(F5, F6)
     a.djnz(F4, "z1")
     a.ret()
+    if _TEL9:                            # by half bytes, behind page 9's code (`build_crc`)
+        a.label("crc")
+        a.ljmp(m96dis.logical(FAST_CRC))
+        a.label("crc_on")
+        a.ljmp(m96dis.logical(FAST_CRC) + CRC_ON)
+        return a, a.finish()
     a.label("crc")                       # F5 the CRC-8 of F4 bytes from F2
     a.clrb(F5)
     a.label("crc_on")
@@ -2038,6 +2061,52 @@ def build_sel():
     a.label("keep")
     a.djnz(F6, "bit")
     a.djnz(F4, "crc_on")
+    a.ret()
+    return a, a.finish()
+
+
+CRC_ON = 2                        # `build_crc`'s second way in, behind its CLRB
+
+
+def crc8_halves(data, crc=0):
+    """`crc8` as `build_crc` reckons it: a half byte at a step. Four steps
+    of the polynomial 0x07 on a high half h, the low one nought, leave
+    h + 2 h + 4 h without carries -- nothing of it reaches bit 8."""
+    for b in data:
+        crc ^= b
+        for _ in range(2):
+            h = crc >> 4
+            crc = (crc << 4) & 0xFF ^ h ^ h << 1 ^ h << 2
+    return crc
+
+
+def build_crc():
+    """`...-tel9`'s CRC-8 from version 9 of its code (release 19; was
+    docs/proposals.md C75): (the assembler, its bytes), for erased flash
+    at `FAST_CRC`. What `build_sel`'s `crc` and `crc_on` gave -- F5 the
+    CRC-8 of F4 bytes from F2, F5 carried in at the second way in, F2
+    behind the last byte, F4 nought, F6 used -- **a half byte at a step**
+    (`crc8_halves`), nineteen instructions on registers a byte for the bit
+    loop's thirty-odd with their jumps: the status's seven bytes and the
+    tuning's thirteen are summed every sixteenth pass each, and that was a
+    tenth of what our code took of a pass. No table: a bank's flash is
+    read as code alone, and the common area has no sixteen bytes to
+    spare."""
+    a = Asm(m96dis.logical(FAST_CRC))
+    a.clrb(F5)
+    a.label("on")
+    a.ldb_inc(F6, F2)
+    a.xorb(F5, F6)
+    for _ in range(2):
+        a.ldb(F6, F5)
+        a.shrb(F6, 4)
+        a.shlb(F5, 4)
+        a.xorb(F5, F6)
+        a.shlb(F6, 1)
+        a.xorb(F5, F6)
+        a.shlb(F6, 1)
+        a.xorb(F5, F6)
+    a.djnz(F4, "on")
     a.ret()
     return a, a.finish()
 
@@ -2435,6 +2504,18 @@ def build_trim(sel=None):
     crc, check, commit, seal, seal_ok, apply = (
         labels[k] for k in ("crc", "check", "commit", "seal", "seal_ok", "apply"))
     a = Asm(m96dis.logical(TRIM))
+    if _TEL9:                            # version 9 (was C75): no frame on `CLEAR_ID` and no
+        a.ldb_mem(F7, CTL0_3)            # evaluation since the last pass -- all but one pass of
+        a.jbc(F7, 7, "t_slow")           # some forty at the idle, every pass of a drive --
+        a.ldb_mem(F7, CTL1_3)            # leaves at once, as `t_out` does, nothing put on the
+        a.jbs(F7, 1, "t_slow")           # stack
+        a.ldb_mem(F7, BATCH)
+        a.andb_imm(F7, 0x38)
+        a.cmpb_mem(F7, T_LAST)
+        a.jne("t_slow")
+        a.pop(F6)
+        a.ljmp(RUN_ENTRY)
+        a.label("t_slow")
     a.push(F0)
     a.push(F2)
     a.push(F4)
@@ -2532,6 +2613,11 @@ def build_trim(sel=None):
     a.stb_mem(F6, CTL1_4)
     # ---- the trim: the ECU's own source, the engine running, the window ours
     a.label("t_trim")
+    if _TEL9:                            # version 9 (was C75): no evaluation since the last
+        a.ldb_mem(F7, BATCH)             # pass, as in all but one pass of some forty at the
+        a.andb_imm(F7, 0x38)             # idle and in every pass of a drive -- asked first,
+        a.cmpb_mem(F7, T_LAST)           # the status and the window behind it
+        a.je("t_far0")
     a.ldb_mem(F7, CTL0_4)
     a.jbc(F7, 7, "t_far")
     a.ldb_mem(F7, ST_FLAGS)
@@ -2543,8 +2629,14 @@ def build_trim(sel=None):
     a.jne("t_far")
     a.ldb_mem(F7, BATCH)                 # an evaluation of four since the last pass?
     a.andb_imm(F7, 0x38)
-    a.cmpb_mem(F7, T_LAST)
-    a.je("t_far")
+    if _TEL9:
+        a.sjmp("t_new")
+        a.label("t_far0")
+        a.jump("t_out")
+        a.label("t_new")
+    else:
+        a.cmpb_mem(F7, T_LAST)
+        a.je("t_far")
     a.stb_mem(F7, T_LAST)
     a.ldb_mem(F7, LOOP[0])               # the conditions
     a.jbc(F7, LOOP[1], "t_wait")
@@ -3201,6 +3293,7 @@ def placed(running=False, second=False, data=None):
             import m59tune
             parts.append((m59bus.CODE, m59bus.build(a.labels["run"], a.labels["sel"])[1], {}))
             parts.append((m59bus.OWN_CODE, m59bus.build_own()[1], {}))
+            parts.append((FAST_CRC, build_crc()[1], {}))
             parts.append((m59tune.CODE, m59tune.build(a.labels)[1],
                           {m59tune.SPARK_HOOK: m59tune.spark_call(),
                            m59tune.CYL_SWITCH: m59tune.cyl_switch()}))

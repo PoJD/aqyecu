@@ -38,7 +38,7 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ---
 
-## Where it stands — 29 December 2026
+## Where it stands — 30 December 2026
 
 **The car.** **Release 18 is in the ECU since 29/12, 04:45**,
 `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9`
@@ -107,7 +107,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   given was the cause. 2 and 3 knock about as before. **It holds hot**: 0.09 a 10 s past six minutes of full throttle in one evening, for 0.39 before. What is left is 2 and 3
   from 5,300 rpm, 0.34 a 10 s, at his limit. Its price, half a per cent of torque, no drive could show.
   The last step, 3's, is not told from chance. *Not known*: warm intake air on it, another day. **A write or the battery off loses it**;
-  release 19, built 30/12 and not written, has it in its maps and its set (`plan.md`, *Release 19*).
+  release 19, built 30/12 and not written, has it in its maps and its set, and counts the knock control's own decisions by cylinder (`plan.md`, *Release 19*).
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
@@ -139,7 +139,9 @@ minutes of a stop in cool air (S1, *The idle behind the pulls*).
 1. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
 2. **Release 19's write, when he chooses, and the pulls behind it** (built 30/12: the spark
-   kept over CAN in its maps and its set; nothing hurries).
+   kept over CAN in its maps and its set, the knock control's decisions counted, the
+   camshaft's edge on the bus — the ECU files no fault for a belt that has jumped,
+   `evidence.md`, *What the forums say about this idle*; nothing hurries).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet

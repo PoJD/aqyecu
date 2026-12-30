@@ -950,7 +950,16 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 71)
+        self.assertEqual(len(p.CHECKS), 74)
+        # format 16 (release 19; was docs/proposals.md C79, C83, C84): the cylinders' bytes behind a fall of the
+        # engine speed, measured from the write of its byte; the knock control's counts; the camshaft's edge
+        for name, f in (("each cylinder's own spark behind a fall of the engine speed", p.slowed),
+                        ("the knock control's decisions counted", p.counted),
+                        ("the camshaft's edge on its page", p.cam)):
+            self.assertIn((name, f, None), p.CHECKS)
+        self.assertEqual(p.SLOW_BOUND, (p.tune.CYL_EVERY + 1) * p.PASS_S)
+        self.assertEqual((p.KNOCK_BACK, p.PUT_AT), (0xF829, 0xD94E))
+        self.assertIn(5, p.CAM_MOVES)                       # a tooth of the belt, some 15 degCA
         # format 14 (release 18; the audit's A028): the cylinders' bytes behind a fall of the load, a retard
         # about it, a pass with a retard held, and the learnt idle air as a start without kept memory leaves it
         for name, f, arg in (("each cylinder's own spark behind a fall of the load, 4,600 rpm", p.fallen, 4600),
@@ -963,7 +972,7 @@ class TheImage(unittest.TestCase):
             self.assertIn((name, f, arg), p.CHECKS)
         for f in (p.fallen, p.pulsed, p.in_time_held):
             self.assertIn(f, p.SLOW)
-        self.assertEqual(p.FORMAT, 15)
+        self.assertEqual(p.FORMAT, 16)
         # the fall's moments reach through the four passes version 7 made the bytes in
         self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)

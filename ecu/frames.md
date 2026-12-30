@@ -7,7 +7,7 @@ puts the idle's two settings into the four bytes that were spare**; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
 cell to where it stands with the engine stopped, before the first start.**
 **Release 16 adds page 10, the converter's test, and has each cylinder's own
-spark in four cells of the tuning's record** (*the owner*, 28/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
+spark in four cells of the tuning's record** (*the owner*, 28/12/2026). **Release 19 adds page 11: the knock control's own decisions counted by cylinder, and where the camshaft's edge stands on the crank wheel** (*the owner*, 30/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
@@ -144,6 +144,13 @@ counter mod 4 + 1.
   b5    C8FC     cat_state      the test's states: bit 7 it is running
   b6    C8C5     cat_rear       the rear probe's amplitude as the test has it
   b7    C8C7     cat_model      and the model's: what a converter at the limit would let through
+0x6B6 page 11
+  b1    C6F1     knock_at       bits 1-0 the slot this page's counts are of, the firing order (cylinders 1, 3, 4, 2), the next each time the page comes; bits 7-2 the camshaft edge's place as the ECU has learnt it, degCA less 78 (108 at a reset, held to 78-138)
+  b2    C6F2     knock_ref      the slot's knocks by the reference: the window's integral over the slot's reference times its threshold; a count that turns over
+  b3    C6F3     knock_level    its knocks by the level outright (over 179), the reference's threshold not passed; turns over
+  b4    C6FA     knock_put      the times a stored retard that is not nought was put back into it on entering a region; turns over
+  b5-6  C6FE     knock_judged   the ignitions the knock control has judged, all four slots'; turns over
+  b7    D3EB     cam_edge       the camshaft's edge on the crank wheel, half teeth behind the gap, 3 degCA a count
 ```
 
 **Page 0's b7 from release 17** (the code's version 7): the step the spark's own sum
@@ -219,6 +226,31 @@ test is touched.
 
 `tools/catscan.py` reads them; a release to 15 sends no page 10.
 
+**Page 11, from release 19** (the code's version 9; `README.md`, *The knock
+control's decisions counted*, *The camshaft's edge on the crank wheel*):
+
+- **`knock_at`**: bits 1–0 the slot whose counts this frame carries — the
+  firing order, cylinders 1, 3, 4, 2 —, the next slot each time the page
+  comes, so each cylinder's every 1.76 s; bits 7–2 the place the ECU has
+  learnt for the camshaft's edge, °CA less 78 (`C4EC`'s high byte: 108 at a
+  reset, held to 78–138).
+- **`knock_ref`**, **`knock_level`**: the slot's knocks as the ECU decided
+  them (`0x0F817`–`0x0F828`) — by the window's integral over the slot's
+  reference times its threshold, or, that not passed, by the level over 179
+  outright.
+- **`knock_put`**: the times a stored retard that is not nought was put
+  into the slot on entering a region (`0x2194E`).
+- **`knock_judged`**: every ignition the knock control judged, the four
+  slots together — the rate's denominator.
+- **`cam_edge`**: the camshaft sender's edge on the crank wheel, half teeth
+  behind the gap (`D3EB`), 3 °CA a count; 177 at the desk.
+
+**The counts turn over and are never set** (bytes at 256, the word at
+65,536; kept RAM, `C6F1`–`C6FF`): a reader takes the difference from one
+frame of a slot to the next. They are the ECU's decisions, not the engine's
+knocks. `tools/ecuframe.py --knocks` prints them beside its own reading of
+the retards; a release to 18 sends no page 11.
+
 **Page 9, from release 11** (*the owner*, 24/12/2026): what the image itself
 says, whatever was saved in the ECU or trimmed by it since.
 
@@ -259,8 +291,8 @@ request, which its own has to follow.
   7 on it — `80` is release 11's idle, asked for and kept; `00` is nothing
   kept: the image's own runs.
 
-A page comes every 360 ms (400 ms from release 16), and a block's number and
-its setting stand on one page: a switch is known to 0.36 s (0.4 s).
+A page comes every 360 ms (400 ms from release 16, 440 ms from release 19), and a block's number and
+its setting stand on one page: a switch is known to 0.36 s (0.4 s, 0.44 s).
 `m59try.read()` reads the four.
 
 ## What it costs and what is lost
@@ -277,7 +309,7 @@ its setting stand on one page: a switch is known to 0.36 s (0.4 s).
   it, one behind the other: the larger loss is left on the slow frame
   (*expected, not measured*). A lost `0x6B4` is one probe sample lost;
   `0x6B3` carried six, two of them again in the frame after.
-- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16) where some came every 80.
+- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16, 440 ms from release 19) where some came every 80.
 
 ## The requests of the tuning, on `0x6B8`
 
