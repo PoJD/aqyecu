@@ -9625,7 +9625,8 @@ python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [
   name alone and takes the controller, so the name is no measure of an image that has
   it; `--slow` prints that count beside the new one. The clock moved each time by
   0.02 s (the first frame caught in the stretch stood 20 ms behind the second asked
-  for) and no other count.
+  for) and no other count. **With the engine long since started**
+  (30/12/2026) release 15 again at forty: 3 carried, now up to 1.20 s, 32 not closed.
 
   **The car: 5 of its 68 reopenings in 3rd and up** on the `-tel9` captures
   (`tipinscan.py`) — the desk's order, and the original's as much as ours. The first
