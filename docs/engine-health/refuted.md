@@ -7019,7 +7019,7 @@ cylinder 3 alone.**
   hears at that engine speed would not. *The owner* the same evening: not in a pull, pulling away; perhaps the
   exhaust's resonance, which lies in that range (S17; D22's window of cylinder 2, its loudest by a fifth to two
   thirds from 2,500 rpm). **D22's own word of what would revive it — knocks booked to 2 alone again and again —
-  is met by it but for the cruise**; *the owner*, 30/12: not reopened, the likely link with the resonance written into D22. `../proposals.md` C87, C88.
+  is met by it but for the cruise**; *the owner*, 30/12: not reopened, the likely link with the resonance written into D22. `../proposals.md` C87.
 - One of 1's at 1,702 rpm, `A6` 68, in a light pull; 4 none anywhere.
 - The ECU's own count 1 / 15 / 6 / 0 beside the retard's rises 1 / 12 / 6 / 0; stored retards put back 3 / 51 / 3 / 0
   beside 3 / 40 / 3 / 0; none by the level outright.
@@ -7206,7 +7206,8 @@ down): `166` booked cylinder 2 ten knocks at part throttle in 2nd and 3rd at 2,3
 retard of 12.75°, by decisions in consecutive cycles that 12° less spark did not end (*measured*; D21,
 *Release 19's drive*). The exhaust resonates in that range (S17, *owner*), and cylinder 2's window is
 the one this sensor hears more in anyway. *Reasoned*: a sound of the body or the exhaust in that window, not a
-burn; not shown, the loudness of a decided knock being on no frame (`../proposals.md` C87, C88).
+burn; not shown, the loudness of a decided knock being on no frame to release 19; release 20 sends it (`plan.md`, *Release 20*). **The resonance is
+put right first** (*the owner*, 30/12); if 2 knocks on after it, that is looked at then (`../proposals.md` C87).
 
 **S5 as it stood** (moved here whole; a symptom or a hypothesis named below
 without a file is `open.md`'s unless it has been settled since, in *Hypotheses
@@ -7809,10 +7810,10 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   16**. **Release 16 as built**: the lift at forty moments of
   the slow loop, carried into the pull at none (release 15: 3), the controller at
   −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
-  **The full-load flag rises at once only from 4,200 rpm** (under it after ten
-  seconds of an open plate, where the ECU leaves the loop closed and nothing is
-  enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
-  and 5,380 rpm.
+  The four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781 and
+  5,380 rpm; the full-load flag itself rises at once at any engine speed from a
+  hundred seconds behind the start on (30/12/2026: this said only from 4,200 rpm,
+  which holds before that, `ecu/README.md`, *Who closes the loop, and when*).
 - **On the car: none of 54** — 13 more on release 17, `156` and `157`, the controller at
   nought and none slow — **and before them none of 41** (`147` to `154`, 28/12 evening, release 16; `tipinscan.py`,
   *measured*): the reopenings in 3rd and up 7 / 7 / 7 / 3 / 1 / 5 / 6 / 5 a capture, 18 of

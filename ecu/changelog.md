@@ -25,7 +25,7 @@ count today. Empty: not read.
 
 | Release | Recipe | SHA-256 | In the car | First capture | ECU's count |
 |---|---|---|---|---|---|
-| **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `d97a3ec6…f2d7` | not yet (built 30/12/2026) | | |
+| **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `816bfd38…8f62` | not yet (built 30/12/2026) | | |
 | **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | `165` (its first idle; the look before the start is on `raw-captures` alone), `166` (its first drive; read 30/12) | 41 / 38 |
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) | |
 | **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) | |
@@ -96,14 +96,14 @@ about 0.8 % of fuel.
 ## Next — not cut yet
 
 **Release 19 is the image in the car** since 30/12/2026, 21:04, nothing kept over CAN beside it. **Release 20
-is built and waits for its write** (below): a fault of our own for a toothed belt that has jumped, and
-cylinder 3's spark later at the top. Until it is in the car anything new joins it under the same number.
+is built and waits for its write** (below): a fault of our own for a toothed belt that has jumped,
+cylinder 3's spark later at the top, and how loud each decided knock was. Until it is in the car anything new joins it under the same number.
 
 ---
 
 ## Release 20 — built 30/12/2026, not written
 
-SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`; 10,726 bytes from the
+SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`; 10,842 bytes from the
 original; **the gate, format 19, still running: no verdict yet**, against release 19 with `--changes maps`.
 *The owner*, 30/12/2026, behind release 19's first drive (`docs/engine-health/plan.md`, *Release 20*).
 No map moves; the idle, the trim, the fuel, the frames and what the tuning begins on are release 19's.
@@ -126,10 +126,16 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
   higher loads four. Of the engine's torque there it takes some 0.1 % (`sparkmap.py best`, *reasoned*).
   Under 5,880 rpm, and on the other three, nothing changes. **Set 0 is the maps alone, there too**, and a
   cell set to a step earlier over CAN has nothing taken off.
-- **The code is version 10** (`tel9_code.json`): 73 bytes of bank 3 written anew, bank 9 some hundred and
-  fifty longer; seven bytes of the ECU's own diagnosis of a camshaft adjuster, which this engine has not and
+- **How loud each decided knock was, on 0x6B6's page 13** (was `docs/proposals.md` C88; built into it the same
+  evening, *the owner*, before any write): for the last sixteen knocks the ECU decided its number, its cylinder,
+  the level its window held and what it was held to, two a page. A knock ends with the later spark it brings; a
+  sound that is none — cylinder 2's at 2,500 to 2,650 rpm is suspected of being the exhaust's resonance — stays
+  as loud whatever the spark. `ecuframe.py --knocks` prints them. **A page of 0x6B6 comes every 520 ms for
+  480** therewith. The decision itself, the retard and the spark are as they were.
+- **The code is version 10** (`tel9_code.json`): some hundred and twenty bytes of bank 3 written anew, bank 9
+  some two hundred and eighty longer; seven bytes of the ECU's own diagnosis of a camshaft adjuster, which this engine has not and
   the calibration leaves out (`0x1CF54`), call it; the fault table's empty entry `0x56` filled in (six places
-  under `0x7BA0`). One byte of RAM.
+  under `0x7BA0`). 51 bytes of RAM over the factory's own.
 - **The gate's format 19, two checks more**: a camshaft out of its place filed — both sides, both ends of
   what is allowed, at the idle and 2,600 rpm, over the speeds, at a start, with the sender dead, the lamp —,
   and cylinder 3's spark at the top. The desk's camshaft pin stands where this car's does (105°; 171 to
@@ -399,8 +405,9 @@ it is: nothing of the converter's reads a byte this image moves (below).
   flag (`88` bit 0) is up. **`146`'s own lift on the desk at forty moments of the slow
   loop: carried into the pull at none, release 15 at three; the controller at −5 % and
   under behind the plate for 0.04 s at the most, release 15 for up to 0.70 s.** The flag
-  rises at once from 4,200 rpm, under it only after ten seconds of an open plate: every
-  lean reopening on file was above it (4,531 to 5,380 rpm). Nothing of the overrun's cut,
+  rises at once at any engine speed from a hundred seconds behind the start on (corrected
+  30/12/2026; before that from 4,200 rpm or after ten seconds of an open plate); the lean
+  reopenings on file were at 4,531 to 5,380 rpm. Nothing of the overrun's cut,
   of the loop at a held pedal or of the adaptations is touched.
 - **A spark of each cylinder's own at full load, at nought until it is asked for** (C72).
   The factory's code has a signed byte for each cylinder in the sum of its spark, behind

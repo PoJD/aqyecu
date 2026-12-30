@@ -844,6 +844,31 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
         ecuframe.report_own_counts(self.rows(eight), out)
         self.assertIn("a knock decided in one of 20 of the ignitions", out.getvalue())
 
+    def heard(self, *pages):
+        """Page 13's rows, `HEARD_LATE` never reached: a page a half second."""
+        return [ecuframe.Row(0.5 * i, i & 15, 0, m59bus.decode(m59bus.REST, bytes((0xD0 | i & 15, *b))))
+                for i, b in enumerate(pages)]
+
+    def test_how_loud_each_decided_knock_was(self):
+        e = lambda n, slot, loud, limit: ((n & 63) << 2 | slot, loud, limit)     # noqa: E731
+        self.assertIsNone(ecuframe.loudness([ecuframe.Row(0.0, 0, 0, {"intake": 100})]))
+        before = (*e(254, 0, 90, 80), *e(255, 0, 91, 80), 255)       # decided before the capture's first page
+        two = (*e(0, 3, 30, 20), *e(1, 3, 33, 22), 2)                # the count turns over: 256, 257, one waits
+        last = (*e(1, 3, 33, 22), *e(2, 1, 24, 25), 2)               # shown again, and the third by the level
+        rows = self.heard(before, before, two, last, last)
+        self.assertEqual(ecuframe.loudness(rows), [(1.0, False, 2, 30, 20), (1.0, False, 2, 33, 22),
+                                                   (1.5, False, 3, 24, 25)])
+        # the rise of the retard says when; a stored one put back is no knock's
+        found = [(0.1, 2, 9.0, "put back"), (0.7, 2, 3.0, "knock"), (0.8, 2, 3.0, "knock"), (1.45, 1, 3.0, "knock")]
+        self.assertEqual([k[:3] for k in ecuframe.loudness(rows, found)],
+                         [(0.7, True, 2), (0.8, True, 2), (1.5, False, 3)])
+        out = io.StringIO()
+        ecuframe.report_loudness(rows, found, out)
+        text = out.getvalue()
+        self.assertIn("3 knocks;", text)
+        self.assertRegex(text, r"0\.7 s   2   1\.50 \(30 / 20\), 1\.50 \(33 / 22\)\n")
+        self.assertRegex(text, r"1\.5 s   3   0\.96 \(24 / 25\) by the level outright   \(the page's time\)")
+
     def test_the_edge_with_the_engine_stopped_is_kept_apart(self):
         at = lambda slot: (119 - 78) << 2 | slot     # noqa: E731
         frames = [(at(k % 4), 0, 0, 0, 0, 0, 0 if k < 4 else 177) for k in range(8)]

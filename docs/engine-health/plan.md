@@ -134,11 +134,11 @@ barometer beside the capture** (Part 2, *The road's slope from a phone*):
 ## 2. Release 20 — its write, and the top of 4th behind it
 
 Built 30/12/2026, **not written; the gate still runs on it, and there is no write before its verdict** (step 2). Release 19 with a fault of our own where the
-toothed belt has jumped, and cylinder 3's spark later over 5,880 rpm.
+toothed belt has jumped, cylinder 3's spark later over 5,880 rpm, and how loud each decided knock was on the bus.
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
-SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
+SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`.
 1. **Before the black cable**: the fault memory (*The protocol after every change*, 1).
-2. **The verdict**: `python ecu/preflash.py --verdict d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`
+2. **The verdict**: `python ecu/preflash.py --verdict 816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`
    says *may be written*; anything else, no write.
 3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
    ignition off, the cable out at once, the ignition left off a minute (*After every write*).
@@ -151,7 +151,9 @@ SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
    write*, then full throttle where it is safe — **in 4th over 5,900 rpm some forty seconds in
    all**, the rest at 3,800 to 5,900 rpm as it comes. No warm stop of 25 minutes.
 6. **From the write on every line at the car carries `--release 20`.**
-7. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
+7. **Pulling away in 2nd as he does, through 2,300 to 2,700 rpm, some ten times over the drive**: whether
+   cylinder 2's knocks there are knocks.
+8. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
    time: about ten minutes in all, over as many drives as the road gives.
 
 **If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
@@ -710,6 +712,14 @@ it now has two more.
   at 6,200 rpm, or its fuel there, is looked at. **2 in its place**: the same step for 2.
 - The torque is not asked: some 0.1 % of the engine's there, no drive shows it.
 
+**How loud a knock was** (was C88, his word the same evening). Page 13 gives each decided knock's level over
+what it was held to. Read on cylinder 2 pulling away at 2,300 to 2,700 rpm:
+- **the level as high from cycle to cycle while the spark goes later**: a sound in its window, the exhaust's
+  resonance the first suspect (S17) — the exhaust is put right first (*the owner*), nothing in the ECU;
+- **loud once, and gone or much lower with the first step**: a knock, and the spark at 2,000 to 3,000 rpm is looked at.
+- **Predicted: the first**, two and more decided in a row within a fifth of each other.
+- *Not known*: whether he meets it at all in one drive; `166` had it twice.
+
 **The compression a second time**: *Release 19*, below, *Read*. A second drive that says 4 less than
 1 by as much bears it out; one that does not leaves it to `166`'s road.
 
@@ -735,8 +745,8 @@ The other six pages keep their tiles; PullRetard stays on 8.
 - **Knock1 to Knock4**: the knocks the ECU itself decided (0x6B6 page 11, `knock_ref` and
   `knock_level`) in the pull running or the last one, from nought at the next. In pulls alone,
   so cylinder 2's low down at pulling away are not in them. A cylinder's count comes every
-  1.92 s: the figure is up to two seconds late, and a knock less than two seconds before a
-  pull may be counted into it. Not known under release 19. The converter's own rule and the
+  1.92 s, 2.08 from release 20: the figure is some two seconds late, and a knock that much before
+  a pull may be counted into it. Not known under release 19. The converter's own rule and the
   drive's total, Knocks, go; `displaylog.py` loses that figure.
 - **DrvRetard, DrvRetCyl**: as today, the drive's largest retard in a pull, and whose.
 - **Misf1 to Misf4 live on the road too**: the last 60 s in which the ECU was counting,
@@ -748,7 +758,7 @@ The other six pages keep their tiles; PullRetard stays on 8.
   before. Its four rows go, and IdleSec, MisfIdle, CylWeak and WeakBy, which no page has.
 - **0x6B2's age looked at every tenth of a second, not every second** (was E13), and **Learn's
   digit of the idle's air by the release** (was E14): the reset word `7800` from release 18,
-  its pages every 400 ms from 16 and 480 from 19.
+  its pages every 400 ms from 16, 480 from 19 and 520 from 20.
 
 **The tyres, measured** on twenty unfiltered drives of 24/9 to 28/12 (0x4A0, four words, the
 low bit off, 0.01 km/h). The order is front left, front right, rear left, rear right: the first
@@ -788,7 +798,7 @@ compression; `165`, its first idle):
   times in 46 s** — release 20's (above; `refuted.md` D21, *Release 19's drive*).
 - **Cylinder 2 at 12.75° of retard pulling away in 2nd**, twice, at 2,540 to 2,640 rpm: four decisions
   in consecutive cycles that 12° less spark did not end — by that the exhaust's resonance and no knock
-  (*reasoned*; S17, `../proposals.md` C87, C88).
+  (*reasoned*; S17, `../proposals.md` C87).
 - **The counts against the tool's telling: right.** The ECU's own 1 / 15 / 6 / 0 beside the tool's 1 /
   12 / 6 / 0 (cylinder 2's three more lie most likely in those two bursts, one cycle after the next,
   where a frame every 40 ms shows two rises as one, *reasoned*), stored retards put back 3 / 51 / 3 / 0 beside 3 / 40 / 3 / 0.
@@ -1324,10 +1334,10 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   bytes of ours and three of the factory's update (`0x04BF7`), which take the ECU's own
   hold of the controller at nought with the full-load flag up — no cell, no timer.
 - **Where the hold acts** (read with the build, `../../ecu/README.md`, *Who closes the
-  loop, and when*): **the full-load flag rises at once only from 4,200 rpm**; under it
-  after ten seconds of an open plate. Under 4,200 rpm there is no enrichment to leave
-  the probe rich and the ECU itself leaves the loop closed; every reopening carried
-  lean on file was above it (4,531, 4,854, 4,781 and 5,380 rpm).
+  loop, and when*; corrected 30/12/2026): the full-load flag rises **at once at any
+  engine speed from a hundred seconds behind the start on**, before that only from
+  4,200 rpm or after ten seconds of an open plate. Every reopening carried lean on file
+  was above 4,200 rpm all the same (4,531, 4,854, 4,781 and 5,380 rpm).
 - **The built image on `146`'s lift** (the command below): **carried into the pull at 0
   of 40 moments, release 15 at 3**; at −5 % and under behind the plate for 0.04 s at
   the most, release 15 for up to 0.70 s. The gate holds it besides: the plate opened

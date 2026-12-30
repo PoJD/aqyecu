@@ -48,8 +48,8 @@ at 0 / −2 / −2 / 0 steps of 0.75°**; it counts the knock control's decision
 reads the crank's teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-**Release 20 is built and not written**: a fault of our own where the toothed belt has jumped, and cylinder
-3's spark 1.5° later over 5,880 rpm (`plan.md`, *Release 20*).
+**Release 20 is built and not written**: a fault of our own where the toothed belt has jumped, cylinder
+3's spark 1.5° later over 5,880 rpm, and how loud each decided knock was on the bus (`plan.md`, *Release 20*).
 The converter is on 9.1. The write reset every adaptation. **The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
 (29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
@@ -126,8 +126,8 @@ The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 image since release 10, reached 12.75° on `166`**, twice, at 2,540 to 2,640 rpm: four decisions in
 consecutive cycles that 12° less spark did not end, so more likely a noise the sensor hears there than a
 knock — *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
-away. No symptom (*the owner*, 29/12), watched; two ways to deal with it in the ECU are proposed, not
-ordered (`../proposals.md` C87, C88).
+away. No symptom (*the owner*, 29/12), watched: **the exhaust's resonance is put right first**, and the
+knock looked at again only if 2 still knocks then (*the owner*, 30/12). Release 20 says how loud each was.
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
@@ -263,7 +263,8 @@ the rhythm follows the engine's speed. His to watch.
 the exhaust is moved by hand; the flex behind the manifold suspected. The garage found
 nothing (8/12). **Cylinder 2's false knocks at 2,500 to 2,650 rpm lie in its band** (`166`; *the owner*,
 30/12: "it may be only the exhaust's resonance"). A flex broken inside would rattle so, and one cracked through would leak
-between the probes (H2; *reasoned*). No step planned.
+between the probes (H2; *reasoned*). **To be put right** (*the owner*, 30/12: the cause, not the
+knock control); how and when is his, no step in `plan.md` yet.
 **Evidence**: [S17](evidence.md#s17-a-new-exhaust-sound-from-a-new-place).
 
 ### S22. A tick once per engine cycle — reopened 11/11 night

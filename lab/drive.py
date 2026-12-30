@@ -96,6 +96,9 @@ CLUTCH_NM, HOLDS = 260.0, 1.5
 #: time; the pipe's part of it goes with the air, what is left with nothing
 #: is the least (general).
 IDLE_GS, LEAST_S, LEAST_MIX = 2.76, 0.03, 0.02
+#: The tenths of a second since the start (`0x13813`-`0x1383F`): from a hundred seconds on the ECU takes full
+#: load at once at any engine speed, before it only from 4,200 rpm or after ten seconds of an open plate.
+RUN_FOR, OLD_ENOUGH = 0xCD56, 1000
 #: An engine cycle at the idle, s: the wall gives up its fuel by the cycle, not by the clock (reasoned).
 IDLE_CYCLE = 120 / 795.0
 #: The road speed is heard this many passes late (0.11 s: `dyno.py slip`'s fit).
@@ -330,6 +333,8 @@ def begin(image, first, model=None, seed=1, quick=False, mixture=True, tune=None
     loop.run(3.0)
     if tune:
         ask(loop, *tune)
+    for i, x in enumerate(divmod(OLD_ENOUGH, 256)[::-1]):       # an engine long since started
+        loop.m[RUN_FOR + i] = x
     loop.bare = set(m59replay.memory(loop))          # what the desk files of its own missing company
     return loop
 
@@ -554,13 +559,13 @@ def run(image, capture, t0, t1, flat=True, seed=1, quick=False, csv=None, tables
     return way, brake, got
 
 
-def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, tables_dir=None, first=None, last=None, standing=1, tune=None, every=1,
+def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, tables_dir=None, first=None, last=None, standing=1, tune=None, every=1, skip=0,
           out=sys.stdout):
     """A drive in pieces, one in `every` of them: {what `KEPT` has of it}."""
     got, left = pieces(capture, piece, tables_dir, first, last, standing)
     if every > 1:
-        left[f"{every - 1} pieces of {every}"] = piece * (len(got) - len(got[::every]))
-        got = got[::every]
+        left[f"{every - 1} pieces of {every}"] = piece * (len(got) - len(got[skip::every]))
+        got = got[skip::every]
     pool, road_speed, resets, filed, turns = {}, {t: [] for t in AFTER}, 0, {}, []
     with ProcessPoolExecutor(jobs) as pool_:
         for way, brake, mine, r, f in pool_.map(one, [(image, capture, s, a, b, flat, seed, quick, tune) for s, a, b in got]):
@@ -651,6 +656,7 @@ def main(argv=None):
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--standing", type=int, default=5, help="of the pieces wholly standing one in this many (default %(default)s)")
     p.add_argument("--every", type=int, default=1, help="one piece in this many: a drive in less than the half hour and more it takes whole")
+    p.add_argument("--skip", type=int, default=0, help="... beginning behind so many: the pieces another run did not ask")
     p.add_argument("--write", action="store_true")
     for p in sub.choices.values():
         p.add_argument("--road", choices=("flat", "car"), default="flat")
@@ -663,7 +669,7 @@ def main(argv=None):
     if a.cmd == "run":
         run(a.image, a.capture, a.t0, a.t1, a.road == "flat", a.seed, a.quick, a.csv, a.tables, a.tune and tuned(a.tune))
         return 0
-    found = whole(a.image, a.capture, a.piece, a.road == "flat", a.jobs, a.seed, a.quick, a.tables, a.t0, a.t1, a.standing, a.tune and tuned(a.tune), a.every)
+    found = whole(a.image, a.capture, a.piece, a.road == "flat", a.jobs, a.seed, a.quick, a.tables, a.t0, a.t1, a.standing, a.tune and tuned(a.tune), a.every, a.skip)
     if a.write:
         kept = {}
         if os.path.isfile(KEPT):
@@ -671,7 +677,7 @@ def main(argv=None):
                 kept = json.load(fh)
         if a.tune:
             found["tune"] = a.tune
-        kept[f"{a.capture} {a.road}"] = found
+        kept[f"{a.capture} {a.road}" + (f" 1/{a.every}" if a.every > 1 else "")] = found
         with open(KEPT, "w", encoding="utf-8") as fh:
             json.dump(kept, fh, indent=1)
             fh.write("\n")

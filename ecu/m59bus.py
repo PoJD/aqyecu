@@ -149,9 +149,18 @@ REST_PAGES = {
          Field("teeth_second", "word", t.TE_NET + 4, 4, "the same of the pair's second (4 or 2)"),
          Field("teeth_first_n", "byte", t.TE_SEEN, 6, "the segments in the first's sum; turns over"),
          Field("teeth_second_n", "byte", t.TE_SEEN + 2, 7, "the segments in the second's")),
+    13: tuple(Field(f"heard_{name}{k}", "byte", at, 1 + 3 * k + j, what + which)
+              for k, which in enumerate((", the older of the two shown", ", the newer"))
+              for j, (name, at, what) in enumerate((
+                  ("at", t.HEARD_AT, "a decided knock: its number since the boot in bits 7-2 (the low six), its slot in bits 1-0"),
+                  ("loud", t.HEARD_LOUD, "how loud: the window's integral as the decision compares it"),
+                  ("limit", t.HEARD_LIMIT, "what it was held to: the slot's reference, in the same units"))))
+        + (Field("heard_n", "byte", t.HEARD_N, 7, "the knocks decided since the boot, all four slots'; turns over"),),
 }
-FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, KNOCK_PAGE, TEETH_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 11, 12, 12
-FAR_PAGES = (FAULT_PAGE, KNOCK_PAGE, TEETH_PAGE)   # filled by bank 9's part (`m59try.build_order`'s `page`)
+FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, KNOCK_PAGE, TEETH_PAGE, HEARD_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 11, 12, 13, 13
+HEARD_RELEASE = 20                # the first that sends page 13, how loud each decided knock was
+#                                   (version 10 of the code): a page every 520 ms
+FAR_PAGES = (FAULT_PAGE, KNOCK_PAGE, TEETH_PAGE, HEARD_PAGE)   # filled by bank 9's part (`m59try.build_order`'s `page`)
 KNOCK_RELEASE = 19                # the first that sends page 11, the knock control's counts and the
 #                                   camshaft's edge, and page 12, the crank's teeth on the fuel
 #                                   cut (version 9 of the code): a page every 480 ms
@@ -179,8 +188,8 @@ def place_of(cylinder):
 
 def last_page(release):
     """The last of 0x6B6's pages that an image of a release sends: 8 to
-    release 10, 9 from 11 on, 10 from 16, 12 from 19."""
-    return (TEETH_PAGE if release >= KNOCK_RELEASE else CAT_PAGE if release >= CAT_RELEASE else
+    release 10, 9 from 11 on, 10 from 16, 12 from 19, 13 from 20."""
+    return (HEARD_PAGE if release >= HEARD_RELEASE else TEETH_PAGE if release >= KNOCK_RELEASE else CAT_PAGE if release >= CAT_RELEASE else
             OWN_PAGE if release >= OWN_RELEASE else OWN_PAGE - 1)
 
 
@@ -252,6 +261,20 @@ def decode(can_id, data):
                 out[k] -= 65536 if out[k] >= 32768 else 0
     else:
         return None
+    return out
+
+
+def heard(d):
+    """Page 13's knocks, [(its number since the boot, 0-255, the cylinder,
+    how loud, what it was held to)], the older first: `loud` over `limit`
+    is by how much it passed -- under it, a knock by the level outright.
+    An entry never written since the boot is left out."""
+    out = []
+    for k in (0, 1):
+        at, loud, limit = (d[f"heard_{x}{k}"] for x in ("at", "loud", "limit"))
+        back = (d["heard_n"] - (at >> 2)) & 63
+        if loud and back < t.HEARD_ROOM:
+            out.append(((d["heard_n"] - back) & 0xFF, t.FIRING[at & 3], loud, limit))
     return out
 
 
@@ -746,6 +769,13 @@ def checks(img=None):
                     k | (c[t.CUT[0]] >> t.CUT[1] & 1) << 1, c[t.TE_NET + 2 * k],
                     c[t.TE_NET + 2 * k + 1], c[t.TE_NET + 2 * k + 4], c[t.TE_NET + 2 * k + 5],
                     c[t.TE_SEEN + k], c[t.TE_SEEN + k + 2]))
+            if page == HEARD_PAGE:           # and here: the next two knocks of the ring
+                n, was = c[t.HEARD_N], c[t.HEARD_SHOWN]
+                new = n - was & 0xFF
+                k = n - t.HEARD_ROOM + 2 if new > t.HEARD_ROOM else was + min(new, 2)
+                return got[1:] == bytes(
+                    [c[at + (k + j) % t.HEARD_ROOM] for j in (-1, 0)
+                     for at in (t.HEARD_AT, t.HEARD_LOUD, t.HEARD_LIMIT)] + [n])
             mem = {**{TUNE + k: ecu.kam[TUNE - t.KAM[0] + k] for k in range(TUNE_SIZE + 1)},
                    **c, t.SCAN_AT: ecu.can.get(t.SCAN_AT)}
             if can_id == REST and page == OWN_PAGE and got[1:5] != bytes(t.DESK_IDLE):

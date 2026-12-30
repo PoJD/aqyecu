@@ -179,6 +179,19 @@ class BeforeTheStart(unittest.TestCase):
                                          base=num), release=19)
         self.assertEqual((code, wrong), (1, [["teeth_first", "255"]]), text)
 
+    def test_release_20_has_no_knock_before_the_start(self):
+        """Page 13's ring is nought from the boot, and nothing is decided with the engine still."""
+        self.assertEqual(m59bus.last_page(20), 13)
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(20)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(20)}
+        num, cells = firstlook.m59img.own_tune(20)
+        code, text, wrong = look(capture(cells=good, release=20, tune=list(cells), base=num), release=20)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("0x6B6 page 13", text)
+        code, text, wrong = look(capture(cells={**good, "heard_n": 3}, release=20, tune=list(cells),
+                                         base=num), release=20)
+        self.assertEqual((code, wrong), (1, [["heard_n", "3"]]), text)
+
     def test_release_19_wants_every_slot_and_both_pairs(self):
         """The audit's A035.5: a page that brings one thing a time has to have brought each."""
         own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(19)))
