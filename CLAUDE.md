@@ -350,7 +350,19 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   spark they were given, no mistake in any image —
                   `docs/engine-health/refuted.md` D21, *What the spark of
                   each cylinder's own bought*); `ecu/README.md`, *Release 18*,
-                  `docs/engine-health/plan.md`, *Release 18*)
+                  `docs/engine-health/plan.md`, *Release 18*); **release 19,
+                  `…-wot9-…-hold-each4-idleair-tel9`, built 30/12/2026, not
+                  written** (*the maintainer*, 30/12/2026: the spark kept
+                  over CAN baked into the image, was `docs/proposals.md`'s
+                  C81 — the common steps folded into the main spark map,
+                  27 cells, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0 its
+                  set 1 and default, release 18's code byte for byte; the
+                  same at the map's cells, a step either way between them
+                  at a seventh of the inputs, `m59tune.fold_between()`,
+                  the audit's A034.3; **until it is written release 18 is
+                  the image in the ECU and every line at the car carries
+                  `--release 18`**; `ecu/README.md`, *Release 19*,
+                  `docs/engine-health/plan.md`, *Release 19*)
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one
 docs/engine-health/  the car's own engine
@@ -397,7 +409,12 @@ lab/              neural networks on the recordings (*the maintainer*,
                   **`lab/compress.py` asks a synthetic crank whether a
                   relative compression can be read on the overrun's fuel
                   cut** (*the maintainer*, 30/12/2026, the audit's A034
-                  study: no capture holds the teeth; `docs/proposals.md` C82)
+                  study: no capture holds the teeth; `docs/proposals.md` C82);
+                  **`lab/bus.py` reads every `_z1` capture from the car's
+                  own four frames and `lab/dyno.py` asks them** (the same
+                  day, the same studies): the images beside each other on
+                  the road, a retard's cost, where to shift, the clutch,
+                  the recorded use
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,

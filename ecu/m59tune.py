@@ -1835,6 +1835,25 @@ def fold_spark(rows, orig_rows, cells):
     return out
 
 
+def fold_between(rows, new_rows, cells, speeds=None, loads=None):
+    """{steps: how many inputs}: the folded map's spark less what the map before it gave with the correction `cells`
+    beside it, at every engine speed of `speeds` (rpm) and load of `loads` (A6) -- each floored as the ECU floors its
+    lookup (the audit's A034.3). **Nought at every cell of the map; between cells a step either way**: the code
+    rounds the correction and adds it to the floored map, the fold rounds it into each cell and the lookup then
+    floors the two together."""
+    import collections
+    import math
+    import sparkmap
+    speeds = sparkmap.RPM if speeds is None else speeds
+    loads = sparkmap.LOAD if loads is None else loads
+    out = collections.Counter()
+    for rpm in speeds:
+        for load in loads:
+            live = math.floor(sparkmap.lookup(rows, rpm, load) + 1e-9) + spark_step(cells, rpm // RPM, load)
+            out[math.floor(sparkmap.lookup(new_rows, rpm, load) + 1e-9) - live] += 1
+    return dict(out)
+
+
 def folded(orig, base, specs, idle, air):
     """`maps` of a recipe from `--fold`, `--idle` and `--air`: a correction
     found over CAN put into the maps of `base` for good."""

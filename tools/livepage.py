@@ -10,7 +10,10 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
 - engine speed, road speed, coolant, oil and the intake air as gauges;
 - by cylinder, the ECU's own names (0x6B0): the roughness (202), the
   misfires counted in the last minute, the knock retard now and its rises
-  in the last minute;
+  in the last minute -- **a rise is not a knock** (the audit's A034.1): a
+  stored retard put back on entering a region rises too, so the drive's
+  line tells them apart by `ecuframe.knocks()`'s rule a frame at a time
+  (`Knocks`: knocks, put back, pending for the second the rule waits);
 - the lambda controller and the two probes, 032, the air, plate and spark
   (0x6B1), the idle's four bytes and whose they are (0x6B2) -- **with
   the age of the status they came in, and in red once it is lost**, each
@@ -548,6 +551,74 @@ class Minutes:
         return None if self.now is None else [self._row(self.now, t, track)] + self.rows
 
 
+
+class Knocks:
+    """`ecuframe.knocks()`'s rule a frame at a time (the audit's A034.1): a
+    rise of a cylinder's retard is a knock or a stored value put back, and
+    which is known only once the retard has changed again or a second has
+    gone -- until then it is pending.
+
+    counts[c] = [knocks, put back, pending, unjudged]: unjudged where no
+    load had been heard in the second before the rise, so the gate
+    (`ecuframe.KNOCK_LOAD`) could not be asked; such a rise is in neither of
+    the first two."""
+
+    STALE_S = 1.0
+
+    def __init__(self):
+        self.last = {}                                  # cylinder: (t, degCA) of the newest sample
+        self.loads = collections.deque()                # (t, A6), the last second
+        self.wait = {}                                  # cylinder: [t, degCA after the rise, provisional kind]
+        self.settled = {c: [0, 0, 0] for c in CYLS}     # knocks, put back, unjudged
+        self.minute = collections.deque()               # (t, cylinder) of every settled knock
+
+    def load(self, t, value):
+        self.loads.append((t, value))
+        while self.loads and self.loads[0][0] < t - self.STALE_S:
+            self.loads.popleft()
+
+    def _settle(self, c, kind, t):
+        self.wait.pop(c, None)
+        if kind == "knock":
+            self.minute.append((t, c))
+        self.settled[c][("knock", "put back", "unjudged").index(kind)] += 1
+
+    def retard(self, c, t, raw):
+        v = m59tel.scaled(f"retard{c}", raw)
+        was = self.last.get(c)
+        self.last[c] = (t, v)
+        if was is None or v == was[1]:
+            return
+        w = self.wait.get(c)
+        if w:                                           # the first change behind a rise decides it
+            back = t - w[0] < ecuframe.PUT_BACK_S and v == w[1] - ecuframe.RETARD_STEP
+            self._settle(c, "put back" if back and w[2] == "knock" else w[2], w[0])
+        rise = v - was[1]
+        if rise <= 0:
+            return
+        sizes = ecuframe.KNOCK_STEPS
+        if t - was[0] >= ecuframe.KNOCK_GAP_S:
+            sizes += tuple(2 * step for step in ecuframe.KNOCK_STEPS)
+        heard = [x for at, x in self.loads if t - ecuframe.KNOCK_ON_S <= at <= t]
+        if was[1]:
+            kind = "knock" if rise <= max(ecuframe.KNOCK_STEPS) else "put back"
+        elif rise not in sizes or not all(x >= ecuframe.KNOCK_LOAD for x in heard):
+            kind = "put back"
+        elif not self.loads or t - self.loads[-1][0] > self.STALE_S:
+            kind = "unjudged"
+        else:
+            kind = "knock"
+        self.wait[c] = [t, v, kind]
+
+    def counts(self, now):
+        """{cylinder: [knocks, put back, pending, unjudged]} as they stand at `now`."""
+        for c, w in list(self.wait.items()):
+            if now - w[0] >= ecuframe.PUT_BACK_S:
+                self._settle(c, w[2], w[0])
+        while self.minute and self.minute[0][0] < now - WINDOW_S:
+            self.minute.popleft()
+        return {c: [self.settled[c][0], self.settled[c][1], int(c in self.wait), self.settled[c][2]] for c in CYLS}
+
 class State:
     """Everything the page shows, folded frame by frame."""
 
@@ -574,6 +645,7 @@ class State:
         self.retard_prev = {}
         self.knock_rises = {c: collections.deque() for c in CYLS}
         self.knock_total = {c: 0 for c in CYLS}     # rises through the whole capture
+        self.knocks = Knocks()                      # the same rises, each a knock or a value put back
         self.retard_max = {c: 0 for c in CYLS}      # the largest retard, raw
         self.band1 = None
         self.band1_at = None            # laptop time it became learnt here
@@ -1108,9 +1180,12 @@ class State:
             if b and self.band1 is False:
                 self.band1_at = now
             self.band1 = b
+        if fields.get("load") is not None:
+            self.knocks.load(now, fields["load"])
         for c in CYLS:
             v = fields.get(f"retard{c}")
             if v is not None:
+                self.knocks.retard(c, now, v)
                 p = self.retard_prev.get(c)
                 if p is not None and v > p:
                     self.knock_rises[c].append(now)
@@ -1358,6 +1433,9 @@ class State:
             "knocks_min": [len(self.knock_rises[c]) if f"retard{c}" in self.f0 else None
                            for c in CYLS],
             "knocks_drive": [self.knock_total[c] for c in CYLS],
+            # the rises above told apart (the audit's A034.1): knocks, values put back, pending, unjudged
+            "knock_kinds": [self.knocks.counts(now)[c] for c in CYLS],
+            "knocks_new_min": [sum(1 for _, k in self.knocks.minute if k == c) for c in CYLS],
             "retard_max": [m59tel.scaled("retard", self.retard_max[c]) for c in CYLS],
             "lambda": s0("lambda"), "front": s0("front"), "rear": s0("rear"),
             "adapt_add": s0("adapt_add"), "adapt_mul": s0("adapt_mul"),

@@ -6995,7 +6995,8 @@ as often as on their steps of before.**
 - **Not known**: warm intake air on this spark (no pull over 20 °C but its first seconds), 2nd and 3rd, and a drive on another day.
 - **D21 stays closed**: what would have reopened it, 1 and 4 knocking, is gone; *the owner*, at the end of `164`: "I drive
   no further, I am OK with it like this." **What stands is kept over CAN alone**: a write or the battery off brings
-  release 18's own spark back (`../proposals.md` C81).
+  release 18's own spark back. **Release 19, built 30/12/2026 and not written, makes it the image's own** (`plan.md`,
+  *Release 19*: the same at the map's cells, a step either way between them at a seventh of the inputs).
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —

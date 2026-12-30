@@ -272,7 +272,7 @@ const HZ = Math.max(0.5, Math.min(10, +(new URLSearchParams(location.search).get
 const T = {
   cs: { rpm:"otáčky", speed:"rychlost", coolant:"voda", oil:"olej", intake:"nasávaný vzduch",
         stop:"stání", loadspark:"zátěž / předstih", rough:"neklid po válcích (202), průměr za minutu", nowv:"teď", shares:"podíl válců na volnoběhu (jako na MFD)", weakest:"nejslabší válec",
-        misf:"misfiry za minutu", retard:"retard (klepnutí za minutu)", lambda:"lambda",
+        misf:"misfiry za minutu", retard:"retard (nárůsty za minutu)", kk:"klep.", kb:"vrác.", kp:"čeká", ku:"neurč.", ktip:"Nárůst retardu není vždy klepnutí: uložený retard se po návratu do oblasti vrátí celý. klep. = nový krok, vrác. = vrácená uložená hodnota, čeká = rozhodne se do sekundy, neurč. = zátěž nebyla slyšet", lambda:"lambda",
         air:"vzduch", plate:"klapka", spark:"předstih", fuel:"spotřeba", table:"minutová tabulka", newfault:"Nová chyba motoru",
         idle:"STÁNÍ", drive:"JÍZDA", off:"motor stojí", silent:"SBĚRNICE MLČÍ", unread:"nepřečtené řádky", dead:"ČTENÍ ZÁZNAMU SPADLO – údaje stojí, stránku je třeba spustit znovu", learnl:["band1","vzduch volnoběhu","trim válců","zákon posledního zubu"], learnno:["band1 nenaučen","vzduch nenaučen","trim vypnut","zub vypnut"], learnnone:"nečte se", learnair:"zatím neposouzen",
         b1alert:"Band 1 naučen – misfiry se od teď počítají", start:"na začátku stání",
@@ -284,7 +284,7 @@ const T = {
         fzhead:"CHYBA MOTORU", fzat:"podmínky při zápisu chyby", fzrpm:"otáčky", fzload:"zátěž", fzcool:"voda", fzspeed:"rychlost (surově)",
         fzlam:"lambda regulátor", fzadapt:"adaptace", fzconf:"potvrzená", fzpend:"nepotvrzená",
         fzwait:"podmínky při zápisu se ještě čtou…", fznone:"ECU k této chybě podmínky při zápisu neposílá",
-        tank:"nádrž", reserve:"rezerva", left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", flag:"spínač klapky", fclosed:"VOLNOBĚH", fopen:"PLYN", fmin:"× za min", fstep:"skok předstihu", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{source:"jiné čtyři než vlastní",lost:"stav 0x6B2 ztracen",stopped:"motor stojí",speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",counting:"misfiry se nepočítají",lambda:"regulace lambdy stojí",unheard:"podmínky se nečtou",order:"běží porovnání",settling:"ustálení"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",atmax:"strop",atmin:"dno",held:"krok nejde",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
+        tank:"nádrž", reserve:"rezerva", left:"zbývá", min:"min", auto:"auto", loading:"Načítám záznam…", goal:"Cíl: nasávaný vzduch", flag:"spínač klapky", fclosed:"VOLNOBĚH", fopen:"PLYN", fmin:"× za min", fstep:"skok předstihu", front:"přední sonda", rear:"zadní sonda", a_add:"032 volnoběh", a_mul:"032 zátěž", lam:"regulace", ihmin:"průměr za minutu", caught:"zachyceno", kdrive:"za celou jízdu: nejvíc retardu (klepnutí a vrácené hodnoty) po válcích", rel:"vydání", crcbad:"vadné CRC, nečteno", stage:"stav před", trimon:"UČENÍ ZAPNUTO",trimnow:"učí se teď",trimwait:"čeká",trimwhy:{source:"jiné čtyři než vlastní",lost:"stav 0x6B2 ztracen",stopped:"motor stojí",speed:"jízda",rpm:"otáčky nad 1 200",band1:"band1 nenaučen",counting:"misfiry se nepočítají",lambda:"regulace lambdy stojí",unheard:"podmínky se nečtou",order:"běží porovnání",settling:"ustálení"},trimoff:"UČENÍ VYPNUTO",trimcyl:"učení válců: proti mapě (kroky), neklid v okně",window:"okno",gap:"rozdíl",dead:"práh",settle:"ustálení",atmax:"strop",atmin:"dno",held:"krok nejde",stlost:"STAV 0x6B2 ZTRACEN – čtyři bajty nejsou potvrzené, motor běží bez něj", reached:"dosaženo – můžeš zastavit na stání", now:"teď", clean:"rámce čisté", atstart:"u klíče", damaged:"POŠKOZENÉ RÁMCE",
         tune:"LADĚNÍ", tspark:"předstih a krok v něm", tfuel:"palivo a krok v něm, po válcích", tstep:"krok", tnow:"teď", tload:"zátěž", tfullw:"plný plyn", tpartw:"částečný plyn", tbetween:"mezi mapami", tpart:"částečný plyn", tcyl:"předstih válce", teach:"předstih po válcích, kroky po 0,75°", town:"vlastní", ttotal:"s společným při plném plynu, ot/min", tfuelmoved:"palivo posunuto", tpspark:"předstih", tpfuel:"palivo", tlow:"plný do 3\u00a0000", thigh:"plný od 4\u00a0000", tmap:"z mapy", tout:"MIMO:", tband:"V PÁSMU", tnoband:"mimo pásmo měření", tfell:"POJISTKA ZABRALA", tfell2:"bez kroku do vypnutí klíče", tlost:"KROKY SE NEČTOU", tkind:{DEFAULT:"vlastní obrazu", TEMP:"do vypnutí zapalování", KEPT:"uloženo přes klíč", FAULT:"PO CHYBĚ NA NULE"}, treq:"žádost", tdrive:"za jízdu nejvíc",
         triall:"test A a B: IdleHealth po úsecích", opairs:"párů bloků", oend:"střídání skončilo",
         o_steps:"kroky, ot/min", o_falls8:"propady přes 8, z 1 000", o_falls10:"propady přes 10, z 1 000", mmin:"minuta", mfall:"slabé zdvihy", mmisf:"misfiry", mrough:"neklid",
@@ -293,7 +293,7 @@ const T = {
         dalert:"Poškozené rámce v záznamu – zkontroluj zem USBtinu (GND na konektor B MFD), jinak notebook z nabíječky" },
   en: { rpm:"engine speed", speed:"road speed", coolant:"coolant", oil:"oil", intake:"intake air",
         stop:"stop", loadspark:"load / spark", rough:"roughness by cylinder (202), the minute's average", nowv:"now", shares:"each cylinder's share at idle (as on the MFD)", weakest:"weakest cylinder",
-        misf:"misfires a minute", retard:"retard (knocks a minute)", lambda:"lambda",
+        misf:"misfires a minute", retard:"retard (rises a minute)", kk:"knocks", kb:"put back", kp:"pending", ku:"unjudged", ktip:"A rise of the retard is not always a knock: a stored retard comes back whole on entering its region. knocks = a new step, put back = a stored value returned, pending = decided within a second, unjudged = no load heard", lambda:"lambda",
         air:"air", plate:"plate", spark:"spark", fuel:"consumption", table:"minute table", newfault:"New engine fault",
         idle:"STOP", drive:"DRIVE", off:"engine stopped", silent:"THE BUS IS SILENT", unread:"lines not read", dead:"THE READER BROKE OFF – the figures stand still, start the page again", learnl:["band 1","the idle's air","the cylinders' trim","the last tooth's law"], learnno:["band 1 not learnt","air not learnt","trim off","tooth off"], learnnone:"not heard", learnair:"not judged yet",
         b1alert:"Band 1 learnt – misfires counted from now", start:"at the stop's start",
@@ -305,7 +305,7 @@ const T = {
         fzhead:"ENGINE FAULT", fzat:"the conditions as it was filed", fzrpm:"engine speed", fzload:"load", fzcool:"coolant", fzspeed:"road speed (raw)",
         fzlam:"lambda controller", fzadapt:"adaptation", fzconf:"confirmed", fzpend:"not confirmed",
         fzwait:"the conditions at the fault are still being read…", fznone:"the ECU sends no conditions for this fault",
-        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", flag:"throttle switch", fclosed:"CLOSED", fopen:"OPEN", fmin:"× a min", fstep:"spark step", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{source:"four not its own",lost:"status 0x6B2 lost",stopped:"engine stopped",speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",counting:"misfires not counted",lambda:"lambda loop open",unheard:"conditions not heard",order:"an order runs",settling:"settling"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",atmax:"max",atmin:"min",held:"no step",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
+        left:"left", min:"min", auto:"auto", loading:"Reading the capture…", goal:"Goal: intake air", flag:"throttle switch", fclosed:"CLOSED", fopen:"OPEN", fmin:"× a min", fstep:"spark step", front:"front probe", rear:"rear probe", a_add:"032 idle", a_mul:"032 part load", lam:"controller", ihmin:"the minute's mean", caught:"caught", kdrive:"whole drive: largest retard (knocks and values put back) by cylinder", rel:"release", crcbad:"CRC wrong, not read", stage:"status age", trimon:"TRIM ON",trimnow:"learning now",trimwait:"waiting",trimwhy:{source:"four not its own",lost:"status 0x6B2 lost",stopped:"engine stopped",speed:"driving",rpm:"above 1,200 rpm",band1:"band 1 not learnt",counting:"misfires not counted",lambda:"lambda loop open",unheard:"conditions not heard",order:"an order runs",settling:"settling"},trimoff:"TRIM OFF",trimcyl:"the cylinders' trim: against the map (steps), the window's roughness",window:"window",gap:"gap",dead:"dead band",settle:"settling",atmax:"max",atmin:"min",held:"no step",stlost:"STATUS 0x6B2 LOST – the four are not borne out, the engine running without it for", reached:"reached – the stop can start", now:"now", clean:"frames clean", atstart:"at the key", damaged:"DAMAGED FRAMES",
         tank:"tank", reserve:"reserve", tune:"TUNING", tspark:"spark and the step in it", tfuel:"fuel and the step in it, by cylinder", tstep:"step", tnow:"now", tload:"load", tfullw:"full throttle", tpartw:"part throttle", tbetween:"between the maps", tpart:"part throttle", tcyl:"its own spark", teach:"the spark by cylinder, steps of 0.75°", town:"its own", ttotal:"with the common one at full throttle, rpm", tfuelmoved:"fuel moved", tpspark:"spark", tpfuel:"fuel", tlow:"full to 3,000", thigh:"full from 4,000", tmap:"by the map", tout:"OUTSIDE:", tband:"IN THE BAND", tnoband:"outside the band read", tfell:"THE GUARD FELL", tfell2:"no step added until the key", tlost:"THE STEPS DO NOT READ", tkind:{DEFAULT:"the image's own", TEMP:"until the ignition goes off", KEPT:"kept over the key", FAULT:"AT NOUGHT AFTER A FAULT"}, treq:"request", tdrive:"the drive's most",
         triall:"test of A and B: IdleHealth by block", opairs:"pairs of blocks", oend:"the order is over",
         o_steps:"steps, rpm", o_falls8:"falls over 8, of 1,000", o_falls10:"falls over 10, of 1,000", mmin:"minute", mfall:"weak strokes", mmisf:"misfires", mrough:"roughness",
@@ -488,6 +488,15 @@ const num = (x, d=0) => x == null ? "–" : x.toFixed(d).replace(".", LANG == "c
 const $ = id => document.getElementById(id);
 const html = (id, h) => { const e = $(id); if (e._h !== h) { e._h = h; e.innerHTML = h; } };
 const text = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
+// a cylinder's rises of the drive told apart (the audit's A034.1): "klep. 5 · vrác. 4"; pending and unjudged only where there are any
+const kinds = (s, i) => {
+  const k = s.knock_kinds ? s.knock_kinds[i] : null;
+  if (!k) return `${s.knocks_drive[i]}`;
+  const out = [`${T.kk} ${k[0]}`, `${T.kb} ${k[1]}`];
+  if (k[2]) out.push(`${T.kp} ${k[2]}`);
+  if (k[3]) out.push(`${T.ku} ${k[3]}`);
+  return out.join(" · ");
+};
 
 // Built once, then only their attributes and texts change: no element is
 // made anew ten times a second.
@@ -668,7 +677,8 @@ function tuning(s) {
   $("t_band").className = "band" + (t.band && !asked ? " on" : "");
   text("t_band", asked ? "" : t.band ? T.tband : T.tnoband);
   $("t_band").style.display = asked || each ? "none" : "";
-  text("knock_tune", `${T.tdrive}: ` + [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${s.knocks_drive[i]})`).join(" · "));
+  text("knock_tune", `${T.tdrive}: ` + [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${kinds(s, i)})`).join(" · "));
+  $("knock_tune").title = T.ktip;
   if (r && r.fell && !guardShown) { beep(300); setTimeout(() => beep(300), 450); setTimeout(() => beep(300), 900); }
   guardShown = !!(r && r.fell);
 }
@@ -789,7 +799,8 @@ function render(s) {
   cylBars("c_shares", sh ? sh.pct : [null, null, null, null], -15, 15, 1, true, 5, [" %", " %", " %", " %"]);
   text("shares_note", sh ? `${T.weakest} ${sh.weak}` : "");
   cylBars("c_misf", s.misf_min, 0, 10, 0, false, 3);
-  text("knock_drive", [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${s.knocks_drive[i]})`).join("  ·  "));
+  text("knock_drive", [0, 1, 2, 3].map(i => `${i + 1}: ${num(s.retard_max[i], 1)}° (${kinds(s, i)})`).join("  ·  "));
+  $("knock_drive").title = T.ktip;
   cylBars("c_retard", s.retard, 0, 9, 1, false, 3, s.knocks_min.map(k => k == null ? "" : ` (${k})`));
   gauge("g_front", s.front, 0, 1, 2, "V");
   gauge("g_rear", s.rear, 0, 1, 2, "V");

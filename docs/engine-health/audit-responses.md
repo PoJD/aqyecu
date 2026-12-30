@@ -149,6 +149,9 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A032.1 | accepted | 29/12/2026 | `plan.md` Part 2, F2; `evidence.md` S1 |
 | A032.2 | accepted | 29/12/2026 | `tools/idleair.py` (`Track.states`), `tools/test_idleair.py` |
 | A033.1 | accepted | 29/12/2026 | `plan.md` Part 2, F2; A032.1 below |
+| A034.1 | accepted | 30/12/2026 | `tools/livepage.py` (`Knocks`), `tools/livepage.html`, `tools/test_livepage.py` |
+| A034.2 | accepted | 30/12/2026 | `ecu/README.md`, *What 0x480's counter counts*; `evidence.md` S1, *The ECU's own command, off the bus*; canfuel's `fuel-check.md` |
+| A034.3 | accepted | 30/12/2026 | `ecu/m59tune.py` (`fold_between`), `ecu/test_m59tune.py`; `ecu/README.md` and `plan.md`, *Release 19* |
 
 ---
 
@@ -4579,3 +4582,43 @@ Its two scripts run read-only at `60630f1`: every figure as printed. It closes A
 
 The stop runs 27.5 minutes and `--windows 5` prints no piece under half a window, so its last line ends at 25; the last five minutes read −11.1. *Applied*: F2 quotes
 the audit's own better pair, −9.8 in minutes 0–5 and −12.6 in 15–20, both on 131 / 126 / 140 / 131. That a reading moves through a stop stands.
+
+## A034 — R18 beyond idle (the audit's [`A034-R18.md`](../audit/engine-health/A034-R18.md), three findings, and its [studies](../audit/engine-health/A034-studies.md); reviewed at `6e66961`; answered 30/12/2026)
+
+Its replay and desk scripts run read-only at `272f122` (`A034-replay.py --live`, `A034-desk.py ORIGINAL --maps-only`): every figure as printed.
+**All three accepted.** The studies are no findings: what *the owner* took of them is in `lab/README.md` (*A relative compression on the overrun*,
+*Every capture's own frames*) and `docs/proposals.md`. Release 19 is built on A034.3's subject, not written.
+
+### A034.1 — The live page calls every rise of a retard a knock: **accepted**
+
+`livepage.State` over `162` and `164` whole counts 0 / 2 / 6 / 0 and 0 / 9 / 1 / 0; `ecuframe.py --knocks` on the same captures 0 / 1 / 6 / 0 with one
+value put back and 0 / 5 / 1 / 0 with four — cylinder 2's four on `164` are the 1.5° at 653.3, 705.5, 858.3 and 859.8 s, at part throttle. *Applied*: both
+captions say rises; the drive's line and the tuning's now tell the rises apart by `ecuframe.knocks()`'s own rule a frame at a time
+(`livepage.Knocks`: knocks, put back, pending for the rule's second, unjudged where no load was heard), the raw counts kept as they were for every
+reader (`knocks_min`, `knocks_drive`) and the new ones beside them (`knock_kinds`, `knocks_new_min`). On `162` and `164` whole the live reading
+gives the offline one to the count. Tests: a step that stands, one given back, the load coming over the gate, a size that is no step, two steps over
+lost frames, a step on a held retard, a capture ending inside the second, no load heard, nothing counted twice. *Not done*: the trace of the ECU's
+own decisions, which is an image's (`docs/proposals.md` C83).
+
+### A034.2 — What the fuel counter can establish: **accepted**
+
+The listing as the review reads it: `0404` into `CE26` at `0x0E851`–`0x0E868`, drained into `CE28` at `0x1941C`–`0x19483`, sent at `0x15BC7`; `048A` at
+`0x02CFB` in the injector's interrupt alone. Run again on the project's emulator **with the owner's side file**, which the review's public run lacked:
+the original and release 18 at a standing 800 rpm, the four factors held at 128, at 132 and at 129 / 131 / 132 / 132 — the pulses' sum 282,850 / 291,654 /
+289,434 (release 18: 282,857 / 291,651 / 289,431), **the counter's rise 795 in all six**, twenty injections on every cylinder in every run (the
+review's missing cylinder 4 command is the public desk's, not the code's); the load at 34: 322,264 and 921. *Applied*: `ecu/README.md`, *What 0x480's
+counter counts* — the common command, the electrical pulse, the fuel delivered, kept apart; `evidence.md`'s line on the command; canfuel's
+`fuel-check.md` says the same of the pump's difference. No figure of consumption is changed: the scale fitted to the pump holds whatever the counter
+leaves out, and no second correction is put on it.
+
+### A034.3 — A fold wants a comparison between the map's cells: **accepted**
+
+Reproduced with the project's own lookup (`m59tune.fold_between()`): release 18 with the kept correction against the folded map — 256 of 256 cells
+the same; at 3,000 to 6,200 rpm by 40 and loads of 110 to 150, 198 a step later, 2,883 the same, 240 a step earlier, none by two. *Applied*: the
+function and its tests (nought at the cells, a step either way between them and never two, no correction no difference); release 19's notes give the
+table, where the steps earlier lie (37 at 5,000 to 5,400 rpm) and the exposure the review counted on `162` and `164`. **The fold stays, at *the
+owner's* word** (30/12/2026), with the residual written down beside it and a prediction for the pulls behind the write (`plan.md`, *Release 19*); the
+set that would have carried the common rows to the step was the other way. The gate ran with `--changes maps` against release 18.
+*Not done*: release 18 with the kept record run beside release 19 at the desk's coils between the cells — the comparison is the lookup's
+arithmetic, which the gate's own reading of the maps rests on too; the drive behind the write is what reads it on the car.
+

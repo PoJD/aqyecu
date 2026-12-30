@@ -127,5 +127,12 @@
     "sha256": "b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7",
     "built": "29/12/2026",
     "why": "Release 17 with what the audit's A028 found in it mended (the owner, 29/12/2026; docs/engine-health/plan.md, Release 18); built at the desk and through the gate (format 14, 68 of 68), written 29/12/2026, 04:28-04:45. The ECU's four bytes for each cylinder's spark made anew at once in the pass that finds the load fallen more than 4 under the one a step earlier was made at (LIVE, E8F5), the guard sealed on a step earlier that still stands as well as on one wanted, no call at once with nothing to take away; cylinders 1 / 2 / 3 / 4 at +2 / -2 / -1 / +2 steps of 0.75 degCA, set 1 and the default -- 1 a step back from release 17's +3, on 156 and 157; the learnt idle air begun at 7800, -1.1 g/s, behind a write or a battery off (idle_air, 0x0C40E). The code's version 8; the idle's setting, the trim, the fuel and every map are release 17's."
+  },
+  "19": {
+    "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9",
+    "commit": "272f122",
+    "sha256": "2287b82771e923e4a56c000ae162375f53a5ea2a8cbe074f9027e48e2c469905",
+    "built": "30/12/2026",
+    "why": "Release 18 with the full-throttle spark kept over CAN since 29/12/2026, 23:16, made the image's own (the owner, 30/12/2026; docs/engine-health/plan.md, Release 19; was docs/proposals.md C81); built at the desk and through the gate (format 15, 71 of 71), not written. full 4000 -2, full 4600 -1 and full 5000 -1 folded into the main spark map (27 cells, to the nearest step at each cell); cylinders 1 / 2 / 3 / 4 at 0 / -2 / -2 / 0 steps of 0.75 degCA, set 1 and the default, for release 18's +2 / -2 / -1 / +2. The code is release 18's, version 8, byte for byte; the idle's setting, the trim, the fuel, the learnt idle air's beginning and every other map are release 18's. Between the map's cells the folded spark stands a step from what release 18 with the kept correction gave at some inputs (the audit's A034.3)."
   }
 }

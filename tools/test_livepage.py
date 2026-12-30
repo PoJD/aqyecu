@@ -206,6 +206,105 @@ class TheKey(unittest.TestCase):
         self.assertIsNotNone(st.damage_first)
 
 
+class TheKnocks(unittest.TestCase):
+    """A rise of the retard told apart as `ecuframe.knocks()` tells it, a
+    frame at a time (the audit's A034.1). On `162` and `164` whole the two
+    agree: knocks 0 / 1 / 6 / 0 with one put back, and 0 / 5 / 1 / 0 with
+    four, where the rises are 0 / 2 / 6 / 0 and 0 / 9 / 1 / 0."""
+    STEP = 4                                        # raw: one knock's 3.0 degCA at these speeds
+
+    def setUp(self):
+        self.k = livepage.Knocks()
+        self.t = 0.0
+
+    def run_to(self, t, load=140, **retard):
+        """Page 0 every 100 ms and the retard every 40 ms up to `t`, at one load and one value."""
+        while self.t < t - 1e-9:
+            self.t = round(self.t + 0.04, 2)
+            if int(self.t * 100) % 10 < 4:
+                self.k.load(self.t, load)
+            self.k.retard(2, self.t, retard.get("raw", self.raw))
+
+    def counts(self, later=0.0):
+        return self.k.counts(self.t + later)[2]
+
+    def test_a_step_that_stands_is_a_knock_once_its_second_is_over(self):
+        self.raw = 0
+        self.run_to(2.0)
+        self.raw = self.STEP
+        self.run_to(2.5)
+        self.assertEqual(self.counts(), [0, 0, 1, 0])           # pending
+        self.run_to(3.2)
+        self.assertEqual(self.counts(), [1, 0, 0, 0])
+        self.assertEqual(self.counts(later=30), [1, 0, 0, 0])   # and never counted twice
+
+    def test_a_first_step_given_back_within_the_second_is_a_value_put_back(self):
+        self.raw = 0
+        self.run_to(2.0)
+        self.raw = self.STEP
+        self.run_to(2.5)
+        self.raw = self.STEP - 1                                # 0.75 degCA back after half a second
+        self.run_to(4.0)
+        self.assertEqual(self.counts(), [0, 1, 0, 0])
+
+    def test_a_rise_as_the_load_comes_over_the_gate_is_a_value_put_back(self):
+        self.raw = 0
+        self.run_to(2.0, load=35)
+        self.raw = self.STEP
+        self.run_to(2.1, load=70)                               # the load under the gate 0.4 s before
+        self.run_to(4.0, load=70)
+        self.assertEqual(self.counts(), [0, 1, 0, 0])
+
+    def test_a_rise_of_another_size_from_nought_is_a_value_put_back(self):
+        self.raw = 0
+        self.run_to(2.0)
+        self.raw = 2                                            # 1.5 degCA: what `164` shows four times on cylinder 2
+        self.run_to(4.0)
+        self.assertEqual(self.counts(), [0, 1, 0, 0])
+
+    def test_two_steps_over_lost_frames_are_one_rise_and_a_knock(self):
+        self.raw = 0
+        self.run_to(2.0)
+        self.t += 0.3                                           # the adapter lost a third of a second
+        self.raw = 2 * self.STEP
+        self.run_to(4.0)
+        self.assertEqual(self.counts(), [1, 0, 0, 0])
+
+    def test_a_step_on_a_retard_already_held_is_a_knock(self):
+        self.raw = 0
+        self.run_to(2.0)
+        self.raw = self.STEP
+        self.run_to(2.6)
+        self.raw = 2 * self.STEP
+        self.run_to(5.0)
+        self.assertEqual(self.counts(), [2, 0, 0, 0])
+
+    def test_a_capture_that_ends_inside_the_second_leaves_it_pending(self):
+        self.raw = 0
+        self.run_to(2.0)
+        self.raw = self.STEP
+        self.run_to(2.2)
+        self.assertEqual(self.counts(), [0, 0, 1, 0])
+
+    def test_with_no_load_heard_the_rise_is_unjudged(self):
+        self.k.retard(2, 0.0, 0)
+        self.k.retard(2, 0.04, self.STEP)
+        self.assertEqual(self.k.counts(5.0)[2], [0, 0, 0, 1])
+
+    def test_the_state_carries_both_counts_and_the_page_says_rises(self):
+        st = livepage.State()
+        snap = st.snapshot(1.0)
+        self.assertEqual(snap["knock_kinds"], [[0, 0, 0, 0]] * 4)
+        self.assertEqual(snap["knocks_drive"], [0, 0, 0, 0])    # the raw rises, as every reader had them
+        with open(os.path.join(os.path.dirname(os.path.abspath(livepage.__file__)), "livepage.html"),
+                  encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn('retard (nárůsty za minutu)', page)
+        self.assertIn('retard (rises a minute)', page)
+        self.assertNotIn("knocks a minute", page)
+        self.assertNotIn("klepnutí za minutu", page)
+
+
 class TheTuning(unittest.TestCase):
     """The spark and the fuel moved over CAN, as the driving view has them."""
     STEPS = {"full 4000": 2, "full 4600": 2, "full 5000": 1, "fuel 1 part": 1,

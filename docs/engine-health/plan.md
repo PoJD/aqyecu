@@ -126,6 +126,29 @@ barometer beside the capture** (Part 2, *The road's slope from a phone*):
 - Said to the session: that they were made and about when, how many people in the
   car, how full the tank, and whether any wind was felt.
 
+## 2. Release 19 — its write, and the pulls behind it
+
+Built 30/12/2026, **not written**; nothing of it hurries (*the owner*). The car runs the
+same spark at the map's cells meanwhile, kept over CAN (*Between the sessions*, below).
+`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
+SHA-256 `2287b82771e923e4a56c000ae162375f53a5ea2a8cbe074f9027e48e2c469905`.
+1. **Before the black cable**: Adapt1 and Adapt2 off the MFD's page 6, said to the session;
+   the fault memory (*The protocol after every change*, 1).
+2. **The verdict**: `python ecu/preflash.py --verdict 2287b82771e923e4a56c000ae162375f53a5ea2a8cbe074f9027e48e2c469905`
+   says *may be written*; anything else, no write.
+3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
+   ignition off, the cable out at once, the ignition left off a minute (*After every write*).
+4. **The first ignition**: nothing touched until the positioner is quiet; then
+   `python tools/firstlook.py CAPTURE --release 19` — GO, or no start; `python
+   tools/ecutune.py --expect own --release 19` — the image's own set, nothing kept; the
+   first standing idle by `firstlook.py … --release 19 --idle`.
+5. **A captured drive by the protocol, the pulls**: once `standready.py` says GO the stand
+   of *After every write*, then **a hundred seconds and more of full throttle at 3,800 to
+   5,900 rpm in 4th and 5th**, where it is safe. No warm stop of 25 minutes: the idle is
+   release 18's.
+6. **From the write on every line at the car carries `--release 19`**, and nothing is kept
+   over CAN: the image begins on what was kept.
+
 ## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
 
 *The owner*, 28/12/2026. **No stand of a captured drive begins before all three hold**
@@ -214,6 +237,8 @@ unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138
 check: `python tools/ecutune.py --expect "cyl 1=0, cyl 2=-2, cyl 3=-2, cyl 4=0, full 4000=-2, full 4600=-1, full
 5000=-1" --release 18`. **A write or the battery off loses it** and the image's own four are back; `--load 1` and a KEEP
 bring them back at will, `--load 0` is the maps without the four — each on his word.
+**Release 19, built 30/12 and not written, has that spark in its maps and its set** (*2. Release 19*, above):
+behind its write nothing is kept, and the check is `--expect own --release 19`.
 **No setting of the idle kept**: the image's own is in force. The front probe's
 threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
@@ -634,6 +659,48 @@ settle comes some ten to twenty minutes later than on the first warm engine; the
 ECU's steps of the learnt air wait as long. **Outside a write or a clearing** the
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
+
+## Release 19 — why, and how it is read
+
+*The owner*, 30/12/2026: the full-throttle spark kept over CAN "baked into the image" (was
+`../proposals.md` C81), with the audit's A034 answered. **Built 30/12/2026**
+(`../../ecu/README.md`, *Release 19*; `../../ecu/changelog.md`), release 18's code byte for
+byte, through the gate at its format 15, 71 of 71; **not written**. Cylinders 1 / 2 / 3 / 4
+throughout, a step 0.75 °CA.
+
+**Why.** Since 29/12, 23:16 the car has run `full 4000` −2, `full 4600` −1, `full 5000` −1 and
+cylinders at 0 / −2 / −2 / 0 out of the ECU's kept RAM (`162` to `164`; `refuted.md` D21,
+*Release 15's spark with 2 and 3 later, driven*). A write or the battery off brings release
+18's own +2 / −2 / −1 / +2 back with nothing said, and those knocked 5 / 2 / 1 / 1 on `159`.
+Release 19 has the common steps in its main spark map and the four as its set.
+
+**What moves on the car: the spark between the map's cells, by a step.** At each of the
+map's 256 cells release 19 fires where the kept correction did. Between them the folded map
+stands a step later at 6 % and a step earlier at 7 % of the inputs at 3,000 to 6,200 rpm and
+loads of 110 to 150 (the audit's A034.3; `../../ecu/README.md`, *Release 19*) — 37 of the
+steps earlier at 5,000 to 5,400 rpm, where 2 and 3 knock first. The fold was *the owner's*
+choice over a set that carries the common rows too, which would have kept the spark to the
+step.
+
+**Predicted** on a hundred seconds and more of full throttle at 3,800 to 5,900 rpm in 4th and
+5th, in air under 12 °C as `162` and `164` were:
+- the four together **no more than 0.25 knocks a 10 s** (`162` 0.10, `164` six in 445 s:
+  0.13), and **none of cylinders 1 and 4, one at the most**;
+- 2 and 3 from 5,300 rpm at his limit as they were, 0.3 to 0.4 a 10 s;
+- a stored retard put back at part throttle is no knock, and the live page says which
+  (`tools/livepage.py`, the audit's A034.1).
+**A drive with 1 or 4 knocking twice, or the four over 0.3 a 10 s, is told him at once**: the
+steps earlier between the cells are the first thing asked, and `full 5000=-1` over CAN, on
+his word, the first answer.
+
+**The idle, the trim, the fuel and every other map are release 18's**: `changecheck.py
+check NN --before 159 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=
+--record release19`; no warm stop is asked for it — where the drive holds a standing idle
+of four minutes it is read, else not.
+
+**The way back** is release 18 by a write and its KEEP made again
+(`ecutune.py --expect "cyl 1=0, cyl 2=-2, cyl 3=-2, cyl 4=0, full 4000=-2, full 4600=-1,
+full 5000=-1" --release 18`), or on release 19 a cell over CAN.
 
 ## Release 18 — why, and how it is read
 
@@ -3140,6 +3207,10 @@ ranking is.
 - **Release 18** (written 29/12, 04:45; `159`, recorded as `release18`: `--before 156
   --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=`): **all seven as
   predicted**; the knock by cylinder, which no `--expect` holds, not (*Release 18*, above, *Read*).
+- **Release 19** (built 30/12, not written; the pulls alone, the idle read only where the drive holds
+  one: `--before 159 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda= --record
+  release19`): the knock by cylinder, which no `--expect` holds, is *Release 19*'s, above — the
+  four no more than 0.25 a 10 s at 3,800 to 5,900 rpm, 1 and 4 one at the most.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

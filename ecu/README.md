@@ -480,6 +480,21 @@ opening dated by the crank's own time; scratch scripts, not kept.
   `0x02CD2`–`0x02E0D` opens the valve and writes the time it closes, the pulse ×
   the cylinder's own factor (`048A`): **the four open at one angle and the richer
   one closes later.**
+- **What 0x480's counter counts: the common pulse, before any cylinder's factor** (the
+  audit's A034.2, 30/12/2026; read and run). `0404` is added into `CE26`
+  (`0x0E851`–`0x0E868`, not on the overrun's cut), drained into `CE28` by the scale
+  `CE24` (`0x1941C`–`0x19483`) and sent as 0x480's b2 and b3 (`0x15BC7`); the factor
+  `048A` is applied later and nowhere else, in the injector's interrupt above. At the
+  desk, the owner's side file in force, the four factors held at 132 for 128 at a
+  standing 800 rpm: **the pulses' sum +3.11 %, the counter's rise the same 795** — on
+  the original and on release 18 alike, twenty injections a cylinder in each run; at a
+  load of 34 for 30 both rise (the sum +13.9 %, the counter 921). **So three things are
+  kept apart**: the *common command* the counter carries; the *electrical pulse* each
+  injector gets, that times its cylinder's factor (the four's mean is 131 at this
+  car's idle and 128 to 132 through the maps: the counter reads that much under the
+  pulses); and the *fuel delivered*, which only the pump measures. A cylinder's dose
+  is not read off the counter, and a pump-to-counter difference is not the injectors'
+  calibration alone.
 - **A longer pulse** (cold, the A/C, load) opens earlier by whole teeth and ends
   where it did. Swept from 780 to 1,300 rpm and back: no injection lost, none
   twice.
@@ -8340,6 +8355,64 @@ version 7. Cylinders 1 / 2 / 3 / 4 below, a step 0.75 °CA.
   passes of four, 33 cases; a retard in a pass that wants no step any more; a retard
   held with nothing to take away) — with the first two mends taken out of the code the
   first two fail —; the gate, format 14, 68 of 68.
+
+### Release 19 — the spark kept over CAN the image's own; built 30/12/2026, not written
+
+*The owner*, 30/12/2026 (`docs/engine-health/plan.md`, *Release 19*; was
+`docs/proposals.md` C81): release 18 with the full-throttle spark that stood in its kept
+RAM alone — `full 4000` −2, `full 4600` −1, `full 5000` −1, cylinders 1 / 2 / 3 / 4 at
+0 / −2 / −2 / 0 — in its maps and its set. **`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`**,
+**release 19**, SHA-256
+`2287b82771e923e4a56c000ae162375f53a5ea2a8cbe074f9027e48e2c469905`; 31 bytes from
+release 18's image besides the balance, 9,828 from the original. **The code is release
+18's, version 8, byte for byte**: nothing of the program moves, and bank 8 keeps its 9
+bytes. Cylinders 1 / 2 / 3 / 4 below, a step 0.75 °CA.
+
+```
+python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_18 --release 19 --code 8
+    --fold "full 4000=-2, full 4600=-1, full 5000=-1"
+    --set "…: cyl 1=0, cyl 2=-2, cyl 3=-2, cyl 4=0" --default 1 --stands tooth48+early30
+```
+
+- **The common spark, folded**: 27 cells of the main spark map, each by the correction's
+  own figure there to the nearest step — 3,600 rpm a step later from a load of 130 (five
+  cells), 3,800 and 4,000 rpm a step later at 120 and 130 and two from 140 (twelve),
+  4,600 and 5,000 rpm a step later from 130 (ten). The cells over CAN are at nought again.
+- **Each cylinder's own spark**: set 1 and the default, 0 / −2 / −2 / 0. Nothing in it is
+  a step earlier, so the guard has nothing of the image's own to take away; a cell asked
+  over CAN moves from these (−8 to +7 as ever).
+- **At the map's cells the fold is exact, between them it is a step off at some inputs**
+  (the audit's A034.3; `m59tune.fold_between()`, `test_m59tune.py`). The code beside the
+  map floors the map's lookup and adds the correction rounded to a whole step; a folded
+  map carries the correction into the lookup, which floors the two together. Release 19's
+  map less release 18's with the kept correction, by the project's own lookup:
+
+| inputs | a step later | the same | a step earlier |
+|---|---|---|---|
+| the map's 256 cells | 0 | 256 | 0 |
+| 3,000–6,200 rpm by 40, loads 110–150 by 1 | 198 | 2,883 | 240 |
+
+  The steps earlier lie in every stretch from 3,200 to 5,400 rpm, 37 of them at 5,000 to
+  5,400 where 2 and 3 knock first. **A step either way at a seventh of the inputs is what
+  a fold costs**; the other way, the set carrying the common rows as well, would have kept
+  the car's spark to the step and the correction's rounding with it. *The owner* chose the
+  fold. On `162` and `164` the pages caught at full throttle stand 645 and 588 times a
+  step later and 704 and 886 a step earlier by the nearest speed (of 11,877 and 8,911):
+  what is driven will differ by that, and the knock is read on the drive behind the write.
+- **What it is not: release 15's map.** The same at 4,600 and 5,000 rpm; at 3,600 rpm a
+  step later than release 15's at a load of 130 and a step earlier from 140, at 3,800 and
+  4,000 rpm a step later at 120 and a step earlier at 130 — nine cells, what release 17's fold of `full 4000 +1`
+  and the kept `full 4000 −2` leave together at the cells between the correction's own
+  points.
+- **What stays as release 18's**: the code and its states, the idle's setting, the trim,
+  the fuel, the learnt idle air's beginning, the lambda controller's hold, every frame,
+  page and rate, every other map.
+- **At the desk**: `m59tune.py`'s checks, the fold held between the cells
+  (`test_m59tune.py`), **the gate, format 15, 71 of 71**, with `--changes maps` against
+  release 18: 37 of the 46 moved cells of the spark map stood on, each cylinder's spark
+  within 0.25° of what the two images' maps say; by itself the image on its set 1, each
+  coil within 0.02° of 0 / −2 / −2 / 0 at full throttle; a pass as long as release 18's
+  (11.33 ms at 4,500 rpm and a light load for the 11.35 allowed).
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 

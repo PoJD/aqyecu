@@ -20,6 +20,44 @@ class TheCode(unittest.TestCase):
             self.assertTrue(ok, what)
 
 
+class TheFoldBetweenTheCells(unittest.TestCase):
+    """A correction folded into the main spark map (the audit's A034.3): at every cell of the map the spark is what
+    the correction beside the map gave; between cells it stands a step off at some inputs, either way, never two."""
+
+    def setUp(self):
+        import random
+        import sparkmap
+        rnd = random.Random(19)
+        # a map as the car's is: later with the load, a few steps apart cell to cell
+        self.rows = [[70 - j * 2 + rnd.randint(-2, 2) + (i % 3) for j in range(len(sparkmap.LOAD))]
+                     for i in range(len(sparkmap.RPM))]
+        names = u.cell_names(18)
+        self.cells = [0] * len(names)
+        for k, v in (("full 4000", -2), ("full 4600", -1), ("full 5000", -1)):      # release 19's fold
+            self.cells[names.index(k)] = v
+        folded = u.fold_spark(self.rows, self.rows, self.cells)
+        self.new = [list(r) for r in self.rows]
+        for rpm, row in folded.items():
+            for load, (_, now) in row.items():
+                self.new[sparkmap.RPM.index(int(rpm))][sparkmap.LOAD.index(int(load))] = now
+
+    def test_at_the_maps_own_cells_nothing_differs(self):
+        self.assertEqual(u.fold_between(self.rows, self.new, self.cells), {0: 256})
+
+    def test_between_them_a_step_either_way_and_never_two(self):
+        got = u.fold_between(self.rows, self.new, self.cells, range(3000, 6201, 40), range(110, 151))
+        self.assertEqual(sum(got.values()), 81 * 41)
+        self.assertTrue(set(got) <= {-1, 0, 1}, got)
+        self.assertTrue(got.get(-1) and got.get(1), got)       # both are met: it is no bias one way
+        self.assertGreater(got[0], 0.8 * 81 * 41)
+
+    def test_no_correction_folds_to_no_difference_anywhere(self):
+        nought = [0] * len(self.cells)
+        self.assertEqual(u.fold_spark(self.rows, self.rows, nought), {})
+        self.assertEqual(u.fold_between(self.rows, self.rows, nought, range(3000, 6201, 40), range(110, 151)),
+                         {0: 81 * 41})
+
+
 class TheCheckBeforeTheStart(unittest.TestCase):
     """Every request the ECU takes, in the order of docs/engine-health/plan.md's
     check before the first start, run on the code: the answers it is held to."""

@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C82, D3, E15, F31.
+- **A new number follows the highest ever used**: A8, C84, D3, E15, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -47,8 +47,9 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 |---|---|---|
 | C75 | room in a pass: the tuning's part out of the passes that need none of it | the desk; for the next thing that runs with every pass |
 | C79 | the cylinders' spark on a fall of the engine speed: a check in the gate | with the next image |
-| C81 | the full-throttle spark kept over CAN made the image's own | with the next image |
 | C82 | the crank wheel's teeth round each dead centre on the overrun's fuel cut, on a frame | room in a pass and in bank 8 (C75); after A1, or in its place |
+| C83 | the knock control's own decisions counted in the ECU, by cylinder: new, put back, the firings it could have judged | bank 3 has the room; a page for it wants bank 8's (C75); joins release 19 while it is not written |
+| C84 | the camshaft edge's place on the crank wheel, the ECU's own cell, on a page | a byte of a page (C75) |
 
 ## D. A record of every drive
 
@@ -276,13 +277,6 @@ file knocks for it. **Enough**: it written down as it is and a check of the gate
 measures from the write of `A4`. The speed in `LIVE`'s comparison instead wants room in
 bank 8 and the pass weighed again. No reason for an image.
 
-### C81. The full-throttle spark kept over CAN made the image's own
-
-Release 15's spark with 2 and 3 later, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0, knocks a quarter as often as release
-18's own (`refuted.md` D21), and stands in the ECU's kept RAM alone: a write or the battery off
-brings the other back, unsaid. The three rows folded into the main spark map, the four the image's set 1. No
-image for it alone; until then the KEEP is made again behind either.
-
 ### C82. The teeth round a dead centre on the overrun — a relative compression
 
 The audit's A034 study, tried in simulation first (`lab/README.md`, *A relative compression
@@ -294,6 +288,46 @@ cannot (the weak cylinder's own segment cancels). **What it needs is the teeth**
 sound card through an overrun, with nothing built, or the thirty tooth times round a dead
 centre kept by the ECU on the cut and sent a page at a time. The second wants bytes bank 8
 does not have and a pass with room (C75). *Not checked*: the model's sizes against the car.
+
+### C83. The knock control's decisions counted where they are made
+
+The audit's A034.1, its optional part; *the owner*, 30/12/2026: yes. The frames carry each
+cylinder's retard, and a rise of it is a knock or a stored value put back — told apart
+afterwards by size and by what follows (`ecuframe.knocks()`, and the live page since A034.1).
+**The ECU knows which**: the decision is one instruction, `0x0F823`, reached by the threshold
+on the slot's reference or by the level at 179 outright (`ecu/README.md`, *Knock control*).
+- **Tried at the desk** (release 18 on the emulator, 5,000 rpm at full load, slot 1's
+  integrator held at 200 for 60 ms): three passes through `0x0F823`, one an ignition of that
+  cylinder, and three rises of its retard, 0 → 6 → 12 → 13 steps; none with the integrator
+  left alone. *Not reproduced there*: a stored value put back — the desk's load does not
+  come back behind a lift as the car's does.
+- **What it would be**: at that instruction a count for the slot, by which of the two
+  thresholds; at the region's recall (`0x217EC`–`0x21961`) a count of values put back; a
+  count of the ignitions judged at all, so a rate has its denominator; a few bytes a cylinder
+  in RAM. The routine is bank 3's, which has 652 bytes left; a hook there costs a call an
+  ignition and nothing in a pass.
+- **What it needs**: a page of 0x6B6 to send them, and the pages' code is bank 8's with 9
+  bytes left (C75's layout first), a reader in the tools, the gate's checks — the spark and
+  the retard at every coil the same with the counts as without. **Counts of the ECU's
+  decisions, not of knocks**: what the engine did is still the sensors' to say.
+
+### C84. Where the camshaft's edge stands on the crank wheel
+
+The audit's A034 study of the crank and camshaft phase; *the owner*, 30/12/2026: yes.
+**There is a real edge, and the ECU already times it**: the camshaft sender's falling edge
+is captured on EPA5 against TIMER2, which counts the crank wheel's half teeth, and the
+program keeps its place less the gap's as a byte, `D3EB` (`0x024E6`–`0x024F0`; 177 at the
+desk, and one more for every half tooth the edge is put later, at 800 and at 3,000 rpm
+alike) — and its half turn, `D3EC`, which it holds to its own plausibility.
+- **What that reads**: 3° of crank a count. A timing belt a tooth out is some 15° (*general*;
+  this engine's sprockets not counted) — five counts, unmistakable; a belt's stretch or a tensioner's drift, a degree or two, is under
+  one count and is not read. No trend finer than 3° can be had from this cell.
+- **Finer** would want the edge timed in microseconds by code of our own (TIMER1 read at
+  the capture, set against the teeth either side: 0.005° at the idle), and then the
+  sender's own delay, which goes with the engine speed, to be fitted out — a study on
+  `lab/compress.py`'s wheel before any image.
+- **What it needs**: one byte of a page. Nothing on any frame carries it today, so no
+  capture on file says where this car's edge stands.
 
 ## D. A record of every drive — why
 

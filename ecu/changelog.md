@@ -20,6 +20,7 @@ the gate's verdicts with every release (`budgets.py`).
 
 | Release | Recipe | SHA-256 | In the car | First capture |
 |---|---|---|---|---|
+| **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `2287b827…9905` | not written: built 30/12/2026, with the converter's 9.1 | |
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) |
 | **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) |
 | **16** | `cylh-adv8-swing6-jump8-throttle-gate-wot7-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each-tel9` | `133934aa…4428` | 28/12/2026, 20:53 (the write 20:36–20:53; built that day, anew the same evening on the audit's A027.1), with the converter's 9.1 | `147` (its first drive; the write's own look is on `raw-captures` alone) |
@@ -90,8 +91,39 @@ about 0.8 % of fuel.
 
 **Release 18 is the image in the car** since 29/12/2026, 04:45; since 23:16 that day a spark of
 *the owner's* choice is kept over CAN in the place of its own at full throttle, cylinders at 0 / −2 / −2 / 0 on release 15's rows
-(`162` to `164`; `../docs/engine-health/refuted.md` D21). No image is planned behind it; the next one takes that
-spark into its maps at his word (`../docs/proposals.md` C81).
+(`162` to `164`; `../docs/engine-health/refuted.md` D21). **Release 19 is built and waits for its write**: that
+spark in its maps and its set (below). Until it is in the car anything new joins it under the same number.
+
+---
+
+## Release 19 — built 30/12/2026, not written
+
+SHA-256 `2287b82771e923e4a56c000ae162375f53a5ea2a8cbe074f9027e48e2c469905`; 31 bytes
+from release 18 — 27 cells of the main spark map, three of the tuning's set and the release —
+besides the checksum's balance, 9,828 from the original; **through the gate at its format 15, 71 of
+71**, against release 18 with `--changes maps`. *The owner*, 30/12/2026
+(`docs/engine-health/plan.md`, *Release 19*; was `docs/proposals.md` C81): **the full-throttle
+spark that has stood in release 18's kept RAM since 29/12, 23:16, made the image's own.** The
+code is release 18's, version 8, byte for byte; the idle's setting, the trim, the fuel, the
+learnt idle air's beginning, every frame and every other map are release 18's. **The converter
+stays 9.1** and the MFD's file as it is. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+
+- **Each cylinder's own spark at full load: 0 / −2 / −2 / 0 steps**, the image's set 1 and its
+  default, for release 18's +2 / −2 / −1 / +2. A write or the battery off no longer brings 1
+  and 4 their steps earlier back.
+- **The common spark at full load a step or two later at 3,600 to 5,000 rpm**: `full 4000`
+  −2, `full 4600` −1 and `full 5000` −1 folded into the main spark map, 27 cells from a load of
+  120 to 130 up. **At each cell of the map the spark is what the car has run since 29/12
+  evening** (`162` to `164`: 1 and 4 without a knock, 2 and 3 at 0.10 a 10 s).
+- **Between the map's cells it is not quite that** (the audit's A034.3): the correction beside
+  the map was rounded and added to the map's floored lookup, the fold rounds it into each cell
+  and the lookup floors the two together. Over 3,000 to 6,200 rpm and loads of 110 to 150 the
+  folded map stands **one step later at 6 % of the inputs and one step earlier at 7 %**, the
+  same at 87 %, never two (`m59tune.fold_between()`; `README.md`, *Release 19*).
+- **What it is not**: release 15's map. It is that at 4,600 and 5,000 rpm; at 3,600 rpm it
+  stands a step later than release 15's at a load of 130 and a step earlier from 140, and at
+  3,800 and 4,000 rpm a step later at 120 and a step earlier at 130 — what release 17's fold and the kept correction left
+  together, and what was driven.
 
 ---
 

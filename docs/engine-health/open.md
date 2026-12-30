@@ -106,8 +106,8 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   on the steps found on release 16 and flashed in 17 and 18, where 1 and 4 had 33 — the spark they were
   given was the cause. 2 and 3 knock about as before. **It holds hot**: 0.09 a 10 s past six minutes of full throttle in one evening, for 0.39 before. What is left is 2 and 3
   from 5,300 rpm, 0.34 a 10 s, at his limit. Its price, half a per cent of torque, no drive could show.
-  The last step, 3's, is not told from chance. *Not known*: warm intake air on it, another day. **A write or the battery off loses it**
-  (`../proposals.md` C81).
+  The last step, 3's, is not told from chance. *Not known*: warm intake air on it, another day. **A write or the battery off loses it**;
+  release 19, built 30/12 and not written, has it in its maps and its set (`plan.md`, *Release 19*).
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
@@ -138,9 +138,11 @@ minutes of a stop in cool air (S1, *The idle behind the pulls*).
 **Next** (`plan.md` Part 1):
 1. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
    recording beside it (not made 28/12: wind).
-2. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
+2. **Release 19's write, when he chooses, and the pulls behind it** (built 30/12: the spark
+   kept over CAN in its maps and its set; nothing hurries).
+3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
-3. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
+4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,

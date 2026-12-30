@@ -2669,8 +2669,11 @@ marked; `weakcontext.py`'s `offsets`, `detrended`, `phase_bins`;
   answers** (A007.1): against the factory's fuel `81`'s high band
   differs, against `79` its low band (×3.0); one stop each cannot say
   which of the spark, the meter's state or the air did it. **Not a
-  prediction**: an association within one stop; the counter is all
-  cylinders' mean command, not 3's delivered mass.
+  prediction**: an association within one stop; the counter is the
+  common command before any cylinder's factor (`../../ecu/README.md`,
+  *What 0x480's counter counts*; the audit's A034.2: the four factors
+  at 132 for 128 move the pulses 3.1 % and the counter not at all),
+  not 3's pulse and not its delivered mass.
 - **The swing from the ECU's own frame** (21/12, `docs/proposals.md`
   F3; `weakcontext.py --phase` and `swingscan.py dose` / `phase` read
   the controller off 0x6B0, every frame, on a capture with no VCDS
