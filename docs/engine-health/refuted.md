@@ -7809,10 +7809,10 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   16**. **Release 16 as built**: the lift at forty moments of
   the slow loop, carried into the pull at none (release 15: 3), the controller at
   −5 % and under behind the plate for 0.04 s at the most (release 15: up to 0.70 s).
-  **The full-load flag rises at once only from 4,200 rpm** (under it after ten
-  seconds of an open plate, where the ECU leaves the loop closed and nothing is
-  enriched): the four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781
-  and 5,380 rpm.
+  The four carries of 0.3 s and more on file were at 4,531, 4,854, 4,781 and
+  5,380 rpm; the full-load flag itself rises at once at any engine speed from a
+  hundred seconds behind the start on (30/12/2026: this said only from 4,200 rpm,
+  which holds before that, `ecu/README.md`, *Who closes the loop, and when*).
 - **On the car: none of 54** — 13 more on release 17, `156` and `157`, the controller at
   nought and none slow — **and before them none of 41** (`147` to `154`, 28/12 evening, release 16; `tipinscan.py`,
   *measured*): the reopenings in 3rd and up 7 / 7 / 7 / 3 / 1 / 5 / 6 / 5 a capture, 18 of
