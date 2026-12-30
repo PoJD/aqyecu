@@ -17,6 +17,8 @@ heat lines, whose *form* came from `91`-`161` (that is why they are asked of
 spark, which was written before release 16's drives (`lab/README.md`, *Step
 7*).
 
+    air     A1' as written (`held.air_next()`): the 41 weights against a map
+            read between its points.
     speed   S1 as written (`held.gains()`), on `NEXT3`. **The lively cells
             want three captures with a voice**; `144` and `146` had one in
             the last round, and where `NEXT3` alone has fewer than three
@@ -60,7 +62,7 @@ spark, which was written before release 16's drives (`lab/README.md`, *Step
                 carry much either way.
 
     python lab/third.py freeze [--write]        # the knock's rivals fitted (lab/knock-rivals.json)
-    python lab/third.py speed | touch | burn | idle | pull | knock [--tables DIR]
+    python lab/third.py air | speed | touch | burn | idle | pull | knock [--tables DIR]
     python lab/third.py all [--write]           # every part; --write: lab/held-third.json
 
 `numpy` alone."""
@@ -327,7 +329,7 @@ def burn(tables_dir=None, out=sys.stdout):
     return b
 
 
-PARTS = {"speed": speed, "touch": lambda t=None, out=sys.stdout: held.touch(NEXT3, t, out), "burn": burn, "idle": idle, "pull": pull, "knock": knock}
+PARTS = {"air": lambda t=None, out=sys.stdout: held.air_next(NEXT3, t, out), "speed": speed, "touch": lambda t=None, out=sys.stdout: held.touch(NEXT3, t, out), "burn": burn, "idle": idle, "pull": pull, "knock": knock}
 
 
 def main(argv=None):
