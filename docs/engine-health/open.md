@@ -107,7 +107,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   given was the cause. 2 and 3 knock about as before. **It holds hot**: 0.09 a 10 s past six minutes of full throttle in one evening, for 0.39 before. What is left is 2 and 3
   from 5,300 rpm, 0.34 a 10 s, at his limit. Its price, half a per cent of torque, no drive could show.
   The last step, 3's, is not told from chance. *Not known*: warm intake air on it, another day. **A write or the battery off loses it**;
-  release 19, built 30/12 and not written, has it in its maps and its set, and counts the knock control's own decisions by cylinder (`plan.md`, *Release 19*).
+  release 19, built 30/12 and not written, has it in its maps and its set, counts the knock control's own decisions by cylinder, and reads a relative compression on the overrun's fuel cut, 1 against 4 and 3 against 2 (`plan.md`, *Release 19*).
 - **The converter's test passed on the first drive after each of the last three writes**
   (9 to 16 minutes in, 170 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.12 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
@@ -141,7 +141,10 @@ minutes of a stop in cool air (S1, *The idle behind the pulls*).
 2. **Release 19's write, when he chooses, and the pulls behind it** (built 30/12: the spark
    kept over CAN in its maps and its set, the knock control's decisions counted, the
    camshaft's edge on the bus — the ECU files no fault for a belt that has jumped,
-   `evidence.md`, *What the forums say about this idle*; nothing hurries).
+   `evidence.md`, *What the forums say about this idle* —, the crank's teeth on the fuel
+   cut; nothing hurries). **On its drive a minute or two of overrun in 3rd or 4th** for
+   the compression; behind it, in a cloud session, the fault for a moved camshaft and the
+   road as a dynamometer (`plan.md`, *Behind release 19's first drive*).
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet

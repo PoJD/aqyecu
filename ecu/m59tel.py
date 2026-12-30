@@ -508,6 +508,41 @@ K_JUDGED = 0xC6FE                 # release's records read -- `K_COUNTS` + 2 x t
 #                                   0x6B6's page 11 showed last. Counts that turn over and are
 #                                   never set: who reads them takes the difference
 K_CELLS = (K_TURN, K_JUDGED + 2)
+# -- and the crank's teeth round each dead centre on the overrun's fuel cut (version 9, built
+# anew; was C82; `m59try.build_order`'s `teeth`). The ECU's own: every tooth's time, 1 us a
+# count, by the PTS into thirty words that begin anew at each segment's mark
+TEETH_RING = 0x044A               # the ring: stamp i ends the tooth 6 (i + 1) deg behind the mark
+TEETH_NEXT = 0x016C               # the PTS's pointer into it: the next stamp's place
+TEETH_MARK = 0x0448               # the mark's own stamp, the last of the segment before: 72 deg
+#                                   before the dead centre
+TEETH_AT = (8, 14, 23)            # the three stamps read beside it: 18 deg before the dead
+#                                   centre, 18 deg behind it and 72 deg behind it
+TEETH_EARLY, TEETH_MID, TEETH_LATE = (TEETH_RING + 2 * i for i in TEETH_AT)
+TEETH_SIDE = 9                    # teeth in each of the two stretches
+CUT = (0x98, 0)                   # the overrun's fuel cut (README, *The overrun's fuel cut*)
+# Its cells: RAM over everything the ECU's own program uses -- its RAM test at every start
+# ends at D420 (0x0C19B), the last cell it names is D41E, and a byte index off any base it
+# names reaches D51D at most. Nothing kept: all nought from the boot.
+TEETH = 0xD600
+TE_NET = TEETH                    # four words by the cylinder counter `3E` (cylinders 1, 3, 4,
+#                                   2): the sum of each segment's time over the 54 deg from 18
+#                                   behind the dead centre less the 54 deg up to 18 before it,
+#                                   us; turns over
+TE_SEEN = TEETH + 8               # four bytes: the segments in each sum; turn over
+TE_PART = TEETH + 12              # a word: what a pass has of a segment still running
+TE_STATE = TEETH + 14             # bits 1-0 that segment's `3E`, bits 4-2 how many of its four
+#                                   stamps are in `TE_PART` (4: all, added)
+TE_PASS = TEETH + 15              # the tuning's count of passes then: the next pass or none
+TE_NOW = TEETH + 16               # `3E` as this pass read it with the stamps
+TE_PAIR = TEETH + 17              # bit 0: the pair the page showed last
+TE_MID = TEETH + 18               # a word: the stamp 18 deg behind the dead centre, this pass's
+TE_CALLED = TEETH + 20            # the tuning's count at the last pass with the cut standing
+TE_WAIT = TEETH + 21              # the passes the cut has stood, to `TE_SETTLE`
+TE_CELLS = (TEETH, TEETH + 22)
+TE_LOW, TE_HIGH = 32, 64          # the engine speed it is read at, 40 rpm a count: 1,280 to 2,559
+TE_MOST = 0x200                   # a segment's figure under this either way is added, us
+TE_SETTLE = 30                    # passes of the cut before a segment is read: the last charge
+#                                   injected before it has burnt and gone
 CAM_EDGE = 0xD3EB                 # the camshaft's edge on the crank wheel, half teeth behind the
 #                                   gap, 3 degCA a count (0x024E6; was C84)
 CAM_REF = 0xC4EC                  # a word: the place the ECU has learnt for it, its high byte
@@ -523,11 +558,12 @@ def _cells9():
     version 6 of the code, the ECU's own four bytes for each cylinder's
     spark (`m59tune.CYL_TERM`: nothing in its running program writes
     them), and from version 8 the scratch byte that says what load they
-    were made at (`CYL_LIVE`)."""
+    were made at (`CYL_LIVE`), and from version 9 as release 19 has it the
+    cells of the crank's teeth over the ECU's own RAM (`TE_CELLS`)."""
     return {*range(OBJ, OBJ + 15), *range(OBJ2, OBJ2 + 15), *range(OBJ6, OBJ6 + 15),
             SPARE6, SHOWN, SCAN_AT, *range(*TUNE_ROOM),
             OBJ + 0x13, OBJ + 0x14, OBJ + 0x16, T_CHECK, T_THROWN, CYL_LIVE,
-            *range(CYL_TERM, CYL_TERM + 4)}
+            *range(CYL_TERM, CYL_TERM + 4), *range(*TE_CELLS)}
 
 
 def _tick():

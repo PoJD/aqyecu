@@ -131,12 +131,13 @@ barometer beside the capture** (Part 2, *The road's slope from a phone*):
 Built 30/12/2026, **not written**; nothing of it hurries (*the owner*). The car runs the
 same spark at the map's cells meanwhile, kept over CAN (*Between the sessions*, below).
 Built anew the same day under the same number: the knock control's decisions counted and
-the camshaft's edge on a new page; the SHA-256 below is that build's.
+the camshaft's edge on a new page, **and the crank's teeth on the overrun's fuel cut** (a
+relative compression); the SHA-256 below is the last build's.
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
-SHA-256 `9aff03ccd2ea03a8aae0e11f401e85722f9aca08b0c347a12892df5e1331075f`.
+SHA-256 `5588b504565bbcd9f2665c449305631e222876d92d0dae2a041614e2e3cba582`.
 1. **Before the black cable**: Adapt1 and Adapt2 off the MFD's page 6, said to the session;
    the fault memory (*The protocol after every change*, 1).
-2. **The verdict**: `python ecu/preflash.py --verdict 9aff03ccd2ea03a8aae0e11f401e85722f9aca08b0c347a12892df5e1331075f`
+2. **The verdict**: `python ecu/preflash.py --verdict 5588b504565bbcd9f2665c449305631e222876d92d0dae2a041614e2e3cba582`
    says *may be written*; anything else, no write.
 3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
    ignition off, the cable out at once, the ignition left off a minute (*After every write*).
@@ -152,6 +153,25 @@ SHA-256 `9aff03ccd2ea03a8aae0e11f401e85722f9aca08b0c347a12892df5e1331075f`.
    over CAN: the image begins on what was kept.
 7. **Nothing more is asked for the camshaft's edge or the knock's counts**: both are read
    off that drive's capture.
+8. **For the compression, on that drive or any later one, the engine warm**: overrun in
+   3rd or 4th with the pedal let go, from some 2,500 rpm down until the engine pulls
+   again (about 1,350 rpm) — **a minute or two of it in all**, in as many pieces as the
+   road gives; the clutch not pressed, the A/C as it is. The live page's KOMPRESE says
+   READING while it counts and how many of each cylinder's 300 segments are in.
+
+## Behind release 19's first drive — a cloud session's, nothing at the car
+
+1. **The drive read** by the routine (`aftercapture.py NN --write`), the pulls first
+   (*Release 19*, below).
+2. **The compression**: `python tools/teethscan.py NN` — each pair's figure, or NOT ENOUGH
+   YET and how much overrun the next drive wants.
+3. **The camshaft's edge**: its value and scatter written into `ecu/README.md`; then the
+   fault for a moved camshaft designed on it, built at the desk and put through the gate
+   (was `docs/proposals.md` C85) — into the image after release 19, on his word.
+4. **The road as a dynamometer**: `lab/dyno.py` taken from a study to a tool on that
+   drive and the ones before — release 19 beside 18 in the same gear over the same
+   speeds, with the drive's own scatter beside the difference.
+5. **The models held to the new capture** (`lab/held.py`, `lab/knock.py weigh NN`).
 
 ## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
 
@@ -672,7 +692,8 @@ for the ECU that an image could carry baked into it as well** — the knock cont
 decisions counted (C83), the camshaft's edge on a page (C84), a pass relieved for them
 (C75), the gate's check on a fall of the engine speed (C79). **Built 30/12/2026, anew that
 day under the same number** (`../../ecu/README.md`, *Release 19*; `../../ecu/changelog.md`),
-the code version 9, through the gate at its format 16, 74 of 74; **not written**. Cylinders
+the code version 9, **built once more that evening with the crank's teeth on the fuel cut
+(C82)**, through the gate at its format 17, 75 of 75; **not written**. Cylinders
 1 / 2 / 3 / 4 throughout, a step 0.75 °CA.
 
 **Why.** Since 29/12, 23:16 the car has run `full 4000` −2, `full 4600` −1, `full 5000` −1 and
@@ -703,7 +724,7 @@ his word, the first answer.
 **The knock control's counts, read on the first drive** (`python tools/ecuframe.py NN
 --knocks`, its last table; 0x6B6's page 11):
 - by cylinder the knocks the ECU decided **within one or two of what the tool reads off the
-  retard's rises** — a count comes with one cylinder's page every 1.76 s, the retard every
+  retard's rises** — a count comes with one cylinder's page every 1.92 s, the retard every
   40 ms — and the stored retards put back the same way. **Where they part by more, the
   tool's telling of a knock from a value put back is what is looked at**, not the ECU;
 - **knocks by the level outright**: not predicted. None was made at the desk; a share of
@@ -717,9 +738,67 @@ prediction of its place — no capture has shown it, the desk's is 177):
 - the learnt place within some 3° of what the edge says (3 °CA a count, less the half
   turn's 180), settled within a minute of the first idle;
 - **a scatter of two counts and more, or a place that moves with the engine speed**, is
-  told him: it decides what a fault of our own could be held to (`../proposals.md` C85);
+  told him: it decides what a fault of our own could be held to (below);
 - **an edge five counts from one drive to the next is a tooth of the belt** and is told him
   at once — the ECU files nothing for it.
+
+**The crank's teeth on the fuel cut, read on any drive with overrun in it** (`python
+tools/teethscan.py NN`; 0x6B6's page 12; `../../ecu/README.md`, *The crank's teeth on the
+fuel cut*). On the cut nothing burns: a cylinder that loses charge gives back less behind
+its compression's dead centre than its pair's other, on the same teeth.
+- **Predicted: cylinder 3 GIVES BACK LESS than 2, or NO DIFFERENCE** — 3 is the cylinder the
+  idle, the misfires and the fuel it wants have named since October (`open.md`), and
+  whether that is a charge lost or a mixture is what this can say: **a clear "3 less
+  than 2" puts the fault in what seals the cylinder; no difference at 300 segments and
+  more leaves it with the mixture and the burn**. 1 against 4: no difference.
+- **A miss**: 2 weaker than 3, or 1 and 4 apart — then the tool and the names are held
+  first to the gate's planted case and to a second drive, before anything is said of the
+  engine.
+- **What a minute gives** is the simulation's, not the car's (`lab/compress.py ecu`): a
+  cylinder a bar down at five errors in some forty seconds at 1,600 rpm. The first drive
+  also shows the scatter the car really has; the verdict's bounds are kept or moved on
+  it, once.
+- **It names a cylinder of a pair, no valve, no ring and no pair** — two of a pair alike
+  read as nothing.
+- **Before the first start** `firstlook.py --release 19` holds page 12's sums at nought:
+  their RAM stands over the factory's own (`D600`), and that is the check that it
+  answers on the car.
+
+**Behind the first drive** (*the owner*, 30/12/2026: what has to wait for it, written
+down): the reading; the compression; **the fault for a moved camshaft** (was
+`../proposals.md` C85) — designed once the capture has shown where this car's edge stands
+and how it scatters, built and put through the gate, for the image after release 19 on
+his word; **the road as a dynamometer** (`lab/dyno.py`, the audit's A034 study, part of
+`../proposals.md` F15) — from a study over the captures on file to a tool that sets one
+image beside another in the same gear over the same speeds and refuses a difference
+smaller than a drive's own scatter; the kept models held to the capture.
+
+**The fault for a moved camshaft, as it is meant** (was `../proposals.md` C85).
+*The owner*, 30/12/2026: **the factory's program files nothing for a camshaft that has
+moved** — it learns the edge's new place; P0341 is the sender's signal alone
+(`../../ecu/README.md`, *The camshaft's edge on the crank wheel*, read and run at the desk that
+day). Release 19 sends the edge and the learnt place (0x6B6's page 11); the fault itself is
+**the next image's, designed behind release 19's first drive** (*the owner*, the same day).
+- **What it would be**: a reference of our own, the edge's place taken once at a warm idle
+  behind a write and kept (the kept RAM, with its complement), which nothing learns again;
+  the edge 4 counts (12°) and more from it for some two seconds files entry `0x58` by the
+  factory's own routine (`0x033A0`), once a key. A tooth of the belt is 15 to 18° (*general*;
+  this engine's sprockets not counted); a belt's stretch and the sender's delay are under a
+  count.
+- **First, release 19's captures**: where this car's edge stands, and how far it moves with
+  the engine speed and from start to start. A scatter of two counts and more makes 12° too
+  near.
+- **Then the desk**: what the ECU does with a record of `0x58` it has not filed itself — its
+  own check heals that entry while the level turns over, and a filed one may stop the
+  phase's synchronisation (`C0F8` bit 1) until then. The gate's *the camshaft's edge on its
+  page* is the bench for it.
+- **The risk** is a fault that is none: the lamp, and a start without the camshaft's phase.
+  Hence the reference learnt on the car, the 12°, and nothing filed where the desk shows
+  the ECU's own handling of the entry going wrong.
+
+- **Where its code goes**: bank 8 is full with release 19 (the teeth's call took its last
+  nine bytes), so it is bank 9's, called through the dispatch as the teeth are; and its
+  reference wants two bytes of kept RAM under the window, as the knock's counts have.
 
 **The idle, the trim, the fuel and every other map are release 18's**: `changecheck.py
 check NN --before 159 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=

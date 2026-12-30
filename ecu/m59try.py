@@ -162,6 +162,9 @@ CHECK_FROM = 14                   # the first release with them, and with the tr
 # -- and, from version 6 (release 16), each cylinder's own spark (`m59tune.emit_cyl`):
 CYL_CALL = 0x05                   # the ECU's four bytes written, once a pass -- from the
 #                                   tuning's `step`, while one of the four cells is not nought
+# -- and, from version 9 as it was built anew (release 19; was C82), the crank's teeth on the
+# overrun's fuel cut:
+TEETH_CALL = 0x06                 # once a pass while the cut stands, from the tuning's `step`
 #: -- and, from version 6, the lambda controller held at nought while the full-load flag
 #: stands (README, *Who closes the loop, and when*; plan.md, *Release 16*, C71 B): the
 #: update's own test of "the controller alive" (JBC FC,4,04C11, in the common area) goes
@@ -487,6 +490,7 @@ def data_bytes():
 # ------------------------------------------------------------- the code
 F0, F1, F2, F4, F5, F6, F7 = 0xF0, 0xF1, 0xF2, 0xF4, 0xF5, 0xF6, 0xF7
 F8, F9, FB = 0xF8, 0xF9, 0xFB
+F3 = 0xF3
 RICH_TEXT = f"CMPB {F0:02X},{RICH_CELL - 0x6D00:04X}[{RICH_BASE:02X}]"
 PLACE = 0x3E                      # register: the cylinder's place in the firing order
 
@@ -796,6 +800,10 @@ def build_order():
     a.jne("o_rest")
     a.jump("cyl")                        # each cylinder's own spark
     a.label("o_rest")
+    a.cmpb_imm(F7, TEETH_CALL)
+    a.jne("o_boot")
+    a.jump("teeth")                      # the crank's teeth on the fuel cut
+    a.label("o_boot")
     a.cmpb_imm(F7, 0)
     a.je("boot")
     a.cmpb_imm(F7, CYL_CALL + 1)
@@ -816,6 +824,12 @@ def build_order():
     a.jump("ask")
     # ---- the boot: the kept setting in force, no order
     a.label("boot")
+    a.ld_imm(F2, t.TE_CELLS[0])           # the teeth's cells: nothing kept, all nought
+    a.ldb_imm(F4, t.TE_CELLS[1] - t.TE_CELLS[0])
+    a.label("b_teeth")
+    a.stb_short(0x00, 0, F2)
+    a.add_imm(F2, 1)
+    a.djnz(F4, "b_teeth")
     a.stb_mem(0x00, t.T_THROWN)          # no window thrown away since
     a.ldb_mem(F7, t.OURS)
     a.cmpb_imm(F7, t.OURS_KEY)
@@ -1013,6 +1027,154 @@ def build_order():
     a.label("yes")
     a.clrb(F5)
     a.ret()
+    # ---- the crank's teeth on the overrun's fuel cut (`TEETH_CALL`, once a pass while the cut
+    #      stands; version 9 built anew, was C82). The ECU keeps every tooth's time by
+    #      itself (`m59tel.TEETH_RING`); what is wanted of a segment is four of its stamps --
+    #      the mark's, 72 deg before the dead centre, and those 18 deg before it, 18 behind
+    #      and 72 behind --, and of those the time of the stretch behind the dead centre
+    #      less the one before it: what the cylinder gave back less what it took. **Nothing
+    #      here is in an interrupt**: a pass takes what the running segment has (`TE_PART`),
+    #      and the next pass, which finds the ring a segment on, the rest of it where it has
+    #      not been written over -- every segment while a pass is shorter than one, to
+    #      3,000 rpm. The stamps and `3E` are read between two readings of the PTS's pointer
+    #      that agree: no tooth came between. **Not before the cut has stood `TE_SETTLE`
+    #      passes**: what was injected before it has burnt by then. Uses F0-F7
+    a.label("t_begun")                   # the cut was not standing a pass ago
+    a.stb_mem(0x00, t.TE_WAIT)
+    a.label("t_no")
+    a.ret()
+    a.label("teeth")
+    a.ldb_mem(F7, m59tune.TICK)
+    a.ldb_mem(F6, t.TE_CALLED)
+    a.stb_mem(F7, t.TE_CALLED)
+    a.subb_reg(F7, F6)
+    a.cmpb_imm(F7, 1)
+    a.jne("t_begun")
+    a.ldb_mem(F7, t.TE_WAIT)
+    a.cmpb_imm(F7, t.TE_SETTLE)
+    a.jc("t_stood")
+    a.incb(F7)
+    a.stb_mem(F7, t.TE_WAIT)
+    a.ret()
+    a.label("t_stood")
+    a.ldb(F0, t.X_REG)
+    a.cmpb_imm(F0, t.TE_LOW)
+    a.jnc("t_no")                        # a borrow: under the speeds it is read at
+    a.cmpb_imm(F0, t.TE_HIGH)
+    a.jc("t_no")
+    a.ld_mem(F2, t.TEETH_NEXT)
+    a.ld_mem(F0, t.TEETH_MID)
+    a.st_mem(F0, t.TE_MID)
+    a.ld_mem(F0, t.TEETH_EARLY)
+    a.ld_mem(F4, t.TEETH_LATE)
+    a.ldb(F6, 0x3E)
+    a.stb_mem(F6, t.TE_NOW)
+    a.ld_mem(F6, t.TEETH_MARK)
+    a.cmp_mem(F2, t.TEETH_NEXT)
+    a.jne("t_no")                        # a tooth came: the next pass
+    a.sub_imm(F2, t.TEETH_RING)
+    a.je("t_no")                         # at the mark itself `3E` may be either segment's
+    a.cmp_imm(F2, 61)
+    a.jc("t_no")                         # no place in the ring
+    early, mid, late = (2 * i for i in t.TEETH_AT)
+    a.push(F6)                           # the mark's stamp
+    a.ldb_mem(F7, m59tune.TICK)
+    a.subb_mem(F7, t.TE_PASS)
+    a.cmpb_imm(F7, 1)
+    a.jne("t_fresh")                     # what is kept is not the pass before's
+    a.ldb_mem(F3, t.TE_STATE)
+    a.ldb_mem(F7, t.TE_NOW)
+    a.subb_reg(F7, F3)
+    a.andb_imm(F7, 0x03)
+    a.je("t_same")
+    a.cmpb_imm(F7, 1)
+    a.jne("t_fresh")
+    a.ldb(F7, F3)                        # the segment before: how many of its stamps were had;
+    a.andb_imm(F3, 0x03)                 # the rest where the ring still holds them
+    a.shrb(F7, 2)
+    a.andb_imm(F7, 0x07)
+    a.cmpb_imm(F7, 1)
+    a.jne("t_two")
+    a.cmpb_imm(F2, early + 1)
+    a.jc("t_fresh")
+    a.ld_mem(F6, t.TE_PART)
+    a.sub(F6, F0)
+    a.sjmp("t_mid")
+    a.label("t_two")
+    a.cmpb_imm(F7, 2)
+    a.jne("t_three")
+    a.cmpb_imm(F2, mid + 1)
+    a.jc("t_fresh")
+    a.ld_mem(F6, t.TE_PART)
+    a.label("t_mid")
+    a.sub_mem(F6, t.TE_MID)
+    a.sjmp("t_rest")
+    a.label("t_three")
+    a.cmpb_imm(F7, 3)
+    a.jne("t_fresh")
+    a.cmpb_imm(F2, late + 1)
+    a.jc("t_fresh")
+    a.ld_mem(F6, t.TE_PART)
+    a.label("t_rest")
+    a.add(F6, F4)
+    a.call("t_add")
+    a.sjmp("t_fresh")
+    a.label("t_same")                    # the same segment as the pass before: added already?
+    a.andb_imm(F3, 0x1C)
+    a.cmpb_imm(F3, 0x10)
+    a.ldb_imm(F3, 0x80)
+    a.je("t_take")
+    a.label("t_fresh")
+    a.clrb(F3)
+    a.label("t_take")                    # what the running segment has
+    a.pop(F6)
+    a.orb_imm(F3, 0x04)
+    a.cmpb_imm(F2, early + 2)
+    a.jnc("t_put")                       # a borrow: that stamp not written
+    a.sub(F6, F0)
+    a.xorb_imm(F3, 0x0C)
+    a.cmpb_imm(F2, mid + 2)
+    a.jnc("t_put")
+    a.sub_mem(F6, t.TE_MID)
+    a.xorb_imm(F3, 0x04)
+    a.cmpb_imm(F2, late + 2)
+    a.jnc("t_put")
+    a.add(F6, F4)
+    a.xorb_imm(F3, 0x1C)
+    a.jbs(F3, 7, "t_put")
+    a.push(F2)
+    a.ldb_mem(F3, t.TE_NOW)
+    a.call("t_add")
+    a.pop(F2)
+    a.label("t_put")
+    a.st_mem(F6, t.TE_PART)
+    a.andb_imm(F3, 0x1C)
+    a.orb_mem(F3, t.TE_NOW)
+    a.stb_mem(F3, t.TE_STATE)
+    a.ldb_mem(F7, m59tune.TICK)
+    a.stb_mem(F7, t.TE_PASS)
+    a.ret()
+    a.label("t_add")                     # F6 into the sum of the segment F3, where it is a
+    a.push(F0)                           # figure a segment can have; F0-F7 as they were
+    a.push(F2)
+    a.ld(F0, F6)
+    a.add_imm(F0, t.TE_MOST)
+    a.cmp_imm(F0, 2 * t.TE_MOST)
+    a.jc("t_added")
+    a.ldbze(F2, F3)
+    a.add(F2, F2)
+    a.ld_idx(F0, t.TE_NET, F2)
+    a.add(F0, F6)
+    a.stb_idx(F0, t.TE_NET, F2)
+    a.stb_idx(F1, t.TE_NET + 1, F2)
+    a.shr(F2, 1)
+    a.ldb_idx(F0, t.TE_SEEN, F2)
+    a.incb(F0)
+    a.stb_idx(F0, t.TE_SEEN, F2)
+    a.label("t_added")
+    a.pop(F2)
+    a.pop(F0)
+    a.ret()
     # ---- the trim's window before an evaluation is added (`SUMS_CALL`): begun, its sums
     #      cleared -- or, half made, held to the check the last evaluation left; one that
     #      does not fit is thrown away and counted, the four as they are. Uses F0, F4, F5
@@ -1062,6 +1224,30 @@ def build_order():
     d = t.OBJ6 + 7
     a.label("page")
     a.ldb_mem(F0, m59bus.TURN)           # the page being filled
+    a.cmpb_imm(F0, m59bus.TEETH_PAGE)
+    a.jne("g_knock")
+    # ---- page 12 (version 9, built anew; was C82): the teeth's sums of one pair of
+    #      cylinders that pass their dead centres on the same teeth, the other pair the
+    #      next time the page comes; filled where the sums are made, so one reading
+    a.ldb_mem(F0, t.TE_PAIR)
+    a.xorb_imm(F0, 0x01)
+    a.andb_imm(F0, 0x01)
+    a.stb_mem(F0, t.TE_PAIR)
+    a.ldbze(F6, F0)
+    a.ldb_idx(F1, t.TE_SEEN, F6)
+    a.stb_mem(F1, d + 6)
+    a.ldb_idx(F1, t.TE_SEEN + 2, F6)
+    a.stb_mem(F1, d + 7)
+    a.add(F6, F6)
+    for k in range(4):                   # a word of `3E` 0 or 1, then of 2 or 3
+        a.ldb_idx(F1, t.TE_NET + (0, 1, 4, 5)[k], F6)
+        a.stb_mem(F1, d + 2 + k)
+    a.jbc(*t.CUT, "g_teeth")
+    a.orb_imm(F0, 0x02)                  # the cut stands
+    a.label("g_teeth")
+    a.stb_mem(F0, d + 1)
+    a.ret()
+    a.label("g_knock")
     a.cmpb_imm(F0, m59bus.KNOCK_PAGE)
     a.jne("g_faults")
     # ---- page 11 (version 9; was C83, C84): the knock control's counts, a slot each time

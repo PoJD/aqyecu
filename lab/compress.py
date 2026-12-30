@@ -38,6 +38,7 @@ into the bar a compression tester would read, the one figure a workshop has.
     python lab/compress.py reach [--grain US]   # the smallest leak found, by engine speed, revolutions and the timer's grain
     python lab/compress.py segments             # what a leak leaves in the ECU's 180 deg segments: in the other pair
     python lab/compress.py gauge                # the leaks used here as a compression tester's reading
+    python lab/compress.py ecu                  # release 19's reading, four stamps a segment, beside the thirty teeth
 
 `numpy`, nothing else; `lab/test_compress.py` holds the pass condition.
 """
@@ -412,6 +413,62 @@ def segment_table(out=print):
     out("next (4 behind 3, 1 behind 2, 3 behind 1, 2 behind 4) is the slow one.")
 
 
+def four_stamps(stamp, tooth, first, frame=0.96, lose=0.03, rng=None):
+    """The stretch as release 19's image reads it (`ecu/README.md`, *The crank's teeth on the fuel cut*): of every dead
+    centre the time of the nine teeth from 18 deg behind it less the nine up to 18 deg before, added up by cylinder and sent every `frame` s,
+    `lose` of the segments missed. {(3, 2): (mean, error), (1, 4): ...}: the first less the second as rpm, from the
+    frames' own scatter -- what `tools/teethscan.py` makes of the page."""
+    period = np.diff(stamp)
+    starts = np.flatnonzero(tooth[1:] == 0)
+    order = ORDER[ORDER.index(first):] + ORDER[:ORDER.index(first)]
+    ev, count = [], 0
+    for s in starts:
+        for half in (0, 1):
+            centre = s + 14 + 30 * half
+            if centre - 14 >= 0 and centre + 16 <= len(period):
+                y = period[centre - 14:centre + 16]
+                ev.append((stamp[centre], order[count % 4], y[18:27].sum() - y[3:12].sum(), y[3:27].sum() / 24))
+            count += 1
+    out = {}
+    for a, b in ((3, 2), (1, 4)):
+        rows, acc, k = [], {a: [0, 0.0, 0.0], b: [0, 0.0, 0.0]}, 0
+        for at, cyl, net, tooth_us in ev:
+            if cyl in acc and (rng is None or rng.random() > lose):
+                acc[cyl][0] += 1
+                acc[cyl][1] += net
+                acc[cyl][2] += tooth_us
+            if (at - ev[0][0]) / 1e6 > (k + 1) * frame:
+                k += 1
+                if acc[a][0] and acc[b][0]:
+                    us = (acc[a][2] / acc[a][0] + acc[b][2] / acc[b][0]) / 2
+                    rows.append((acc[a][1] / acc[a][0] - acc[b][1] / acc[b][0]) / (9 * us) * 1e6 / us)
+                acc = {a: [0, 0.0, 0.0], b: [0, 0.0, 0.0]}
+        v = np.array(rows)
+        out[(a, b)] = (float(v.mean()), float(v.std(ddof=1) / math.sqrt(len(v)))) if len(v) > 2 else None
+    return out
+
+
+def ecu_table(out=print):
+    """What the image's four stamps a segment keep of the thirty teeth' reading: the same stretches read both ways."""
+    out("a leak in cylinder 3, 20 s of overrun falling through the speed, the ECU's timer; 3 against 2, the figure over")
+    out("its error -- by the thirty teeth (`read`) and by release 19's four stamps a segment (`four_stamps`):")
+    out("  rpm    leak   on the gauge   thirty teeth   four stamps   seconds of the cut for five errors, four stamps")
+    for rpm in (1600.0, 2200.0):
+        for leak in (0.2, 0.4, 0.8, 1.5):
+            a, b = [], []
+            for seed in (500, 501, 502):
+                rng = np.random.default_rng(seed)
+                stamp, tooth, _, first = run(rng, rpm=rpm + 300, seconds=20.0, leaks=(0, 0, leak, 0), wheel=Wheel(rng),
+                                             fall=30.0, shuffle=20.0)
+                fig = read(stamp, tooth, rpm, first=first)[0][(3, 2)]["net"]
+                mean, err = four_stamps(stamp, tooth, first, rng=rng)[(3, 2)]
+                a.append(fig[0] / fig[1])
+                b.append(mean / err)
+            a, b = float(np.mean(a)), float(np.mean(b))
+            out("  %5.0f  %4.1f   %5.1f bar        %5.1f          %5.1f         %s"
+                % (rpm, leak, gauge(leak), a, b, "%4.0f s" % (20 * (5 / b) ** 2) if b > 0.5 else "   --"))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -419,6 +476,7 @@ def main(argv=None):
     sub.add_parser("reach")
     sub.add_parser("segments")
     sub.add_parser("gauge")
+    sub.add_parser("ecu")
     a = p.parse_args(argv)
     if a.cmd == "pass":
         return 0 if passes() else 1
@@ -426,6 +484,8 @@ def main(argv=None):
         reach()
     elif a.cmd == "segments":
         segment_table()
+    elif a.cmd == "ecu":
+        ecu_table()
     else:
         print("leak   on the gauge at 250 rpm   J a cycle lost on the overrun at 1,600 / 2,200 / 3,000 rpm; to the manifold")
         for leak in (0, 0.2, 0.4, 0.8, 1.5, 3.0):

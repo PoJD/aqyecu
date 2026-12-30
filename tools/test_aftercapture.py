@@ -151,6 +151,14 @@ class NoVcdsLog(unittest.TestCase):
                              [["catscan.py", os.path.basename(ac.fixture(nn))]] if want else [])
             self.assertEqual("converter: no 0x6B0" in out.getvalue(), not want)
 
+    def test_the_teeth_are_read_where_page_12_is(self):
+        import tempfile
+        self.assertFalse(ac.has_teeth(ac.fixture(164)))
+        with tempfile.NamedTemporaryFile("w", suffix="_z1.txt", delete=False) as f:
+            f.write("t6B68C102000000000000001234\n")
+        self.addCleanup(os.remove, f.name)
+        self.assertTrue(ac.has_teeth(f.name))
+
     def test_the_whole_range_is_read_where_the_frame_is(self):
         """`enginemap.py` with every capture that has the ECU's own frame
         (F9, 28/12/2026), its counts listed; `88` has none."""

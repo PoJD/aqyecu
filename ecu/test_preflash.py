@@ -950,7 +950,12 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 74)
+        self.assertEqual(len(p.CHECKS), 75)
+        # format 17 (release 19 built anew; was docs/proposals.md C82): the crank's teeth on the fuel cut
+        self.assertIn(("the crank's teeth on the fuel cut", p.teeth, None), p.CHECKS)
+        import m59loop
+        self.assertEqual(tuple(p.TEETH_DEAD[c] for c in (1, 2, 3, 4)), m59loop.FIRES)
+        self.assertEqual(p.OURS_TEETH, ((0xD600, 0xD616),))
         # format 16 (release 19; was docs/proposals.md C79, C83, C84): the cylinders' bytes behind a fall of the
         # engine speed, measured from the write of its byte; the knock control's counts; the camshaft's edge
         for name, f in (("each cylinder's own spark behind a fall of the engine speed", p.slowed),
@@ -972,7 +977,7 @@ class TheImage(unittest.TestCase):
             self.assertIn((name, f, arg), p.CHECKS)
         for f in (p.fallen, p.pulsed, p.in_time_held):
             self.assertIn(f, p.SLOW)
-        self.assertEqual(p.FORMAT, 16)
+        self.assertEqual(p.FORMAT, 17)
         # the fall's moments reach through the four passes version 7 made the bytes in
         self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)

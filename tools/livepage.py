@@ -47,6 +47,12 @@ on http://127.0.0.1:PORT/ that asks for the state ten times a second:
   the step in it, the three cells it comes from -- the ones at work lit --
   and whether the driving is where `tunestep.py` reads the fuel. In red
   where the ECU's guard fell or the record does not read;
+- **the compression, a view of its own by its button** (*the owner*,
+  30/12/2026; release 19 on, 0x6B6's page 12): whether the ECU is reading
+  now -- the overrun's fuel cut standing at 1,280 to 2,559 rpm --, and for
+  cylinder 1 against 4 and 3 against 2 what `teethscan.py` has of the
+  drive so far: the figure with its error, each cylinder's segments of
+  the 300 a verdict wants, and the verdict in its words;
 - **an alert when the crank wheel's band 1 becomes learnt** (misfires
   counted from then), and **a popup when the fault page (0x6B1 page 5)
   shows a record that was not there at the page's first reading**, its
@@ -140,6 +146,7 @@ import m59tune  # noqa: E402
 import readiness  # noqa: E402
 import replay  # noqa: E402
 import standready  # noqa: E402
+import teethscan  # noqa: E402
 import tunestep  # noqa: E402
 
 CYLS = (1, 2, 3, 4)
@@ -645,6 +652,7 @@ class State:
         self.retard_prev = {}
         self.knock_rises = {c: collections.deque() for c in CYLS}
         self.knock_total = {c: 0 for c in CYLS}     # rises through the whole capture
+        self.teeth = teethscan.Track()              # the crank's teeth on the fuel cut (page 12, release 19 on)
         self.knocks = Knocks()                      # the same rises, each a knock or a value put back
         self.retard_max = {c: 0 for c in CYLS}      # the largest retard, raw
         self.band1 = None
@@ -769,6 +777,7 @@ class State:
                 if self.status_ran > ecuframe.STATUS_LOST_S and not lost:
                     self.tw.begin("lost")     # a step would not have been seen
             self.rpm_at = now
+            self.teeth.speed(now, self.rpm)
             self.minutes.speed(d[2] | d[3] << 8)
             if (self.rpm > RUNNING_RPM) != (self.engine_since is not None):
                 self._settle(now)             # by the limit that held until now
@@ -951,6 +960,7 @@ class State:
             self._faults(two, now)
         else:
             self.f1.take(two, now)
+            self.teeth.frame(now, two)
             if "trial_now" in two:
                 self.trial_at = now
                 order = m59try.read(two["trial_now"], two.get("trial_block", 0))
@@ -1074,6 +1084,20 @@ class State:
         held a step earlier back on a retard at the guard."""
         step = self.f1.get("spark_tune")
         return 0 if step == m59tune.WITHHELD else step
+
+    def compression(self, now):
+        """The compression's view (release 19 on; None on an image without
+        0x6B6's page 12): whether the ECU is adding segments now -- its own
+        flag of the fuel cut and the engine speed inside its band --, and
+        for each pair what `teethscan.py` reads of the drive so far."""
+        k = self.teeth
+        if not k.frames:
+            return None
+        heard = now - k.at <= 3.0
+        return {"cut": bool(k.cut) and heard,
+                "band": bool(self.rpm) and teethscan.LOW <= self.rpm < teethscan.HIGH,
+                "low": teethscan.LOW, "high": teethscan.HIGH - 1, "enough": teethscan.ENOUGH,
+                "errors": teethscan.ERRORS, "age": round(now - k.at, 1), "pairs": k.read()}
 
     def tuning(self, now):
         """What the page shows of the tuning over CAN; None on an image
@@ -1443,6 +1467,7 @@ class State:
             "air": s1("air"), "plate": s1("plate"), "spark": s1("spark"),
             "supply": s1("supply"),
             "tune": self.tuning(now),
+            "teeth": self.compression(now),
             "closed": live(self.closed, 0x280), "flips_min": len(self.flips), "flip_step": self.flip_step,
             "band1": self.band1 if "band1" in self.f0 else None, "band1_start": self.band1_start,
             "band1_at": self.wall(self.band1_at),

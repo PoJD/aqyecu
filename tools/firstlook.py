@@ -186,6 +186,12 @@ CELLS = {
     # over and are never set, and an edge no capture has shown yet -- read, not judged
     "knock_at": (ANY, ANY), "knock_ref": (ANY, ANY), "knock_level": (ANY, ANY), "knock_put": (ANY, ANY),
     "knock_judged": (ANY, ANY), "cam_edge": (ANY, ANY),
+    # the crank's teeth on the fuel cut (page 12, release 19 on): sums the boot sets to nought and
+    # only an overrun at 1,280 rpm and over adds to -- before the start nought to the count, which
+    # is also the RAM they stand in (D600, over everything the factory's program uses) answering
+    "teeth_at": (span(0, 1), span(0, 3)), "teeth_first": (one(0), span(-32768, 32767)),
+    "teeth_second": (one(0), span(-32768, 32767)), "teeth_first_n": (one(0), ANY),
+    "teeth_second_n": (one(0), ANY),
 }
 #: What the ECU's memory holds after a write or a battery off.
 FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,

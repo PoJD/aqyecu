@@ -163,6 +163,20 @@ class BeforeTheStart(unittest.TestCase):
         self.assertEqual((code, wrong), (0, []), text)
         self.assertNotIn("thrown", text)
 
+    def test_release_19_has_the_teeths_sums_at_nought_before_the_start(self):
+        """Page 12's sums are nought from the boot: one that is not, before the first
+        start, is no GO -- the RAM they stand in did not answer."""
+        self.assertEqual(m59bus.last_page(19), 12)
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(19)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(19)}
+        num, cells = firstlook.m59img.own_tune(19)
+        code, text, wrong = look(capture(cells=good, release=19, tune=list(cells), base=num), release=19)
+        self.assertEqual((code, wrong), (0, []), text)
+        self.assertIn("0x6B6 page 12", text)
+        code, text, wrong = look(capture(cells={**good, "teeth_first": 255}, release=19, tune=list(cells),
+                                         base=num), release=19)
+        self.assertEqual((code, wrong), (1, [["teeth_first", "255"]]), text)
+
     def test_release_16_sends_the_converters_test_and_its_cylinders_cells_at_nought(self):
         """Page 10 has to come, the count of the converter's test inside the code's bounds;
         a cylinder's own spark off nought before the first start is no GO."""

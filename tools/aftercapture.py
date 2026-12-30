@@ -71,7 +71,11 @@ does not print itself. The steps, in CLAUDE.md's order:
                by cylinder; `knockscan.py --cells` on the 020 logs,
                `tipinscan.py`, and `closedflag.py` -- the closed
                throttle's flag while moving: its flips and chatter, and
-               on a capture with 0x6B1 the spark each side of a flip
+               on a capture with 0x6B1 the spark each side of a flip; and
+               `revmatch.py` -- every change of gear, the engine speed as
+               the clutch came back against what the new gear wanted
+               (*the owner*, 30/12/2026: how well he shifts, with every
+               drive)
     converter  `catscan.py`, on a capture with the ECU's own frame (both
                probes are on it): readiness as each test closed, the
                rear probe against the front at an idle and at a part
@@ -91,7 +95,10 @@ does not print itself. The steps, in CLAUDE.md's order:
                knock sensor's levels, the spark by the pedal (the reading
                of 22/12/2026 kept as a tool, 28/12), what the engine needs
                of fuel and the steps of 032's cells; five of its figures
-               are `changecheck.py`'s `map_...`
+               are `changecheck.py`'s `map_...`; **on a capture with 0x6B6's page
+               12 (release 19 on) `teethscan.py` behind it**: a relative
+               compression from the crank's teeth on the fuel cut,
+               cylinder 1 against 4 and 3 against 2
     share      `cylshare.py add` (--write only; `--event-en/-cs` given
                on the first capture after a change) and `render`
                and `trimtrend.py add` and `render`: the trim's four at
@@ -374,6 +381,7 @@ def step_knock(path, a, out):
                  if has_frame(path) else ""), file=out)
     run("the reopenings after a lift", [tool("tipinscan.py"), path], out)
     run("the closed throttle's flag while moving", [tool("closedflag.py"), path], out)
+    run("the shifts: the engine speed as the clutch came back", [tool("revmatch.py"), path], out)
 
 
 def step_converter(path, a, out):
@@ -392,6 +400,15 @@ def step_range(path, a, out):
         return
     run("the whole range, by engine speed and load", [tool("enginemap.py"), "--counts", path],
         out)
+    if has_teeth(path):                  # 0x6B6's page 12, release 19 on
+        run("the crank's teeth on the overrun's fuel cut, 3 against 2 and 1 against 4",
+            [tool("teethscan.py"), path], out)
+
+
+def has_teeth(path):
+    """Whether the capture holds 0x6B6's page 12 (an image from release 19 on)."""
+    with open(path, errors="replace") as f:
+        return any(line.startswith("t6B68C") for line in f)
 
 
 def step_share(path, a, out):

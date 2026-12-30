@@ -1614,7 +1614,24 @@ and a driveline assumed; no figure here was held to the car. It cannot give
 bar, cannot tell a valve from the rings (a hole to the manifold reads as one
 to the crankcase), and one pair against the other stays the wheel's. **It
 needs the teeth**: the sound card of `docs/proposals.md` A1, or the ECU's own
-tooth times on a frame (C82).
+tooth times — **which release 19 reads** (30/12/2026, was C82; `ecu/README.md`,
+*The crank's teeth on the fuel cut*): four stamps a segment, the 54° from 18
+behind the dead centre less the 54° up to 18 before it, summed by cylinder on
+the cut. `compress.py ecu` sets that beside the thirty teeth on the same
+synthetic crank (`four_stamps()`): the figure over its error for 3 against 2
+in 20 s of overrun, a leak in cylinder 3 —
+
+| rpm | on the gauge | thirty teeth | four stamps | of the cut for five errors |
+|---|---|---|---|---|
+| 1,600 | 12.3 bar | 3.6 | 3.4 | 42 s |
+| 1,600 | 11.3 bar | 8.1 | 5.8 | 15 s |
+| 1,600 | 9.5 bar | 15.7 | 9.4 | 6 s |
+| 2,200 | 11.3 bar | 3.2 | 1.5 | 232 s |
+| 2,200 | 9.5 bar | 5.2 | 2.6 | 74 s |
+
+With the stretches right at the dead centre (72° each side) the four stamps
+kept half of this; the 36° about the dead centre carry the timer's noise and
+little else. `tools/teethscan.py` reads the car's.
 
 ## Every capture's own frames — the images on the road, the shift, the clutch, the use (`bus.py`, `dyno.py`)
 

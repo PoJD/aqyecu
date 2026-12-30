@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 16                         # raised when a check is added or made harder: an older
+FORMAT = 17                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -112,6 +112,9 @@ OURS_CYL = (tune.CYL_TERM, tune.CYL_TERM + 4)
 #: counts -- and the slots' bytes the ECU's own store of a retard put back writes, which
 #: stands in our code there (`m59try.build_put`)
 OURS_KNOCK = (t.K_CELLS, (0xCDEF, 0xCDF6))
+#: and, in one that reads the crank's teeth on the fuel cut (`reads_teeth()`; release 19 as
+#: it was built anew), its sums and what a pass keeps of a segment
+OURS_TEETH = (t.TE_CELLS,)
 STACK = (0x0400, 0x0500)            # the processor's own RAM: the stack from its top down
 SPARE = 16                          # bytes to be left between the deepest stack and the RAM's use
 #: what an image may take of the bus and of the processor beside the original
@@ -554,6 +557,8 @@ class Trace:
         self.seen, self.pushed = set(), set()
         self.strays, self.clash = {}, {}
         self.ours = OURS + ((OURS_CYL,) if cyls(image) else ()) + (OURS_KNOCK if counts(image) else ())
+        if reads_teeth(image):
+            self.ours += OURS_TEETH
         self.deep = 0x500
         self.live = 0
         self.kept = set()                   # the kept window's bytes our instructions gave something but nought
@@ -686,6 +691,16 @@ def traced(image, before, arg):
                 for data in requests(image, 1)[k:k + 1]:
                     ask(e, data)
             tr.run(e, 1.6)
+        if arg == "driving" and reads_teeth(image):  # and the pedal let go at speed: the fuel cut, the
+            e.load, e.analog[PLATE] = TEETH_LOAD, SHUT  # teeth's part of every pass, bank 9's `teeth`
+            e.drive(45)
+            e.crank(TEETH_RPM)
+            e.run(3.0)
+            tr.run(e, 1.6)
+            order = y.build_order()[0]
+            added = y.ORDER + order.labels["t_add"] - m96dis.logical(y.ORDER)
+            if not e.m[t.CUT[0]] >> t.CUT[1] & 1 or added not in tr.seen:
+                bad.append("the overrun's fuel cut did not come, or no segment's figure was added in it")
     if e.resets:
         bad.append(f"resets {e.resets[:2]}")
     if tr.strays:
@@ -2237,6 +2252,9 @@ def counts(image):
     return bytes(image.img[y.KNOCK_HOOK:y.KNOCK_HOOK + 3]) != y.KNOCK_OLD[:3] and bool(image.own[y.KNOCK])
 
 
+SPARK_TURN = 0.08                   # s: a turn of the program's slower loops, with a pass run free
+
+
 def _knocked(img, cam=None):
     """One run of the knock control at 5,000 rpm and full throttle with the
     sensor's level by `KNOCKS`, then a light load and back (a region left
@@ -2253,6 +2271,7 @@ def _knocked(img, cam=None):
         e.crank(centred(r))
         e.run(0.3)
     e.since = len(e.sent)
+    e.begun = e.time                                # the run up to 5,000 rpm is behind
     judged, put, trace = [], [], []
     e.first = {a: e.m[a] for a in range(*t.K_CELLS)}
 
@@ -2290,8 +2309,8 @@ def counted(image, before, arg):
       ECU's own eighteen bytes and its store back in the hooks' places
       gives, while the engine stands in one region, the same decision at
       every ignition judged, the same four retards at each and the same
-      sparks at the coils (`SPARK_LIMIT`; a step the 10 ms loop makes in
-      the spark's sum within two sparks of the same pair of coils), and
+      sparks at the coils (`SPARK_LIMIT`; a step the program makes in the
+      spark's sum within `SPARK_TURN` s, a turn of its slower loops), and
       the same decisions to the end. **Behind a change of the region the two are not held side by
       side**: at 5,000 rpm and full throttle the 10 ms loop runs free, the
       few instructions more move it against the crank, and which pass
@@ -2324,11 +2343,16 @@ def counted(image, before, arg):
         bad.append(f"the retards differ from the image without the counts in one region, first at ignition {k} "
                    f"of {nj} and {nj0}")
     a, b = sparks_of(e, 0), sparks_of(e0, 0)
-    a, b = [x for x in a if x[0] <= e.coils[nc - 1][0]], [x for x in b if x[0] <= e0.coils[nc0 - 1][0]]
+    a, b = ([x for x in a if q.begun < x[0] <= q.coils[n - 1][0]] for a, q, n in ((a, e, nc), (b, e0, nc0)))
     near = lambda p, q: abs((p[1] - q[1] + 360) % 720 - 360) <= SPARK_LIMIT  # noqa: E731
-    far = [round(p[1] - b[i][1], 2) for i, p in enumerate(a[:len(b)])       # a step the 10 ms loop makes in
-           if not any(near(p, b[k]) for k in range(i - 4, i + 5, 2) if 0 <= k < len(b))]   # the spark's sum
-    #                                                 may fall a few ignitions apart: the coil's pair, two either way
+    # a step the program makes in the spark's sum may fall some ignitions apart in the two: the 10 ms loop's by
+    # a pass, **and a term its slower loops bring in by one of their turns** (format 17: at 5,000 rpm and full
+    # throttle five steps come in some tenths of a second behind the plate, 0.24 s on one image and 0.64 s on
+    # another, the original included -- the passes run free there and a few instructions move which turn sees
+    # it). So a spark is held to the same cylinder's in the other run within `SPARK_TURN` s, not to its own number,
+    # and from the moment the engine stands at 5,000 rpm: on the way up the map moves under every spark
+    far = [round(p[1] - b[i][1], 2) for i, p in enumerate(a[:len(b)])
+           if not any(near(p, b[k]) for k in range(i % 4, len(b), 4) if abs(b[k][0] - p[0]) <= SPARK_TURN)]
     if len(a) != len(b) or far:
         bad.append(f"the sparks differ from the image without the counts: {len(a)} and {len(b)}, {far[:4]}")
     knocks = sum(k for _, k in judged)
@@ -2362,6 +2386,210 @@ def counted(image, before, arg):
         f"the hooks' places; counted by slot as decided, {n} judged; page {m59bus.KNOCK_PAGE} {len(pages)} times, "
         f"a slot after the other, its last frames the cells"), {
         "judged": len(judged), "knocks": knocks, "put": len(put), "pages": len(pages)}
+
+
+def reads_teeth(image):
+    """Whether the image reads the crank's teeth on the overrun's fuel cut
+    (version 9 of `...-tel9`'s code as it was built anew; release 19): the
+    call for it in the tuning's pass."""
+    return bytes((0x30 | t.CUT[1], t.CUT[0], 6, 0xB1, y.TEETH_CALL, 0xF7)) in bytes(image.img)
+
+
+TEETH_RPM, TEETH_LOAD = 2000, 14    # an overrun in gear: the pedal let go, the cut standing
+#: the firing dead centre of cylinders 1 to 4 on `Ecu.angle()`'s degrees (`m59loop.FIRES`), and
+#: what each is given here: its teeth behind the dead centre so much longer, those before it
+#: so much shorter -- a cylinder that gives back less than it took
+TEETH_DEAD = {1: 441, 2: 261, 3: 621, 4: 81}
+TEETH_LOSS = {1: 0.0, 2: -0.002, 3: 0.004, 4: 0.001}
+TEETH_SHARE = 0.85                  # of the segments run, the least that have to be in the sums
+TEETH_PASS = 0.3                    # ms a pass may take over the original's with the cut standing
+
+
+def _uneven(h):
+    """A tooth's time over the mean by the half tooth (`Ecu.shape`): the
+    crank slowed into every dead centre, and each cylinder's `TEETH_LOSS`."""
+    out = 1.0
+    for c, dead in TEETH_DEAD.items():
+        d = (3 * h - dead + 360) % 720 - 360
+        if -90 <= d < 90:
+            out += 0.02 * math.cos(math.pi * d / 180) + (TEETH_LOSS[c] if d >= 0 else -TEETH_LOSS[c])
+    return out
+
+
+def _overrun(img, rpm, load=TEETH_LOAD, wait=4.0):
+    """An engine at `rpm` in gear with the pedal let go for `wait` s, its
+    crank uneven."""
+    e = engine(img, 1000)
+    e.drive(45)
+    e.shape = _uneven
+    e.load = load
+    e.crank(rpm)
+    e.run(wait)
+    return e
+
+
+def _signed(v):
+    return (v + 0x8000 & 0xFFFF) - 0x8000
+
+
+def teeth(image, before, arg):
+    """**The crank's teeth on the overrun's fuel cut** (format 17; was
+    docs/proposals.md C82): an overrun at `TEETH_RPM` with the cut
+    standing, the crank uneven and each cylinder given a loss of its own
+    (`TEETH_LOSS`).
+
+    - **The sums are the stamps'**: every figure added to a cylinder's sum
+      is, to the count, what the ECU's own four stamps of one segment of
+      that cylinder say -- the running segment's or the one before --, no
+      segment is added twice, each add counts one, and `TEETH_SHARE` of
+      the segments run are in the sums.
+    - **The cylinders are the cylinders**: by the page's own names, 3 less
+      2 and 1 less 4 come out as the losses given.
+    - **The page**: one pair after the other, the cut's bit set, its last
+      frames the cells.
+    - **Nothing off the cut or off the speeds**: at the idle, at
+      `TEETH_RPM` with the pedal held and with the cut at 3,000 rpm the
+      sums stand at nought.
+    - **Not at the cut's ends**: with the pedal let go at speed no segment
+      is added before the cut has stood `m59tel.TE_SETTLE` passes -- what
+      was injected before it burns in the first --, and with the pedal
+      pressed again none from the pass that takes the cut away.
+    - **A pass with the cut standing** takes no more than `TEETH_PASS` ms
+      over the original's; no fault filed, no reset."""
+    if not image.sends or not reads_teeth(image):
+        return nothing_for("the image does not read the crank's teeth")
+    bad = []
+    e = _overrun(image.img, TEETH_RPM)
+    if not e.m[t.CUT[0]] >> t.CUT[1] & 1:
+        raise OffThePoint("the fuel cut did not come")
+    known, since, begun = filed(e), len(e.sent), e.time
+    first = bytes(e.m[t.TE_CELLS[0]:t.TE_CELLS[1]])
+    e.watch()
+    e.run(4.0)
+    wrote, slot_now = e.writes, e.m[0x3E]
+    e.watch(False)
+    # the ring as the PTS and the ECU's own code wrote it, segment by segment
+    mem = {}
+    segs = [{}]                                     # each: the mark's stamp and the three read beside it
+    sums = [first[2 * k] | first[2 * k + 1] << 8 for k in range(4)]
+    seen = list(first[8:12])
+    adds = []                                       # (the segment running then, `3E`'s place, the figure)
+    stood = [[(sums[k], seen[k])] for k in range(4)]    # what each sum and its count held together
+    for a, v, _ in wrote:
+        mem[a] = v
+        if a == t.TEETH_MARK + 1:
+            segs.append({"mark": mem.get(a - 1, 0) | v << 8})
+        elif a - 1 in (t.TEETH_EARLY, t.TEETH_MID, t.TEETH_LATE):
+            segs[-1][a - 1] = mem.get(a - 1, 0) | v << 8
+        elif t.TE_NET <= a < t.TE_NET + 8 and a & 1:
+            k = a - t.TE_NET >> 1
+            now = mem.get(a - 1, 0) | v << 8
+            adds.append((len(segs) - 1, k, _signed(now - sums[k])))
+            sums[k] = now
+        elif t.TE_SEEN <= a < t.TE_SEEN + 4:
+            k = a - t.TE_SEEN
+            if (v - seen[k]) & 0xFF != 1 or not adds or adds[-1][1] != k:
+                bad.append(f"the count of `3E` {k} from {seen[k]} to {v} with no figure added before it")
+            seen[k] = v
+            stood[k].append((sums[k], v))
+    last = len(segs) - 1                            # the segment running at the end is `3E`'s now
+    place = lambda n: (slot_now - (last - n)) & 3   # noqa: E731
+    figure = lambda g: (_signed(g[t.TEETH_LATE] - g[t.TEETH_MID] - g[t.TEETH_EARLY] + g["mark"])  # noqa: E731
+                        if len(g) == 4 else None)
+    used = set()
+    for n, k, v in adds:
+        if n < 2:                                   # of a segment begun before the watch
+            continue
+        of = [m_ for m_ in (n, n - 1) if m_ >= 1 and place(m_) == k]
+        if not of or figure(segs[of[0]]) != v or of[0] in used:
+            bad.append(f"a figure of {v} us added for `3E` {k} in segment {n}: the stamps say "
+                       f"{[figure(segs[m_]) for m_ in of]}" + (", added before" if of and of[0] in used else ""))
+        else:
+            used.add(of[0])
+    whole = [n for n in range(2, last) if len(segs[n]) == 4]
+    if len(whole) < 100 or len(used) < TEETH_SHARE * len(whole):
+        bad.append(f"{len(used)} of {len(whole)} segments in the sums")
+    # the page, and the cylinders by its names
+    pages = [m59bus.decode(m59bus.REST, d) for _, i, d in e.sent[since:] if i == m59bus.REST]
+    pages = [d for d in pages if d and d["page"] == m59bus.TEETH_PAGE]
+    turn = [d["teeth_pair"] for d in pages]
+    if len(pages) < 6 or any(a == b for a, b in zip(turn, turn[1:])) or not all(d["teeth_cut"] for d in pages):
+        bad.append(f"page {m59bus.TEETH_PAGE}: {len(pages)} frames, the pairs {turn[:12]}, the cut's bit "
+                   f"{[d['teeth_cut'] for d in pages[:12]]}")
+    mean = {}
+    for d in {d["teeth_pair"]: d for d in pages}.values():
+        for c, name in zip(m59bus.TEETH_PAIRS[d["teeth_pair"]], ("teeth_first", "teeth_second")):
+            k = t.FIRING.index(c)
+            if (d[name] & 0xFFFF, d[name + "_n"]) not in stood[k]:
+                bad.append(f"page {m59bus.TEETH_PAGE}'s last frame of cylinder {c} is nothing the cells held: {d}")
+            got = _signed(d[name] - (first[2 * k] | first[2 * k + 1] << 8))
+            count = (d[name + "_n"] - first[8 + k]) & 0xFF
+            mean[c] = got / count if count else None
+    us = 1_000_000 / TEETH_RPM                      # a tooth; `TEETH_SIDE` behind the dead centre, as many before
+    for a, b in m59bus.TEETH_PAIRS:
+        want = 2 * t.TEETH_SIDE * us * (TEETH_LOSS[a] - TEETH_LOSS[b])
+        if mean.get(a) is None or mean.get(b) is None or abs(mean[a] - mean[b] - want) > max(3.0, 0.2 * abs(want)):
+            bad.append(f"cylinder {a} less {b}: {mean.get(a)} less {mean.get(b)} us a segment, {want:.1f} given")
+    for k in range(4):
+        if word(e, t.TE_NET + 2 * k) != sums[k] or e.m[t.TE_SEEN + k] != seen[k]:
+            bad.append(f"the cells of `3E` {k} are not what was written")
+    new = sorted(set(filed(e)) - set(known))
+    if new or e.resets:
+        bad.append(f"faults {[in_words(e, filed(e)[k]) for k in new]}, resets {e.resets[:2]}")
+    took = passes(e, begun)
+    o = _overrun(image.orig, TEETH_RPM)
+    at = o.time
+    o.run(4.0)
+    was = passes(o, at)
+    if took > was + TEETH_PASS:
+        bad.append(f"a pass with the cut standing takes {took:.2f} ms, the original's {was:.2f}")
+    # nothing off the cut, nothing off the speeds
+    quiet = []
+    for words, rpm, load, cut_ in (("at the idle", 820, IDLE, 0), (f"at {TEETH_RPM:,} rpm with the pedal held",
+                                                                    TEETH_RPM, 60, 0),
+                                   ("with the cut at 3,000 rpm", 3000, TEETH_LOAD, 1)):
+        q = _overrun(image.img, rpm, load, wait=3.0) if rpm != 820 else engine(image.img, 820)
+        q.run(1.5)
+        if (q.m[t.CUT[0]] >> t.CUT[1] & 1) != cut_:
+            raise OffThePoint(f"{words}: the cut's bit is not {cut_}")
+        if any(q.m[t.TE_NET:t.TE_SEEN + 4]) or q.resets:
+            bad.append(f"{words}: the sums {bytes(q.m[t.TE_NET:t.TE_SEEN + 4]).hex()}, resets {q.resets[:2]}")
+        quiet.append(words)
+    # the cut's two ends
+    q = _overrun(image.img, TEETH_RPM, 60, wait=2.0)
+    cut_on = lambda: q.m[t.CUT[0]] >> t.CUT[1] & 1  # noqa: E731
+    seen_ = lambda: bytes(q.m[t.TE_NET:t.TE_SEEN + 4])  # noqa: E731
+
+    def until(what, most):
+        end = q.time + most
+        while q.time < end and not what():
+            q.run(0.002)
+        return q.time if what() else None
+    if cut_on() or any(seen_()):
+        raise OffThePoint("the pedal held: the cut stands, or a segment was added")
+    q.load = TEETH_LOAD
+    came = until(cut_on, 4.0)
+    first_add = came and until(lambda: any(seen_()), 2.0)
+    settle = t.TE_SETTLE * 0.01
+    if not first_add or not settle - 0.012 <= first_add - came <= settle + 0.15:
+        bad.append(f"the first segment added {None if not first_add else round(first_add - came, 3)} s behind "
+                   f"the cut's coming, {settle:.2f} s wanted")
+    q.run(1.0)
+    q.load, q.analog[PLATE] = 60, HALF
+    gone = until(lambda: not cut_on(), 2.0)
+    held = seen_()
+    q.run(1.0)
+    if gone is None or seen_() != held or cut_on():
+        bad.append("a segment added behind the cut's end" if gone else "the cut did not end with the pedal pressed")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"an overrun at {TEETH_RPM:,} rpm with the fuel cut, the crank uneven, 4 s: {len(used)} of {len(whole)} "
+        f"segments in the sums, each figure the ECU's own four stamps' to the count, none twice; by the "
+        f"page's names cylinder 3 less 2 {mean[3] - mean[2]:+.1f} us a segment and 1 less 4 "
+        f"{mean[1] - mean[4]:+.1f}, as given; page {m59bus.TEETH_PAGE} {len(pages)} times, a pair after the "
+        f"other; the first segment added {first_add - came:.2f} s behind the cut's coming and none behind its end; a pass {took:.2f} ms, the original's {was:.2f}; the sums at nought {', '.join(quiet)}; no "
+        f"fault filed, no reset"), {
+        "segments": len(whole), "added": len(used), "pass": round(took, 2), "pass_original": round(was, 2),
+        "pages": len(pages)}
 
 
 CAM_MOVES = (0, 5, -5, 10)          # half teeth of the crank wheel, 3 degCA each: a belt a tooth out is some five
@@ -2794,7 +3022,7 @@ def in_force(e):
     return e.can.r[y.NOW & 0xFF]
 
 
-def shown(e, wait=0.45):
+def shown(e, wait=0.04 * m59bus.LAST_PAGE + 0.03):
     """The idle's setting as 0x6B6 has it (`m59try.read()`)."""
     since, got = e.time, {}
     e.run(wait)
@@ -3450,7 +3678,8 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [(f"each cylinder's own spark behind a fall of the load, {r:,} rpm", fallen, r) for r in (4600, 5600)]
           + [("each cylinder's own spark behind a fall of the engine speed", slowed, None),
              ("the knock control's decisions counted", counted, None),
-             ("the camshaft's edge on its page", cam, None)]
+             ("the camshaft's edge on its page", cam, None),
+             ("the crank's teeth on the fuel cut", teeth, None)]
           + [("each cylinder's own spark, a retard about the fall", pulsed, None),
              ("the lambda controller at full load", fullload, None)]
           + [("the idle's settings, their law", law, None), ("the idle's settings, an order", order, None),

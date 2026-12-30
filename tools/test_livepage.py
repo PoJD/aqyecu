@@ -400,6 +400,33 @@ class TheTuning(unittest.TestCase):
         self.engine(2300, 55)
         self.assertEqual(self.shown()["fuel_step"], [1, 2, -1, -2])
 
+    def test_the_compressions_view_is_teethscans_reading(self):
+        """Release 19's page 12 (*the owner*, 30/12/2026): None without the
+        page; with it the cut's flag, the band, and each pair as
+        `teethscan.py` reads the frames."""
+        self.assertIsNone(self.st.snapshot(self.t)["teeth"])
+        self.engine(2000, 14)
+        sums = {0: [0, 0, 0, 0], 1: [0, 0, 0, 0]}
+        for k in range(60):
+            p = k & 1
+            sums[p] = [sums[p][0] + (8 * 40 if p else 8 * 5) & 0xFFFF, sums[p][1] + 8 * 5 & 0xFFFF,
+                       sums[p][2] + 8 & 0xFF, sums[p][3] + 8 & 0xFF]
+            self.t += 0.46
+            self.engine(2000, 14)
+            self.put(m59bus.REST, page=m59bus.TEETH_PAGE, teeth_at=p | 2, teeth_first=sums[p][0],
+                     teeth_second=sums[p][1], teeth_first_n=sums[p][2], teeth_second_n=sums[p][3])
+        c = self.st.snapshot(self.t)["teeth"]
+        self.assertEqual((c["cut"], c["band"], c["enough"]), (True, True, livepage.teethscan.ENOUGH))
+        one, two = c["pairs"]
+        self.assertEqual(((one["first"], one["second"]), (two["first"], two["second"])), ((1, 4), (3, 2)))
+        self.assertEqual((one["us"], two["us"]), (0.0, 35.0))
+        self.assertEqual(one["n"], [232, 232])
+        self.assertEqual((one["verdict"], two["verdict"]), ("not enough", "not enough"))
+        with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
+            page = fh.read()
+        for want in ('data-v="comp"', "function compression(s)", "body.comp .comp-only"):
+            self.assertIn(want, page)
+
     def test_its_view_comes_by_itself_only_while_a_tuning_stands(self):
         """The owner, 27/12/2026: on the image's own it is the driving view,
         with the misfires."""
@@ -449,7 +476,7 @@ class TheTuning(unittest.TestCase):
         with open(os.path.join(livepage.HERE, "livepage.html"), encoding="utf-8") as fh:
             page = fh.read()
         for said in ('tout:"MIMO:", tband:"V PÁSMU"', 'tout:"OUTSIDE:", tband:"IN THE BAND"',
-                     'class="panel r1 w2 drive-only tune-too" id="p_ride"><div id="ride" class="band">',
+                     'class="panel r1 w2 drive-only tune-too comp-too" id="p_ride"><div id="ride" class="band">',
                      '$("claude").classList.toggle("in", ride === 1)'):
             self.assertIn(said, page)
 

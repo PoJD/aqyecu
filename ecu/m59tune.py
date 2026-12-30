@@ -608,6 +608,10 @@ def build(sel=None):
     a.label("step")
     ours("n_out")                        # the RET just above
     a.lcall(every)                       # the idle's order, while one runs
+    a.jbc(*t.CUT, "s_teeth")             # the overrun's fuel cut: the crank's teeth round each
+    a.ldb_imm(F7, m59try.TEETH_CALL)     # dead centre, bank 9's (version 9 built anew; C82)
+    a.lcall(m59try.TRAMP9)
+    a.label("s_teeth")
     # Each cylinder's own spark, bank 9's part (`emit_cyl`): the ECU's four bytes written
     # from the cells. **Called in one pass of `CYL_EVERY`** -- the cells' two weights move
     # slowly, and called every pass (version 6, and the first build of 7) it took a pass at

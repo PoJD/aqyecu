@@ -7,7 +7,7 @@ puts the idle's two settings into the four bytes that were spare**; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
 cell to where it stands with the engine stopped, before the first start.**
 **Release 16 adds page 10, the converter's test, and has each cylinder's own
-spark in four cells of the tuning's record** (*the owner*, 28/12/2026). **Release 19 adds page 11: the knock control's own decisions counted by cylinder, and where the camshaft's edge stands on the crank wheel** (*the owner*, 30/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
+spark in four cells of the tuning's record** (*the owner*, 28/12/2026). **Release 19 adds page 11: the knock control's own decisions counted by cylinder, and where the camshaft's edge stands on the crank wheel, and page 12: the crank's teeth round each dead centre on the overrun's fuel cut, summed by cylinder** (*the owner*, 30/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
@@ -151,6 +151,12 @@ counter mod 4 + 1.
   b4    C6FA     knock_put      the times a stored retard that is not nought was put back into it on entering a region; turns over
   b5-6  C6FE     knock_judged   the ignitions the knock control has judged, all four slots'; turns over
   b7    D3EB     cam_edge       the camshaft's edge on the crank wheel, half teeth behind the gap, 3 degCA a count
+0x6B6 page 12
+  b1    D611     teeth_at       bit 0 the pair this page's sums are of (0 cylinders 1 and 4, 1 cylinders 3 and 2: each pair passes its dead centres on the same teeth), the other each time the page comes; bit 1 the overrun's fuel cut stands
+  b2-3  D600     teeth_first    the pair's first cylinder (1 or 3): the sum over its segments of the time the crank took for the 54 degCA from 18 behind its compression's dead centre less the 54 up to 18 before it, us; with the fuel cut at 1,280-2,559 rpm; turns over
+  b4-5  D604     teeth_second   the same of the pair's second (4 or 2)
+  b6    D608     teeth_first_n  the segments in the first's sum; turns over
+  b7    D60A     teeth_second_n the segments in the second's
 ```
 
 **Page 0's b7 from release 17** (the code's version 7): the step the spark's own sum
@@ -231,7 +237,7 @@ control's decisions counted*, *The camshaft's edge on the crank wheel*):
 
 - **`knock_at`**: bits 1–0 the slot whose counts this frame carries — the
   firing order, cylinders 1, 3, 4, 2 —, the next slot each time the page
-  comes, so each cylinder's every 1.76 s; bits 7–2 the place the ECU has
+  comes, so each cylinder's every 1.92 s; bits 7–2 the place the ECU has
   learnt for the camshaft's edge, °CA less 78 (`C4EC`'s high byte: 108 at a
   reset, held to 78–138).
 - **`knock_ref`**, **`knock_level`**: the slot's knocks as the ECU decided
@@ -250,6 +256,30 @@ control's decisions counted*, *The camshaft's edge on the crank wheel*):
 frame of a slot to the next. They are the ECU's decisions, not the engine's
 knocks. `tools/ecuframe.py --knocks` prints them beside its own reading of
 the retards; a release to 18 sends no page 11.
+
+**Page 12, from release 19** (the code's version 9 as built anew, was
+`docs/proposals.md` C82; `README.md`, *The crank's teeth on the fuel cut*):
+a relative compression, read where nothing burns.
+
+- **`teeth_at`**: bit 0 the pair this frame's sums are of — 0 cylinders 1
+  and 4, 1 cylinders 3 and 2, the other each time the page comes, so each
+  pair's every 0.96 s; bit 1 set while the overrun's fuel cut stands.
+- **`teeth_first`**, **`teeth_second`**: for the pair's first cylinder (1 or
+  3) and its second (4 or 2) the sum, over its segments, of the time the
+  crank took for the 54 °CA from 18 behind the compression's dead centre
+  less the 54 up to 18 before it, in µs, signed — what the cylinder did not
+  give back of what its compression took.
+- **`teeth_first_n`**, **`teeth_second_n`**: the segments in each sum.
+
+**A segment is added only while the fuel cut's own flag stands** (register
+`98` bit 0), from 0.3 s behind its coming, at 1,280 to 2,559 rpm — never
+with fuel, at the idle or under load. **The two of a pair pass their dead
+centres on the same teeth of the wheel**, so the wheel's own unevenness and
+the car's slowing fall out of their difference; cylinders of different pairs
+are not comparable. The sums turn over (the words at 65,536, the counts at
+256; RAM cleared at every start, `D600`–`D615`): a reader takes the
+difference from one frame of a pair to the next. `tools/teethscan.py` reads
+them; a release to 18 sends no page 12.
 
 **Page 9, from release 11** (*the owner*, 24/12/2026): what the image itself
 says, whatever was saved in the ECU or trimmed by it since.
@@ -291,8 +321,8 @@ request, which its own has to follow.
   7 on it — `80` is release 11's idle, asked for and kept; `00` is nothing
   kept: the image's own runs.
 
-A page comes every 360 ms (400 ms from release 16, 440 ms from release 19), and a block's number and
-its setting stand on one page: a switch is known to 0.36 s (0.4 s, 0.44 s).
+A page comes every 360 ms (400 ms from release 16, 480 ms from release 19), and a block's number and
+its setting stand on one page: a switch is known to 0.36 s (0.4 s, 0.48 s).
 `m59try.read()` reads the four.
 
 ## What it costs and what is lost
@@ -309,7 +339,7 @@ its setting stand on one page: a switch is known to 0.36 s (0.4 s, 0.44 s).
   it, one behind the other: the larger loss is left on the slow frame
   (*expected, not measured*). A lost `0x6B4` is one probe sample lost;
   `0x6B3` carried six, two of them again in the frame after.
-- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16, 440 ms from release 19) where some came every 80.
+- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16, 480 ms from release 19) where some came every 80.
 
 ## The requests of the tuning, on `0x6B8`
 

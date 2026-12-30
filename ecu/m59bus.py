@@ -144,11 +144,18 @@ REST_PAGES = {
          Field("knock_put", "byte", t.K_PUT, 4, "the times a stored retard that is not nought was put back into it on entering a region; turns over"),
          Field("knock_judged", "word", t.K_JUDGED, 5, "the ignitions the knock control has judged, all four slots'; turns over"),
          Field("cam_edge", "byte", t.CAM_EDGE, 7, "the camshaft's edge on the crank wheel, half teeth behind the gap, 3 degCA a count")),
+    12: (Field("teeth_at", "byte", t.TE_PAIR, 1, "bit 0 the pair this page's sums are of (0 cylinders 1 and 4, 1 cylinders 3 and 2: each pair passes its dead centres on the same teeth), the other each time the page comes; bit 1 the overrun's fuel cut stands"),
+         Field("teeth_first", "word", t.TE_NET, 2, "the pair's first cylinder (1 or 3): the sum over its segments of the time the crank took for the 54 degCA from 18 behind its compression's dead centre less the 54 up to 18 before it, us; with the fuel cut at 1,280-2,559 rpm; turns over"),
+         Field("teeth_second", "word", t.TE_NET + 4, 4, "the same of the pair's second (4 or 2)"),
+         Field("teeth_first_n", "byte", t.TE_SEEN, 6, "the segments in the first's sum; turns over"),
+         Field("teeth_second_n", "byte", t.TE_SEEN + 2, 7, "the segments in the second's")),
 }
-FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, KNOCK_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 11, 11
-FAR_PAGES = (FAULT_PAGE, KNOCK_PAGE)   # filled by bank 9's part (`m59try.build_order`'s `page`)
+FAULT_PAGE, TUNE_PAGES, OWN_PAGE, CAT_PAGE, KNOCK_PAGE, TEETH_PAGE, LAST_PAGE = 6, (7, 8), 9, 10, 11, 12, 12
+FAR_PAGES = (FAULT_PAGE, KNOCK_PAGE, TEETH_PAGE)   # filled by bank 9's part (`m59try.build_order`'s `page`)
 KNOCK_RELEASE = 19                # the first that sends page 11, the knock control's counts and the
-#                                   camshaft's edge (version 9 of the code): a page every 440 ms
+#                                   camshaft's edge, and page 12, the crank's teeth on the fuel
+#                                   cut (version 9 of the code): a page every 480 ms
+TEETH_PAIRS = ((1, 4), (3, 2))    # page 12's two cylinders by b1's bit 0: `3E` 0 and 2, 1 and 3
 OWN_RELEASE = 11                  # the first release that sends page 9
 CAT_RELEASE = 16                  # the first that sends page 10, the converter's test (version 6
 #                                   of the code): from it a page comes round every 400 ms, not 360
@@ -172,8 +179,8 @@ def place_of(cylinder):
 
 def last_page(release):
     """The last of 0x6B6's pages that an image of a release sends: 8 to
-    release 10, 9 from 11 on, 10 from 16, 11 from 19."""
-    return (KNOCK_PAGE if release >= KNOCK_RELEASE else CAT_PAGE if release >= CAT_RELEASE else
+    release 10, 9 from 11 on, 10 from 16, 12 from 19."""
+    return (TEETH_PAGE if release >= KNOCK_RELEASE else CAT_PAGE if release >= CAT_RELEASE else
             OWN_PAGE if release >= OWN_RELEASE else OWN_PAGE - 1)
 
 
@@ -239,6 +246,10 @@ def decode(can_id, data):
             at = out["knock_at"]
             out["knock_slot"], out["cam_ref"] = at & 3, t.CAM_REF_LEAST + (at >> 2)
             out["knock_cylinder"] = t.FIRING[at & 3]
+        elif out["page"] == TEETH_PAGE:
+            out["teeth_pair"], out["teeth_cut"] = out["teeth_at"] & 1, out["teeth_at"] >> 1 & 1
+            for k in ("teeth_first", "teeth_second"):
+                out[k] -= 65536 if out[k] >= 32768 else 0
     else:
         return None
     return out
@@ -659,6 +670,11 @@ def checks(img=None):
             at = d["knock_at"]
             good &= (d.pop("knock_slot"), d.pop("cam_ref"), d.pop("knock_cylinder")) == (
                 at & 3, t.CAM_REF_LEAST + (at >> 2), t.FIRING[at & 3])
+        if i == REST and page == TEETH_PAGE:
+            at = d["teeth_at"]
+            good &= (d.pop("teeth_pair"), d.pop("teeth_cut")) == (at & 1, at >> 1 & 1)
+            for k in ("teeth_first", "teeth_second"):
+                d[k] &= 0xFFFF
         good &= d.pop("counter") == c and (i != CYL or d.pop("cylinder") == (c & 3) + 1) \
             and d == v
     out.append(("400 frames of random cells written and read back the same", good))
@@ -695,7 +711,7 @@ def checks(img=None):
                       t.BAND: rnd.randrange(256), t.TIMED[0]: rnd.randrange(256),
                       t.IDLE_SPARK: rnd.randrange(256),
                       t.CLEARED: 0})     # (the clearing's own cell: nought since the key)
-            for r in (0x5D, *range(*t.K_CELLS), t.CAM_REF + 1):
+            for r in (0x5D, *range(*t.K_CELLS), t.CAM_REF + 1, *range(*t.TE_CELLS), t.CUT[0]):
                 c[r] = rnd.randrange(256)
             c[TRIAL_NOW] &= 0x3F           # a setting in force, whole, and no order running
             c[TRIAL_NOW + 1] = c[TRIAL_NOW] ^ 0xFF       # (`m59try.py` has its own desk)
@@ -724,6 +740,12 @@ def checks(img=None):
                     (c[t.CAM_REF + 1] - t.CAM_REF_LEAST & 0x3F) << 2 | k, c[t.K_COUNTS + 2 * k],
                     c[t.K_COUNTS + 2 * k + 1], c[t.K_PUT + k], c[t.K_JUDGED],
                     c[t.K_JUDGED + 1], c[t.CAM_EDGE]))
+            if page == TEETH_PAGE:           # bank 9's too: the other pair each time
+                k = (c[t.TE_PAIR] ^ 1) & 1
+                return got[1:] == bytes((
+                    k | (c[t.CUT[0]] >> t.CUT[1] & 1) << 1, c[t.TE_NET + 2 * k],
+                    c[t.TE_NET + 2 * k + 1], c[t.TE_NET + 2 * k + 4], c[t.TE_NET + 2 * k + 5],
+                    c[t.TE_SEEN + k], c[t.TE_SEEN + k + 2]))
             mem = {**{TUNE + k: ecu.kam[TUNE - t.KAM[0] + k] for k in range(TUNE_SIZE + 1)},
                    **c, t.SCAN_AT: ecu.can.get(t.SCAN_AT)}
             if can_id == REST and page == OWN_PAGE and got[1:5] != bytes(t.DESK_IDLE):
@@ -824,7 +846,7 @@ def checks(img=None):
         ecu.burst()
         good, shown, parts = True, None, []
         recs = ((0x6A, 0xC1, 0xC1, 3), (0x04, 0x84, 0x00, 1), (0x70, 0x42, 0x00, 9))
-        for k in range(400):
+        for k in range(40 * LAST_PAGE):
             ecu.burst(cells={**t.fault_cells(recs, shown=ecu.can.get(SHOWN_AT, 0)),
                              **t.freeze_cells(())})
             d = _bytes(ecu, REST)

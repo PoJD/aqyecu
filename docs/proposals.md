@@ -45,8 +45,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| C82 | the crank wheel's teeth round each dead centre on the overrun's fuel cut, on a frame | code in bank 9 and a page; after A1, or in its place |
-| C85 | a fault filed by our own code where the camshaft's edge has moved against the crank wheel | release 19's captures of the edge first; a later image |
+| — | nothing open: a fault for a moved camshaft (was C85) is in `plan.md`, behind release 19's first drive | |
 
 ## D. A record of every drive
 
@@ -70,7 +69,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| F15 | the learnt engine: a whole drive at the desk; the kept models scored on new captures | a day or two, `lab/` |
+| F15 | the learnt engine: a whole drive at the desk; the kept models scored on new captures (the road as a dynamometer is in `plan.md`) | a day or two, `lab/` |
 | F29 | the ECU's count of its flash writes: the patched `ecuflash` tried, then made the default | the laptop, the black cable, the owner's word |
 
 ## G. A new board
@@ -249,42 +248,6 @@ For a seat, a guide or a ring the software only moves the margin: the fuel, the 
 swing and the detection gate already have. If the cause is an exhaust valve that does not
 seat, a mask has a price: it stays hot where it leaks and can burn its seat (*general*).
 
-### C82. The teeth round a dead centre on the overrun — a relative compression
-
-The audit's A034 study, tried in simulation first (`lab/README.md`, *A relative compression
-on the overrun*): on the fuel cut a cylinder that loses charge leaves the crank slower
-behind its dead centre than its partner on the same teeth does, and a synthetic crank
-names it — a cylinder at 11 bar for 13 in a minute or two of overruns at 1,500 to 2,000
-rpm with the ECU's 1 µs tooth times, nothing else naming one. The 180° segments on file
-cannot (the weak cylinder's own segment cancels). **What it needs is the teeth**: A1's
-sound card through an overrun, with nothing built, or the thirty tooth times round a dead
-centre kept by the ECU on the cut and sent a page at a time. The second wants its code in bank 9 (bank 8 has 9 bytes at its end) and a page; at
-1,500 to 2,000 rpm a pass has the time. *Not checked*: the model's sizes against the car.
-
-### C85. A fault where the camshaft has moved against the crank
-
-*The owner*, 30/12/2026: **the factory's program files nothing for a camshaft that has
-moved** — it learns the edge's new place; P0341 is the sender's signal alone
-(`ecu/README.md`, *The camshaft's edge on the crank wheel*, read and run at the desk that
-day). Release 19 sends the edge and the learnt place (0x6B6's page 11); the fault itself is
-**a later image's** (*the owner*, the same day).
-- **What it would be**: a reference of our own, the edge's place taken once at a warm idle
-  behind a write and kept (the kept RAM, with its complement), which nothing learns again;
-  the edge 4 counts (12°) and more from it for some two seconds files entry `0x58` by the
-  factory's own routine (`0x033A0`), once a key. A tooth of the belt is 15 to 18° (*general*;
-  this engine's sprockets not counted); a belt's stretch and the sender's delay are under a
-  count.
-- **First, release 19's captures**: where this car's edge stands, and how far it moves with
-  the engine speed and from start to start. A scatter of two counts and more makes 12° too
-  near.
-- **Then the desk**: what the ECU does with a record of `0x58` it has not filed itself — its
-  own check heals that entry while the level turns over, and a filed one may stop the
-  phase's synchronisation (`C0F8` bit 1) until then. The gate's *the camshaft's edge on its
-  page* is the bench for it.
-- **The risk** is a fault that is none: the lamp, and a start without the camshaft's phase.
-  Hence the reference learnt on the car, the 12°, and nothing filed where the desk shows
-  the ECU's own handling of the entry going wrong.
-
 ## D. A record of every drive — why
 
 ### D1. A stub in the loom for the USBtin
@@ -365,7 +328,7 @@ The converter takes the learnt word on `8000` for "not learnt"; release 18 leave
 behind a write, so Learn calls the air learnt from the first idle (`159`; the audit's
 A029.4). The tools are mended (29/12); the converter's Learn is left. It shows only behind
 a write or a battery off, for a stand's first minutes, and the live page says it right.
-**Its seconds are pages counted**: release 19 sends a page every 440 ms for 400, so the
+**Its seconds are pages counted**: release 19 sends a page every 480 ms for 400, so the
 rule's 20, 10 and 60 s are 24, 12 and 73 s there (22, 11 and 67 on releases 16 to 18).
 
 ## F. The tools — why
@@ -463,6 +426,9 @@ that are not here were done or taken into the plan. The figures behind each:
 
 ### The ECU — driving
 
+- **C82** the crank's teeth round each dead centre on the overrun's fuel cut (30/12) — done, in release 19:
+  0x6B6's page 12, `tools/teethscan.py` (`ecu/README.md`, *The crank's teeth on the fuel cut*). Bank 8 is full with it.
+- **C85** a fault of our own for a moved camshaft (30/12) — taken into `plan.md`, *Behind release 19's first drive*.
 - **C26** the knock at part throttle (24/12) — no cell of the map knocks.
 - **C30** the closed-throttle spark's column at load 22, and a time on the switch (24/12) —
   release 7's raise did not soften the release, and the engine would hang in the changes (`refuted.md` D28).

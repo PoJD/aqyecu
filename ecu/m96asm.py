@@ -114,6 +114,16 @@ class Asm:
     def cmpb_imm(self, reg, v):
         self._emit(f"CMPB {reg:02X},#{v:02X}", 0x99, v, reg)
 
+    def sub_mem(self, reg, addr):
+        """The word at `addr` off the word register."""
+        self._even(addr), self._even(reg, "a word register")
+        self._emit(f"SUB {reg:02X},{addr:04X}[00]", 0x6B, 0x01, *self._w(addr), reg)
+
+    def cmp_mem(self, reg, addr):
+        """The word register against the word at `addr`."""
+        self._even(addr), self._even(reg, "a word register")
+        self._emit(f"CMP {reg:02X},{addr:04X}[00]", 0x8B, 0x01, *self._w(addr), reg)
+
     def subb_mem(self, reg, addr):
         self._emit(f"SUBB {reg:02X},{addr:04X}[00]", 0x7B, 0x01, *self._w(addr), reg)
 
