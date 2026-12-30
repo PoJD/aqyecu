@@ -441,7 +441,7 @@ change's own step says which.
      in by `ecuclear.py` listening (the image in the ECU sends its fault page;
      *the owner*, 20/12: whichever is plugged in); on a captured drive
      alone the capture's first fault page (0x6B6; 0x6B1 to release 9) is it.
-2. The USBtin capture from before the ignition, **no VCDS log** on an
+2. The USBtin capture from before the ignition, **always with `--filter kept`**, **no VCDS log** on an
    image with both frames (`…-tel3` to `…-tel8`) or the new ones
    (`…-tel9`, the image in the ECU)
    unless the step names groups. On an image with 0x6B0 alone: 003,
