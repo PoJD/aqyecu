@@ -605,6 +605,16 @@ def look_at(path, release, idle, out, setting=None, later=False):
                           "a test of the ECU's own (the secondary air's ramps it so), not judged", file=out)
             else:
                 cell(look, f.name, [r[f.name] for r in rows], rule, ctx, f, idle)
+    # a page that brings one of several things a time has to have brought each (the audit's A035.5:
+    # noughts at the right rate with a slot never seen pass every cell's rule)
+    for page, name, each, what in ((m59bus.KNOCK_PAGE, "knock_slot", range(4), "slot"),
+                                   (m59bus.TEETH_PAGE, "teeth_pair", range(2), "pair")):
+        if page > last:
+            continue
+        came = collections.Counter(f[name] for _, f in got[REST] if f["page"] == page)
+        look.line(True if all(came[k] >= 2 for k in each) else None if sum(came.values()) < 4 * len(each) else False,
+                  f"page {page}",
+                  f"every {what} twice and more: " + ", ".join(f"{what} {k} {came[k]} times" for k in each))
     if idle:
         near = [(t, r) for t, r in bursts if t0 - 1 <= t < t1 + 1]
         turning(look, got, near)

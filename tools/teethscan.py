@@ -29,7 +29,10 @@ their sums are read from the same frame.
     its error     from the frames' own scatter, each weighed by its segments
     the verdict   a cylinder is called the weaker only where the figure stands five errors off
                   nought and keeps its sign in each third of the capture's frames; under
-                  `ENOUGH` segments a cylinder it is NOT ENOUGH YET
+                  `ENOUGH` segments a cylinder it is NOT ENOUGH YET. **NO DIFFERENCE RESOLVED
+                  rules out only what five errors would have shown** (the audit's A035.4: a
+                  cylinder two bars down gave none at 348 segments from 2,500 to 1,900 rpm in
+                  `lab/compress.py`'s model), and is printed with that size and the speeds read
 
 What it wants is overrun in gear with the pedal let go, from some 2,500 rpm down
 to where the fuel comes back, the engine warm: `lab/compress.py ecu` has a
@@ -53,6 +56,7 @@ LOW, HIGH = 1280, 2560               # rpm: where the ECU adds (`m59tel.TE_LOW`,
 BANDS = ((1280, 1600), (1600, 2000), (2000, 2560))
 TEETH = 9                            # a side of the dead centre (`m59tel.TEETH_SIDE`)
 GAP = 6.0                            # s between two frames of a pair, the most read as one step
+MOST = 63                            # segments a cylinder in one step: each figure is under 512 us, the sum a signed word
 ENOUGH = 300                         # segments a cylinder before a verdict
 ERRORS = 5.0
 
@@ -71,7 +75,7 @@ class Track:
 
     def __init__(self):
         self.rows, self.last, self.speeds = [], {}, []
-        self.frames, self.cut, self.at = 0, None, None
+        self.frames, self.cut, self.at, self.dropped = 0, None, None, 0
 
     def speed(self, t, rpm):
         self.speeds.append((t, rpm))
@@ -90,8 +94,15 @@ class Track:
         na, nb = (now[3] - was[3]) & 0xFF, (now[4] - was[4]) & 0xFF
         if not na or not nb:
             return
-        speeds = [v for at, v in self.speeds if was[0] <= at <= now[0] and LOW <= v < HIGH]
+        heard = [v for at, v in self.speeds if was[0] <= at <= now[0]]
+        speeds = [v for v in heard if LOW <= v < HIGH]
         if not speeds:
+            return
+        # a step is read only where it can be one (the audit's A035.6): no more segments than the engine
+        # turned in it -- a count that fell back to nought reads as 176 otherwise --, and no more than
+        # `MOST` of them, past which the sums' difference, a signed word, could be another turn of it
+        if max(na, nb) > min(MOST, (now[0] - was[0]) * max(heard) / 120.0 + 2):
+            self.dropped += 1
             return
         self.rows.append((now[0], p, na, nb, _signed(now[1] - was[1]) / na, _signed(now[2] - was[2]) / nb,
                           sum(speeds) / len(speeds)))
@@ -108,9 +119,9 @@ class Track:
         return out
 
 
-def steps(second, bursts):
+def steps(second, bursts, track=None):
     """Every step of a capture read whole (`Track.rows`)."""
-    track, k = Track(), 0
+    track, k = track or Track(), 0
     for r in second:
         while k < len(bursts) and bursts[k][0] <= r.t:
             track.speed(*bursts[k][:2])
@@ -152,7 +163,8 @@ def judge(fig):
     if not fig or fig[2] is None or min(fig[4], fig[5]) < ENOUGH:
         return "not enough"
     us, mean, err, thirds = fig[:4]
-    if err <= 0 or abs(mean) < ERRORS * err or any(x is None or (x > 0) != (mean > 0) for x in thirds):
+    # the sign kept in each third: one that stands at nought has no sign, for either cylinder (A035.6)
+    if err <= 0 or abs(mean) < ERRORS * err or any(x is None or x * mean <= 0 for x in thirds):
         return "none"
     return "first" if mean > 0 else "second"
 
@@ -160,7 +172,8 @@ def judge(fig):
 def report(path, out=sys.stdout, each=False):
     """Prints the capture's reading; True where it has the page."""
     _, bursts, second = ecuframe.read_both(path)
-    got = steps(second, bursts)
+    track = Track()
+    got, dropped = steps(second, bursts, track), track.dropped
     frames = sum(1 for r in second if "teeth_pair" in r.fields)
     print(f"{os.path.basename(path)}: the crank's teeth on the overrun's fuel cut (0x6B6's page 12, "
           f"{frames} frames)", file=out)
@@ -191,13 +204,20 @@ def report(path, out=sys.stdout, each=False):
         verdict = judge(fig)
         print("      " + {
             "not enough": f"NOT ENOUGH YET: {ENOUGH} segments a cylinder are wanted",
-            "none": f"NO DIFFERENCE FOUND: under {ERRORS:.0f} errors off nought, or the sign not kept",
+            "none": (f"NO DIFFERENCE RESOLVED: under {ERRORS:.0f} errors off nought, or the sign not kept -- "
+                     + (f"one under {ERRORS * err:.2f} rpm is not ruled out" if err else "no error yet")
+                     + f", at {min(r[6] for r in rows):,.0f}-{max(r[6] for r in rows):,.0f} rpm"),
             "first": f"CYLINDER {a} GIVES BACK LESS than {b}: it leaves its dead centre slower",
-            "second": f"CYLINDER {b} GIVES BACK LESS than {a}: it leaves its dead centre slower"}[verdict], file=out)
+            "second": f"CYLINDER {b} GIVES BACK LESS than {a}: it leaves its dead centre slower"}[verdict]
+              + (" (the two unlike; of what -- a valve, the rings, the charge -- it does not say)"
+                 if verdict in ("first", "second") else ""), file=out)
         if each:
             for r in rows:
                 print(f"        {r[0]:8.1f} s  {r[6]:5.0f} rpm  {r[2]:3d} and {r[3]:3d} segments  "
                       f"{r[4]:+8.2f} and {r[5]:+8.2f} us", file=out)
+    if dropped:
+        print(f"  {dropped} steps not read: more segments than the engine turned or than {MOST} a cylinder "
+              "(pages lost, or the counts begun anew)", file=out)
     print("  (one pair against the other is not read: that is the wheel's two halves)", file=out)
     return True
 

@@ -217,6 +217,15 @@ class TheKnocks(unittest.TestCase):
         self.k = livepage.Knocks()
         self.t = 0.0
 
+    def test_the_minute_goes_by_the_rises_time_not_by_when_it_was_judged(self):
+        """The audit's A035.8: cylinder 2 rises first and is judged last."""
+        self.k._settle(3, "knock", 0.20)
+        self.k._settle(2, "knock", 0.10)
+        self.k.counts(60.15)
+        self.assertEqual(self.k.minute, [(0.20, 3)])
+        self.k.counts(60.21)
+        self.assertEqual(self.k.minute, [])
+
     def run_to(self, t, load=140, **retard):
         """Page 0 every 100 ms and the retard every 40 ms up to `t`, at one load and one value."""
         while self.t < t - 1e-9:

@@ -273,7 +273,7 @@ def judge(fig, errors=5.0):
     mean, err, thirds = fig["net"]
     if err <= 0 or abs(mean) < errors * err:
         return None
-    if not all((x > 0) == (mean > 0) for x in thirds):
+    if not all(x * mean > 0 for x in thirds):          # a third at nought has no sign (the audit's A035.6)
         return None
     return "weak" if mean > 0 else "strong"
 

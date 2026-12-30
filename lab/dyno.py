@@ -124,7 +124,7 @@ def _compare(t, names, base, band, air, out):
     miss = t["road"] - A @ w
     inband = (t["rpm"] >= band[0]) & (t["rpm"] < band[1])
     level = float((A @ w)[inband].mean())
-    rows = []
+    rows, support = [], {}                     # ... and each image's seconds in the band by gear
     for name in names:
         caps = []
         for c in np.unique(t["capture"][inband]):
@@ -135,6 +135,8 @@ def _compare(t, names, base, band, air, out):
         apart = float(v.std(ddof=1)) if len(v) > 1 else float("nan")
         rows.append((name, [x[0] for x in caps], sum(x[1] for x in caps), float(v.mean()) if len(v) else float("nan"),
                      apart / math.sqrt(len(v)) if len(v) > 1 else float("nan"), apart))
+        mine = inband & np.isin(t["capture"], [x[0] for x in caps])
+        support[name] = {g: float((mine & (t["gear"] == g)).sum() * pulls.ROW_S) for g in GEARS}
     if air:
         print("  (the curve's mean there %.0f Nm; a day's air a degree warmer %+.2f Nm)" % (level, w[-1]), file=out)
     else:
@@ -158,9 +160,19 @@ def _compare(t, names, base, band, air, out):
                 continue
             d = mean - ref[3]
             e = math.hypot(err if not math.isnan(err) else spread, ref[4] if not math.isnan(ref[4]) else spread)
+            # the gears' own terms are fitted with the curve: two images with no gear in common have their
+            # difference in those terms, and none is left to read (the audit's A035.9)
+            shared = [g for g in GEARS if min(support[name][g], support[base][g]) >= LEAST_S]
+            both = "/".join("%.0f|%.0f" % (support[name][g], support[base][g]) for g in GEARS)
+            if not shared:
+                verdicts[name] = (d, e, False)
+                print("    %-40s not compared: no gear with %d s of both (seconds by gear %s, its|the base's: %s)"
+                      % (name, LEAST_S, "/".join(map(str, GEARS)), both), file=out)
+                continue
             verdicts[name] = (d, e, abs(d) > 2 * e and abs(d) > spread)
-            print("    %-40s %+6.1f Nm (%+.1f %%) +- %.1f: %s"
-                  % (name, d, 100 * d / level, e, "DIFFERS" if verdicts[name][2] else "no difference shown"), file=out)
+            print("    %-40s %+6.1f Nm (%+.1f %%) +- %.1f: %s   (seconds by gear %s, its|the base's: %s)"
+                  % (name, d, 100 * d / level, e, "DIFFERS" if verdicts[name][2] else "no difference shown",
+                     "/".join(map(str, GEARS)), both), file=out)
     return rows, level, verdicts
 
 
@@ -275,13 +287,21 @@ def shift(draws=300, seed=1, out=sys.stdout):
         none = float(np.isnan(d[:, 0]).mean())
         lo, hi = (np.nanpercentile(d[:, 0], (5, 95)) if none < 1 else (float("nan"),) * 2)
         b52, b58 = np.percentile(d[:, 1], (5, 95)), np.percentile(d[:, 2], (5, 95))
-        res[(low, high)] = (at, lo, hi, a52, a58, none)
+        res[(low, high)] = (at, lo, hi, a52, a58, none, b58[1])
         print("  %d -> %d      %5.0f        %5.0f to %5.0f     %+5.1f %% (%+.1f to %+.1f)   %+5.1f %% (%+.1f to %+.1f)      %3.0f %%"
               % (low, high, at, lo, hi, 100 * a52, 100 * b52[0], 100 * b52[1], 100 * a58, 100 * b58[0], 100 * b58[1],
                  100 * none), file=out)
     print("  **the pulls end at 6,000 rpm** (%.0f s from there): a crossing over it is the curve's stiffness, not the car. What"
           % top, file=out)
-    print("  is read: to 5,800 rpm the lower gear pulls harder at every shift.", file=out)
+    # what is read is said of the fit, shift by shift (the audit's A035.11: a curve that fell over 5,000 rpm gave the
+    # higher gear a quarter more at 5,800 and the line still said the lower)
+    held = [k for k, r in res.items() if r[6] < 0]
+    print("  is read: " + ("to 5,800 rpm the lower gear pulls harder at every shift, the band's whole width under nought."
+                           if len(held) == len(res) else "to 5,800 rpm the lower gear pulls harder, the band's whole width "
+                           "under nought, at %s; NOT at %s." % (
+                               ", ".join("%d -> %d" % k for k in held) or "no shift",
+                               ", ".join("%d -> %d (%+.1f %% at 5,800 rpm, to %+.1f)" % (*k, 100 * res[k][4], 100 * res[k][6])
+                                         for k in res if k not in held))), file=out)
     return res
 
 
@@ -324,8 +344,9 @@ def slip_rows(t):
     return out, lag
 
 
-def slip(t=None, out=sys.stdout):
-    t = bus.gather()[0] if t is None else t
+def slip(t=None, out=sys.stdout, used=None):
+    if t is None:
+        t, used = bus.gather()
     rows, lag = slip_rows(t)
     print("the clutch: the engine speed a km/h at full throttle over the same gear at a light pedal in the same capture, %% of"
           % (), file=out)
@@ -347,6 +368,15 @@ def slip(t=None, out=sys.stdout):
     print("a slipping clutch is whole per cents that grow with the torque and the gear and stay through the pull; tenths of a"
           " per cent", file=out)
     print("alike in every gear are the tyres' own slip under traction and what the lag's fit leaves.", file=out)
+    if used:
+        full = sum(u.get("full", 0.0) for u in used.values() if u)
+        loose = sorted(((u.get("loose", 0.0), n) for n, u in used.items() if u), reverse=True)
+        print("**the table is of the seconds a gear was read in: the engine %.1f %% and more over a gear's speed is in no row.**"
+              % (100 * pulls.CLOSED[1]), file=out)
+        print("At full throttle from %d km/h, %.0f s in all: %.1f s with the engine %.1f to %.0f %% over a gear's speed, in no gear"
+              % (road.SLOWEST, full, sum(x for x, _ in loose), 100 * pulls.CLOSED[1], 100 * bus.LOOSE), file=out)
+        print("(a shift's own second among them); the most in one capture: "
+              + ", ".join("`%d` %.1f s" % (n, x) for x, n in loose[:5]), file=out)
     return rows, lag
 
 
@@ -397,9 +427,9 @@ def use(out=sys.stdout):
               " %.0f to %.0f (median %.0f, %d)" % (warm[0] / 60, warm[-1] / 60, np.median(warm) / 60, len(warm),
                                                    cw[0] / 60 if cw else 0, cw[-1] / 60 if cw else 0,
                                                    np.median(cw) / 60 if cw else 0, len(cw)), file=out)
-    lc, c = sum(s["loaded_cold"] for _, s in starts), sum(s["cold"] for _, s in starts)
-    print("  with the oil under 60 degC: %.1f h, %.1f min of it over 3,000 rpm or over 110 of the torque byte"
-          % (c / 3600, lc / 60), file=out)
+    lc, c = sum(u["loaded_cold"] for u in used.values()), sum(u["cold"] for u in used.values())
+    print("  with the oil under 60 degC, every second run with the oil heard: %.1f h, %.1f min of it over 3,000 rpm or over"
+          " 110 of the torque byte" % (c / 3600, lc / 60), file=out)
     return totals, starts
 
 

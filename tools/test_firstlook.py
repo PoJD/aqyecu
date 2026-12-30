@@ -42,7 +42,7 @@ def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune
     last = m59bus.last_page(release)
     pages = range(last + 1) if pages is None else pages
     record = m59tune.record(tune or [0] * m59tune.CELLS, kind, release, 0, base, False)
-    out, turn, ignitions = [], 0, 0.0
+    out, turn, ignitions, came = [], 0, 0.0, {}
     for k in range(int(seconds * 100)):
         ms, running = 1000 + 10 * k, rpm and k >= start * 100
         c = dict(IDLE if running else REST, **(cells or {}))
@@ -78,9 +78,11 @@ def capture(seconds=24.0, cells=None, rpm=0.0, pedal=True, release=RELEASE, tune
         page = 0 if nought else turn
         if page not in pages:
             continue
+        came[page] = came.get(page, 0) + 1         # a slot after the other, a pair after the other
+        turns_ = {"knock_at": c.get("knock_at", 0) & 0xFC | came[page] & 3, "teeth_at": came[page] & 1}
         out.append(line(ms, m59bus.REST, fault_page(k, thrown) if page == m59bus.FAULT_PAGE else
                         m59bus.encode(m59bus.REST, k & 15, {
-                            **c, "page": page, **{f"tune{i}": record[i] for i in range(14)}})))
+                            **c, **turns_, "page": page, **{f"tune{i}": record[i] for i in range(14)}})))
     return out
 
 
@@ -176,6 +178,20 @@ class BeforeTheStart(unittest.TestCase):
         code, text, wrong = look(capture(cells={**good, "teeth_first": 255}, release=19, tune=list(cells),
                                          base=num), release=19)
         self.assertEqual((code, wrong), (1, [["teeth_first", "255"]]), text)
+
+    def test_release_19_wants_every_slot_and_both_pairs(self):
+        """The audit's A035.5: a page that brings one thing a time has to have brought each."""
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(19)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(19)}
+        num, cells = firstlook.m59img.own_tune(19)
+        lines = capture(cells=good, release=19, tune=list(cells), base=num)
+        for page, keep in ((0xB, 0xFC), (0xC, 0xFE)):          # the slot, the pair: held at 0 in every frame
+            held = [ln[:7] + f"{int(ln[7:9], 16) & keep:02X}" + ln[9:] if ln.startswith(f"t6B68{page:X}") else ln
+                    for ln in lines]
+            self.assertNotEqual(held, lines)
+            code, text, wrong = look(held, release=19)
+            self.assertEqual(code, 1, text)
+            self.assertIn(f"NO  page {page}", text)
 
     def test_release_16_sends_the_converters_test_and_its_cylinders_cells_at_nought(self):
         """Page 10 has to come, the count of the converter's test inside the code's bounds;

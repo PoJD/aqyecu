@@ -2247,45 +2247,63 @@ def knocks(rows):
     return sorted(out)
 
 
-def own_counts(second):
+def own_counts(second, bursts=None):
     """The knock control's own counts and the camshaft's edge from 0x6B6's
     page 11 (release 19 on): {"cylinders": {cylinder: [knocks by the
-    reference, by the level outright, stored retards put back]}, "judged":
-    the ignitions judged, "frames", "edge": Counter of the edge's place,
-    "learnt": the set of the places the ECU had learnt for it, degCA}, or
-    None for a capture without the page. The ECU's counts turn over and are
-    never set: each is the sum of its steps from one frame of a slot to the
+    reference, by the level outright, stored retards put back]}, "over":
+    {cylinder: the ignitions the ECU judged, all four cylinders', between
+    that cylinder's first frame and its last -- what its counts are of},
+    "judged": the ignitions judged from the page's first frame to its
+    last, "frames", "edge": Counter of the edge's place with the engine
+    turning, "edge_still": the same with it stopped (`bursts`, 0x280's
+    [(t, rpm)]; without it every frame counts as turning), "learnt": the
+    set of the places the ECU had learnt for it, degCA}, or None for a
+    capture without the page. The ECU's counts turn over and are never
+    set: each is the sum of its steps from one frame of a slot to the
     next, so what happened before the capture's first frame of a slot is
-    not in it."""
-    pages = [r.fields for r in second if "knock_slot" in r.fields]
+    not in it -- **and a cylinder's counts are of its own stretch alone**
+    (the audit's A035.3: the page brings a slot a time, so the four begin
+    and end at four moments; the ignitions judged from the first page to
+    the last are more than any cylinder's counts cover)."""
+    pages = [r for r in second if "knock_slot" in r.fields]
     if not pages:
         return None
     cyl = {c: [0, 0, 0] for c in CYLINDERS}
-    last, judged, was = {}, 0, None
-    for f in pages:
+    over = {c: 0 for c in CYLINDERS}
+    last, judged, was, at = {}, 0, None, {}
+    times = [t for t, _ in bursts] if bursts else []
+    edge, still = collections.Counter(), collections.Counter()
+    for r in pages:
+        f = r.fields
         now = (f["knock_ref"], f["knock_level"], f["knock_put"])
         c = f["knock_cylinder"]
-        if c in last:
-            for k in range(3):
-                cyl[c][k] += (now[k] - last[c][k]) & 0xFF
-        last[c] = now
         if was is not None:
             judged += (f["knock_judged"] - was) & 0xFFFF
         was = f["knock_judged"]
-    return {"cylinders": cyl, "judged": judged, "frames": len(pages),
-            "edge": collections.Counter(f["cam_edge"] for f in pages),
-            "learnt": sorted({f["cam_ref"] for f in pages})}
+        if c in last:
+            for k in range(3):
+                cyl[c][k] += (now[k] - last[c][k]) & 0xFF
+            over[c] += judged - at[c]
+        last[c], at[c] = now, judged
+        k = bisect.bisect_right(times, r.t) - 1
+        turning = not bursts or (k >= 0 and r.t - times[k] < 1.0 and bursts[k][1] > 0)
+        (edge if turning else still)[f["cam_edge"]] += 1
+    return {"cylinders": cyl, "over": over, "judged": judged, "frames": len(pages),
+            "edge": edge, "edge_still": still,
+            "learnt": sorted({r.fields["cam_ref"] for r in pages})}
 
 
-def report_own_counts(second, out=sys.stdout, found=None):
+def report_own_counts(second, out=sys.stdout, found=None, bursts=None):
     """Prints `own_counts()`; `found`: `knocks()`'s reading of the retards,
-    set beside it."""
-    own = own_counts(second)
+    set beside it. **A rate only where every cylinder's counts have a
+    stretch of their own**, and then of those stretches: a cylinder is a
+    quarter of the ignitions judged in its."""
+    own = own_counts(second, bursts)
     if own is None:
         return
     print(f"  the ECU's own counts of its decisions (0x6B6's page 11, {own['frames']} frames; what "
           f"the knock control decided, not what the engine did):", file=out)
-    print("     cyl   by the reference   by the level   put back"
+    print("     cyl   by the reference   by the level   put back   of ignitions judged"
           + ("     the retard's rises read as knocks / as put back" if found is not None else ""), file=out)
     for c in CYLINDERS:
         r, lv, pb = own["cylinders"][c]
@@ -2293,15 +2311,25 @@ def report_own_counts(second, out=sys.stdout, found=None):
         if found is not None:
             beside = (f"     {sum(1 for k in found if k[1] == c and k[3] == 'knock'):6d} / "
                       f"{sum(1 for k in found if k[1] == c and k[3] != 'knock')}")
-        print(f"      {c}   {r:16d}   {lv:12d}   {pb:8d}{beside}", file=out)
+        print(f"      {c}   {r:16d}   {lv:12d}   {pb:8d}   {own['over'][c]:19,d}{beside}", file=out)
     n = sum(v[0] + v[1] for v in own["cylinders"].values())
-    print(f"     {own['judged']:,} ignitions judged"
-          + (f", a knock decided in one of {own['judged'] / n:,.0f}" if n else ", no knock decided"), file=out)
-    edge = own["edge"]
-    print("  the camshaft's edge on the crank wheel (half teeth behind the gap, 3 degCA each): "
-          + ", ".join(f"{v} in {n} frames" for v, n in sorted(edge.items()))
+    covered = sum(own["over"].values()) / 4          # each cylinder's own ignitions in its stretch
+    if not all(own["over"].values()):
+        rate = ("; no rate: " + ", ".join(f"cylinder {c}" for c in CYLINDERS if not own["over"][c])
+                + " came once or never, its counts cover nothing")
+    elif n:
+        rate = f", a knock decided in one of {covered / n:,.0f} of the ignitions the counts cover"
+    else:
+        rate = ", no knock decided"
+    print(f"     {own['judged']:,} ignitions judged from the page's first frame to its last{rate}", file=out)
+    words = lambda e: ", ".join(f"{v} in {n} frames" for v, n in sorted(e.items()))  # noqa: E731
+    print("  the camshaft's edge on the crank wheel (half teeth behind the gap, 3 degCA each), the engine "
+          "turning: " + (words(own["edge"]) or "no frame")
+          + (f"; with it stopped {words(own['edge_still'])}" if own["edge_still"] else "")
           + f"; the place the ECU has learnt for it {' to '.join(str(x) for x in own['learnt'][::max(1, len(own['learnt']) - 1)])} degCA",
           file=out)
+    print("     (the page holds the edge's last place and no word that an edge came: a place that "
+          "repeats is the camshaft staying or the sensor silent, and the fault page says which)", file=out)
 
 
 def report_knocks(path, out=sys.stdout):
@@ -2373,7 +2401,7 @@ def report_knocks(path, out=sys.stdout):
             rate = f" ({kn[i] / sec[i] * 10:.2f})" if sec[i] >= 40.0 else ""
             cells.append(f"{what}: {sec[i]:5.1f} s {kn[i]}{rate}")
         print("    " + "   ".join(cells), file=out)
-    report_own_counts(read_both(path, frames)[2], out, found)
+    report_own_counts(read_both(path, frames)[2], out, found, bursts)
     return True
 
 

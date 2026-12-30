@@ -46,6 +46,7 @@ LAG_S = 0.11                         # the road speed's frame behind the engine'
 BEFORE_S = 0.25                      # where the miss is read, before the lock
 RANGE_S = (0.40, 0.15)               # and the moments its range is taken over
 CLEAN, FAIR = 150.0, 400.0           # rpm
+WHOLE_S = 0.12                       # the longest step between two frames round a shift that is graded
 BLIP = 8                             # counts of the throttle byte over its floor
 
 WORDS = {"en": {"CLEAN": "CLEAN", "FAIR": "FAIR", "LOW": "LOW", "HIGH": "HIGH"},
@@ -64,7 +65,8 @@ def gear_at(rpm, kmh):
 
 def shifts(rows):
     """Every shift of `tipinscan.read()`'s rows: dicts with t (the lock), from,
-    to, kmh, want, miss, low, high, blip, rose, took, grade."""
+    to, kmh, want, miss, low, high, blip, rose, took, grade -- **grade None,
+    and nothing else measured, for one with frames missing round it**."""
     if not rows:
         return []
     t = [r[0] for r in rows]
@@ -87,10 +89,16 @@ def shifts(rows):
         if g0 == g1 or not 0.1 <= t[b] - t[a] <= GAP_S:
             continue
         lock = t[b]
+        # frames missing round the shift: no grade (the audit's A035.11 -- with the readings before the lock
+        # gone the nearest one left was the lock's own, and a shift 528 rpm low read as clean)
+        lo, hi = bisect.bisect_left(t, t[a] - HOLD_S), bisect.bisect_right(t, lock + HOLD_S)
+        if max(q - p for p, q in zip(t[lo:hi], t[lo + 1:hi])) > WHOLE_S:
+            out.append({"t": lock, "from": g0, "to": g1, "grade": None})
+            continue
 
         def miss(before):
             i = bisect.bisect_left(t, lock - before)
-            return rows[i][1] - kmh(t[i]) * RATIOS[g1] if t[i] > t[a] else None
+            return rows[i][1] - kmh(t[i]) * RATIOS[g1] if t[a] < t[i] < lock else None
         at = miss(min(BEFORE_S, 0.6 * (lock - t[a])))
         if at is None:
             continue
@@ -108,7 +116,8 @@ def shifts(rows):
 
 def report(path, out=sys.stdout, each=False, lang="en"):
     w = WORDS[lang]
-    got = shifts(tipinscan.read(path))
+    every = shifts(tipinscan.read(path))
+    got = [s for s in every if s["grade"]]
     down = [s for s in got if s["to"] < s["from"]]
     up = [s for s in got if s["to"] > s["from"]]
     print(f"{os.path.basename(path)}: the shifts, the engine speed as the clutch came back against what the new "
@@ -132,6 +141,9 @@ def report(path, out=sys.stdout, each=False, lang="en"):
             for s in up:
                 print(f"    {s['t']:7.1f} s  {s['from']} > {s['to']}  {s['kmh']:5.1f} km/h  wants {s['want']:5.0f} rpm  "
                       f"{s['miss']:+5.0f} ({s['low']:+.0f} to {s['high']:+.0f})  {s['took']:.1f} s", file=out)
+    if len(every) > len(got):
+        print(f"  {len(every) - len(got)} shifts not graded: frames missing round them (at "
+              + ", ".join(f"{s['t']:.0f}" for s in every if not s["grade"]) + " s)", file=out)
     return got
 
 

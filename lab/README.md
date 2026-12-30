@@ -1673,6 +1673,10 @@ two of its errors from the other *and* further than that.
 - **The second comparison takes nothing off for the air** (`weather.csv` ends on 1/12 and
   no capture before `92` carries the intake air): the original's December against the
   images of 17 to 29/12, all in the cold.
+- **The gears are not alike in the rows, and the tool says so** (the audit's A035.9): release
+  15's rows with 2 and 3 later have no 3rd gear and 20 s of 4th, 17 and 18 two seconds of
+  3rd — those two are 5th gear against 5th. The curve gives each gear a term of its own; two
+  images with no gear in common are not compared at all.
 - `test_dyno.py`: a road that parts the captures by 8 Nm shows no 2 % and shows 10 %.
 
 ### Does a retard cost, on the road? (`dyno.py retard`)
@@ -1699,7 +1703,8 @@ its band the captures drawn again 300 times; full throttle, intake air 15 °C:
 | 3 → 4 | −15 % (−17 to −13) | −8 % (−11 to −5) | over 6,000 rpm |
 | 4 → 5 | −9 % (−11 to −8) | −6 % (−9 to −3) | over 6,000 rpm |
 
-**To 5,800 rpm the lower gear pulls harder at every shift, the band's whole width under nought.** The
+**To 5,800 rpm the lower gear pulls harder at every shift, the band's whole width under nought**
+(the tool's last line goes by the fit, shift by shift, since the audit's A035.11). The
 crossings the fit gives, 6,030 to 6,130 rpm, lie where the pulls end — 37 s from 6,000
 rpm in all the captures — and are the curve's stiffness as much as the car. So: hold
 the gear to 6,000 rpm at least, and nothing here says where over it. (The audit's own
@@ -1719,9 +1724,13 @@ same capture, the road speed's lag fitted off full throttle (0.11 s) and taken o
 | 4th | +0.27 (11) | +0.42 (36) | +0.47 (38) |
 | 5th | +0.29 (24) | +0.42 (42) | +0.43 (32) |
 
-**No slip**: under 0.6 % everywhere, the same in every gear and no larger where the
+**No slip in the seconds a gear was read in**: under 0.6 % everywhere, the same in every gear and no larger where the
 torque is highest, the newest five captures as the median. A clutch that slips would read
-whole per cents that grow with the torque and the gear. What is there goes with the
+whole per cents that grow with the torque and the gear. **A gear is read where the engine is
+within 4.5 % over its speed, so a clutch that slips by more leaves the table and does not
+show in it** (the audit's A035.9). The tool counts those seconds apart: of the 9,848 s at
+full throttle from 20 km/h, **0.8 s with the engine 4.5 to 15 % over a gear's speed** in all
+157 captures, the shifts' own among them, the most in one 0.4 s (`79`). What is there goes with the
 engine speed — the lag's fit and the tyres. `test_dyno.py` plants 3 % in one capture's
 pulls and finds it there and nowhere else.
 
@@ -1737,8 +1746,10 @@ nothing of the drives between them, and a tester's use, not a driver's.
   100 to 110 °C for 27 h**, over 110 °C for a few minutes.
 - **108 starts heard, 51 of them under 40 °C.** From such a start the coolant was at
   80 °C after 4 to 11 minutes (the median 7), the oil after 8 to 19 (12).
-- With the oil under 60 °C: 7.7 h, **12.6 minutes of it over 3,000 rpm or over 110 of
-  the torque byte**.
+- With the oil under 60 °C, every second the engine ran with the oil heard: 7.9 h, **12.6
+  minutes of it over 3,000 rpm or over 110 of the torque byte**. (*To 30/12/2026 evening*
+  7.7 h: it was summed over the starts heard, and a capture begun on a running engine gave
+  nothing — the audit's A035.10; the minutes under load are the same.)
 
 `test_dyno.py` holds the seconds to a stretch with a silence in it and finds its start.
 

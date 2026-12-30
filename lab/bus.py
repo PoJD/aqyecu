@@ -43,7 +43,8 @@ import pulls  # noqa: E402
 import road  # noqa: E402
 import tables  # noqa: E402
 
-LAYOUT = 3
+LAYOUT = 4
+LOOSE = 0.15                         # of a gear's ratio: to here over it a clutch slipping, past it another gear
 COLUMNS = ("capture", "t", "gear", "v", "a", "ar", "rpm", "throttle", "wide", "cut", "said", "coolant", "oil", "ratio")
 GAP_S = 0.5                      # 0x280 comes every 10 ms: a silence this long ends a stretch
 RUNNING = 300.0                  # rpm over which the engine runs
@@ -114,6 +115,16 @@ def build(path):
             wide[i] = bt[i] - since
         else:
             since, wide[i] = None, -1.0
+    # full throttle with the engine over a gear's speed by more than a locked gear reads and under `LOOSE`: what a
+    # clutch that slips would look like, and what the rows below leave out (the audit's A035.9)
+    dt = np.diff(bt, append=bt[-1])
+    dt[(dt > GAP_S) | (dt < 0)] = 0.0
+    over = np.zeros(len(bt), dtype=bool)
+    for r in road.RATIOS.values():
+        over |= (ratio / r - 1 >= pulls.CLOSED[1]) & (ratio / r - 1 < LOOSE)
+    hard = (wide >= pulls.HOLD_S) & (kmh_at_burst >= road.SLOWEST)
+    used["full"] = float(dt[hard].sum())
+    used["loose"] = float(dt[hard & over & (gear == 0)].sum())
     brake_t = vt[roadv[:, 2] > 0]
     out = {k: [] for k in COLUMNS}
     lead = (pulls.SLOPE_S - pulls.ROW_S) / 2
@@ -174,6 +185,11 @@ def use(burst, roadv, cool, oil):
         idx = np.clip(np.searchsorted(edges, v[ok], side="right") - 1, 0, len(edges) - 1)
         out["bins"][name] = [float(x) for x in np.bincount(idx, weights=dt[ok], minlength=len(edges))]
         out["bins"][name + "_unknown"] = float(dt[run & np.isnan(v)].sum())
+    # the oil cold, over every second the engine ran with the oil heard -- begun in the capture or before it (the
+    # audit's A035.10: summed over the starts heard, a capture begun on a running engine gave nothing)
+    cold = run & (o < 60.0)
+    out["cold"] = float(dt[cold].sum())
+    out["loaded_cold"] = float(dt[cold & ((rpm > 3000) | (said > 110))].sum())
     # the starts: the engine found running after it stood, or after a silence
     starts = np.flatnonzero(run & ~np.roll(run, 1))
     if run[0]:

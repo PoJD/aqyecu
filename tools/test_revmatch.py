@@ -55,6 +55,12 @@ class TheShifts(unittest.TestCase):
         s = revmatch.shifts(drive(60.0 * revmatch.RATIOS[3] - 100, g0=3, g1=4))[0]
         self.assertEqual((s["from"], s["to"]), (3, 4))
         self.assertGreater(s["miss"], 500)
+        rows = drive(60.0 * revmatch.RATIOS[4] - 500)                               # 500 rpm low ...
+        lock = revmatch.shifts(rows)[0]["t"]
+        self.assertEqual(revmatch.shifts(rows)[0]["grade"], "LOW")
+        for gone in (0.27, 0.40):               # ... and the frames before the lock lost: no grade (A035.11)
+            got = revmatch.shifts([r for r in rows if not lock - gone <= r[0] < lock])
+            self.assertEqual([s["grade"] for s in got], [None])
         self.assertEqual(revmatch.shifts(drive(2000.0, g0=4, g1=4)), [])          # the clutch dipped, the gear kept
         self.assertEqual(revmatch.shifts(drive(700.0, kmh=10.0)), [])              # under the speed it is read at
         self.assertEqual(revmatch.gear_at(60 * 49.55, 60.0), 3)

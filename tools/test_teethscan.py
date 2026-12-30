@@ -62,13 +62,44 @@ class TheVerdict(unittest.TestCase):
     def test_a_cylinder_that_gives_back_less_is_named(self):
         text = self.read(loss={3: 3.0})
         self.assertIn("CYLINDER 3 GIVES BACK LESS than 2", text)
-        self.assertRegex(text, r"cylinder 1 less 4: .*\n(      .*\n)*      NO DIFFERENCE FOUND")
+        self.assertRegex(text, r"cylinder 1 less 4: .*\n(      .*\n)*      NO DIFFERENCE RESOLVED")
         self.assertIn("CYLINDER 4 GIVES BACK LESS than 1", self.read(loss={4: 3.0}))
 
     def test_sound_cylinders_are_not_named_and_a_short_overrun_is_not_enough(self):
         text = self.read()
-        self.assertEqual(text.count("NO DIFFERENCE FOUND"), 2)
+        self.assertEqual(text.count("NO DIFFERENCE RESOLVED"), 2)
         self.assertEqual(self.read(seconds=8.0, loss={3: 3.0}).count("NOT ENOUGH YET"), 2)
+
+    def test_a_step_that_cannot_be_one_is_not_read(self):
+        """The audit's A035.6: a count fallen back to nought, and a sum past a signed word's reach."""
+        def frame(track, at, n, net):
+            track.speed(at, 2000.0)
+            track.frame(at, m59bus.decode(m59bus.REST, bytes((0xCF, 3, net & 255, net >> 8 & 255, 0, 0, n, n))))
+        track = teethscan.Track()
+        frame(track, 0.0, 80, 0)
+        frame(track, 0.96, 0, 0)                   # 176 segments in 0.96 s: some 16 at 2,000 rpm
+        self.assertEqual((track.rows, track.dropped), ([], 1))
+        frame(track, 1.92, 16, 16 * 20)            # ... and read on from the frame that fell back
+        self.assertEqual([(r[2], r[4]) for r in track.rows], [(16, 20.0)])
+        track = teethscan.Track()
+        frame(track, 0.0, 0, 0)
+        frame(track, 4.80, 80, 80 * 420)           # 80 of +420 us: the word reads -31,936
+        self.assertEqual((track.rows, track.dropped), ([], 1))
+
+    def test_a_third_at_nought_has_no_sign_for_either_cylinder(self):
+        for sign in (-1, 1):
+            steps = [(0.96 * i, 1, 16, 16, 0 if i < 10 else sign * 3, 0, 2000.0) for i in range(30)]
+            self.assertEqual(teethscan.judge(teethscan.figure(steps)), "none")
+        steps = [(0.96 * i, 1, 16, 16, 3 + 0.1 * (i % 3), 0, 2000.0) for i in range(30)]
+        self.assertEqual(teethscan.judge(teethscan.figure(steps)), "first")
+
+    def test_no_difference_is_said_with_what_it_rules_out(self):
+        got, bursts = rows(loss={}, seed=3)
+        out = io.StringIO()
+        with unittest.mock.patch.object(ecuframe, "read_both", return_value=([], bursts, got)):
+            teethscan.report("x_z1.txt", out)
+        self.assertRegex(out.getvalue(), r"NO DIFFERENCE RESOLVED: .* one under \d+\.\d\d rpm is not ruled out, "
+                                         r"at 1,700-1,700 rpm")
 
     def test_a_capture_without_the_page_says_so(self):
         with unittest.mock.patch.object(ecuframe, "read_both", return_value=([], [], [ecuframe.Row(0.0, 0, 0, {})])):

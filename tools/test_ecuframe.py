@@ -820,10 +820,37 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
         out = io.StringIO()
         ecuframe.report_own_counts(self.rows(frames), out, found=[(1.0, 1, 3.0, "knock"), (2.0, 2, 9.0, "put back")])
         text = out.getvalue()
-        self.assertIn("224 ignitions judged, a knock decided in one of 19", text)
-        self.assertRegex(text, r"\n +1 +9 +0 +1 +1 / 0\n")
-        self.assertRegex(text, r"\n +2 +0 +0 +2 +0 / 1\n")
+        # each slot's counts cover the 128 ignitions between its two frames: 4 * 128 / 4 over 12 knocks
+        self.assertEqual(own["over"], {1: 128, 3: 128, 4: 128, 2: 128})
+        self.assertIn("224 ignitions judged from the page's first frame to its last, a knock decided in one "
+                      "of 11 of the ignitions the counts cover", text)
+        self.assertRegex(text, r"\n +1 +9 +0 +1 +128 +1 / 0\n")
+        self.assertRegex(text, r"\n +2 +0 +0 +2 +128 +0 / 1\n")
         self.assertIn("177 in 7 frames, 178 in 1 frames; the place the ECU has learnt for it 119 degCA", text)
+
+    def test_no_rate_before_every_slot_has_come_twice(self):
+        """The audit's A035.3: four pages are four beginnings and no count."""
+        at = lambda slot: (119 - 78) << 2 | slot     # noqa: E731
+        four = [(at(k), 4 * k, 0, 0, 80 * k, 0, 177) for k in range(4)]
+        own = ecuframe.own_counts(self.rows(four))
+        self.assertEqual((own["judged"], set(own["over"].values())), (240, {0}))
+        out = io.StringIO()
+        ecuframe.report_own_counts(self.rows(four), out)
+        self.assertIn("no rate: cylinder 1, cylinder 2, cylinder 3, cylinder 4 came once or never", out.getvalue())
+        self.assertNotIn("in one of", out.getvalue())
+        # eight pages, 80 judged and 4 knocks of one slot a page: 16 knocks over 4 * 320 / 4, one in 20
+        eight = [(at(k % 4), 4 * (k // 4), 0, 0, 80 * k & 255, 80 * k >> 8, 177) for k in range(8)]
+        out = io.StringIO()
+        ecuframe.report_own_counts(self.rows(eight), out)
+        self.assertIn("a knock decided in one of 20 of the ignitions", out.getvalue())
+
+    def test_the_edge_with_the_engine_stopped_is_kept_apart(self):
+        at = lambda slot: (119 - 78) << 2 | slot     # noqa: E731
+        frames = [(at(k % 4), 0, 0, 0, 0, 0, 0 if k < 4 else 177) for k in range(8)]
+        rows = self.rows(frames)
+        bursts = [(0.01 * i, 0 if i < 170 else 820) for i in range(400)]
+        own = ecuframe.own_counts(rows, bursts)
+        self.assertEqual((dict(own["edge"]), dict(own["edge_still"])), ({177: 4}, {0: 4}))
 
 
 if __name__ == "__main__":

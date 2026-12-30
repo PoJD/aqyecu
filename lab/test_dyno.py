@@ -124,6 +124,28 @@ class TheUse(unittest.TestCase):
         self.assertAlmostEqual(s["coolant"], 20.0, delta=1.0)
         self.assertIsNotNone(s["coolant_80"])
 
+    def test_an_engine_running_as_the_capture_begins_is_in_the_cold_seconds(self):
+        """The audit's A035.10: ten minutes at 3,200 rpm on oil at 30 degC, no start heard."""
+        bt = np.arange(0, 600, 0.01)
+        burst = np.stack([bt, np.full(len(bt), 3200.0), np.full(len(bt), 60.0), np.full(len(bt), 60.0),
+                          np.zeros(len(bt))], axis=1)
+        roadv = np.stack([bt[::2], np.zeros(len(bt[::2])), np.zeros(len(bt[::2]))], axis=1)
+        temp = np.stack([bt[::100], np.full(len(bt[::100]), 30.0)], axis=1)
+        u = bus.use(burst, roadv, temp, temp)
+        self.assertEqual(u["starts"], [])
+        self.assertAlmostEqual(u["cold"], 600.0, delta=1.5)
+        self.assertAlmostEqual(u["loaded_cold"], 600.0, delta=1.5)
+
+
+@unittest.skipIf(np is None, "numpy not installed")
+class WhatIsSaid(unittest.TestCase):
+    def test_the_shifts_line_is_the_fits_own(self):
+        """The audit's A035.11: the line under the shifts' table goes by the band, shift by shift."""
+        import inspect
+        src = inspect.getsource(dyno.shift)
+        self.assertIn("NOT at", src)
+        self.assertNotIn('"  is read: to 5,800 rpm the lower gear pulls harder at every shift."', src)
+
 
 if __name__ == "__main__":
     unittest.main()

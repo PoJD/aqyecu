@@ -741,16 +741,25 @@ prediction of its place — no capture has shown it, the desk's is 177):
   told him: it decides what a fault of our own could be held to (below);
 - **an edge five counts from one drive to the next is a tooth of the belt** and is told him
   at once — the ECU files nothing for it.
+- **the edge is read with the engine turning, and a place that only repeats is not yet a
+  camshaft that stays** (the audit's A035.5: with the sensor silent the page goes on
+  showing the last place): `ecuframe.py --knocks` keeps the frames with the engine
+  stopped apart, and the fault page is looked at for the camshaft sensor's code beside
+  it.
 
 **The crank's teeth on the fuel cut, read on any drive with overrun in it** (`python
 tools/teethscan.py NN`; 0x6B6's page 12; `../../ecu/README.md`, *The crank's teeth on the
 fuel cut*). On the cut nothing burns: a cylinder that loses charge gives back less behind
 its compression's dead centre than its pair's other, on the same teeth.
-- **Predicted: cylinder 3 GIVES BACK LESS than 2, or NO DIFFERENCE** — 3 is the cylinder the
-  idle, the misfires and the fuel it wants have named since October (`open.md`), and
-  whether that is a charge lost or a mixture is what this can say: **a clear "3 less
-  than 2" puts the fault in what seals the cylinder; no difference at 300 segments and
-  more leaves it with the mixture and the burn**. 1 against 4: no difference.
+- **Predicted: cylinder 3 GIVES BACK LESS than 2, or NO DIFFERENCE RESOLVED** — 3 is the
+  cylinder the idle, the misfires and the fuel it wants have named since October
+  (`open.md`). **A clear "3 less than 2" is the two unlike on the cut, to be borne out by a
+  second drive and then by a gauge or a leak-down test before it is called a seal. No
+  difference resolved rules out only what five of its errors would have shown** (the
+  audit's A035.4: in `lab/compress.py`'s model a cylinder two bars down gave none at 348
+  segments from 2,500 to 1,900 rpm, where the figure is small) — the tool prints that
+  size and the speeds it read at, and the mixture and the burn are left no likelier by
+  it. 1 against 4: no difference resolved.
 - **A miss**: 2 weaker than 3, or 1 and 4 apart — then the tool and the names are held
   first to the gate's planted case and to a second drive, before anything is said of the
   engine.
@@ -760,9 +769,11 @@ its compression's dead centre than its pair's other, on the same teeth.
   it, once.
 - **It names a cylinder of a pair, no valve, no ring and no pair** — two of a pair alike
   read as nothing.
-- **Before the first start** `firstlook.py --release 19` holds page 12's sums at nought:
-  their RAM stands over the factory's own (`D600`), and that is the check that it
-  answers on the car.
+- **Before the first start** `firstlook.py --release 19` holds page 12's sums at nought,
+  both pairs heard twice and more, and page 11's four slots the same: their RAM stands
+  over the factory's own (`D600`). **Noughts say what the page sent, not that those cells
+  take a write** (the audit's A035.5) — that is seen on the first overrun, where the
+  counts have to move.
 
 **Behind the first drive** (*the owner*, 30/12/2026: what has to wait for it, written
 down): the reading; the compression; **the fault for a moved camshaft** (was

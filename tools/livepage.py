@@ -116,6 +116,7 @@ the minute's windows go by the laptop's clock as the frames arrive.
 from __future__ import annotations
 
 import argparse
+import bisect
 import collections
 import json
 import os
@@ -577,7 +578,7 @@ class Knocks:
         self.loads = collections.deque()                # (t, A6), the last second
         self.wait = {}                                  # cylinder: [t, degCA after the rise, provisional kind]
         self.settled = {c: [0, 0, 0] for c in CYLS}     # knocks, put back, unjudged
-        self.minute = collections.deque()               # (t, cylinder) of every settled knock
+        self.minute = []                                # (t, cylinder) of every settled knock, by its time (A035.8)
 
     def load(self, t, value):
         self.loads.append((t, value))
@@ -587,7 +588,7 @@ class Knocks:
     def _settle(self, c, kind, t):
         self.wait.pop(c, None)
         if kind == "knock":
-            self.minute.append((t, c))
+            bisect.insort(self.minute, (t, c))          # by the rise's own time: two cylinders can settle
         self.settled[c][("knock", "put back", "unjudged").index(kind)] += 1
 
     def retard(self, c, t, raw):
@@ -622,8 +623,7 @@ class Knocks:
         for c, w in list(self.wait.items()):
             if now - w[0] >= ecuframe.PUT_BACK_S:
                 self._settle(c, w[2], w[0])
-        while self.minute and self.minute[0][0] < now - WINDOW_S:
-            self.minute.popleft()
+        del self.minute[:bisect.bisect_left(self.minute, (now - WINDOW_S,))]
         return {c: [self.settled[c][0], self.settled[c][1], int(c in self.wait), self.settled[c][2]] for c in CYLS}
 
 class State:
