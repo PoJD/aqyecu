@@ -158,10 +158,9 @@ SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`.
 
 **If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
 
-## The converter's 10.0 and the display's file — not built; the pages wait for the owner's yes
+## The converter's 10.0 and the display's file — not built; the pages confirmed, the tyres' gesture not yet
 
-Nothing at the car yet. Built once he has confirmed the pages (Part 2, *The converter's
-10.0*); then the flash and the display's file together, every page looked at.
+Nothing at the car yet (Part 2, *The converter's 10.0*). Once built, the flash and the display's file together, every page looked at.
 - **After the flash, for the tyres**: all four at their pressure, cold; the first 20 km over
   50 km/h teach it.
 - **The tyres' check, once**: 0.5 bar let out of one tyre, some 10 km over 50 km/h, and Tire
@@ -732,12 +731,12 @@ minutes; none is asked for.
 ## The converter's 10.0 — why, and what it is to be
 
 *The owner*, 30/12/2026, going through `../proposals.md`'s E: the ECU's knocks by cylinder on
-the display, one figure for a soft tyre, the rest closed. **The pages below are the proposal
-he is to confirm; nothing is built.** MAJOR: the display's file changes with it.
+the display, one figure for a soft tyre, the rest closed. **The pages below are
+confirmed by him the same day; nothing is built.** MAJOR: the display's file changes with it.
 
 | Page | Tiles now | Tiles in 10.0 |
 |---|---|---|
-| 1 | CLT, OilTemp, EcuVolt, IAT, Unhealthy, RxLost | CLT, OilTemp, EcuVolt, IAT, **Tire**, **VddConv** |
+| 1 | CLT, OilTemp, EcuVolt, IAT, Unhealthy, RxLost | CLT, OilTemp, EcuVolt, IAT, **Tire**, **Knocks** |
 | 5 | PullRetard, DrvRetard, PullCyl, DrvRetCyl, Knocks, Load | **Knock1, Knock2, Knock3, Knock4**, DrvRetard, DrvRetCyl |
 
 The other six pages keep their tiles; PullRetard stays on 8.
@@ -746,8 +745,11 @@ The other six pages keep their tiles; PullRetard stays on 8.
   `knock_level`) in the pull running or the last one, from nought at the next. In pulls alone,
   so cylinder 2's low down at pulling away are not in them. A cylinder's count comes every
   1.92 s, 2.08 from release 20: the figure is some two seconds late, and a knock that much before
-  a pull may be counted into it. Not known under release 19. The converter's own rule and the
-  drive's total, Knocks, go; `displaylog.py` loses that figure.
+  a pull may be counted into it. Not known under release 19. The converter's own rule goes.
+- **Knocks**, on page 1 (*the owner*: the whole drive's, to go with page 5): Knock1 to Knock4
+  of every pull of the drive added up. Pulls alone, as on page 5, so that cylinder 2's low down
+  do not swell it (his own objection to today's total); not the same figure as 9.1's, which
+  `displaylog.py` has to know.
 - **DrvRetard, DrvRetCyl**: as today, the drive's largest retard in a pull, and whose.
 - **Misf1 to Misf4 live on the road too**: the last 60 s in which the ECU was counting,
   standing or moving. **DrvMisfIdle (the MisfAvg of old) stays the warm idle's alone**, DrvMisf
@@ -773,8 +775,10 @@ A tyre put 0.3 % off in the numbers is named rightly in 99 windows of 100, at 0.
   check with 0.5 bar let out; the limit is set by it.
 - **It cannot see** all four soft alike, nor both of an axle, nor anything under 50 km/h: a
   slow puncture in town is not found. It says so some 10 km into a road, no sooner.
-- **It has to be taught anew** after pumping up or a change of tyres: four windows, some 20 km,
-  kept in the EEPROM's free bytes. Proposed: ignition on, engine stopped, the accelerator held
+- **Taught once**, four windows, some 20 km, kept in the EEPROM's free bytes. **A soft tyre pumped
+  back to where it was, or all four topped up alike, needs nothing**: the figure comes back by
+  itself and Tire goes to 0. Taught anew after a change of tyres, wheels moved round, or pressures
+  set otherwise than when taught; never with a tyre soft, which it would take for right. Proposed: ignition on, engine stopped, the accelerator held
   to the floor and the brake pressed three times.
 
 **The memory, by trial builds** (XC8, 30/12/2026, drafts and not the code to come): 168 bytes
