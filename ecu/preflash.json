@@ -3867,7 +3867,7 @@
   ]
  },
  "b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7": {
-  "format": 17,
+  "format": 18,
   "passed": true,
   "date": "30/12/2026",
   "recipe": "cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9",
@@ -3935,37 +3935,52 @@
     {
      "rpm": 5250,
      "load": "full throttle at the car's own load",
-     "now": 10.85,
+     "now": 10.82,
      "was": 10.16,
-     "may": 10.96
+     "may": 10.96,
+     "runs": 4,
+     "from": 10.79,
+     "to": 10.85
     },
     {
      "rpm": 5250,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 3, its own tuning",
-     "now": 10.83,
-     "was": 10.1,
-     "may": 10.9
+     "now": 10.8,
+     "was": 10.12,
+     "may": 10.92,
+     "runs": 4,
+     "from": 10.77,
+     "to": 10.83
     },
     {
      "rpm": 5250,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 3, the tuning at nought",
-     "now": 10.81,
-     "was": 10.1,
-     "may": 10.9
+     "now": 10.82,
+     "was": 10.12,
+     "may": 10.92,
+     "runs": 4,
+     "from": 10.81,
+     "to": 10.83
     },
     {
      "rpm": 5250,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 3, its own tuning",
      "now": 10.83,
-     "was": 10.11,
-     "may": 10.91
+     "was": 10.12,
+     "may": 10.92,
+     "runs": 4,
+     "from": 10.82,
+     "to": 10.83
     },
     {
      "rpm": 5250,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 3, the tuning at nought",
-     "now": 10.84,
-     "was": 10.11,
-     "may": 10.91
+     "now": 10.83,
+     "was": 10.12,
+     "may": 10.92,
+     "runs": 4,
+     "from": 10.82,
+     "to": 10.84
     },
     {
      "rpm": 5500,
@@ -3985,120 +4000,171 @@
      "rpm": 6150,
      "load": "full throttle at the car's own load",
      "now": 11.99,
-     "was": 11.23,
-     "may": 12.03
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.98,
+     "to": 12.01
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 1, its own tuning",
      "now": 11.95,
-     "was": 11.27,
-     "may": 12.07
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.92,
+     "to": 12.0
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 1, the tuning at nought",
-     "now": 11.89,
-     "was": 11.27,
-     "may": 12.07
+     "now": 11.94,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.89,
+     "to": 11.97
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 2, its own tuning",
-     "now": 11.94,
-     "was": 11.23,
-     "may": 12.03
+     "now": 11.93,
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.91,
+     "to": 11.96
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 2, the tuning at nought",
-     "now": 11.9,
-     "was": 11.23,
-     "may": 12.03
+     "now": 11.93,
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.9,
+     "to": 12.0
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 3, its own tuning",
-     "now": 11.95,
-     "was": 11.28,
-     "may": 12.08
+     "now": 11.94,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.91,
+     "to": 11.96
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 3, the tuning at nought",
-     "now": 11.89,
-     "was": 11.28,
-     "may": 12.08
+     "now": 11.94,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.89,
+     "to": 12.01
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 4, its own tuning",
-     "now": 11.95,
-     "was": 11.28,
-     "may": 12.08
+     "now": 11.94,
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.91,
+     "to": 11.96
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 15.00 deg on cylinder 4, the tuning at nought",
-     "now": 11.89,
-     "was": 11.28,
-     "may": 12.08
+     "now": 11.95,
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.89,
+     "to": 12.02
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 1, its own tuning",
-     "now": 11.93,
-     "was": 11.25,
-     "may": 12.05
+     "now": 11.97,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.93,
+     "to": 12.02
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 1, the tuning at nought",
-     "now": 11.94,
-     "was": 11.25,
-     "may": 12.05
+     "now": 11.97,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.94,
+     "to": 12.03
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 2, its own tuning",
      "now": 11.98,
      "was": 11.25,
-     "may": 12.05
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.95,
+     "to": 12.02
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 2, the tuning at nought",
-     "now": 11.94,
+     "now": 11.97,
      "was": 11.25,
-     "may": 12.05
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.94,
+     "to": 12.03
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 3, its own tuning",
-     "now": 12.0,
-     "was": 11.29,
-     "may": 12.09
+     "now": 11.98,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.95,
+     "to": 12.01
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 3, the tuning at nought",
-     "now": 11.95,
-     "was": 11.29,
-     "may": 12.09
+     "now": 11.98,
+     "was": 11.26,
+     "may": 12.06,
+     "runs": 4,
+     "from": 11.95,
+     "to": 12.02
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 4, its own tuning",
-     "now": 11.98,
-     "was": 11.26,
-     "may": 12.06
+     "now": 11.96,
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.95,
+     "to": 11.98
     },
     {
      "rpm": 6150,
      "load": "full throttle, a retard held at 6.00 deg on cylinder 4, the tuning at nought",
-     "now": 11.94,
-     "was": 11.26,
-     "may": 12.06
+     "now": 11.97,
+     "was": 11.25,
+     "may": 12.05,
+     "runs": 4,
+     "from": 11.94,
+     "to": 12.03
     },
     {
      "rpm": 6200,
@@ -4525,43 +4591,43 @@
     "check": "a pass in time at 5,250 rpm",
     "passed": true,
     "run": true,
-    "words": "a pass 10.85 ms at 5,250 rpm, the original's 10.16; 0 resets"
+    "words": "a pass at 5,250 rpm, 4 runs of each begun at as many moments: 10.82 ms (10.79 to 10.85; the original's 10.16); 0 resets"
    },
    {
     "check": "a pass in time at 6,150 rpm",
     "passed": true,
     "run": true,
-    "words": "a pass 11.99 ms at 6,150 rpm, the original's 11.23; 0 resets"
+    "words": "a pass at 6,150 rpm, 4 runs of each begun at as many moments: 11.99 ms (11.98 to 12.01; the original's 11.25); 0 resets"
    },
    {
     "check": "a pass in time at 5,250 rpm, cylinder 3's retard held",
     "passed": true,
     "run": true,
-    "words": "a pass at 5,250 rpm with cylinder 3's retard held at 6.00 and 15.00 deg: 10.83 ms (its own tuning, the original's 10.11), 10.84 ms (the tuning at nought, the original's 10.11), 10.83 ms (its own tuning, the original's 10.10), 10.81 ms (the tuning at nought, the original's 10.10)"
+    "words": "a pass at 5,250 rpm with cylinder 3's retard held at 6.00 and 15.00 deg, 4 runs of each: its own tuning 10.83 ms (10.82 to 10.83; the original's 10.12), the tuning at nought 10.83 ms (10.82 to 10.84; the original's 10.12), its own tuning 10.80 ms (10.77 to 10.83; the original's 10.12), the tuning at nought 10.82 ms (10.81 to 10.83; the original's 10.12)"
    },
    {
     "check": "a pass in time at 6,150 rpm, cylinder 1's retard held",
     "passed": true,
     "run": true,
-    "words": "a pass at 6,150 rpm with cylinder 1's retard held at 6.00 and 15.00 deg: 11.93 ms (its own tuning, the original's 11.25), 11.94 ms (the tuning at nought, the original's 11.25), 11.95 ms (its own tuning, the original's 11.27), 11.89 ms (the tuning at nought, the original's 11.27)"
+    "words": "a pass at 6,150 rpm with cylinder 1's retard held at 6.00 and 15.00 deg, 4 runs of each: its own tuning 11.97 ms (11.93 to 12.02; the original's 11.26), the tuning at nought 11.97 ms (11.94 to 12.03; the original's 11.26), its own tuning 11.95 ms (11.92 to 12.00; the original's 11.26), the tuning at nought 11.94 ms (11.89 to 11.97; the original's 11.26)"
    },
    {
     "check": "a pass in time at 6,150 rpm, cylinder 3's retard held",
     "passed": true,
     "run": true,
-    "words": "a pass at 6,150 rpm with cylinder 3's retard held at 6.00 and 15.00 deg: 12.00 ms (its own tuning, the original's 11.29), 11.95 ms (the tuning at nought, the original's 11.29), 11.95 ms (its own tuning, the original's 11.28), 11.89 ms (the tuning at nought, the original's 11.28)"
+    "words": "a pass at 6,150 rpm with cylinder 3's retard held at 6.00 and 15.00 deg, 4 runs of each: its own tuning 11.98 ms (11.95 to 12.01; the original's 11.26), the tuning at nought 11.98 ms (11.95 to 12.02; the original's 11.26), its own tuning 11.94 ms (11.91 to 11.96; the original's 11.26), the tuning at nought 11.94 ms (11.89 to 12.01; the original's 11.26)"
    },
    {
     "check": "a pass in time at 6,150 rpm, cylinder 4's retard held",
     "passed": true,
     "run": true,
-    "words": "a pass at 6,150 rpm with cylinder 4's retard held at 6.00 and 15.00 deg: 11.98 ms (its own tuning, the original's 11.26), 11.94 ms (the tuning at nought, the original's 11.26), 11.95 ms (its own tuning, the original's 11.28), 11.89 ms (the tuning at nought, the original's 11.28)"
+    "words": "a pass at 6,150 rpm with cylinder 4's retard held at 6.00 and 15.00 deg, 4 runs of each: its own tuning 11.96 ms (11.95 to 11.98; the original's 11.25), the tuning at nought 11.97 ms (11.94 to 12.03; the original's 11.25), its own tuning 11.94 ms (11.91 to 11.96; the original's 11.25), the tuning at nought 11.95 ms (11.89 to 12.02; the original's 11.25)"
    },
    {
     "check": "a pass in time at 6,150 rpm, cylinder 2's retard held",
     "passed": true,
     "run": true,
-    "words": "a pass at 6,150 rpm with cylinder 2's retard held at 6.00 and 15.00 deg: 11.98 ms (its own tuning, the original's 11.25), 11.94 ms (the tuning at nought, the original's 11.25), 11.94 ms (its own tuning, the original's 11.23), 11.90 ms (the tuning at nought, the original's 11.23)"
+    "words": "a pass at 6,150 rpm with cylinder 2's retard held at 6.00 and 15.00 deg, 4 runs of each: its own tuning 11.98 ms (11.95 to 12.02; the original's 11.25), the tuning at nought 11.97 ms (11.94 to 12.03; the original's 11.25), its own tuning 11.93 ms (11.91 to 11.96; the original's 11.25), the tuning at nought 11.93 ms (11.90 to 12.00; the original's 11.25)"
    },
    {
     "check": "the bus and the processor under their ceilings",
