@@ -75,6 +75,8 @@ python lab/held.py speed --developed        # the same reading of the four captu
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
 python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the trim's target, asked of stops already driven (no network)
 python lab/compress.py pass | reach | segments | gauge   # a relative compression on the overrun's fuel cut, asked of a synthetic crank (no network, no capture)
+python lab/bus.py [CAPTURE...]              # every `_z1` capture from the car's own four frames: the drive in half seconds, the use
+python lab/dyno.py images | retard | shift | slip | use   # the images beside each other on the road, where to shift, the clutch, the recorded use (no network)
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -1613,3 +1615,113 @@ bar, cannot tell a valve from the rings (a hole to the manifold reads as one
 to the crankcase), and one pair against the other stays the wheel's. **It
 needs the teeth**: the sound card of `docs/proposals.md` A1, or the ECU's own
 tooth times on a frame (C82).
+
+## Every capture's own frames — the images on the road, the shift, the clutch, the use (`bus.py`, `dyno.py`)
+
+*The owner*, 30/12/2026, of the audit's A034 studies
+([`A034-studies.md`](../docs/audit/engine-health/A034-studies.md)): the shift points
+"somewhere in the documentation", a slipping clutch, the releases beside each other —
+"that checks what we said of a small gain" —, the recorded use. **No network.**
+`pulls.py` begins at `90`; `bus.py` reads what every capture from the first carries —
+the engine speed, the throttle, the ECU's torque, the road speed, the brake, the
+coolant, the oil — the same way on all 157 with the adapter's clock, the 2018 remap's
+and the original's among them, and `dyno.py` asks four things of those rows.
+
+### The images beside each other (`dyno.py images`)
+
+`road.py`'s scale on every pull in gears 3 to 5 at 3,000 to 5,600 rpm: one curve by the
+engine speed for all, an offset a gear; a capture is its pulls' mean miss, an image the
+mean of its captures. **The captures of one image part by 7 to 8 Nm, 5.6 % of the
+torque** — the road's slope, as in *Step 7* — and an image differs only where it stands
+two of its errors from the other *and* further than that.
+
+| against the original | captures | seconds | Nm | % | |
+|---|---|---|---|---|---|
+| the 2018 remap (the day's air taken off; to 1/12) | 7 for 7 | 350 for 556 | −4.7 ± 4.1 | −3.4 | no difference shown |
+| gate-wot, wot3 (`86` to `91`) | 4 for 16 | 506 for 1,270 | +1.4 ± 3.3 | +1.0 | no difference shown |
+| wot4, to release 10 | 13 | 1,265 | 0.0 ± 3.1 | 0.0 | no difference shown |
+| wot5, releases 11 and 12 | 3 | 454 | −0.6 ± 5.9 | −0.4 | no difference shown |
+| wot6, releases 13 to 15 | 3 | 340 | −0.4 ± 7.2 | −0.3 | no difference shown |
+| wot7 and the search, release 16 | 8 | 810 | −2.5 ± 4.0 | −1.8 | no difference shown |
+| wot8 and each cylinder's own, 17 and 18 | 5 | 632 | −1.7 ± 2.5 | −1.2 | no difference shown |
+| release 15's rows with 2 and 3 later (`162`, `164`) | 2 | 1,032 | −0.5 ± 3.5 | −0.3 | no difference shown |
+
+- **No image is shown to pull harder or weaker than the original, and none could be**:
+  what the spark's steps were reckoned to give, some tenths of a per cent to one or two
+  (`sparkmap.py best`), is a third of what two drives on one image part by. The small
+  gain is neither borne out nor refuted on the road; nothing was lost.
+- **The 2018 remap pulled no harder than the original**: 3.4 % under it if anything, not
+  shown. Its captures are September's and October's, warmer by ten degrees; the day's
+  mean air is taken off, and its slope in these rows is nought (+0.04 Nm a degree).
+- **The second comparison takes nothing off for the air** (`weather.csv` ends on 1/12 and
+  no capture before `92` carries the intake air): the original's December against the
+  images of 17 to 29/12, all in the cold.
+- `test_dyno.py`: a road that parts the captures by 8 Nm shows no 2 % and shows 10 %.
+
+### Does a retard cost, on the road? (`dyno.py retard`)
+
+*The owner's* question with it: does the comparison take the knock control's retard
+into account, since a retard must lose some power. **It is in it**: the scale is the
+car's own acceleration, whatever spark was fired. **What a degree costs cannot be read
+there**: inside 89 pulls in which the four's mean retard moved by half a degree and
+more, the pull's own mean and its trend by the engine speed taken off, a degree of
+retard goes with **+0.86 ± 0.28 Nm**, more torque, not less — the knock comes with the
+charge (*Step 7*: 5 of `A6` are what 1.8° of spark are), and the half seconds with a
+retard are the ones with the most air. By the ECU's own curve a degree at full throttle
+is a few tenths of a per cent; a row's mean retard through all those pulls is 0.11°.
+
+### Where to shift (`dyno.py shift`)
+
+At one road speed the next gear turns the engine `q` times as fast and pulls
+`q × T(n q) / T(n)` as hard. The curve on every pull of 37 captures from `91` (4,953 s),
+its band the captures drawn again 300 times; full throttle, intake air 15 °C:
+
+| shift | the pull at 5,200 rpm | at 5,800 rpm | as hard from |
+|---|---|---|---|
+| 2 → 3 | −29 % (−32 to −28) | −22 % (−25 to −18) | over 6,000 rpm |
+| 3 → 4 | −15 % (−17 to −13) | −8 % (−11 to −5) | over 6,000 rpm |
+| 4 → 5 | −9 % (−11 to −8) | −6 % (−9 to −3) | over 6,000 rpm |
+
+**To 5,800 rpm the lower gear pulls harder at every shift, the band's whole width under nought.** The
+crossings the fit gives, 6,030 to 6,130 rpm, lie where the pulls end — 37 s from 6,000
+rpm in all the captures — and are the curve's stiffness as much as the car. So: hold
+the gear to 6,000 rpm at least, and nothing here says where over it. (The audit's own
+figures, 5,560 to 5,910 rpm for 3 → 4 and 4 → 5, are the kept models', taught to `134`:
+with the pulls since, the engine holds its torque a little longer at the top.) Steady
+pull alone — the time a shift takes, the wind and the slope are not in it. No light and
+no message on the display (*the owner*, declined).
+
+### The clutch (`dyno.py slip`)
+
+The engine speed a km/h at full throttle against the same gear at a light pedal in the
+same capture, the road speed's lag fitted off full throttle (0.11 s) and taken off.
+
+| | 3,000–4,000 rpm | 4,000–5,000 | 5,000–6,500 |
+|---|---|---|---|
+| 3rd | +0.22 % (24 captures) | +0.43 (48) | +0.57 (48) |
+| 4th | +0.27 (11) | +0.42 (36) | +0.47 (38) |
+| 5th | +0.29 (24) | +0.42 (42) | +0.43 (32) |
+
+**No slip**: under 0.6 % everywhere, the same in every gear and no larger where the
+torque is highest, the newest five captures as the median. A clutch that slips would read
+whole per cents that grow with the torque and the gear. What is there goes with the
+engine speed — the lag's fit and the tyres. `test_dyno.py` plants 3 % in one capture's
+pulls and finds it there and nowhere else.
+
+### The recorded use (`dyno.py use`)
+
+**What 157 captures heard, to 29/12/2026: 86.9 h with the engine running** —
+nothing of the drives between them, and a tester's use, not a driver's.
+
+- **59 % at the idle** (300 to 1,000 rpm, 51 h; 56 % standing), 29 % at 1,500 to 3,500
+  rpm, 4.8 h over 4,000 rpm, **0.7 h over 5,500**.
+- The ECU's torque byte at 160 and over, full throttle: 3.4 h, 4 %.
+- The coolant at 90 to 100 °C for 88 % of it; **the oil at 90 °C and over for 79 %, at
+  100 to 110 °C for 27 h**, over 110 °C for a few minutes.
+- **108 starts heard, 51 of them under 40 °C.** From such a start the coolant was at
+  80 °C after 4 to 11 minutes (the median 7), the oil after 8 to 19 (12).
+- With the oil under 60 °C: 7.7 h, **12.6 minutes of it over 3,000 rpm or over 110 of
+  the torque byte**.
+
+`test_dyno.py` holds the seconds to a stretch with a silence in it and finds its start.
+
