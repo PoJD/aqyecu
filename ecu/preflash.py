@@ -2270,7 +2270,7 @@ def counts(image):
     return bytes(image.img[y.KNOCK_HOOK:y.KNOCK_HOOK + 3]) != y.KNOCK_OLD[:3] and bool(image.own[y.KNOCK])
 
 
-SPARK_STRAY, SPARK_STRAYS = 1.2, 2  # deg, of a run's sparks: a coil event late by itself (`_beside`)
+SPARK_STRAY, SPARK_STRAYS = 1.6, 2  # deg, of a run's sparks: a coil event late by itself (`_beside`)
 SPARK_TURN = 0.08                   # s: a turn of the program's slower loops, with a pass run free
 
 
@@ -2388,15 +2388,18 @@ def _beside(img, bare, late):
     # **each run's sparks in the other's** (format 18: one way alone a spark of the other run could go unheld),
     # **a spark between two of the other's as good as one of them** (`between`; with the engine steady the two
     # it lies between are one value, and the limit is as it was)
-    far = [(words, round(p[0] - x[0][0], 4), round(p[1], 2), p, o)
+    far = [(words, round(p[0] - x[0][0], 4), round(p[1], 2), p, o, i)
            for words, x, z in (("the image's", a, b), ("the other's", b, a)) for i, p in enumerate(x)
            for o in [[z[k] for k in range(i % 4, len(z), 4) if abs(z[k][0] - p[0]) <= SPARK_TURN]]
            if not between(p, o)]
-    # ... **and one coil event in some hundreds comes late by itself, in either run** (format 18: at 5,000 rpm
-    # a degree is 33 us, an interrupt held off the length of a few instructions; seen to 0.99 deg, in the run
-    # with the counts and in the one without): `SPARK_STRAYS` of a run's some 500 may stand to `SPARK_STRAY` deg
-    # off; anything the counts did to the spark would be in every one
-    stray = [f for f in far if between(f[3], f[4], SPARK_STRAY)]
+    # ... **and one coil event in some hundreds comes late by itself, in the original too** (format 18: at 5,000
+    # rpm a degree is 33 us, an interrupt held off by the factory's own for so long; of some 9,150 sparks at
+    # full throttle ten over 1 deg in the original, to 1.30, and ten in release 19, to 1.21; the farthest met
+    # here, 1.44, had not one byte of ours run in the 0.3 ms about it). `SPARK_STRAYS` of a run's some 500 may
+    # stand to `SPARK_STRAY` deg off, **each with the same cylinder's next spark in its place again**: anything
+    # the counts did to the spark would be in every one
+    lone = {(f[0], f[5]) for f in far}
+    stray = [f for f in far if between(f[3], f[4], SPARK_STRAY) and (f[0], f[5] + 4) not in lone]
     far = [f[:3] for f in far] if len(stray) != len(far) or any(
         sum(f[0] == w for f in stray) > SPARK_STRAYS for w in ("the image's", "the other's")) else []
     if (len(a) != len(b) if end is None else abs(len(a) - len(b)) > 1) or far:
@@ -2605,7 +2608,7 @@ def teeth(image, before, arg):
       time, the wait anew; and the routine by itself on an even ring
       (`cut_again`), the cut away -- or kept, with the engine out of the
       speeds -- for `TEETH_GAPS` passes at `TEETH_RINGS`, the cut taken
-      away at seven places of a segment: a wait of its own behind every
+      away at eight places of a segment: a wait of its own behind every
       return, and no sum off what an even ring gives.
     - **A pass with the cut standing** takes no more than `TEETH_PASS` ms
       over the original's; no fault filed, no reset."""
