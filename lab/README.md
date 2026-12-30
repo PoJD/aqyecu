@@ -1157,16 +1157,15 @@ says of the spark there:
 - **One spark cannot be both a cause and a gauge.** In every recording an earlier spark
   says the car was slow; in the simulated half it makes the engine faster. The cell is
   shown no difference between the two, and answers with their mean: nothing for the
-  spark, and a calm idle followed twice as badly. The plate, which no regulator had
-  moved against the speed so tightly, it did learn: +16 rpm for a count.
+  spark, and a calm idle followed twice as badly. The plate it did learn: +16 rpm
+  for a count, where the kept cell has none.
 - **The orders teach no cause either.** They change *how* the regulator answers, never
   whether it does.
 - **Most of what `orders` gained was more teaching.** Against the control it gains at the
   calm idle, to a second and past five, and nothing is shown elsewhere. The kept cell
   had not been taught to the end.
 - **What would do it** (*reasoned*): the regulator's own part of the spark given to the
-  cell apart from the rest — the speed it answered and what it added are both on the
-  frame —, or the law written, which is step 4 and answers it today with nothing learnt.
+  cell apart from the rest, by its rule in the image's program, or the law written, which is step 4 and answers it today with nothing learnt.
 
 **Step 4's engine stays the one under a program**, and the kept cell stays kept: the
 fourth round's S1 and S3″ are asked of frozen weights. `orders` is its rival there
