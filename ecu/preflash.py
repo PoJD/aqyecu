@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 17                         # raised when a check is added or made harder: an older
+FORMAT = 18                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -477,6 +477,24 @@ def weighed(rpm, load, now, was, limit):
     """A pass as the verdict's budget keeps it: where, how long, the
     original's and the longest it may be."""
     return {"rpm": rpm, "load": load, "now": round(now, 2), "was": round(was, 2), "may": round(limit, 2)}
+
+
+PASS_PHASES = (0.0, 0.0023, 0.0047, 0.0071)   # s: the moments of the ECU's 10 ms a run is begun at (format 18)
+
+
+def by_phase(rpm, load, now, was):
+    """(fits, words, the budget's row) of a pass weighed at several moments:
+    `now` and `was` the image's and the original's runs, one a moment. **The
+    means are set against each other and the runs' spread is kept** (format
+    18; the audit's A035.7): to format 17 one run of each decided, and by the
+    moment it began at it reads up to 0.05 ms either side of its mean -- the
+    third build of release 19 passed its nearest point by 0.01 ms, the fourth,
+    which runs nothing more at full throttle, was refused by 0.04 at another.
+    The limit is as it was, `PASS_LIMIT` over the original's."""
+    n, w = sum(now) / len(now), sum(was) / len(was)
+    row = weighed(rpm, load, n, w, w + PASS_LIMIT)
+    row["runs"], row["from"], row["to"] = len(now), round(min(now), 2), round(max(now), 2)
+    return n <= w + PASS_LIMIT, f"{n:.2f} ms ({min(now):.2f} to {max(now):.2f}; the original's {w:.2f})", row
 
 
 def sweep(image, before, arg):
@@ -2252,15 +2270,21 @@ def counts(image):
     return bytes(image.img[y.KNOCK_HOOK:y.KNOCK_HOOK + 3]) != y.KNOCK_OLD[:3] and bool(image.own[y.KNOCK])
 
 
+SPARK_STRAY, SPARK_STRAYS = 1.2, 2  # deg, of a run's sparks: a coil event late by itself (`_beside`)
 SPARK_TURN = 0.08                   # s: a turn of the program's slower loops, with a pass run free
 
 
-def _knocked(img, cam=None):
+def _knocked(img, cam=None, late=0.0):
     """One run of the knock control at 5,000 rpm and full throttle with the
     sensor's level by `KNOCKS`, then a light load and back (a region left
     and entered again): ([each decision: (the slot, whether a knock)], [the
     slot of each stored retard put back], the four retards at each
-    decision, the engine)."""
+    decision, the engine); `late`: both raisings of the level that much
+    later, the run as long. `e.limits`: at each decision what the update
+    of the retard goes by besides the four -- the step and the two limits
+    about the four's mean (`D2B2`, `D2B7`, `D2B8`), the count that holds
+    those off (`D2BD`), the limit outright (`D2AE`) and the three bits the
+    update branches on (`0x0F9E1`-`0x0FA6D`)."""
     e = engine(img, 1000)
     if cam is not None:
         e.CAM = cam
@@ -2282,12 +2306,16 @@ def _knocked(img, cam=None):
             if at == KNOCK_BACK and e.bank == 3:
                 judged.append((e.m[e.cpu.reg(0xE0)] >> 1, e.m[e.cpu.reg(0xFC)] >> 7))
                 trace.append(bytes(e.m[a] for a in RETARD))
+                e.limits.append((e.m[0xD2B2], e.m[0xD2B7], e.m[0xD2B8], e.m[0xD2BD], e.m[0xD2AE], e.m[0x88] & 2, e.m[0x90] & 2,
+                                 e.m[0xA2] & 0x20))
+                e.times.append(e.time)
             elif at == PUT_AT and e.bank == 8:
                 if e.m[e.cpu.reg(0xFB)] & 0x20 and e.m[e.cpu.reg(0xF2)]:
                     put.append(e.m[e.cpu.reg(0xFE)])
-    for level, seconds in KNOCKS:
+    e.limits, e.times = [], []
+    for n, (level, seconds) in enumerate(KNOCKS):
         e.analog[KNOCK] = level
-        go(seconds)
+        go(seconds + (late if n == 0 else -late if n == len(KNOCKS) - 1 else 0))
     e.steady = (len(judged), len(e.coils))          # to here one region, the two images' runs side by side
     e.load = 60
     e.crank(centred(2500))
@@ -2298,6 +2326,84 @@ def _knocked(img, cam=None):
     e.moved = (len(judged), len(put), sum(k for _, k in judged))
     go(2.5)                                         # every slot's page behind the last count
     return judged, put, trace, e
+
+
+KNOCK_LATE = (0.0, 0.12, 0.48)      # s: the level raised so much later too (the audit's A035.1)
+
+
+def _beside(img, bare, late):
+    """The image's run of `_knocked` and that of the image without the
+    counts, side by side: (the image's run, what is wrong, a few words).
+
+    **The decisions are held the same to the end, the retards and the
+    sparks while the two runs stand under the same limits** (format 18;
+    the audit's A035.1). The retard a knock may reach is the four's mean
+    and a table's value over it (`D2B7`; bank 3's `D8E0`-`D9B4` writes it
+    with the step `D2B2` and the lower limit `D2B8`), made anew by the
+    program's background, some 0.2 to 1.2 s apart and at moments a few
+    instructions more in a pass move by tenths of a second. A raising of
+    the level that such a moment falls into is held at 8 steps in one run
+    and goes on to 16 in the other, with the same decisions: both are the
+    factory's own rule, and which of them a knock meets on the car is as
+    free. **So the retards are held by the update itself**: wherever the
+    two runs stand at the same four retards under the same limits, the
+    four at the next ignition are the same; they may part only where the
+    limits did. The sparks are held side by side to where the retards
+    part."""
+    judged, put, trace, e = run = _knocked(img, late=late)
+    judged0, put0, trace0, e0 = _knocked(bare, late=late)
+    bad = []
+    if e.resets or e0.resets:
+        bad.append(f"resets {e.resets[:2]} {e0.resets[:2]}")
+    (nj, nc), (nj0, nc0) = e.steady, e0.steady
+    if judged != judged0:
+        k = next((i for i, (a, b) in enumerate(zip(judged, judged0)) if a != b), min(len(judged), len(judged0)))
+        bad.append(f"the decisions differ from the image without the counts, first at ignition {k} of "
+                   f"{len(judged)} and {len(judged0)}")
+    n_ = min(nj, nj0)
+    same = next((i for i in range(n_) if trace[i] != trace0[i]), n_)    # to here the same four retards at each
+    # ... and wherever the two stand at the same four retards under the same limits, the same four at the next
+    step = [i for i in range(n_ - 1) if trace[i] == trace0[i] and e.limits[i] == e0.limits[i]
+            and trace[i + 1] != trace0[i + 1]]
+    if nj != nj0 or step:
+        bad.append(f"the retards differ from the image without the counts behind the same four under the same "
+                   f"limits, {len(step)} times of {nj} and {nj0} ignitions, first at {step[:1]}")
+    if same < n_ and e.limits[same - 1] == e0.limits[same - 1] and same:
+        bad.append(f"the retards part at ignition {same} with the limits the same before it")
+    end = min(q.times[same - 1] - q.begun for q in (e, e0)) if 0 < same < n_ else None
+    a, b = ([x for x in sparks_of(q, 0) if q.begun < x[0] <= (q.coils[n - 1][0] if end is None else q.begun + end)]
+            for q, n in ((e, nc), (e0, nc0)))
+    def between(p, others, limit=SPARK_LIMIT):
+        """Whether the spark `p` is one of `others`, or lies between two of them: where the retard moves
+        from one ignition to the next, a pass of one run can catch a value on the way that the other's
+        passes, which fall elsewhere against the crank, step over."""
+        d = [(q[1] - p[1] + 360) % 720 - 360 for q in others]
+        return bool(d) and min(d) <= limit and max(d) >= -limit
+    # a step the program makes in the spark's sum may fall some ignitions apart in the two: the 10 ms loop's by
+    # a pass, **and a term its slower loops bring in by one of their turns** (format 17: at 5,000 rpm and full
+    # throttle five steps come in some tenths of a second behind the plate, 0.24 s on one image and 0.64 s on
+    # another, the original included -- the passes run free there and a few instructions move which turn sees
+    # it). So a spark is held to the same cylinder's in the other run within `SPARK_TURN` s, not to its own number,
+    # and from the moment the engine stands at 5,000 rpm: on the way up the map moves under every spark --
+    # **each run's sparks in the other's** (format 18: one way alone a spark of the other run could go unheld),
+    # **a spark between two of the other's as good as one of them** (`between`; with the engine steady the two
+    # it lies between are one value, and the limit is as it was)
+    far = [(words, round(p[0] - x[0][0], 4), round(p[1], 2), p, o)
+           for words, x, z in (("the image's", a, b), ("the other's", b, a)) for i, p in enumerate(x)
+           for o in [[z[k] for k in range(i % 4, len(z), 4) if abs(z[k][0] - p[0]) <= SPARK_TURN]]
+           if not between(p, o)]
+    # ... **and one coil event in some hundreds comes late by itself, in either run** (format 18: at 5,000 rpm
+    # a degree is 33 us, an interrupt held off the length of a few instructions; seen to 0.99 deg, in the run
+    # with the counts and in the one without): `SPARK_STRAYS` of a run's some 500 may stand to `SPARK_STRAY` deg
+    # off; anything the counts did to the spark would be in every one
+    stray = [f for f in far if between(f[3], f[4], SPARK_STRAY)]
+    far = [f[:3] for f in far] if len(stray) != len(far) or any(
+        sum(f[0] == w for f in stray) > SPARK_STRAYS for w in ("the image's", "the other's")) else []
+    if (len(a) != len(b) if end is None else abs(len(a) - len(b)) > 1) or far:
+        bad.append(f"the sparks differ from the image without the counts: {len(a)} and {len(b)}, {far[:4]}")
+    return run, bad, (f"{sum(k for _, k in judged)} knocks, the two at the same retards "
+                      + ("throughout" if same >= n_ else f"to ignition {same} of {nj}, then each by its own")
+                      + f", {len(a)} sparks held")
 
 
 def counted(image, before, arg):
@@ -2315,7 +2421,11 @@ def counted(image, before, arg):
       side**: at 5,000 rpm and full throttle the 10 ms loop runs free, the
       few instructions more move it against the crank, and which pass
       first sees the new region is then another -- the retards go through
-      the same values some milliseconds apart.
+      the same values some milliseconds apart. **Nor past the first
+      ignition at which the two stand under another limit of the retard**
+      (format 18, the audit's A035.1; `_beside`): from there each run is
+      held to its own limit, and the whole is run with the level raised
+      `KNOCK_LATE` later too.
     - **The counts are the decisions**: by slot, the knocks counted (by
       the reference and by the level together) are the decisions that
       set the knock's bit; the ignitions judged are the passes through
@@ -2328,33 +2438,14 @@ def counted(image, before, arg):
     bare = bytearray(image.img)
     for at, old in ((y.KNOCK_HOOK, y.KNOCK_OLD), (y.PUT_HOOK, y.PUT_OLD)):
         bare[at:at + len(old)] = old
-    judged, put, trace, e = _knocked(image.img)
-    judged0, put0, trace0, e0 = _knocked(bytes(bare))
-    bad = []
-    if e.resets or e0.resets:
-        bad.append(f"resets {e.resets[:2]} {e0.resets[:2]}")
-    (nj, nc), (nj0, nc0) = e.steady, e0.steady
-    if judged != judged0:
-        k = next((i for i, (a, b) in enumerate(zip(judged, judged0)) if a != b), min(len(judged), len(judged0)))
-        bad.append(f"the decisions differ from the image without the counts, first at ignition {k} of "
-                   f"{len(judged)} and {len(judged0)}")
-    if nj != nj0 or trace[:nj] != trace0[:nj]:
-        k = next((i for i, (a, b) in enumerate(zip(trace[:nj], trace0[:nj0])) if a != b), min(nj, nj0))
-        bad.append(f"the retards differ from the image without the counts in one region, first at ignition {k} "
-                   f"of {nj} and {nj0}")
-    a, b = sparks_of(e, 0), sparks_of(e0, 0)
-    a, b = ([x for x in a if q.begun < x[0] <= q.coils[n - 1][0]] for a, q, n in ((a, e, nc), (b, e0, nc0)))
-    near = lambda p, q: abs((p[1] - q[1] + 360) % 720 - 360) <= SPARK_LIMIT  # noqa: E731
-    # a step the program makes in the spark's sum may fall some ignitions apart in the two: the 10 ms loop's by
-    # a pass, **and a term its slower loops bring in by one of their turns** (format 17: at 5,000 rpm and full
-    # throttle five steps come in some tenths of a second behind the plate, 0.24 s on one image and 0.64 s on
-    # another, the original included -- the passes run free there and a few instructions move which turn sees
-    # it). So a spark is held to the same cylinder's in the other run within `SPARK_TURN` s, not to its own number,
-    # and from the moment the engine stands at 5,000 rpm: on the way up the map moves under every spark
-    far = [round(p[1] - b[i][1], 2) for i, p in enumerate(a[:len(b)])
-           if not any(near(p, b[k]) for k in range(i % 4, len(b), 4) if abs(b[k][0] - p[0]) <= SPARK_TURN)]
-    if len(a) != len(b) or far:
-        bad.append(f"the sparks differ from the image without the counts: {len(a)} and {len(b)}, {far[:4]}")
+    bad, told = [], []
+    for late in KNOCK_LATE:
+        run, wrong, words = _beside(image.img, bytes(bare), late)
+        bad += [f"{w} (the level raised {1000 * late:.0f} ms later)" if late else w for w in wrong]
+        told.append(words)
+        if not late:
+            judged, put, trace, e = run
+    a = [x for x in sparks_of(e, 0) if e.begun < x[0] <= e.coils[e.steady[1] - 1][0]]
     knocks = sum(k for _, k in judged)
     if not knocks or not put:
         raise OffThePoint(f"{knocks} knocks decided and {len(put)} stored retards put back: nothing to count")
@@ -2382,8 +2473,9 @@ def counted(image, before, arg):
     return not bad, "; ".join(bad[:3]) if bad else (
         f"5,000 rpm at full throttle, the knock sensor's level raised twice, a region left and entered again: "
         f"{len(judged)} ignitions judged, {knocks} knocks decided, {len(put)} stored retards put back -- the same "
-        f"decisions, the same four retards at each and the same {len(a)} sparks as with the ECU's own bytes in "
-        f"the hooks' places; counted by slot as decided, {n} judged; page {m59bus.KNOCK_PAGE} {len(pages)} times, "
+        f"decisions as with the ECU's own bytes in the hooks' places, the same four retards at each and the same "
+        f"sparks while the two stand under the same limits of the retard, the level raised as written and "
+        f"{', '.join(f'{1000 * x:.0f}' for x in KNOCK_LATE[1:])} ms later ({'; '.join(told)}); counted by slot as decided, {n} judged; page {m59bus.KNOCK_PAGE} {len(pages)} times, "
         f"a slot after the other, its last frames the cells"), {
         "judged": len(judged), "knocks": knocks, "put": len(put), "pages": len(pages)}
 
@@ -2432,6 +2524,60 @@ def _signed(v):
     return (v + 0x8000 & 0xFFFF) - 0x8000
 
 
+TEETH_GAPS = (30, 225, 255, 256, 257, 481, 512, 768)     # passes away from the cut, or out of its speeds: the count's turn is 256
+TEETH_RINGS = (15000, 19365, 23000)            # us a segment: 2,000, 1,549 and 1,304 rpm
+
+
+def cut_again(img, away, period, phase=0, speeds=False):
+    """The teeth's routine by itself on an even ring (the audit's A035.2):
+    45 passes with the cut, `away` passes without it -- or, `speeds`, with
+    it and the engine over the speeds it is read at --, then the cut again,
+    no page ever filled: what is dropped is dropped with the bus silent
+    too. 225 and 481: a whole wait behind them the part kept is a turn of
+    the count old (the audit's follow-up). (the wait as
+    the first pass back left it, the passes to the first segment added
+    behind it, how far the worst sum stands from its count of the ring's
+    one figure, the segments added before): on an even ring every figure
+    is the same, whatever was kept of a segment."""
+    cells = {t.LATCH + 1: 0x38, t.OURS: t.OURS_KEY, t.X_REG: 750000 // period, t.Y_REG: 14}
+    with t.tel9():
+        cpu = t._Banked(t._data6(img, cells), img)
+
+        def call(at):
+            cpu._push(0xAAAA)
+            cpu.run(at, {0xAAAA})
+
+        def a_pass(i, cut, fast=False):
+            at = i * 10000 + phase
+            seg, n = divmod(at * 30 // period, 30)
+            cpu.m[t.CUT[0]] = cut << t.CUT[1]
+            cpu.m[t.X_REG] = t.TE_HIGH + 4 if fast else 750000 // period
+            cpu.m[0x3E] = seg % 4
+            cpu.ww(t.TEETH_NEXT, t.TEETH_RING + 2 * n)
+            cpu.ww(t.TEETH_MARK, seg * period & 0xFFFF)
+            for j in t.TEETH_AT:                    # the stamp `j` holds: this segment's, or still the last's
+                cpu.ww(t.TEETH_RING + 2 * j, ((seg - (n <= j)) * period + (j + 1) * period // 30) & 0xFFFF)
+            call(tune.ENTRY["step"])
+            return sum(cpu.m[t.TE_SEEN:t.TE_SEEN + 4])
+
+        call(tune.ENTRY["boot"])
+        for i in range(45):
+            before = a_pass(i, 1)
+        for i in range(45, 45 + away):
+            a_pass(i, 0 if not speeds else 1, speeds)
+        wait, first = None, None
+        for n in range(1, 60):
+            now = a_pass(44 + away + n, 1)
+            if n == 1:
+                wait = cpu.m[t.TE_WAIT]
+            if now > before and first is None:
+                first = n
+        e_, m_, l_ = ((j + 1) * period // 30 for j in t.TEETH_AT)
+        one = l_ - m_ - e_                          # a segment's figure on this ring: the stamps' rounding
+        off = max(abs(_signed(cpu.rw(t.TE_NET + 2 * k) - one * cpu.m[t.TE_SEEN + k])) for k in range(4))
+    return wait, first, off, before
+
+
 def teeth(image, before, arg):
     """**The crank's teeth on the overrun's fuel cut** (format 17; was
     docs/proposals.md C82): an overrun at `TEETH_RPM` with the cut
@@ -2454,6 +2600,13 @@ def teeth(image, before, arg):
       is added before the cut has stood `m59tel.TE_SETTLE` passes -- what
       was injected before it burns in the first --, and with the pedal
       pressed again none from the pass that takes the cut away.
+    - **The cut again** (format 18, the audit's A035.2: the count of
+      passes the routine goes by is a byte): the pedal let go a second
+      time, the wait anew; and the routine by itself on an even ring
+      (`cut_again`), the cut away -- or kept, with the engine out of the
+      speeds -- for `TEETH_GAPS` passes at `TEETH_RINGS`, the cut taken
+      away at seven places of a segment: a wait of its own behind every
+      return, and no sum off what an even ring gives.
     - **A pass with the cut standing** takes no more than `TEETH_PASS` ms
       over the original's; no fault filed, no reset."""
     if not image.sends or not reads_teeth(image):
@@ -2581,12 +2734,34 @@ def teeth(image, before, arg):
     q.run(1.0)
     if gone is None or seen_() != held or cut_on():
         bad.append("a segment added behind the cut's end" if gone else "the cut did not end with the pedal pressed")
+    # the cut again (the audit's A035.2): on the whole ECU a wait of its own, and the routine by itself on an
+    # even ring over every turn of the passes' count, the cut away and the engine out of the speeds
+    q.load, q.analog[PLATE] = TEETH_LOAD, SHUT
+    back = until(cut_on, 4.0)
+    again = back and until(lambda: seen_() != held, 2.0)
+    if not again or not settle - 0.012 <= again - back <= settle + 0.15:
+        bad.append(f"the cut again: the first segment added {None if not again else round(again - back, 3)} s "
+                   f"behind its coming, {settle:.2f} s wanted")
+    turns = wrong = 0
+    for period in TEETH_RINGS:
+        for away in TEETH_GAPS:
+            for speeds in (False, True):
+                for phase in range(0, period, period // 7):
+                    wait, first_, off, had = cut_again(image.img, away, period, phase, speeds)
+                    turns += 1
+                    if off or not had or first_ is None or (not speeds and (wait > 1 or first_ < t.TE_SETTLE)):
+                        wrong += 1
+                        if wrong == 1:
+                            bad.append(f"the cut {'kept, the engine out of the speeds' if speeds else 'away'} for "
+                                       f"{away} passes at {period} us a segment: the wait {wait} on the first "
+                                       f"pass back, a segment added {first_} passes behind it, the sums "
+                                       f"{off} us off an even ring's")
     return not bad, "; ".join(bad[:3]) if bad else (
         f"an overrun at {TEETH_RPM:,} rpm with the fuel cut, the crank uneven, 4 s: {len(used)} of {len(whole)} "
         f"segments in the sums, each figure the ECU's own four stamps' to the count, none twice; by the "
         f"page's names cylinder 3 less 2 {mean[3] - mean[2]:+.1f} us a segment and 1 less 4 "
         f"{mean[1] - mean[4]:+.1f}, as given; page {m59bus.TEETH_PAGE} {len(pages)} times, a pair after the "
-        f"other; the first segment added {first_add - came:.2f} s behind the cut's coming and none behind its end; a pass {took:.2f} ms, the original's {was:.2f}; the sums at nought {', '.join(quiet)}; no "
+        f"other; the first segment added {first_add - came:.2f} s behind the cut's coming and none behind its end, and {again - back:.2f} s behind its coming again; the routine by itself on an even ring, the cut away or the engine out of the speeds for {', '.join(map(str, TEETH_GAPS))} passes, {turns} runs: a wait of its own every time and no figure off the ring's; a pass {took:.2f} ms, the original's {was:.2f}; the sums at nought {', '.join(quiet)}; no "
         f"fault filed, no reset"), {
         "segments": len(whole), "added": len(used), "pass": round(took, 2), "pass_original": round(was, 2),
         "pages": len(pages)}
@@ -3362,8 +3537,9 @@ def sparks_of(e, since):
 def in_time(image, before, rpm):
     """Where a pass no longer fits its 10 ms: how long it takes beside the
     original's (0x280 opens each)."""
-    def period(img):
+    def period(img, phase):
         e = engine(img, 1000)
+        e.run(phase)
         e.drive(rpm / 40)
         e.analog[PLATE] = OPEN
         for r in list(range(1500, rpm, 750)) + [rpm]:
@@ -3374,10 +3550,12 @@ def in_time(image, before, rpm):
         since = e.time
         e.run(2.0)
         return passes(e, since), len(own_reset(e))
-    (was, _), (now, resets) = period(image.orig), period(image.img)
-    return not resets and now <= was + PASS_LIMIT, (
-        f"a pass {now:.2f} ms at {rpm:,} rpm, the original's {was:.2f}; {resets} resets"), {
-        "passes": [weighed(rpm, "full throttle at the car's own load", now, was, was + PASS_LIMIT)]}
+    was = [period(image.orig, x)[0] for x in PASS_PHASES]
+    runs = [period(image.img, x) for x in PASS_PHASES]
+    resets = sum(r for _, r in runs)
+    fits, words, row = by_phase(rpm, "full throttle at the car's own load", [n for n, _ in runs], was)
+    return fits and not resets, (f"a pass at {rpm:,} rpm, {len(PASS_PHASES)} runs of each begun at as many moments: {words}; "
+                                 f"{resets} resets"), {"passes": [row]}
 
 
 HELD_AT = (tune.GUARD, 20)           # a retard at the guard, and well over it (6 and 15 degCA)
@@ -3399,19 +3577,21 @@ def in_time_held(image, before, arg):
     retard. **An image before version 8 is not weighed so**: release 17 is
     known not to hold it (12.20 ms, 1.00 over the original's; the audit's
     A028.3) and release 16 as written stands at nought -- each is in the car
-    or was, weighed as it was written."""
+    or was, weighed as it was written. **Each at several moments, by the
+    mean** (`by_phase`, format 18)."""
     if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.EDGE_FIRST:
         return nothing_for("the image has no spark of each cylinder's own called only with something to take away")
     rpm, slot = arg
     own = own_cells(image)
 
-    def period(img, retard, want):
+    def period(img, retard, want, phase):
         """`want`: the tuning's cells off nought to weigh it on; None: the
         original, which has none."""
         e = engine(img, 1000)
         if want is not None and want != own:
             ask(e, tune.request(tune.OP_LOAD, number(e), 0))
         e.run(HELD_WAIT)
+        e.run(phase)
         e.drive(rpm / 40)
         e.analog[PLATE] = OPEN
         for r in list(range(1500, rpm, 750)) + [rpm]:
@@ -3429,19 +3609,20 @@ def in_time_held(image, before, arg):
         return passes(e, since), len(own_reset(e))
     bad, said, figures = [], [], []
     for retard in HELD_AT:
-        was, _ = period(image.orig, retard, None)
+        was = [period(image.orig, retard, None, x)[0] for x in PASS_PHASES]
         for want in (own, {}) if own else ({},):
-            now, resets = period(image.img, retard, want)
+            runs = [period(image.img, retard, want, x) for x in PASS_PHASES]
+            resets = sum(r for _, r in runs)
             which = "its own tuning" if want or not own else "the tuning at nought"
-            said.append(f"{now:.2f} ms ({which}, the original's {was:.2f})")
-            figures.append(weighed(rpm, f"full throttle, a retard held at {0.75 * retard:.2f} deg on cylinder "
-                                   f"{t.FIRING[slot]}, {which}", now, was, was + PASS_LIMIT))
-            if resets or now > was + PASS_LIMIT:
-                bad.append(f"a retard held at {0.75 * retard:.2f} deg, {which}: a pass {now:.2f} ms at {rpm:,} rpm, "
-                           f"the original's {was:.2f}; {resets} resets")
+            fits, words, row = by_phase(rpm, f"full throttle, a retard held at {0.75 * retard:.2f} deg on cylinder "
+                                             f"{t.FIRING[slot]}, {which}", [n for n, _ in runs], was)
+            said.append(f"{which} {words}")
+            figures.append(row)
+            if resets or not fits:
+                bad.append(f"a retard held at {0.75 * retard:.2f} deg, {which}: a pass at {rpm:,} rpm {words}; {resets} resets")
     return not bad, "; ".join(bad) or (
         f"a pass at {rpm:,} rpm with cylinder {t.FIRING[slot]}'s retard held at "
-        f"{' and '.join(f'{0.75 * r:.2f}' for r in HELD_AT)} deg: " + ", ".join(said)), {"passes": figures}
+        f"{' and '.join(f'{0.75 * r:.2f}' for r in HELD_AT)} deg, {len(PASS_PHASES)} runs of each: " + ", ".join(said)), {"passes": figures}
 
 
 def rates(sent):

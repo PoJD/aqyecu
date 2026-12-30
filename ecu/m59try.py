@@ -798,6 +798,10 @@ def build_order():
     a.label("o_ours")
     a.cmpb_imm(F7, CYL_CALL)
     a.jne("o_rest")
+    a.jbs(*t.CUT, "o_cyl")               # the cut away: the teeth's wait begins anew and no
+    a.stb_mem(0x00, t.TE_WAIT)           # part of a segment is kept
+    a.stb_mem(0x00, t.TE_STATE)
+    a.label("o_cyl")
     a.jump("cyl")                        # each cylinder's own spark
     a.label("o_rest")
     a.cmpb_imm(F7, TEETH_CALL)
@@ -1039,9 +1043,15 @@ def build_order():
     #      3,000 rpm. The stamps and `3E` are read between two readings of the PTS's pointer
     #      that agree: no tooth came between. **Not before the cut has stood `TE_SETTLE`
     #      passes**: what was injected before it has burnt by then. Uses F0-F7
+    #      -- **and everything kept of a segment is dropped by every pass that does not take
+    #      its stamps, and the wait and it by the cylinders' part with the cut away**, one
+    #      pass of `m59tune.CYL_EVERY`, the bus alive or not (the audit's A035.2: the
+    #      tuning's count of passes is a byte, and a cut that came back 256 passes behind the
+    #      last looked like the pass after it)
     a.label("t_begun")                   # the cut was not standing a pass ago
     a.stb_mem(0x00, t.TE_WAIT)
     a.label("t_no")
+    a.stb_mem(0x00, t.TE_STATE)          # nothing of a segment is kept over this pass
     a.ret()
     a.label("teeth")
     a.ldb_mem(F7, m59tune.TICK)

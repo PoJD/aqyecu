@@ -219,12 +219,23 @@ class TheHeldPass(unittest.TestCase):
     def test_the_three_wait_alike_and_the_slot_is_the_one_asked(self):
         (ok, words, figures), ran = self.weighed()
         self.assertTrue(ok, words)
-        self.assertEqual(len(ran), 2 * 3)                       # two retards: the original, its own, set 0
-        self.assertEqual(len({tuple(e.log) for e in ran}), 1)
+        n = len(p.PASS_PHASES)
+        self.assertEqual(len(ran), 2 * 3 * n)                   # two retards: the original, its own, set 0
+        for k in range(3):                                      # ... each begun at the same moments
+            self.assertEqual([e.log for e in ran[k * n:(k + 1) * n]], [e.log for e in ran[:n]])
+        self.assertEqual(len({tuple(e.log) for e in ran}), n)
         self.assertEqual({tuple(e.held) for e in ran}, {(p.RETARDS[2],)})
-        self.assertEqual([e.cells for e in ran[:3]], [{}, {11: 2}, {}])
+        self.assertEqual([e.cells for e in ran[:3 * n:n]], [{}, {11: 2}, {}])
         self.assertEqual(len(figures["passes"]), 4)
         self.assertIn("on cylinder 4, its own tuning", figures["passes"][0]["load"])
+
+    def test_the_means_decide_and_the_spread_is_kept(self):
+        """The audit's A035.7: one run over the limit is the moment it began at, the mean over it is the image."""
+        was = [11.20, 11.25, 11.22, 11.25]
+        fits, words, row = p.by_phase(6150, "x", [12.06, 11.95, 11.98, 12.00], was)
+        self.assertTrue(fits, words)
+        self.assertEqual((row["runs"], row["from"], row["to"], row["now"], row["may"]), (4, 11.95, 12.06, 12.0, 12.03))
+        self.assertFalse(p.by_phase(6150, "x", [12.06, 12.05, 12.02, 12.04], was)[0])
 
     def test_a_set_not_taken_is_not_weighed(self):
         with self.assertRaisesRegex(p.OffThePoint, "the tuning before the retard"):
