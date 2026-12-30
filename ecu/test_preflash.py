@@ -981,7 +981,7 @@ class TheImage(unittest.TestCase):
         self.assertIn(("the crank's teeth on the fuel cut", p.teeth, None), p.CHECKS)
         import m59loop
         self.assertEqual(tuple(p.TEETH_DEAD[c] for c in (1, 2, 3, 4)), m59loop.FIRES)
-        self.assertEqual(p.OURS_TEETH, ((0xD600, 0xD617),))   # and, from release 20, the belt's count
+        self.assertEqual(p.OURS_TEETH, ((0xD600, 0xD649),))   # from release 20 the belt's count and how loud each knock was
         # format 16 (release 19; was docs/proposals.md C79, C83, C84): the cylinders' bytes behind a fall of the
         # engine speed, measured from the write of its byte; the knock control's counts; the camshaft's edge
         for name, f in (("each cylinder's own spark behind a fall of the engine speed", p.slowed),

@@ -24,7 +24,7 @@ class TheFrames(unittest.TestCase):
     def test_what_is_no_frame(self):
         self.assertIsNone(b.decode(0x6B0, bytes(8)))
         self.assertIsNone(b.decode(b.FAST, bytes(7)))
-        self.assertIsNone(b.decode(b.REST, bytes((0xD1, *bytes(7)))))      # page 13: none (12 from release 19)
+        self.assertIsNone(b.decode(b.REST, bytes((0xE1, *bytes(7)))))      # page 14: none (13 from release 20)
         self.assertEqual(b.decode(b.CYL, bytes(8))["cylinder"], 1)
         with self.assertRaises(ValueError):
             b.encode(b.REST, 0, {"page": b.FAULT_PAGE})
@@ -35,7 +35,7 @@ class TheFrames(unittest.TestCase):
         self.assertEqual((d["page"], d["knock_slot"], d["knock_cylinder"], d["cam_ref"]), (11, 2, 4, 119))
         self.assertEqual((d["knock_ref"], d["knock_level"], d["knock_put"], d["knock_judged"], d["cam_edge"]),
                          (7, 1, 3, 0x1234, 177))
-        self.assertEqual(b.FAR_PAGES, (b.FAULT_PAGE, b.KNOCK_PAGE, b.TEETH_PAGE))
+        self.assertEqual(b.FAR_PAGES, (b.FAULT_PAGE, b.KNOCK_PAGE, b.TEETH_PAGE, b.HEARD_PAGE))
 
     def test_page_12(self):
         # the crank's teeth on the fuel cut (release 19): a pair a frame, the sums signed
@@ -49,12 +49,22 @@ class TheFrames(unittest.TestCase):
         # the pairs are the cylinder counter's 0 and 2, 1 and 3: the same teeth a revolution apart
         self.assertEqual([tuple(b.t.FIRING[k] for k in (p, p + 2)) for p in (0, 1)], list(b.TEETH_PAIRS))
 
+    def test_page_13(self):
+        # how loud each decided knock was (release 20): the last two, with their numbers
+        d = b.decode(b.REST, bytes((0xD3, (64 & 63) << 2 | 3, 30, 20, (65 & 63) << 2 | 1, 25, 24, 65)))
+        self.assertEqual((d["page"], b.heard(d)), (13, [(64, 2, 30, 20), (65, 3, 25, 24)]))
+        # the count turned over; an entry the boot left at nought; one alone since the boot
+        d = b.decode(b.REST, bytes((0xD3, 63 << 2, 30, 20, 0, 25, 24, 0)))
+        self.assertEqual(b.heard(d), [(255, 1, 30, 20), (0, 1, 25, 24)])
+        self.assertEqual(b.heard(b.decode(b.REST, bytes((0xD3, *bytes(7))))), [])
+        self.assertEqual(b.heard(b.decode(b.REST, bytes((0xD3, 0, 0, 0, 1 << 2 | 2, 9, 8, 1)))), [(1, 4, 9, 8)])
+
     def test_the_pages_by_the_release(self):
         """Release 11 sends the image's own four and the scan's place; those before it do
         not. Release 16 sends the converter's test on page 10, and a page then comes
         round every 400 ms."""
-        self.assertEqual([b.last_page(r) for r in (10, 11, 15, 16, 18, 19, 255)], [8, 9, 9, 10, 10, 12, 12])
-        self.assertEqual([b.page_ms(r) for r in (10, 15, 16, 19)], [320, 360, 400, 480])
+        self.assertEqual([b.last_page(r) for r in (10, 11, 15, 16, 18, 19, 20, 255)], [8, 9, 9, 10, 10, 12, 13, 13])
+        self.assertEqual([b.page_ms(r) for r in (10, 15, 16, 19, 20)], [320, 360, 400, 480, 520])
         d = b.decode(b.REST, bytes((0xA3, 98, 110, 0xC4, 0x09, 0x80, 7, 9)))
         self.assertEqual((d["page"], d["cat_mean"], d["cat_temp"], d["cat_count"],
                           d["cat_state"], d["cat_rear"], d["cat_model"]),
@@ -90,14 +100,15 @@ class TheFrames(unittest.TestCase):
             text = f.read().split("### How often each comes round")[1].split("**b0 of the three**")[0]
         rows = {c[0].strip(): [x.strip() for x in c[1:]] for c in
                 (line.strip("|\n ").split("|") for line in text.splitlines() if line.startswith("|"))}
-        each = [b.page_ms(r) for r in (10, 15, 18, 19)]
-        self.assertEqual(rows["`0x6B6`, the last page"], [str(b.last_page(r)) for r in (10, 15, 18, 19)])
+        each = [b.page_ms(r) for r in (10, 15, 18, 19, 20)]
+        self.assertEqual(rows["`0x6B6`, the last page"], [str(b.last_page(r)) for r in (10, 15, 18, 19, 20)])
         self.assertEqual(rows["each page from 1 on"], [f"{ms} ms" for ms in each])
         self.assertEqual(rows["page 6: a fault's record, three parts"], [f"{3 * ms / 1000:.2f} s" for ms in each])
         self.assertEqual(rows["page 6: a freeze frame, four parts (from release 14)"][1:],
                          [f"{4 * ms / 1000:.2f} s" for ms in each[1:]])
-        self.assertEqual(rows["page 11: the knocks, each cylinder"][3], f"{4 * each[3] / 1000:.2f} s")
-        self.assertEqual(rows["page 12: the compression, each pair"][3], f"{2 * each[3] / 1000:.2f} s")
+        self.assertEqual(rows["page 11: the knocks, each cylinder"][3:], [f"{4 * ms / 1000:.2f} s" for ms in each[3:]])
+        self.assertEqual(rows["page 12: the compression, each pair"][3:], [f"{2 * ms / 1000:.2f} s" for ms in each[3:]])
+        self.assertEqual(rows["page 13: how loud, two knocks"], ["—", "—", "—", "—", f"{each[4]} ms"])
 
     def test_the_older_images_are_not_touched(self):
         with t.tel8():

@@ -541,7 +541,16 @@ TE_WAIT = TEETH + 21              # the passes the cut has stood, to `TE_SETTLE`
 # -- and the camshaft's place against the crank held to where a belt that has not moved puts
 # it (version 10, release 20; was docs/proposals.md C85; `m59try.build_order`'s `belt`)
 BELT_N = TEETH + 22               # how many looks running found the edge out of its place, to `BELT_PASSES`
-TE_CELLS = (TEETH, TEETH + 23)
+# -- and the last knocks decided, how loud each was (version 10, release 20; was docs/proposals.md
+# C88): a ring of `HEARD_ROOM`, written where the decision is made (`m59try.build_knock`) and shown
+# two at a time on 0x6B6's page 13. All nought from the boot, as the teeth's
+HEARD_N = TEETH + 23              # the knocks decided since the boot, whichever slot's; turns over
+HEARD_SHOWN = TEETH + 24          # the number of the last one the page has shown
+HEARD_ROOM = 16
+HEARD_AT = TEETH + 25             # by the number mod 16: 4 x the number, and the slot in bits 1-0
+HEARD_LOUD = HEARD_AT + HEARD_ROOM      # the window's integral as the decision compares it (F5)
+HEARD_LIMIT = HEARD_LOUD + HEARD_ROOM   # and what it was held to: the slot's reference (F1)
+TE_CELLS = (TEETH, HEARD_LIMIT + HEARD_ROOM)
 BELT_FROM = 20                    # the first release with it
 BELT_ENTRY = 0x56                 # the fault's entry: the ECU's own for a camshaft adjuster that this
 #                                   calibration leaves out and the engine has not (no code, FF00)

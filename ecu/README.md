@@ -3186,6 +3186,27 @@ ECU knows which, and release 19 counts it where it is decided.**
   5,250 rpm and full throttle, which the passes' relief below pays for.
 
 
+### How loud each decided knock was — release 20, built 30/12/2026
+
+*The owner*, 30/12/2026 (was `docs/proposals.md` C88), behind `166`: cylinder 2's retard went to 12.75° twice at
+2,540 to 2,640 rpm in 2nd, by decisions that less spark did not end, and nothing on the bus says whether they were
+knocks or the exhaust's resonance in the sensor's window (`docs/engine-health/refuted.md` D22).
+
+- **Where it is taken**: in the decision's own code (`m59try.build_knock`), once a knock is decided. `F5` is the
+  window's integral as the decision compares it, `F1` the slot's reference it is held to (raised by the factory in a
+  transient). They go with the knock's number and its slot into **a ring of sixteen** (`m59tel.HEARD_AT`,
+  `D617`–`D648`: RAM over everything the factory's program uses, nought from the boot); the count is written last, so
+  the page never sees half of one. With no knock not one instruction more runs. `F0` and `FD` are its scratch: the
+  ECU loads both anew (`0x0F829`, `0x0F844`, `0x0F865`).
+- **On the bus**: 0x6B6's page 13 (`frames.md`), two knocks a page of 520 ms, on from the last shown: sixteen in a row
+  are out in some four seconds. `m59bus.heard()` takes a page apart; `tools/ecuframe.py --knocks` prints them, a run
+  of one cylinder's a line, each at its retard's rise.
+- **What it tells** (*reasoned*): a knock is loud once and ends with the step later it brings; a sound of the
+  exhaust or the body keeps its level from cycle to cycle whatever the spark. **What it does not**: a stroke not
+  decided a knock is not in it, and the level is the sensor's, in no unit of pressure.
+- **At the desk**: the gate's *the knock control's decisions counted* holds every knock's number, cylinder, level and
+  limit on the page to the registers of the decision.
+
 ## The camshaft's edge on the crank wheel — read 30/12/2026
 
 **Asked by the owner** (30/12/2026: does the ECU check the camshaft against the crank
@@ -8650,11 +8671,11 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_18 --release 19 --code 9
   outside our cells; the four new checks (*The gate before a write*, formats 16 to 18).
 - **Not in it**: a fault of our own for a moved camshaft (release 20's).
 
-### Release 20 — a fault for a jumped belt, cylinder 3's spark at the top; built 30/12/2026, not written
+### Release 20 — a fault for a jumped belt, cylinder 3's spark at the top, how loud a knock was; built 30/12/2026, not written
 
 *The owner*, 30/12/2026, behind release 19's first drive (`docs/engine-health/plan.md`, *Release 20*).
 **`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`**,
-**release 20**, SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`; 10,726 bytes from the
+**release 20**, SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`; 10,842 bytes from the
 original. The code is version 10; no map differs from release 19's, and what the tuning, the idle and the learnt
 idle air begin on are the same.
 
@@ -8671,6 +8692,8 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
   given there as −1. Now −3; −4 from 138. A cell at nought or a step earlier is left as it is, so set 0 is the maps
   alone. In bank 3, where the four bytes are made. It takes some 0.1 % of the engine's torque there (*reasoned*, by
   `sparkmap.py best`'s curve). **A rule in the code, not a cell**: a cell of the map moves all four.
+- **How loud each decided knock was**: the section of that name. Built into it the same evening, before any
+  write; the first build, `d97a3ec6…f2d7`, was without it and never written.
 - **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 19, still running: no verdict yet**, with `--changes maps` against release 19.
 
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
@@ -9358,7 +9381,9 @@ C84): three checks more, 74.
   byte (`4F`) and allows five passes. Release 19: 615 reads, 4 a step over, the latest
   12.0 ms behind the write.
 - **The knock control's counts** against the image with the ECU's own eighteen and five
-  bytes back in the hooks. **Two images cannot be set spark for spark across a change of
+  bytes back in the hooks. **From format 19 the record begins between two decisions**, and a spark a map's step off
+  behind a pass in which the engine speed's byte stood a unit off is that pass's: at a steady 5,000 rpm `A4` read 124
+  for 125 for 10 ms in one run and not in the other, with no knock decided and none of ours run (30/12). **Two images cannot be set spark for spark across a change of
   the region**: over 5,000 rpm at full throttle the main loop is out of time and free of
   the crank, so an instruction more moves the pass that makes the next step against the
   ignitions. The decisions, which are the crank's, are held at every ignition; retards

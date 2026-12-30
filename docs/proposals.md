@@ -46,8 +46,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | | what | needs |
 |---|---|---|
 | C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` read further (`plan.md`, *What `166` has left to give*); an image |
-| C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | C88 first, or a drive that hears it; an image |
-| C88 | how loud each decided knock was, on the bus, beside the reference it was held to | an image |
+| C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | **likely never**: the resonance is put right first; only if 2 knocks on after it; an image |
 
 ## D. A record of every drive
 
@@ -282,14 +281,9 @@ in that range (S17). Two ways, neither taken into release 20 at his word: the th
 2's own at 2,040 rpm raised to the highest the factory gives any cylinder there, and the limit of
 the retard at 2,000 to 3,000 rpm lowered to 6°. **The first deafens it to a real knock by as much,
 the second leaves one 6° to end in.** What it costs as it is: a second of some 12° less spark in a
-pull away.
-
-### C88. The loudness of each decided knock
-
-Release 19 counts the knocks; how far over its threshold each was is not sent. The integral and the
-reference of the last decided one, by cylinder, tell a knock (loud, one at a time, gone with a step
-later) from a resonance (the same level cycle after cycle whatever the spark). A page's worth of
-bytes; it is what C87 wants to be decided on.
+pull away. **The owner, 30/12: kept, most likely never made** — the cause is put right, the exhaust's
+resonance, and the knock looked at again only if 2 still knocks after it. Release 20 sends how loud
+each decided knock was (was C88), which says which of the two it is.
 
 ## D. A record of every drive — why
 
@@ -372,7 +366,8 @@ behind a write, so Learn calls the air learnt from the first idle (`159`; the au
 A029.4). The tools are mended (29/12); the converter's Learn is left. It shows only behind
 a write or a battery off, for a stand's first minutes, and the live page says it right.
 **Its seconds are pages counted**: release 19 sends a page every 480 ms for 400, so the
-rule's 20, 10 and 60 s are 24, 12 and 73 s there (22, 11 and 67 on releases 16 to 18).
+rule's 20, 10 and 60 s are 24, 12 and 73 s there (22, 11 and 67 on releases 16 to 18);
+release 20, a page every 520 ms, makes them 26, 13 and 79.
 
 ### E16. Release 19's new pages on the display
 
@@ -488,6 +483,7 @@ that are not here were done or taken into the plan. The figures behind each:
 - **C82** the crank's teeth round each dead centre on the overrun's fuel cut (30/12) — done, in release 19:
   0x6B6's page 12, `tools/teethscan.py` (`ecu/README.md`, *The crank's teeth on the fuel cut*). Bank 8 is full with it.
 - **C85** a fault of our own for a moved camshaft (30/12) — built into release 20 (`ecu/README.md`, *A fault for a moved camshaft*).
+- **C88** how loud each decided knock was (30/12) — built into release 20 (`ecu/README.md`, *How loud each decided knock was*).
 - **C26** the knock at part throttle (24/12) — no cell of the map knocks.
 - **C30** the closed-throttle spark's column at load 22, and a time on the switch (24/12) —
   release 7's raise did not soften the release, and the engine would hang in the changes (`refuted.md` D28).

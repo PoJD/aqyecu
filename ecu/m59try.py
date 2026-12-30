@@ -654,8 +654,10 @@ def build_knock():
     over `D296` outright; a knock sets FC's bit 7 and takes F5 for FA --
     and beside them, **which of the two it was**, a byte each for the slot
     (E0 is twice it: `m59tel.K_COUNTS`), and **every ignition judged**, a
-    word (`K_JUDGED`). FD is the scratch: the ECU loads it anew with its
-    next instruction. The counts turn over and are never set; nothing the
+    word (`K_JUDGED`); and from version 10 **how loud a decided one was**:
+    F5, and F1 it was held to, into `m59tel.HEARD_AT`'s ring with its
+    number and its slot. FD and F0 are the scratch: the ECU loads both
+    anew before it reads them (0x0F829, 0x0F844, 0x0F865). The counts turn over and are never set; nothing the
     ECU's own reads them."""
     E0, FA, FC, FD, F1, F5 = 0xE0, 0xFA, 0xFC, 0xFD, 0xF1, 0xF5
     a = Asm(m96dis.logical(KNOCK))
@@ -674,6 +676,20 @@ def build_knock():
     a.incb(FD)
     a.stb_idx(FD, t.K_COUNTS, E0)
     a.label("k_knock")
+    a.push(E0)                           # version 10 (was C88): how loud it was, into the ring
+    a.ldb_mem(FD, t.HEARD_N)
+    a.incb(FD)                           # its number
+    a.ldb(F0, FD)
+    a.shlb(F0, 2)
+    a.shrb(E0, 1)                        # the slot
+    a.orb(F0, E0)
+    a.ldbze(E0, FD)
+    a.andb_imm(E0, t.HEARD_ROOM - 1)
+    a.stb_idx(F0, t.HEARD_AT, E0)
+    a.stb_idx(F5, t.HEARD_LOUD, E0)
+    a.stb_idx(F1, t.HEARD_LIMIT, E0)
+    a.stb_mem(FD, t.HEARD_N)             # last: a page never sees half of one
+    a.pop(E0)
     a.orb_imm(FC, 0x80)
     a.ldb(FA, F5)
     a.label("k_judged")
@@ -1344,6 +1360,36 @@ def build_order():
     a.stb_mem(F0, d + 1)
     a.ret()
     a.label("g_knock")
+    a.cmpb_imm(F0, m59bus.HEARD_PAGE)
+    a.jne("g_counts")
+    # ---- page 13 (version 10; was C88): the two knocks behind those the page showed last;
+    #      with one new, it and the one before; with none, the last two again
+    a.ldb_mem(F0, t.HEARD_N)
+    a.stb_mem(F0, d + 7)
+    a.ldb(F6, F0)
+    a.subb_mem(F6, t.HEARD_SHOWN)        # how many it has not shown
+    a.cmpb_imm(F6, t.HEARD_ROOM + 1)
+    a.jnc("h_held")                      # a borrow: all of them still in the ring
+    a.subb_imm(F0, t.HEARD_ROOM - 2)     # the oldest two the ring has
+    a.sjmp("h_at")
+    a.label("h_held")
+    a.cmpb_imm(F6, 2)
+    a.jnc("h_at")                        # a borrow: none or one, up to the newest
+    a.ldb_mem(F0, t.HEARD_SHOWN)
+    a.incb(F0)
+    a.incb(F0)
+    a.label("h_at")
+    a.stb_mem(F0, t.HEARD_SHOWN)
+    for k in (1, 0):                     # the newer into b4-b6, the older into b1-b3
+        a.ldbze(F6, F0)
+        a.andb_imm(F6, t.HEARD_ROOM - 1)
+        for j, at in enumerate((t.HEARD_AT, t.HEARD_LOUD, t.HEARD_LIMIT)):
+            a.ldb_idx(F1, at, F6)
+            a.stb_mem(F1, d + 1 + 3 * k + j)
+        if k:
+            a.subb_imm(F0, 1)
+    a.ret()
+    a.label("g_counts")
     a.cmpb_imm(F0, m59bus.KNOCK_PAGE)
     a.jne("g_faults")
     # ---- page 11 (version 9; was C83, C84): the knock control's counts, a slot each time

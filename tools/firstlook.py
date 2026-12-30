@@ -192,6 +192,9 @@ CELLS = {
     "teeth_at": (span(0, 1), span(0, 3)), "teeth_first": (one(0), span(-32768, 32767)),
     "teeth_second": (one(0), span(-32768, 32767)), "teeth_first_n": (one(0), ANY),
     "teeth_second_n": (one(0), ANY),
+    # how loud each decided knock was (page 13, release 20 on): in the same RAM, nought from the
+    # boot, and no knock is decided before the engine turns under load
+    **{f"heard_{x}{k}": (one(0), ANY) for x in ("at", "loud", "limit") for k in (0, 1)}, "heard_n": (one(0), ANY),
 }
 #: What the ECU's memory holds after a write or a battery off.
 FRESH = {"adapt_add": 0, "adapt_mul": 128, "altitude": 115, "band": 0, "ready": 0x6D,

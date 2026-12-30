@@ -2332,6 +2332,61 @@ def report_own_counts(second, out=sys.stdout, found=None, bursts=None):
           "repeats is the camshaft staying or the sensor silent, and the fault page says which)", file=out)
 
 
+#: How long before the page that brings it a knock's rise is looked for: two knocks a page,
+#: a page every 520 ms, so the last of eight in a row comes two seconds late.
+HEARD_LATE = 4.0
+
+
+def loudness(second, found=()):
+    """How loud each knock was that the ECU decided, from 0x6B6's page 13
+    (release 20 on): [(when -- its rise among `found`, `knocks()`'s, else
+    the page's time --, whether that is the rise's, the cylinder, how
+    loud, what it was held to)], or None for a capture without the page.
+    **A knock decided before the capture's first page is not in it**: the
+    page goes on showing the last two for as long as no other comes."""
+    pages = [r for r in second if "heard_n" in r.fields]
+    if not pages:
+        return None
+    n = first = 0
+    was, seen, out = None, set(), []
+    left = {c: [k[0] for k in found if k[1] == c and k[3] == "knock"] for c in CYLINDERS}
+    for r in pages:
+        now = r.fields["heard_n"]
+        n += (now - was) & 0xFF if was is not None else 0
+        was = now
+        for number, c, loud, limit in busframes.m59bus.heard(r.fields):
+            at = n - ((now - number) & 0xFF)
+            if at <= first or at in seen:
+                continue
+            seen.add(at)
+            near = [t for t in left[c] if r.t - HEARD_LATE <= t <= r.t + 0.1]
+            if near:
+                left[c].remove(near[0])
+            out.append((near[0] if near else r.t, bool(near), c, loud, limit))
+    return out
+
+
+def report_loudness(second, found=(), out=sys.stdout):
+    """Prints `loudness()`, a knock a line, those of one cylinder that
+    follow each other within a second as one run."""
+    heard = loudness(second, found)
+    if heard is None:
+        return
+    print(f"  how loud each was (0x6B6's page 13): the window's level over what the ECU held it to, {len(heard)} "
+          "knocks; a knock ends with the step later it brings, a sound that is none stays as loud", file=out)
+    runs = []
+    for k in heard:
+        if runs and runs[-1][-1][2] == k[2] and k[0] - runs[-1][-1][0] < 1.0:
+            runs[-1].append(k)
+        else:
+            runs.append([k])
+    for run in runs:
+        print(f"{run[0][0]:10.1f} s   {run[0][2]}   " + ", ".join(
+            f"{loud / limit:.2f} ({loud} / {limit})" + ("" if limit < loud else " by the level outright")
+            if limit else f"{loud} / 0" for _, _, _, loud, limit in run)
+            + ("" if all(k[1] for k in run) else "   (the page's time)"), file=out)
+
+
 def report_knocks(path, out=sys.stdout):
     """Prints every knock with its cylinder, engine speed, load and gear,
     and the full-throttle seconds and knocks by the spark map's row and
@@ -2401,7 +2456,9 @@ def report_knocks(path, out=sys.stdout):
             rate = f" ({kn[i] / sec[i] * 10:.2f})" if sec[i] >= 40.0 else ""
             cells.append(f"{what}: {sec[i]:5.1f} s {kn[i]}{rate}")
         print("    " + "   ".join(cells), file=out)
-    report_own_counts(read_both(path, frames)[2], out, found, bursts)
+    second = read_both(path, frames)[2]
+    report_own_counts(second, out, found, bursts)
+    report_loudness(second, found, out)
     return True
 
 
