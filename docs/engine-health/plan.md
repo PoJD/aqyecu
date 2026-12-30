@@ -282,10 +282,10 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 14 since release
-  18, 29/12: release 17 has passed it too, and begins on its own +3 for cylinder 1, SHA-256
-  `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`; an earlier one is run anew in the cloud
-  first — one that has not been says so), every line then with its own
+  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 18 since 30/12:
+  releases 18 and 19 have passed it, **every earlier one, release 17 too, is run anew in the cloud
+  first** and is refused until then; release 17 begins on its own +3 for cylinder 1, SHA-256
+  `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`), every line then with its own
   `--release` — **release 16** (the spark at nought again: its cells are asked for over
   CAN, and nothing is kept behind a write), SHA-256
   `133934aa83c4f9aba529064257309a22c955e20a3e0ae9a473f8a713377e4428`; **release 15**
