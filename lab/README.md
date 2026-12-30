@@ -1094,6 +1094,26 @@ S1, S2, B2, L1 and L2 stay as they are; the rest:
 - **B1″**: over its own doubt on two thirds of the captures.
 - P1 to P3 are not asked again without a network taught again: what stood was a curve.
 
+### The fourth round, its first two captures (30/12/2026)
+
+`165` and `166`, release 19's first idle and first drive, came to `main` an hour and more
+after the rules. Three captures with a voice are wanted by every rule but K3″, so
+**these are figures and one verdict**:
+
+- **K3″ inside, the four together and each by itself**, over the pulls from 3,800 rpm:
+  cylinders 1 / 2 / 3 / 4 counted 0 / 2 / 6 / 0, foretold 2.7 / 7.0 / 4.1 / 1.7, 8 for
+  15.6 in all. K1″ and KO have one voice, the right way both (+1.17 and +0.32). **The
+  line asks of full throttle alone**: cylinder 2's knocks at part throttle under 2,700
+  rpm on `166` are outside every row it was fitted to.
+- **S1**: the cell's lively speed on `166` 2.6 / 5.2 / 5.7 % by band, "nothing changes"
+  7.3 / 36.6 / 37.7.
+- **The cell taught on over the orders is under the kept one in every cell of both**: on
+  `166` 0.6 for 0.8 % at the calm idle past five seconds, 5.1 for 6.3 lively; on `165`, a
+  first idle after a write, 7 for 21. `again` is not: 25 on `165`, 6.6 lively on `166`.
+  Blind, and one capture short of a verdict.
+- **S3″** not asked of either (`165` cold and on a write's idle air, `166` eight tenths
+  inside); **S2** one touch, the hybrid's peak 2.4 % off.
+
 ### What a larger network has to beat (30/12/2026)
 
 Written before one is built, from the third round's figures: the incumbent of every

@@ -392,7 +392,8 @@ teaching, the kept models on `147`–`164` and a larger network:
 
 - **The fourth round**, blind, by the rules already written (`lab/fourth.py`): the frozen
   models on the captures behind `164` — the knock's line fitted anew, 1 and 4 counted at
-  last or not; the cell taught on over the orders against the kept one.
+  last or not; the cell taught on over the orders against the kept one. `165` and
+  `166` are read: the knock's count inside; one capture more for the other verdicts.
 - **The mixture off the idle at the desk** (`lab/drive.py`): the lambda controller swings a
   quarter to two fifths slower than the car's, the probe at full throttle reads 0.18 V low.
   The gas's time to the probe and the probe's rich voltage, fitted to the recordings; then
