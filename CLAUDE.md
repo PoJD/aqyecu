@@ -393,7 +393,11 @@ lab/              neural networks on the recordings (*the maintainer*,
                   a model taught again wants new captures of its own, and
                   `held.FROZEN` refuses any other; the score in
                   `lab/held.json`; step 7's two by `held.py drive`,
-                  `held.FROZEN_DRIVE`, `lab/held-drive.json`); `lab/README.md`
+                  `held.FROZEN_DRIVE`, `lab/held-drive.json`); `lab/README.md`;
+                  **`lab/compress.py` asks a synthetic crank whether a
+                  relative compression can be read on the overrun's fuel
+                  cut** (*the maintainer*, 30/12/2026, the audit's A034
+                  study: no capture holds the teeth; `docs/proposals.md` C82)
 ```
 
 **The ECU's release notes are `ecu/changelog.md`** (*the maintainer*,

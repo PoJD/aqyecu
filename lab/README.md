@@ -74,6 +74,7 @@ python lab/held.py next [--write]           # the next round: the same weights o
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
 python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the trim's target, asked of stops already driven (no network)
+python lab/compress.py pass | reach | segments | gauge   # a relative compression on the overrun's fuel cut, asked of a synthetic crank (no network, no capture)
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -1538,3 +1539,77 @@ stepped cylinder's own spark in the rows is the common one and its cell.
 made up; `test_knock.py` the line, its limit, the fuel's step and the
 retard to counts made up, and the kept files to what is said of them here;
 `test_held.py` the rules to figures made up and the score to the rules.
+
+## A relative compression on the overrun, asked of a synthetic crank (`compress.py`)
+
+*The owner*, 30/12/2026, on the audit's A034 study
+([`A034-studies.md`](../docs/audit/engine-health/A034-studies.md), *Relative
+compression on fuel cut*): of its diagnostics the one tried first, in
+simulation. **No network and no capture**: no recording holds the crank
+wheel's teeth, so this is a model and its referee, and nothing of it is a
+reading of the car.
+
+**The model.** Four cylinders with the fuel cut — each one's air squeezed and
+let out again between its valves' closing and opening, the manifold at
+30 kPa, the moving masses, friction — on the twin's flywheel, in gear on a
+driveline that swings at 6 Hz, turning a 60-2 wheel that is out of centre and
+whose teeth are not where they should be, each edge stamped by a timer of a
+given grain. **A leak is a hole**: the charge goes out while the cylinder
+stands over the other side and comes in while it stands under it, by time —
+so it is worth less the faster the engine turns, and `gauge()` gives each
+leak as the bar a compression tester would read at the starter's speed (a
+sound cylinder 13.3; the car's four read 12, and 13 in 2018,
+`evidence.md` H1).
+
+**The reading.** 3 against 2 and 1 against 4 alone, each pair on the same
+teeth a revolution apart, the logarithm of every tooth's time, a dead centre
+less the mean of its partner's before and after: the wheel leaves that
+difference whole, and a steady fall of the speed with it. Three figures in
+rpm — the slowing into the dead centre, what is got back, and the speed left
+behind (*net*) — and a cylinder is named only where the net stands five
+errors off nought with one sign in each third of the stretch.
+
+**The audit's pass condition holds** (`compress.py pass`, `test_compress.py`):
+a wheel 0.3° out of centre, a timer of 4 µs, the brake pressed in the stretch,
+the drag doubled, the driveline swinging, a bump, the dead centre two teeth
+off either way, and all of it at once name nobody in 72 readings (the net at
+most 2.5 errors off nought); a leak planted in each cylinder in turn, to the
+crankcase or to the manifold, names that cylinder in 32 of 32 and its partner
+once the camshaft's names are a revolution out.
+
+**What it wants** (`compress.py reach`; seconds of fuel cut, added up over a
+drive, for five errors):
+
+| the teeth's times from | rpm | a cylinder at 12.3 bar | 11.3 | 9.5 | 7.0 |
+|---|---|---|---|---|---|
+| the ECU's timer, 1 µs | 1,600 | 42 s | 9 s | 2 s | 1 s |
+| | 2,200 | 345 s | 74 s | 17 s | 5 s |
+| | 3,000 | 4,400 s | 960 s | 226 s | 63 s |
+| a sound card, edges to 0.3 µs | 1,600 | 9 s | 2 s | — | — |
+| | 2,200 | 36 s | 8 s | 2 s | 1 s |
+
+**Low in the speed is where it reads**: 1,500 to 2,000 rpm, the crank
+wheel's band 1, a leak worth four times what it is at 3,000. A cylinder a
+tester would pass (11 to 12 bar for 13) shows in a minute or two of such
+overruns — the pressure there, 6 bar at the dead centre, lies between the
+idle's and the tester's, which is where H1's leak would have to be.
+
+**The 180° segments on file do not read it, and name the wrong cylinder**
+(`compress.py segments`). The ECU's segment begins 72° before a dead centre:
+it holds the weak cylinder's saving into the dead centre and its loss behind
+it, which cancel. The speed it leaves behind is in the *next* segment — a
+leak in 3 reads 3 less 2 at nought and **1 less 4 at +0.3 to +1.1 rpm** at
+1,600 rpm (11.3 to 7 bar), +0.1 to +0.5 at 2,200. So the pairs' contrasts at
+nought on the fuel cut (above, *What it answers of C69*, 4; `refuted.md`
+D21) hold a leak of any of the four under that order of size — some 10 bar
+on the gauge at 1,600 to 2,000 rpm, by the model alone — and say nothing
+finer. *Not done*: the bus's own speeds (0x280) and `cylscan.py`'s share of a
+stroke run on the synthetic crank, which is what would put a figure on file
+beside these rows.
+
+**What it is not.** The sizes rest on the hole's law, the twin's flywheel
+and a driveline assumed; no figure here was held to the car. It cannot give
+bar, cannot tell a valve from the rings (a hole to the manifold reads as one
+to the crankcase), and one pair against the other stays the wheel's. **It
+needs the teeth**: the sound card of `docs/proposals.md` A1, or the ECU's own
+tooth times on a frame (C82).

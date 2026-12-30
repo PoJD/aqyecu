@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C81, D3, E15, F31.
+- **A new number follows the highest ever used**: A8, C82, D3, E15, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -48,6 +48,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | C75 | room in a pass: the tuning's part out of the passes that need none of it | the desk; for the next thing that runs with every pass |
 | C79 | the cylinders' spark on a fall of the engine speed: a check in the gate | with the next image |
 | C81 | the full-throttle spark kept over CAN made the image's own | with the next image |
+| C82 | the crank wheel's teeth round each dead centre on the overrun's fuel cut, on a frame | room in a pass and in bank 8 (C75); after A1, or in its place |
 
 ## D. A record of every drive
 
@@ -114,6 +115,8 @@ four fifths of it leaves with the electrical load on
   which shares its half of the wheel. **3 short in compression**: charge lost, a valve or
   the rings (H1). **Compression like 2's, the burn short**: dilution or deposit (H1, H13).
 - **What it does not say**: which valve; that is A2's.
+- **The same recording through an overrun reads the compression with nothing burning**
+  (`lab/compress.py`, C82): 3 against 2 on the fuel cut at 1,500 to 2,000 rpm.
 - 3 is put on its floor by a SET over CAN, no write. *Not checked*: G28's amplitude at
   the idle, where its wire is reached.
 
@@ -279,6 +282,18 @@ Release 15's spark with 2 and 3 later, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −
 18's own (`refuted.md` D21), and stands in the ECU's kept RAM alone: a write or the battery off
 brings the other back, unsaid. The three rows folded into the main spark map, the four the image's set 1. No
 image for it alone; until then the KEEP is made again behind either.
+
+### C82. The teeth round a dead centre on the overrun — a relative compression
+
+The audit's A034 study, tried in simulation first (`lab/README.md`, *A relative compression
+on the overrun*): on the fuel cut a cylinder that loses charge leaves the crank slower
+behind its dead centre than its partner on the same teeth does, and a synthetic crank
+names it — a cylinder at 11 bar for 13 in a minute or two of overruns at 1,500 to 2,000
+rpm with the ECU's 1 µs tooth times, nothing else naming one. The 180° segments on file
+cannot (the weak cylinder's own segment cancels). **What it needs is the teeth**: A1's
+sound card through an overrun, with nothing built, or the thirty tooth times round a dead
+centre kept by the ECU on the cut and sent a page at a time. The second wants bytes bank 8
+does not have and a pass with room (C75). *Not checked*: the model's sizes against the car.
 
 ## D. A record of every drive — why
 
