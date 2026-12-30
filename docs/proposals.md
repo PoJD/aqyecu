@@ -72,7 +72,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| F15 | the learnt engine: the fourth round on release 19's drives; the mixture off the idle at the desk | an hour behind each drive; a day, `lab/` |
+| F15 | the learnt engine: the fourth round's verdicts on release 19's next drive; the engine over 6,000 rpm and cold | an hour behind the drive, `lab/` |
 
 ## G. A new board
 
@@ -406,20 +406,17 @@ thousandths of an rpm. E13 and E14 go into the same converter.
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 
 *The owner*, 25/12: for the learning of it more than for what it gives. Steps 1 to 7 are
-done and scored, and on 30/12 so were a whole drive at the desk, the two other ways of
-teaching, the kept models on `147`–`164` and a larger network:
+done and scored, and on 30/12 so were a whole drive at the desk with its mixture, the two
+other ways of teaching, the kept models on `147`–`164` and a larger network:
 [`lab/README.md`](../lab/README.md). **What is left**:
 
 - **The fourth round**, blind, by the rules already written (`lab/fourth.py`): the frozen
   models on the captures behind `164` — the knock's line fitted anew, 1 and 4 counted at
   last or not; the cell taught on over the orders against the kept one. `165` and
   `166` are read: the knock's count inside; one capture more for the other verdicts.
-- **The mixture off the idle at the desk** (`lab/drive.py`): the lambda controller swings a
-  quarter to two fifths slower than the car's, the probe at full throttle reads 0.18 V low.
-  The gas's time to the probe and the probe's rich voltage, fitted to the recordings; then
-  W4 asked on a drive they were not fitted to.
-- **Wanting**: seconds over 6,000 rpm; the scatter of one burn and the next off the idle;
-  the desk's engine cold; the clutch. The motorway evening is on file (`162`, `164`).
+- **Wanting**: the air and the torque over 6,000 rpm (`166`'s 27 s from 6,200 rpm on are
+  the first to hold there); the scatter of one burn and the next off the idle; the desk's
+  engine cold; the clutch.
 
 It would not answer a rule never run better than the twin. It could give the engine off
 the idle without each mechanism reasoned, the falls' tail, and a second opinion. Nothing

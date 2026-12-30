@@ -101,6 +101,9 @@ STEP_S = 0.01
 PLATE_CELL, FRONT_CELL, REAR_CELL, AIR_CELL = 0xB9, 0xC816, 0xC817, 0xCD6E
 REAR = (0, 5)                           # the rear probe's channel
 FACTOR, CAP_FACTOR = 0xC00D, 0xC00F
+#: The tenths of a second since the start: from a hundred seconds on the ECU takes full load at once at any
+#: engine speed (README, *Who closes the loop, and when*), and a warm recording is always that far.
+RUN_FOR, OLD_ENOUGH = 0xCD56, 1000
 ADAPT = {"adapt_add": 0xC829, "adapt_mul": 0xC825}
 GUARD, METER = 0xD0CC, 0xC524
 FAST_CELLS = ("maf", "plate", "front", "spark", "lambda")   # 0x6B4's, every 10 ms; the others are 0x6B6's pages
@@ -214,6 +217,7 @@ def desk(img, board, learnt, settle_s=SETTLE_S):
         if name in learnt:
             e.hold(cell, int(learnt[name]) & 0xFF)       # the additive one is a signed byte
     e.run(1.0)
+    e.m[RUN_FOR], e.m[RUN_FOR + 1] = OLD_ENOUGH & 0xFF, OLD_ENOUGH >> 8
     was = e.save()                                   # the sweeps file faults of their own: taken back
     reads = {"plate": calibrated(e, p.PLATE, PLATE_CELL, least=PLATE_LEAST),
              "front": calibrated(e, p.FRONT, FRONT_CELL), "rear": calibrated(e, REAR, REAR_CELL)}

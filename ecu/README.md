@@ -1578,8 +1578,8 @@ routine below resolves consistently under it.
   4,000 rpm on `146`–`166` the loop was open and the controller at
   nought in the first second. **Until 30/12 this said that a floored
   pedal under 4,200 rpm leaves the loop closed for ten seconds**: that
-  is an engine just started, as the desk's always is (`m59replay.py`
-  and the gate begin theirs seconds before what they ask).
+  is an engine just started, as the gate's is, seconds before what it
+  asks (`m59replay.py` and `lab/drive.py` set `CD56` past it since).
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
   (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
   byte for byte the same; first row 123 123 123 129 …) **plus `C539`
@@ -9549,7 +9549,9 @@ python3 ecu/m59replay.py IMAGE CAPTURE --from S --to S [--lead 3] [--phases N] [
   the meter's own curve, trimmed until the ECU's `CD6E` reads the recording's, and
   **the throttle body's idle switch** as 0x280's throttle byte shows it
   (`closedflag.py`). The altitude factor and the two lambda adaptations are held where
-  the frames have them. Twelve seconds at the stretch's first moment come first, the
+  the frames have them, and the engine is long since started (`CD56`, since 30/12/2026:
+  in `164`'s pull from 2,700 rpm the controller stood at −25 % without it, at nought
+  with it as on the car). Twelve seconds at the stretch's first moment come first, the
   lambda controller held at the car's, then `--lead` seconds of the recording unread.
 - **Three things the first tries taught**, each now in the tool: **the crank's speed,
   the plate and the air go on a line between two frames** — the speed in steps is a

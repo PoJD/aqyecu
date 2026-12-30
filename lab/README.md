@@ -1168,7 +1168,7 @@ engine's is in the tool's docstring, and so are its four rules, which went to `m
 before a whole drive was run.
 
 `146` on release 15 and the evening of `162` and `164` on release 18 with the spark the
-car had kept over CAN, asked for on the desk's bus as it was at the car; pieces of 30 s,
+car had kept over CAN, asked for on the desk's bus as it was at the car; the mixture still the idle's; pieces of 30 s,
 each begun at the recording's speed, a flat road (`lab/drive.json`):
 
 | | `146` | `162` | `164` |
@@ -1209,12 +1209,42 @@ speed than the car's, up or down a hill the desk does not know.
   turned by a recording), one record of no P-code, and P1300 once on `164`, not looked
   into. The car filed none on the three drives.
 
+**The mixture made for a drive, and the drives asked again** (the same evening). Two
+constants were the idle's and stayed so at fourteen times the air: the gas's mixing at the
+probe, now by the exhaust's flow, and the wall's film, now by the engine cycle; and the probe
+reads over the idle's 730 mV in a rich mixture. Set on six steady stretches of `159` and
+`161` (on one of them the desk's loop never closed) and on the full throttle of `156` to
+`161`; W5, the probe's level at full throttle, written before a drive was run.
+
+- **The first run, one piece in three: W4 held on all three** (0.46 / 0.50 / 0.48 s for 0.52 /
+  0.53 / 0.47 on `162` / `164` / `166`) **and W5 on none** (0.12 / 0.16 / 0.07 V low). The
+  fault was in the start: for a hundred seconds behind one the ECU waits up to ten seconds of
+  an open plate under 4,200 rpm before it takes full load, and every piece began seconds
+  behind a start (`ecu/README.md`, *Who closes the loop, and when*, which had this wrong too).
+- **The second, the engine long since started, the same rules, on pieces the first had not
+  asked**; `162` and `164` had been run whole above, `166` never:
+
+| one piece in three | `162` | `164` | `166`, release 19 |
+|---|---|---|---|
+| pieces, of them at full throttle | 21, 260 s | 17, 206 s | 47, 249 s |
+| the road speed 10 s on, km/h: the desk / the ECU's torque / held | 4.6 / 4.9 / 17.7 | 3.8 / 5.0 / 18.7 | 4.9 / 6.4 / 18.3 |
+| … 30 s on | 9.0 / 10.8 / 36.5 | 9.6 / 13.7 / 36.7 | 7.4 / 11.6 / 34.5 |
+| the load, `A6`: open plate / full / let go | 3.5 / 3.9 / 1.2 | 3.9 / 3.9 / 1.7 | 3.5 / 4.2 / 1.4 |
+| the spark, deg | 0.9 / 1.1 / 0.8 | 1.1 / 1.3 / 1.7 | 1.2 / 1.4 / 1.3 |
+| the controller's swing at an open plate, s, the desk / the car | 0.48 / 0.52 | 0.54 / 0.59 | 0.49 / 0.51 |
+| the front probe at full throttle, V off the car's in the mean | +0.00 | −0.01 | +0.02 |
+| W1, W3, W4, W5 | hold | hold | hold |
+| W2 the load, its cap, the spark | holds | holds | *does not hold* (4.15 for 4 at full) |
+
+In the held stretch of `166` over 6,000 rpm the desk's load stood 6 to 8 of `A6` under the
+car's: the air there was learnt from a few seconds a capture.
+
 **What it is for**: how an image behaves in a drive of the car's before it is written —
 where the load, the cap and the spark stand, whether it runs through — set beside the
 image before it on the same drive. **What it is not for**: a knock (the desk has none,
-ask `knock.py`), the lambda loop's timing off the idle, a change of gear, a cold engine,
-or a figure finer than the table's. Some forty minutes of four processors a drive; no
-part of the gate.
+ask `knock.py`), a change of gear, a cold engine,
+or a figure finer than the table's. Some forty minutes of four processors a drive,
+`--every 3` a third of it; no part of the gate.
 
 ## The two other ways of teaching the cell, tried (`causes.py`; 30/12/2026)
 
