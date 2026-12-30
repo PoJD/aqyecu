@@ -250,7 +250,7 @@ def build(path, frames=None):
             own = 0.0
             if now is not None and not np.isnan(out["load"][-1]):
                 own = 0.75 * m59tune.cyl_step(now[1], c, int(out["rpm"][-1] / m59tune.RPM), int(out["load"][-1]),
-                                              now[2])
+                                              now[2], release)
             out[f"own{c}"].append(own)
             out[f"rough{c}"].append(cells[f"rough{c}"].mean(e, t1))
             out[f"seen{c}"].append(cells[f"rough{c}"].count(e, t1))

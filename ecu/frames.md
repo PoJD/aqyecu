@@ -278,7 +278,7 @@ control's decisions counted*, *The camshaft's edge on the crank wheel*):
 - **`knock_judged`**: every ignition the knock control judged, the four
   slots together — the rate's denominator.
 - **`cam_edge`**: the camshaft sender's edge on the crank wheel, half teeth
-  behind the gap (`D3EB`), 3 °CA a count; 177 at the desk.
+  behind the gap (`D3EB`), 3 °CA a count; 35, seldom 36, less the half turns on the car (`166`: 105 °CA, the factory's nominal 108).
 
 **The counts turn over and are never set** (bytes at 256, the word at
 65,536; kept RAM, `C6F1`–`C6FF`): a reader takes the difference from one

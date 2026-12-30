@@ -58,6 +58,14 @@ class Words(unittest.TestCase):
         self.assertIsNone(faultwords.words(0x2181))
         self.assertIsNone(faultwords.words(0x8423))
 
+    def test_the_code_our_own_images_file(self):
+        self.assertEqual(set(faultwords.OURS), {0x0016})
+        self.assertFalse(set(faultwords.OURS) & set(faultwords.WORDS))
+        self.assertIn("belt has jumped", faultwords.words(0x0016))
+        self.assertEqual(faultwords.vag_number(0x0016), 16400)
+        # an image of ours holds it, the original does not: the list fits both
+        self.assertEqual(faultwords.against_table(image({*faultwords.WORDS, 0x0016})), ([], []))
+
     def test_an_unsure_code_says_so(self):
         self.assertEqual(faultwords.UNSURE, {0x1560, 0x1660})
         for code in faultwords.UNSURE:

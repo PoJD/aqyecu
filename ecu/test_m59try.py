@@ -163,6 +163,27 @@ class TheRules(unittest.TestCase):
         self.assertEqual(o.shown(), (0, 0, 0, 0))
 
 
+class TheBelt(unittest.TestCase):
+    """A camshaft out of its place against the crank (release 20)."""
+
+    def test_the_places_that_are_the_belts_own(self):
+        t = y.t
+        self.assertEqual([y.belt(d) for d in (105, 108)], [None, None])          # the car's, 165 and 166
+        self.assertEqual([y.belt(105 + 3 * n) for n in (-4, -3, 4, 5)],
+                         [t.BELT_EARLY, None, None, t.BELT_LATE])
+        for tooth in (15, 18):                       # a tooth of the belt either way is out from either place
+            for d in (105, 108):
+                self.assertEqual((y.belt(d - tooth), y.belt(d + tooth)), (t.BELT_EARLY, t.BELT_LATE))
+
+    def test_the_entry_in_the_ecus_tables(self):
+        new = {a: n for a, (_, n) in y.fault_tables().items()}
+        at = y.t.CODES + 5 * y.t.BELT_ENTRY
+        self.assertEqual(new[at], bytes.fromhex("0016161616"))
+        self.assertEqual(new[0x7460 + 5 * y.t.BELT_ENTRY], new[at])
+        self.assertEqual({len(o) - len(n) for o, n in y.fault_tables().values()}, {0})
+        self.assertEqual(len(y.belt_call()), len(y.BELT_OLD))
+
+
 class ThePlaces(unittest.TestCase):
     def test_no_part_meets_another(self):
         with t.tel9():

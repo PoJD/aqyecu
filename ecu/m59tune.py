@@ -116,6 +116,10 @@ WITHHELD = 0x40                   # `APPLIED` from the spark's hook to `step` (v
 #                                   step earlier wanted and not added, a retard at the guard
 GUARD_FIRST = 17                  # the first release whose common step reads the guard before it is added
 CYL_SCALE = (32, 175)             # the two weights' product, 0 to 700, as 0 to 128
+TOP_CYL, TOP_STEPS = 3, 2         # -- and at the top cylinder 3 two steps later still, where its own cell
+TOP_FROM = 147                    # has it a step later at all (version 10, release 20; the owner,
+TOP_FIRST = 20                    # 30/12/2026): from 5,880 rpm the load falls to where a cell is but
+#                                   half given, and it was 3 alone that knocked there (`166`)
 
 # ---- the places
 CODE = 0x23B70                    # bank 8, behind the frames' code (to version 2 0x23BD0, to
@@ -314,24 +318,30 @@ def spark_step(cells, speed, load, fell=False):
     return 0 if fell and s > 0 else s
 
 
-def cyl_step(cells, cylinder, speed, load, fell=False):
+def cyl_step(cells, cylinder, speed, load, fell=False, release=None):
     """The steps of 0.75 degCA earlier the code gives one cylinder's own
     spark at an engine speed (units of 40 rpm) and a load (A6): its cell
     by the two weights -- the speed's from `FUEL_LOW` over `FUEL_SPAN`,
     the load's from `SPARK_FROM` over `SPARK_SPAN` --, to the nearest
     step; a step earlier dropped where `fell`: the guard fallen, or any
-    cylinder's retard at `GUARD` on the pass's own reading (`emit_cyl`)."""
+    cylinder's retard at `GUARD` on the pass's own reading (`emit_cyl`).
+    Cylinder `TOP_CYL`'s, where that is a step later at all, `TOP_STEPS`
+    later still from `TOP_FROM` on -- in an image of `TOP_FIRST` and
+    after it (`release` None: the code as it stands here)."""
     wr, wl = min(speed - FUEL_LOW, FUEL_SPAN), min(load - SPARK_FROM, SPARK_SPAN)
     if wr < 0 or wl < 0:
         return 0
     step = cells[CYL_CELL[cylinder]]
     q = abs(step) * (wr * wl * CYL_SCALE[0] // CYL_SCALE[1]) + 64 >> 7
+    if (step < 0 and q and cylinder == TOP_CYL and speed >= TOP_FROM
+            and (release is None or release >= TOP_FIRST)):
+        q += TOP_STEPS
     return (0 if fell else q) if step > 0 else -q
 
 
-def cyl_bytes(cells, speed, load, fell=False):
+def cyl_bytes(cells, speed, load, fell=False, release=None):
     """`CYL_TERM`'s four bytes as the code leaves them, by slot."""
-    return bytes(-cyl_step(cells, c, speed, load, fell) & 0xFF for c in t.FIRING)
+    return bytes(-cyl_step(cells, c, speed, load, fell, release) & 0xFF for c in t.FIRING)
 
 
 def fuel_word(word, cells, cylinder, speed, load):
@@ -940,7 +950,10 @@ def emit_cyl(a):
 
     **With both weights whole** -- from 4,000 rpm at a load of 138 and
     over, where a pass has the least time -- a byte is its cell and
-    nothing is multiplied. Uses F0-F7; the way back (`TRAMP9`) restores
+    nothing is multiplied. **Cylinder `TOP_CYL`'s byte, where it is a step
+    later, `TOP_STEPS` later still from `TOP_FROM` on** (version 10):
+    there the load at full throttle is 120 to 127, where a cell of two
+    steps is given as one. Uses F0-F7; the way back (`TRAMP9`) restores
     F6 and F7."""
     b = TUNE + CELLS_AT
     slots = _cyl_slots()
@@ -995,6 +1008,19 @@ def emit_cyl(a):
     a.label("y_out")                     # under the cells' reach: four noughts, and the
     a.call("y_guard")                    # common step's guard judged all the same
     a.jump("y_none")
+
+    def top(k):                          # ---- the top: `TOP_CYL`'s byte in F0, before it is
+        if t.FIRING[k] != TOP_CYL:       # written, `TOP_STEPS` later still where it is later at all
+            return
+        at = f"y_low{a.pc:X}"
+        a.cmpb_imm(t.X_REG, TOP_FROM)
+        a.jnc(at)                        # a borrow: under it
+        a.cmpb_imm(F0, 0)
+        a.je(at)
+        a.jbs(F0, 7, at)                 # a step earlier: as it is
+        for _ in range(TOP_STEPS):
+            a.incb(F0)
+        a.label(at)
     a.label("cyl")
     a.ldbze(F4, t.X_REG)                 # the engine speed's weight, 0 to `FUEL_SPAN`
     a.sub_imm(F4, FUEL_LOW)
@@ -1023,6 +1049,7 @@ def emit_cyl(a):
         if high:
             a.shrb(F0, 4)
         a.call("y_one")
+        top(k)
         a.stb_mem(F0, CYL_TERM + k)
     a.jump("y_live")
     a.label("y_whole")                   # ---- both weights whole: the byte is the cell, negated
@@ -1049,6 +1076,7 @@ def emit_cyl(a):
         a.xorb_imm(F0, 0x0F)
         a.incb(F0)
         a.label(f"w_put{k}")
+        top(k)
         a.stb_mem(F0, CYL_TERM + k)
     a.jump("y_live")
     a.label("y_one")                     # F0's low half, a cell -> F0 the slot's byte. Uses
@@ -1426,7 +1454,8 @@ def checks(img=None):
         def only(c, v):
             return [v if i == CYL_CELL[c] else 0 for i in range(CELLS)]
 
-        whole = all(cyl_step(only(c, v), c, s, load) == v
+        whole = all(cyl_step(only(c, v), c, s, load) == v - (
+                        TOP_STEPS if c == TOP_CYL and v < 0 and s >= TOP_FROM else 0)
                     for c in (1, 2, 3, 4) for v in range(-8, 8)
                     for s in (100, 140, 163) for load in (138, 200))
         gone = not any(cyl_step(only(c, v), c, s, load)
@@ -1435,7 +1464,8 @@ def checks(img=None):
         out.append((f"each cylinder's own spark: the ECU's four bytes as the pass of four writes "
                     f"them are `cyl_bytes`, {n} points of 24 records, a step earlier dropped where the "
                     f"guard fell; the cell whole from 4,000 rpm at a load of 138 and over, "
-                    f"nought to 3,000 rpm and to a load of 110", good and whole and gone))
+                    f"nought to 3,000 rpm and to a load of 110; cylinder {TOP_CYL}'s where it is a "
+                    f"step later {TOP_STEPS} later still from {TOP_FROM * RPM:,} rpm", good and whole and gone))
         cells = [0] * CELLS
         x = Desk()
         x.ecu.burst()

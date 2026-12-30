@@ -538,7 +538,27 @@ TE_PAIR = TEETH + 17              # bit 0: the pair the page showed last
 TE_MID = TEETH + 18               # a word: the stamp 18 deg behind the dead centre, this pass's
 TE_CALLED = TEETH + 20            # the tuning's count at the last pass with the cut standing
 TE_WAIT = TEETH + 21              # the passes the cut has stood, to `TE_SETTLE`
-TE_CELLS = (TEETH, TEETH + 22)
+# -- and the camshaft's place against the crank held to where a belt that has not moved puts
+# it (version 10, release 20; was docs/proposals.md C85; `m59try.build_order`'s `belt`)
+BELT_N = TEETH + 22               # how many looks running found the edge out of its place, to `BELT_PASSES`
+TE_CELLS = (TEETH, TEETH + 23)
+BELT_FROM = 20                    # the first release with it
+BELT_ENTRY = 0x56                 # the fault's entry: the ECU's own for a camshaft adjuster that this
+#                                   calibration leaves out and the engine has not (no code, FF00)
+BELT_CODE = "P0016"               # crankshaft and camshaft do not stand to each other
+BELT_BIT = (0xC0F9, 0)            # the entry's bit: at fault
+BELT_LATE, BELT_EARLY = 1, 2      # the record's kind: the edge behind its place, before it
+CAM_PLACE = 0xC4F2                # the edge's place, degCA behind the half turn's gap, in threes, made at
+#                                   every edge at any speed (0x02542); nought from the boot to the first
+BELT_LEAST, BELT_MOST = 94, 119   # the places that are the belt's own: the car's is 105 or 108 at every
+#                                   engine speed (captures 165, 166), the ECU's nominal one 108
+#                                   (`0656[24]`), a tooth of the belt 18. File at 93 and under, 120 and over
+BELT_PASSES = 25                  # 2 s at the idle: the ECU's diagnoses come round to it every 80 ms
+#                                   there, every 170 at 2,600 rpm (some 4 s)
+BELT_RPM = (13, 75)               # from 520 rpm to under 3,000, units of 40: at the top, where a pass has the
+#                                   least time, nothing is added -- a belt that jumps there is found below
+CAM_TURNS = 0xA9                  # the sender's level at the last eight turns of the crank: 55 or AA,
+#                                   turning over at every one -- else its own fault, P0341, is the ECU's
 TE_LOW, TE_HIGH = 32, 64          # the engine speed it is read at, 40 rpm a count: 1,280 to 2,559
 TE_MOST = 0x200                   # a segment's figure under this either way is added, us
 TE_SETTLE = 30                    # passes of the cut before a segment is read: the last charge

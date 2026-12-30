@@ -5143,3 +5143,25 @@ full throttle with 2 and 3 later, 0 / −2 / −1 / 0, over CAN (the entry below
 - *felt* (*the owner*): no difference in power; the idle a little restless beside the days before; the knock acceptable as it is
   now, no further step;
 - *not known*: whether cylinder 3's last step did anything; warm intake air on this spark.
+
+## 30 December 2026, evening — release 19 written, its first drive with ten minutes of overrun
+
+**Repairs**: release 19 written, 20:47–21:04 (`7396aec8…5987`): the full-throttle spark kept over CAN until
+then made the image's own; the knock control's decisions, the camshaft's edge and the crank's teeth on the
+fuel cut on the bus. Every adaptation reset by the write.
+
+**Tests**: the look before the first start and at the first idle, GO (`165`); a drive of 85 minutes (`166`): the
+stand after the write, 37 pulls — up to 21 s over 5,900 rpm in 4th —, then some ten minutes of overrun in 3rd and
+4th for the compression.
+
+**Changes after**:
+- *measured*: 0 / 2 / 1 / 0 knocks in 560 s at 3,800 to 5,900 rpm; five more of cylinder 3's in 54 s over
+  5,900 rpm; cylinder 2's retard at 12.75° twice, pulling away in 2nd (`refuted.md` D21, *Release 19's drive*);
+  **the camshaft's edge where it belongs, 105 to 108 °CA**; **on the fuel cut 3 no weaker than 2, 4 a little
+  weaker than 1** (`evidence.md` H1); the idle 30, every predicted figure inside; the fault memory empty, the
+  converter's test passed 9.3 minutes in;
+- *felt* (*the owner*): cylinder 2's knock not in a pull but pulling away; perhaps the exhaust's resonance;
+- *not known*: the compression a second time; why 2's sensor hears what it hears there.
+
+The same evening **release 20 built** at his word, not written: a fault of our own where the toothed belt has
+jumped, cylinder 3's spark later over 5,880 rpm.

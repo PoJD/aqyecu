@@ -148,6 +148,23 @@ class TheRules(unittest.TestCase):
         steps = [(i % 16) - 8 for i in range(u.CELLS)]
         self.assertEqual(u.unpack(u.pack(steps)), steps)
 
+    def test_cylinder_3_at_the_top(self):
+        cells = [0] * u.CELLS                       # release 19's and 20's own: 0 / -2 / -2 / 0
+        cells[u.cell_of("cyl", 2)] = cells[u.cell_of("cyl", 3)] = -2
+        at = lambda rpm, load, rel=None: [u.cyl_step(cells, c, rpm // u.RPM, load, release=rel)  # noqa: E731
+                                          for c in (1, 2, 3, 4)]
+        # where a pull runs over 5,900 rpm, A6 120 to 127, a cell of two is given as one
+        self.assertEqual(at(6200, 124, 19), [0, -1, -1, 0])
+        self.assertEqual(at(6200, 124), [0, -1, -3, 0])
+        self.assertEqual(at(6200, 124, 20), at(6200, 124))
+        self.assertEqual(at(6200, 150), [0, -2, -4, 0])
+        self.assertEqual((at(5840, 124), at(5880, 124)), ([0, -1, -1, 0], [0, -1, -3, 0]))
+        self.assertEqual(at(6200, 112), [0] * 4)    # no step given: none added
+        self.assertEqual(u.cyl_step([0] * u.CELLS, 3, 155, 150), 0)     # set 0 is the maps alone
+        cells[u.cell_of("cyl", 3)] = 2              # a step earlier: as it is
+        self.assertEqual(at(6200, 150)[2], 2)
+        self.assertEqual(u.cyl_bytes(cells, 155, 150, release=20), bytes((0, 0xFE, 0, 2)))
+
     def test_a_row_moves_itself_and_the_way_to_its_neighbours(self):
         cells = [0] * u.CELLS
         cells[u.cell_of("full", 4000)] = -4
