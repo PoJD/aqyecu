@@ -53,6 +53,9 @@ with four stretches of `146` seen in the building):
         difference: the load within 4 of A6, its cap within 3, the spark within 2.5 deg
     W3  the program ran it: no reset, and no fault filed in nine pieces of ten
     W4  the lambda controller's swing at an open plate within a fifth of the car's
+    W5  the front probe at full throttle within 0.05 V of the car's in the mean, a minute of it and more
+        (written 30/12/2026 with the wall, the mixing and the probe's rich end made for the drive, on `156` to
+        `161`, before a whole drive was run with them)
 
 `IMAGE` is the owner's file with the desk's side file beside it
 (`m59loop.owned()`), never the repository's. Some four seconds of a
@@ -93,6 +96,8 @@ CLUTCH_NM, HOLDS = 260.0, 1.5
 #: time; the pipe's part of it goes with the air, what is left with nothing
 #: is the least (general).
 IDLE_GS, LEAST_S, LEAST_MIX = 2.76, 0.03, 0.02
+#: An engine cycle at the idle, s: the wall gives up its fuel by the cycle, not by the clock (reasoned).
+IDLE_CYCLE = 120 / 795.0
 #: The road speed is heard this many passes late (0.11 s: `dyno.py slip`'s fit).
 SENSED = 11
 #: 0x280's throttle byte this far over its floor is still the switch closed (`closedflag.py`).
@@ -105,6 +110,16 @@ CELLS = (("rpm", "rpm", "the engine speed, rpm", 0), ("air", "air", "the meter's
          ("front", "front", "the front probe, V", 3))
 #: What the ECU is doing at a pass, by the recording: the rows the score is read in.
 STATES = ("standing", "part", "full", "let go", "open")
+
+
+#: The front probe over the idle's own curve, which ends at 730 mV: this many mV for a richness past RICH_FROM
+#: (0.875 V at full throttle on `156` to `161`, 58 stretches; the desk's mixture there 0.837).
+RICH_MV, RICH_FROM = 980.0, 0.02
+
+
+def rich_mv(lam):
+    """What the probe gives over the idle's curve in a mixture `lam`, mV."""
+    return RICH_MV * max(1 - lam - RICH_FROM, 0.0)
 
 
 def _flow_time(flow, at_idle, least):
@@ -122,6 +137,7 @@ def make(model=None, mixture=True):
             k.setdefault("vman", twinbeyond.MANIFOLD_M3)
             self.now = twinbeyond.IDLE_MG
             super().__init__(*a, **k)
+            self.idle_mix = self.c["mix"]             # as the idle has it
             self.alone = self.c["J"]                # the engine's own inertia
             self.gear, self.held, self.v, self.extra = 0, False, 0.0, 0.0
             self.given = None                       # the wheels' speed as recorded, m/s, or None: its own
@@ -143,13 +159,14 @@ def make(model=None, mixture=True):
             u = sum(max(x - self.dead, 0) for x in new) * self.gain * self.trim[c]
             if self.wall[c] is None:
                 self.wall[c] = u
-            q, cycle = self.c, 120 / max(self.w * 30 / math.pi, 300.0)
-            self.wall[c] += (u - self.wall[c]) * (1 - math.exp(-cycle / q["film_t"]))
+            q = self.c
+            self.wall[c] += (u - self.wall[c]) * (1 - math.exp(-IDLE_CYCLE / q["film_t"]))
             f = (1 - q["film"]) * u + q["film"] * self.wall[c]
             return m / m59loop.STOICH / f if f > 0.1 else 9.0
 
         def fire(self, c, now, ecu):
             self.now = self.charge[c]
+            self.c["mix"] = _flow_time(self.flow, self.idle_mix, LEAST_MIX)     # `m59loop.Probe` reads it at every look
             super().fire(c, now, ecu)
             _, lam = self.exhaust[-1]
             rpm = max(self.w * 30 / math.pi, 300.0)
@@ -292,6 +309,7 @@ def begin(image, first, model=None, seed=1, quick=False, mixture=True, tune=None
     import m59replay
     loop = m59loop.idle(m59loop.owned(image), seed=seed, quick=quick, engine=make(model, mixture), servo=False, still=True)
     e = loop.engine
+    loop.analog[(0, 1)] = lambda ecu: min(1023, loop.probe(ecu) + int(rich_mv(loop.probe.gas) / 4.7))
     k = e.c["K"] / 2.26
     leak, loop.foot, loop.floor = e.flow - k * loop.word(0xCE90), None, 0.0
     reads, loop.gain = m59loop.meter(m59loop.owned(image)), 1.0
@@ -536,9 +554,13 @@ def run(image, capture, t0, t1, flat=True, seed=1, quick=False, csv=None, tables
     return way, brake, got
 
 
-def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, tables_dir=None, first=None, last=None, standing=1, tune=None, out=sys.stdout):
-    """A drive in pieces: {what `KEPT` has of it}."""
+def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, tables_dir=None, first=None, last=None, standing=1, tune=None, every=1,
+          out=sys.stdout):
+    """A drive in pieces, one in `every` of them: {what `KEPT` has of it}."""
     got, left = pieces(capture, piece, tables_dir, first, last, standing)
+    if every > 1:
+        left[f"{every - 1} pieces of {every}"] = piece * (len(got) - len(got[::every]))
+        got = got[::every]
     pool, road_speed, resets, filed, turns = {}, {t: [] for t in AFTER}, 0, {}, []
     with ProcessPoolExecutor(jobs) as pool_:
         for way, brake, mine, r, f in pool_.map(one, [(image, capture, s, a, b, flat, seed, quick, tune) for s, a, b in got]):
@@ -578,6 +600,7 @@ def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, ta
                 rms = [round(float(np.sqrt(np.mean([x[k] ** 2 for x in v]))), 2) for k in range(3)]
                 found["road_speed"][str(t)] = [len(v)] + rms
                 print(f"    {t:4.0f} s: the desk {rms[0]:.1f}, the ECU's own torque {rms[1]:.1f}, held {rms[2]:.1f}   ({len(v)} pieces)", file=out)
+    found["gas"] = "off the idle too"             # from 30/12/2026, late: before it the wall and the mixing were the idle's
     found["rules"] = judge(found)
     print("  " + "; ".join(f"{k} {v}" for k, v in found["rules"].items()), file=out)
     return found
@@ -585,6 +608,8 @@ def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, ta
 
 #: `judge()`'s limits: the load and its cap, A6; the spark, deg; the share of pieces with a fault; the swing's.
 NEAR, FAULTED, SWUNG = {"load": 4.0, "cap": 3.0, "spark": 2.5}, 0.1, 0.2
+#: ... and the front probe's mean at full throttle, V.
+RICH_V = 0.05
 
 
 def judge(found):
@@ -602,6 +627,9 @@ def judge(found):
     if "swing_part" in found:
         _, car, mine = found["swing_part"]
         out["W4"] = "holds" if abs(mine / car - 1) <= SWUNG else "does not hold"
+    full = found["cells"].get("full", {})
+    if "gas" in found and "front" in full and full["front"][0] >= 60:
+        out["W5"] = "holds" if abs(full["front"][1]) <= RICH_V else "does not hold"
     return out
 
 
@@ -622,6 +650,7 @@ def main(argv=None):
     p.add_argument("--to", dest="t1", type=float)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--standing", type=int, default=5, help="of the pieces wholly standing one in this many (default %(default)s)")
+    p.add_argument("--every", type=int, default=1, help="one piece in this many: a drive in less than the half hour and more it takes whole")
     p.add_argument("--write", action="store_true")
     for p in sub.choices.values():
         p.add_argument("--road", choices=("flat", "car"), default="flat")
@@ -634,7 +663,7 @@ def main(argv=None):
     if a.cmd == "run":
         run(a.image, a.capture, a.t0, a.t1, a.road == "flat", a.seed, a.quick, a.csv, a.tables, a.tune and tuned(a.tune))
         return 0
-    found = whole(a.image, a.capture, a.piece, a.road == "flat", a.jobs, a.seed, a.quick, a.tables, a.t0, a.t1, a.standing, a.tune and tuned(a.tune))
+    found = whole(a.image, a.capture, a.piece, a.road == "flat", a.jobs, a.seed, a.quick, a.tables, a.t0, a.t1, a.standing, a.tune and tuned(a.tune), a.every)
     if a.write:
         kept = {}
         if os.path.isfile(KEPT):

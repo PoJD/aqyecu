@@ -87,6 +87,11 @@ class OnItsCrank(unittest.TestCase):
         self.assertAlmostEqual(drive._flow_time(drive.IDLE_GS, 0.302, 0.03), 0.302)
         self.assertLess(drive._flow_time(30.0, 0.302, 0.03), 0.04)
 
+    def test_the_probe_reads_higher_in_a_rich_mixture_alone(self):
+        self.assertEqual(drive.rich_mv(1.0), 0.0)
+        self.assertEqual(drive.rich_mv(0.985), 0.0)         # the idle's swing is left as it was fitted
+        self.assertAlmostEqual(730 + drive.rich_mv(0.837), 870, delta=6)
+
 
 @unittest.skipIf(np is None, "numpy is not installed")
 class Read(unittest.TestCase):
@@ -122,6 +127,16 @@ class Rules(unittest.TestCase):
         self.assertIn("spark part", drive.judge(self.found(cells={"part": {"spark": [9, 0, 4.0]}}))["W2"])
         self.assertNotEqual(drive.judge(self.found(faults={"36": 9}))["W3"], "holds")
         self.assertNotEqual(drive.judge(self.found(swing_part=[5, 1.0, 1.4]))["W4"], "holds")
+
+    def test_the_probes_level_is_asked_of_a_drive_with_a_minute_at_full_throttle(self):
+        found = self.found()
+        found.update(gas="off the idle too")
+        found["cells"].setdefault("full", {})["front"] = [90, -0.02, 0.03]
+        self.assertEqual(drive.judge(found)["W5"], "holds")
+        found["cells"]["full"]["front"] = [90, -0.18, 0.18]
+        self.assertEqual(drive.judge(found)["W5"], "does not hold")
+        found["cells"]["full"]["front"][0] = 5
+        self.assertNotIn("W5", drive.judge(found))
 
     def test_the_kept_drives_verdicts_are_the_rules_on_their_figures(self):
         import json
