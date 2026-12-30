@@ -2270,7 +2270,14 @@ def counts(image):
     return bytes(image.img[y.KNOCK_HOOK:y.KNOCK_HOOK + 3]) != y.KNOCK_OLD[:3] and bool(image.own[y.KNOCK])
 
 
+def hears(image):
+    """Whether the image keeps how loud each decided knock was (version 10
+    of the code; release 20): the ring's count written in the decision."""
+    return bytes((0xC7, 0x01, t.HEARD_N & 0xFF, t.HEARD_N >> 8)) in bytes(image.img[y.KNOCK:y.KNOCK + 0x100])
+
+
 SPARK_STRAY, SPARK_STRAYS = 1.6, 2  # deg, of a run's sparks: a coil event late by itself (`_beside`)
+SPEED_TURN = 0.04                   # s: a pass of the program, the map's slower turn behind it and the coil's charge
 SPARK_TURN = 0.08                   # s: a turn of the program's slower loops, with a pass run free
 
 
@@ -2294,8 +2301,13 @@ def _knocked(img, cam=None, late=0.0):
         e.load = full(r)
         e.crank(centred(r))
         e.run(0.3)
+    # the run up to 5,000 rpm is behind; **the record begins between two decisions** (format 19: at the run-up's
+    # end one falls within some tens of us, and fifteen instructions more moved it over the line: one ignition
+    # more in one run than in the other, every slot beside its neighbour) **and before the next one's window opens**:
+    # the level is raised whole ignitions behind this moment, and 3 ms on it would be raised inside a window
+    e.run(0.001)
     e.since = len(e.sent)
-    e.begun = e.time                                # the run up to 5,000 rpm is behind
+    e.begun = e.time
     judged, put, trace = [], [], []
     e.first = {a: e.m[a] for a in range(*t.K_CELLS)}
 
@@ -2305,14 +2317,17 @@ def _knocked(img, cam=None, late=0.0):
             at = e.run(end - e.time, stop=(KNOCK_BACK, PUT_AT))
             if at == KNOCK_BACK and e.bank == 3:
                 judged.append((e.m[e.cpu.reg(0xE0)] >> 1, e.m[e.cpu.reg(0xFC)] >> 7))
+                if judged[-1][1]:                        # a knock: what the decision compared
+                    e.loud.append((judged[-1][0], e.m[e.cpu.reg(0xF5)], e.m[e.cpu.reg(0xF1)]))
                 trace.append(bytes(e.m[a] for a in RETARD))
                 e.limits.append((e.m[0xD2B2], e.m[0xD2B7], e.m[0xD2B8], e.m[0xD2BD], e.m[0xD2AE], e.m[0x88] & 2, e.m[0x90] & 2,
                                  e.m[0xA2] & 0x20))
                 e.times.append(e.time)
+                e.speeds.append(e.m[0xA4])
             elif at == PUT_AT and e.bank == 8:
                 if e.m[e.cpu.reg(0xFB)] & 0x20 and e.m[e.cpu.reg(0xF2)]:
                     put.append(e.m[e.cpu.reg(0xFE)])
-    e.limits, e.times = [], []
+    e.limits, e.times, e.speeds, e.loud, e.heard = [], [], [], [], e.m[t.HEARD_N]
     for n, (level, seconds) in enumerate(KNOCKS):
         e.analog[KNOCK] = level
         go(seconds + (late if n == 0 else -late if n == len(KNOCKS) - 1 else 0))
@@ -2356,7 +2371,8 @@ def _beside(img, bare, late):
     if e.resets or e0.resets:
         bad.append(f"resets {e.resets[:2]} {e0.resets[:2]}")
     (nj, nc), (nj0, nc0) = e.steady, e0.steady
-    if judged != judged0:
+    whole = min(len(judged), len(judged0))         # (the run's end may cut one ignition off either)
+    if judged[:whole] != judged0[:whole] or abs(len(judged) - len(judged0)) > 1:
         k = next((i for i, (a, b) in enumerate(zip(judged, judged0)) if a != b), min(len(judged), len(judged0)))
         bad.append(f"the decisions differ from the image without the counts, first at ignition {k} of "
                    f"{len(judged)} and {len(judged0)}")
@@ -2398,6 +2414,16 @@ def _beside(img, bare, late):
     # here, 1.44, had not one byte of ours run in the 0.3 ms about it). `SPARK_STRAYS` of a run's some 500 may
     # stand to `SPARK_STRAY` deg off, **each with the same cylinder's next spark in its place again**: anything
     # the counts did to the spark would be in every one
+    # ... **and the engine speed's byte a unit off its place for one pass moves the map's cell** (format 19: 124
+    # for 125 for 10 ms at a steady 5,000 rpm, `A4` as the factory measures it, and three sparks a step earlier,
+    # with no knock decided yet): a spark a map's step off within `SPEED_TURN` s behind such a pass is its
+    off = {}
+    for words, q in (("the image's", e), ("the other's", e0)):
+        steady = collections.Counter(q.speeds[:len(q.speeds) // 3]).most_common(1)[0][0]
+        off[words] = [t_ - q.begun for t_, v in zip(q.times, q.speeds) if abs(v - steady) == 1]
+    far = [f for f in far if not (between(f[3], f[4], SPARK_LIMIT + 0.75) and any(
+        0 <= f[3][0] - q.begun - t_ <= SPEED_TURN
+        for words, q in (("the image's", e), ("the other's", e0)) if words == f[0] for t_ in off[words]))]
     lone = {(f[0], f[5]) for f in far}
     stray = [f for f in far if between(f[3], f[4], SPARK_STRAY) and (f[0], f[5] + 4) not in lone]
     far = [f[:3] for f in far] if len(stray) != len(far) or any(
@@ -2435,7 +2461,10 @@ def counted(image, before, arg):
       the decision; the stored retards put back are the stores of a value
       not nought on entering a region.
     - **Page 11 sends them**: every frame of it the cells of its slot as
-      they stood, a slot after the other, and the camshaft's edge."""
+      they stood, a slot after the other, and the camshaft's edge.
+    - **Page 13 says how loud each was** (from release 20; was C88): every
+      knock decided is shown, its number, its cylinder, the integral and
+      what it was held to being the decision's own registers."""
     if not image.sends or not counts(image):
         return nothing_for("the image does not count the knock control's decisions")
     bare = bytearray(image.img)
@@ -2473,13 +2502,29 @@ def counted(image, before, arg):
         if (d["knock_ref"] + d["knock_level"] - e.m[t.K_COUNTS + 2 * slot] - e.m[t.K_COUNTS + 2 * slot + 1]) & 0xFF \
                 or d["knock_put"] != e.m[t.K_PUT + slot] or d["cam_edge"] != e.m[t.CAM_EDGE]:
             bad.append(f"page {m59bus.KNOCK_PAGE}'s last frame of slot {slot} is not the cells: {d}")
+    said = ""
+    if hears(image):
+        want = {(e.heard + 1 + k) & 0xFF: (t.FIRING[slot], loud, limit) for k, (slot, loud, limit) in enumerate(e.loud)}
+        frames_ = [m59bus.decode(m59bus.REST, d) for _, i, d in e.sent[e.since:] if i == m59bus.REST]
+        frames_ = [d for d in frames_ if d and d["page"] == m59bus.HEARD_PAGE]
+        got, twice = {}, []
+        for d in frames_:
+            for n_, *one in m59bus.heard(d):
+                twice += [n_] if got.setdefault(n_, tuple(one)) != tuple(one) else []
+        got = {k: v for k, v in got.items() if k in want or (k - e.heard - 1 & 0xFF) < 128}
+        if twice or got != want or e.m[t.HEARD_N] != (e.heard + len(e.loud)) & 0xFF:
+            bad.append(f"page {m59bus.HEARD_PAGE}: {len(frames_)} frames show {sorted(got.items())[:6]}, decided were "
+                       f"{sorted(want.items())[:6]}; {e.m[t.HEARD_N]} counted, told twice apart {twice[:3]}")
+        said = (f"; page {m59bus.HEARD_PAGE} shows every one of them once decided, its cylinder, how loud and what it was "
+                f"held to as the decision compared them, {min(b / c for _, b, c in e.loud):.2f} to "
+                f"{max(b / c for _, b, c in e.loud):.2f} times over")
     return not bad, "; ".join(bad[:3]) if bad else (
         f"5,000 rpm at full throttle, the knock sensor's level raised twice, a region left and entered again: "
         f"{len(judged)} ignitions judged, {knocks} knocks decided, {len(put)} stored retards put back -- the same "
         f"decisions as with the ECU's own bytes in the hooks' places, the same four retards at each and the same "
         f"sparks while the two stand under the same limits of the retard, the level raised as written and "
         f"{', '.join(f'{1000 * x:.0f}' for x in KNOCK_LATE[1:])} ms later ({'; '.join(told)}); counted by slot as decided, {n} judged; page {m59bus.KNOCK_PAGE} {len(pages)} times, "
-        f"a slot after the other, its last frames the cells"), {
+        f"a slot after the other, its last frames the cells{said}"), {
         "judged": len(judged), "knocks": knocks, "put": len(put), "pages": len(pages)}
 
 

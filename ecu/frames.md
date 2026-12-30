@@ -7,7 +7,7 @@ puts the idle's two settings into the four bytes that were spare**; the
 tools read them (`tools/busframes.py`), and `tools/firstlook.py` holds each
 cell to where it stands with the engine stopped, before the first start.**
 **Release 16 adds page 10, the converter's test, and has each cylinder's own
-spark in four cells of the tuning's record** (*the owner*, 28/12/2026). **Release 19 adds page 11: the knock control's own decisions counted by cylinder, and where the camshaft's edge stands on the crank wheel, and page 12: the crank's teeth round each dead centre on the overrun's fuel cut, summed by cylinder** (*the owner*, 30/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
+spark in four cells of the tuning's record** (*the owner*, 28/12/2026). **Release 19 adds page 11: the knock control's own decisions counted by cylinder, and where the camshaft's edge stands on the crank wheel, and page 12: the crank's teeth round each dead centre on the overrun's fuel cut, summed by cylinder. Release 20 adds page 13: how loud each decided knock was** (*the owner*, 30/12/2026). The images to release 9 send `0x6B0`, `0x6B1`,
 `0x6B2` and `0x6B3` (`README.md`); this design keeps `0x6B2` and puts three
 frames of its own in the others' place. The layout, the code and the reading
 are one table, `m59bus.py`; `test_m59bus.py` holds this file to it.
@@ -44,7 +44,7 @@ that needs it; the air as the sensor measures it.
 |---|---|---|
 | `0x6B4` | every pass, 10 ms | the engine: the air, the plate, the spark, the front probe, the lambda controller |
 | `0x6B5` | every pass, one cylinder each: 1, 2, 3, 4, 1 … (40 ms a cylinder) | roughness, misfires, knock retard, knock level, the fuel factor the injection took |
-| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms; **from release 16 pages 1 to 10, 400 ms; from release 19 pages 1 to 12, 480 ms**) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
+| `0x6B6` | every second pass, 20 ms, by pages: page 0 every 40 ms, pages 1 to 9 in turn between, 360 ms each (to release 10 pages 1 to 8, 320 ms; **from release 16 pages 1 to 10, 400 ms; from release 19 pages 1 to 12, 480 ms; from release 20 pages 1 to 13, 520 ms**) | the load, and everything slow: temperatures, adaptations, states, the fault memory, the tuning |
 | `0x6B2` | every 160 ms, as before | the idle's four bytes, whose they are, the release |
 | `0x6B8` | into the ECU | the requests: the clearing, the idle's four, **and the tuning's** (below) |
 
@@ -54,19 +54,20 @@ Where the program keeps its 10 ms. A page of 0x6B6 but page 0 comes every fourth
 it comes round in 40 ms × the image's last page (`m59bus.page_ms()`): each page more slows
 all the others.
 
-| | to release 10 | 11 to 15 | 16 to 18 | from 19 |
-|---|---|---|---|---|
-| `0x6B4` | 10 ms | 10 ms | 10 ms | 10 ms |
-| `0x6B5`, each cylinder | 40 ms | 40 ms | 40 ms | 40 ms |
-| `0x6B2` | 160 ms | 160 ms | 160 ms | 160 ms |
-| `0x6B6` page 0 | 40 ms | 40 ms | 40 ms | 40 ms |
-| `0x6B6`, the last page | 8 | 9 | 10 | 12 |
-| each page from 1 on | 320 ms | 360 ms | 400 ms | 480 ms |
-| page 6: a fault's record, three parts | 0.96 s | 1.08 s | 1.20 s | 1.44 s |
-| page 6: a freeze frame, four parts (from release 14) | — | 1.44 s | 1.60 s | 1.92 s |
-| pages 7 and 8: the tuning's record, a half each | 320 ms | 360 ms | 400 ms | 480 ms |
-| page 11: the knocks, each cylinder | — | — | — | 1.92 s |
-| page 12: the compression, each pair | — | — | — | 0.96 s |
+| | to release 10 | 11 to 15 | 16 to 18 | 19 | from 20 |
+|---|---|---|---|---|---|
+| `0x6B4` | 10 ms | 10 ms | 10 ms | 10 ms | 10 ms |
+| `0x6B5`, each cylinder | 40 ms | 40 ms | 40 ms | 40 ms | 40 ms |
+| `0x6B2` | 160 ms | 160 ms | 160 ms | 160 ms | 160 ms |
+| `0x6B6` page 0 | 40 ms | 40 ms | 40 ms | 40 ms | 40 ms |
+| `0x6B6`, the last page | 8 | 9 | 10 | 12 | 13 |
+| each page from 1 on | 320 ms | 360 ms | 400 ms | 480 ms | 520 ms |
+| page 6: a fault's record, three parts | 0.96 s | 1.08 s | 1.20 s | 1.44 s | 1.56 s |
+| page 6: a freeze frame, four parts (from release 14) | — | 1.44 s | 1.60 s | 1.92 s | 2.08 s |
+| pages 7 and 8: the tuning's record, a half each | 320 ms | 360 ms | 400 ms | 480 ms | 520 ms |
+| page 11: the knocks, each cylinder | — | — | — | 1.92 s | 2.08 s |
+| page 12: the compression, each pair | — | — | — | 0.96 s | 1.04 s |
+| page 13: how loud, two knocks | — | — | — | — | 520 ms |
 
 - **Frames a second**: `0x6B4` 100, `0x6B5` 100, `0x6B6` 50, `0x6B2` 6, some 256 of ours
   beside the factory's 400 (`0x280`, `0x288`, `0x480`, `0x488`, one of each a pass).
@@ -186,6 +187,14 @@ counter mod 4 + 1.
   b4-5  D604     teeth_second   the same of the pair's second (4 or 2)
   b6    D608     teeth_first_n  the segments in the first's sum; turns over
   b7    D60A     teeth_second_n the segments in the second's
+0x6B6 page 13
+  b1    D619     heard_at0      a decided knock: its number since the boot in bits 7-2 (the low six), its slot in bits 1-0, the older of the two shown
+  b2    D629     heard_loud0    how loud: the window's integral as the decision compares it, the older of the two shown
+  b3    D639     heard_limit0   what it was held to: the slot's reference, in the same units, the older of the two shown
+  b4    D619     heard_at1      a decided knock: its number since the boot in bits 7-2 (the low six), its slot in bits 1-0, the newer
+  b5    D629     heard_loud1    how loud: the window's integral as the decision compares it, the newer
+  b6    D639     heard_limit1   what it was held to: the slot's reference, in the same units, the newer
+  b7    D617     heard_n        the knocks decided since the boot, all four slots'; turns over
 ```
 
 **Page 0's b7 from release 17** (the code's version 7): the step the spark's own sum
@@ -310,6 +319,22 @@ are not comparable. The sums turn over (the words at 65,536, the counts at
 difference from one frame of a pair to the next. `tools/teethscan.py` reads
 them; a release to 18 sends no page 12.
 
+**Page 13, from release 20** (the code's version 10; *the owner*, 30/12/2026, was
+`docs/proposals.md` C88; `README.md`, *How loud each decided knock was*): the last knocks
+the ECU decided, two a page.
+
+- **`heard_at`**: bits 7–2 the knock's number since the boot, its low six bits; bits 1–0
+  its slot (cylinders 1, 3, 4, 2).
+- **`heard_loud`**, **`heard_limit`**: the window's integral as the decision compares it and
+  what it was held to. **`loud` over `limit` is by how much it passed**; `loud` at the limit
+  or under it is a knock by the level outright.
+- **`heard_n`**: all the knocks decided since the boot; turns over at 256.
+
+The ECU keeps the last sixteen, all nought at every start, and the page goes on from where
+it was: the next two, or with one new it and the one before, or with none the last two
+again. `m59bus.heard()` takes a page apart, `tools/ecuframe.py --knocks` prints a line a run
+of one cylinder's. A release to 19 sends no page 13.
+
 **Page 9, from release 11** (*the owner*, 24/12/2026): what the image itself
 says, whatever was saved in the ECU or trimmed by it since.
 
@@ -350,7 +375,7 @@ request, which its own has to follow.
   7 on it — `80` is release 11's idle, asked for and kept; `00` is nothing
   kept: the image's own runs.
 
-A page comes every 360 ms (400 ms from release 16, 480 ms from release 19), and a block's number and
+A page comes every 360 ms (400 ms from release 16, 480 ms on release 19, 520 ms from release 20), and a block's number and
 its setting stand on one page: a switch is known to 0.36 s (0.4 s, 0.48 s).
 `m59try.read()` reads the four.
 
@@ -368,7 +393,7 @@ its setting stand on one page: a switch is known to 0.36 s (0.4 s, 0.48 s).
   it, one behind the other: the larger loss is left on the slow frame
   (*expected, not measured*). A lost `0x6B4` is one probe sample lost;
   `0x6B3` carried six, two of them again in the frame after.
-- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16, 480 ms from release 19) where some came every 80.
+- **The slow cells** come every 360 ms (320 ms in release 10, 400 ms from release 16, 480 ms on release 19, 520 ms from release 20) where some came every 80.
 
 ## The requests of the tuning, on `0x6B8`
 

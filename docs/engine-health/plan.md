@@ -133,12 +133,12 @@ barometer beside the capture** (Part 2, *The road's slope from a phone*):
 
 ## 2. Release 20 — its write, and the top of 4th behind it
 
-Built 30/12/2026, **not written; the gate still runs on it, and there is no write before its verdict** (step 2). Release 19 with a fault of our own where the
-toothed belt has jumped, and cylinder 3's spark later over 5,880 rpm.
+Built 30/12/2026, through the gate (77 of 77), **not written**. Release 19 with a fault of our own where the
+toothed belt has jumped, cylinder 3's spark later over 5,880 rpm, and how loud each decided knock was on the bus.
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
-SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
+SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`.
 1. **Before the black cable**: the fault memory (*The protocol after every change*, 1).
-2. **The verdict**: `python ecu/preflash.py --verdict d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`
+2. **The verdict**: `python ecu/preflash.py --verdict 816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`
    says *may be written*; anything else, no write.
 3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
    ignition off, the cable out at once, the ignition left off a minute (*After every write*).
@@ -151,10 +151,20 @@ SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
    write*, then full throttle where it is safe — **in 4th over 5,900 rpm some forty seconds in
    all**, the rest at 3,800 to 5,900 rpm as it comes. No warm stop of 25 minutes.
 6. **From the write on every line at the car carries `--release 20`.**
-7. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
+7. **Pulling away in 2nd as he does, through 2,300 to 2,700 rpm, some ten times over the drive**: whether
+   cylinder 2's knocks there are knocks.
+8. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
    time: about ten minutes in all, over as many drives as the road gives.
 
 **If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
+
+## The converter's 10.0 and the display's file — not built; the pages confirmed, the tyres' gesture not yet
+
+Nothing at the car yet (Part 2, *The converter's 10.0*). Once built, the flash and the display's file together, every page looked at.
+- **After the flash, for the tyres**: all four at their pressure, cold; the first 20 km over
+  50 km/h teach it.
+- **The tyres' check, once**: 0.5 bar let out of one tyre, some 10 km over 50 km/h, and Tire
+  has to name that wheel; the tyre pumped up again.
 
 ## What `166` has left to give — a cloud session's, nothing at the car
 
@@ -676,7 +686,7 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 30/12/2026, behind release 19's first drive: the function that watches for the belt,
 and cylinder 3 later at the top "if that is mainly where it knocks"; the rest of the spark left as
 it is. **Built 30/12/2026** (`../../ecu/README.md`, *Release 20*; `../../ecu/changelog.md`), the
-code version 10, the gate, format 19, still running: no verdict yet; **not written**. Cylinders 1 / 2 / 3 /
+code version 10, through the gate at its format 19, 77 of 77; **not written**. Cylinders 1 / 2 / 3 /
 4 throughout, a step 0.75 °CA.
 
 **The fault for a jumped belt, why it is made so.** `165` and `166` show this car's edge at 105 or
@@ -701,6 +711,14 @@ it now has two more.
   at 6,200 rpm, or its fuel there, is looked at. **2 in its place**: the same step for 2.
 - The torque is not asked: some 0.1 % of the engine's there, no drive shows it.
 
+**How loud a knock was** (was C88, his word the same evening). Page 13 gives each decided knock's level over
+what it was held to. Read on cylinder 2 pulling away at 2,300 to 2,700 rpm:
+- **the level as high from cycle to cycle while the spark goes later**: a sound in its window, the exhaust's
+  resonance the first suspect (S17) — the exhaust is put right first (*the owner*), nothing in the ECU;
+- **loud once, and gone or much lower with the first step**: a knock, and the spark at 2,000 to 3,000 rpm is looked at.
+- **Predicted: the first**, two and more decided in a row within a fifth of each other.
+- *Not known*: whether he meets it at all in one drive; `166` had it twice.
+
 **The compression a second time**: *Release 19*, below, *Read*. A second drive that says 4 less than
 1 by as much bears it out; one that does not leaves it to `166`'s road.
 
@@ -709,6 +727,64 @@ fuel_lh= air= advance= lambda= --record release20`, where the drive holds a stan
 minutes; none is asked for.
 
 **The way back** is release 19 by a write, nothing over CAN behind it.
+
+## The converter's 10.0 — why, and what it is to be
+
+*The owner*, 30/12/2026, going through `../proposals.md`'s E: the ECU's knocks by cylinder on
+the display, one figure for a soft tyre, the rest closed. **The pages below are
+confirmed by him the same day; nothing is built.** MAJOR: the display's file changes with it.
+
+| Page | Tiles now | Tiles in 10.0 |
+|---|---|---|
+| 1 | CLT, OilTemp, EcuVolt, IAT, Unhealthy, RxLost | CLT, OilTemp, EcuVolt, IAT, **Tire**, **Knocks** |
+| 5 | PullRetard, DrvRetard, PullCyl, DrvRetCyl, Knocks, Load | **Knock1, Knock2, Knock3, Knock4**, DrvRetard, DrvRetCyl |
+
+The other six pages keep their tiles; PullRetard stays on 8.
+
+- **Knock1 to Knock4**: the knocks the ECU itself decided (0x6B6 page 11, `knock_ref` and
+  `knock_level`) in the pull running or the last one, from nought at the next. In pulls alone,
+  so cylinder 2's low down at pulling away are not in them. A cylinder's count comes every
+  1.92 s, 2.08 from release 20: the figure is some two seconds late, and a knock that much before
+  a pull may be counted into it. Not known under release 19. The converter's own rule goes.
+- **Knocks**, on page 1 (*the owner*: the whole drive's, to go with page 5): Knock1 to Knock4
+  of every pull of the drive added up. Pulls alone, as on page 5, so that cylinder 2's low down
+  do not swell it (his own objection to today's total); not the same figure as 9.1's, which
+  `displaylog.py` has to know.
+- **DrvRetard, DrvRetCyl**: as today, the drive's largest retard in a pull, and whose.
+- **Misf1 to Misf4 live on the road too**: the last 60 s in which the ECU was counting,
+  standing or moving. **DrvMisfIdle (the MisfAvg of old) stays the warm idle's alone**, DrvMisf
+  the whole drive's.
+- **Tire**: 0, or the wheel whose tyre is soft: **1 front driver's, 2 front passenger's, 3 rear
+  passenger's, 4 rear driver's**; −1 until it is taught.
+- **0x603 is sent no more**, its layout kept in a comment and in git; JP1 lights the LEDs as
+  before. Its four rows go, and IdleSec, MisfIdle, CylWeak and WeakBy, which no page has.
+- **0x6B2's age looked at every tenth of a second, not every second** (was E13), and **Learn's
+  digit of the idle's air by the release** (was E14): the reset word `7800` from release 18,
+  its pages every 400 ms from 16, 480 from 19 and 520 from 20.
+
+**The tyres, measured** on twenty unfiltered drives of 24/9 to 28/12 (0x4A0, four words, the
+low bit off, 0.01 km/h). The order is front left, front right, rear left, rear right: the first
+two run 0.9 % ahead on hard acceleration, and in a left turn (0x5A0) the first and third are the
+slower. A soft tyre rolls smaller and turns faster. The figure is (front left over front right)
+less (rear left over rear right): a turn moves both alike and falls out. Over 50 km/h, in windows
+of 4.7 km, 74 of them: **it stands within 0.04 % (one sigma), the furthest window 0.15 % from any
+four in a row taken for the reference, two in a row 0.13 %.** So: 0.2 %, twice running — no false
+alarm in the three months —, and which of the diagonal's two is said by the axle that moved.
+A tyre put 0.3 % off in the numbers is named rightly in 99 windows of 100, at 0.2 % in half.
+- *General, not measured here*: a quarter of the pressure gone is some 0.2 to 0.4 %. Hence the
+  check with 0.5 bar let out; the limit is set by it.
+- **It cannot see** all four soft alike, nor both of an axle, nor anything under 50 km/h: a
+  slow puncture in town is not found. It says so some 10 km into a road, no sooner.
+- **Taught once**, four windows, some 20 km, kept in the EEPROM's free bytes. **A soft tyre pumped
+  back to where it was, or all four topped up alike, needs nothing**: the figure comes back by
+  itself and Tire goes to 0. Taught anew after a change of tyres, wheels moved round, or pressures
+  set otherwise than when taught; never with a tyre soft, which it would take for right. Proposed: ignition on, engine stopped, the accelerator held
+  to the floor and the brake pressed three times.
+
+**The memory, by trial builds** (XC8, 30/12/2026, drafts and not the code to come): 168 bytes
+free in 9.1; 0x603 gives 456, the knock rule 210, the figures with no page about 1,020; the ECU's
+knocks take 400 and the tyres 1,110. Some 330 left for the rest, **so the fast arithmetic is
+not touched**.
 
 ## Release 19 — why, and how it was read
 
@@ -726,7 +802,7 @@ compression; `165`, its first idle):
   times in 46 s** — release 20's (above; `refuted.md` D21, *Release 19's drive*).
 - **Cylinder 2 at 12.75° of retard pulling away in 2nd**, twice, at 2,540 to 2,640 rpm: four decisions
   in consecutive cycles that 12° less spark did not end — by that the exhaust's resonance and no knock
-  (*reasoned*; S17, `../proposals.md` C87, C88).
+  (*reasoned*; S17, `../proposals.md` C87).
 - **The counts against the tool's telling: right.** The ECU's own 1 / 15 / 6 / 0 beside the tool's 1 /
   12 / 6 / 0 (cylinder 2's three more lie most likely in those two bursts, one cycle after the next,
   where a frame every 40 ms shows two rises as one, *reasoned*), stored retards put back 3 / 51 / 3 / 0 beside 3 / 40 / 3 / 0.

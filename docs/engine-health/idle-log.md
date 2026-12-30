@@ -5164,4 +5164,4 @@ stand after the write, 37 pulls — up to 21 s over 5,900 rpm in 4th —, then s
 - *not known*: the compression a second time; why 2's sensor hears what it hears there.
 
 The same evening **release 20 built** at his word, not written: a fault of our own where the toothed belt has
-jumped, cylinder 3's spark later over 5,880 rpm.
+jumped, cylinder 3's spark later over 5,880 rpm, and how loud each decided knock was on the bus.

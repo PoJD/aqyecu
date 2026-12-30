@@ -135,7 +135,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A029.1 | accepted | 29/12/2026 | `refuted.md` D21 *What the spark of each cylinder's own bought* |
 | A029.2 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for* (both at `d300a11`; the step done 29/12); `refuted.md` D21; `open.md` |
 | A029.3 | accepted; no image for it | 29/12/2026 | `../proposals.md` C79; `ecu/README.md` *Release 18* |
-| A029.4 | accepted | 29/12/2026 | `tools/idleair.py`, `tools/livepage.html`, `tools/test_idleair.py`; `../proposals.md` E14 (the converter's part) |
+| A029.4 | accepted | 29/12/2026 | `tools/idleair.py`, `tools/livepage.html`, `tools/test_idleair.py`; `plan.md`, *The converter's 10.0* (the converter's part) |
 | A029.5 | accepted | 29/12/2026 | `plan.md` Part 2 *Release 18*, *Read*; `evidence.md` S1 |
 | A029.6 | accepted | 29/12/2026 | `tools/firstlook.py`, `tools/test_firstlook.py` |
 | A030.1 | accepted | 29/12/2026 | `plan.md` step 1 and Part 2 *What the days on the display are read for* (both at `d300a11`; the step done 29/12); `refuted.md` D21 (the table); `open.md` |
@@ -3309,11 +3309,11 @@ to 13.
 - **R6 X01.1, X02.1 — accepted; nothing changed.** Read in 9.1: the age of
   0x6B2 is looked at once a second, before 0x607, so Learn can stand on a
   status up to 0.9 s old and the gesture's condition on one up to 1.5 s.
-  **E13**: the one call moved, no byte more, with the next converter. The
+  **The one call moved**, no byte more, in the converter's 10.0 (`plan.md`). The
   ECU judges every request by itself, whatever the converter believed.
 - **R6 X01.2 — accepted as a limit**: a page of the ECU's lost alone would
   be shown as it last was. An age for each page costs memory the converter
-  has not (E7); none was seen lost alone. In E13.
+  has not; none was seen lost alone.
 
 ### C14's evening and the readings
 
@@ -4488,8 +4488,8 @@ E14's own condition, met on the first drive: on `159` the regulator stood at −
 release) for not learnt until the regulator has stood ten seconds in the band, on that very word too; `158` reads not learnt to its end, `159`
 learnt from 721.6 s, `155` to `157` as before. Tests: the four captures' cases, a word standing on `7800`
 in the band, moved before it was borne out, the A/C on between, release 17 on the same word, the page of 400 ms.
-*Applied* in the tool, the live page and their tests. **The converter's Learn still says 2** there: E14 keeps that part,
-with a version made for another reason.
+*Applied* in the tool, the live page and their tests. **The converter's Learn still says 2** there: that part goes into
+its 10.0 (`plan.md`, *The converter's 10.0*).
 
 ### A029.5 — Two limits, one of them missed: **accepted**
 
