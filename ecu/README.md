@@ -1566,14 +1566,20 @@ routine below resolves consistently under it.
   with `88` bit 0 set. The loop's verdict is left as it is — only what
   a closed loop does with the fuel while the plate is wide open.
 - **When the full-load flag rises** (`0x184E7`–`0x18557`, read
-  28/12/2026 for that hold, and at the desk): the plate over its curve
-  sets it **at once only from an engine speed `A4` of 105, 4,200 rpm**;
-  under it only once the plate has been open for the timer `CD58`,
-  ten seconds on the desk at 3,000 rpm, or in warm intake air (`FF`
-  bit 2). So under 4,200 rpm a floored pedal leaves the loop closed
-  for ten seconds, with no enrichment to leave the probe rich, and the
-  hold has nothing to do there; every reopening the captures show
-  carried lean was above it (4,531 to 5,380 rpm).
+  28/12/2026 for that hold, and at the desk; **who waits, 30/12/2026**):
+  the plate over its curve sets it **at once from a hundred seconds
+  behind the start on, at any engine speed**. `0x13813`–`0x1383F` adds
+  up the tenths of a second since the start in `CD56` and at 1,000
+  (`0x6D00` + `0x0373`, 10 hundreds) sets `D262` bit 2, which stays;
+  this routine reads it as `FF` bit 2. Before that it is at once from an
+  engine speed `A4` of 105, 4,200 rpm, or in intake air of 50 °C and
+  over (`9A` at 131), else only once the plate has been open for the
+  timer `CD58`, ten seconds. *Measured*: in all 48 pulls opened under
+  4,000 rpm on `146`–`166` the loop was open and the controller at
+  nought in the first second. **Until 30/12 this said that a floored
+  pedal under 4,200 rpm leaves the loop closed for ten seconds**: that
+  is an engine just started, as the desk's always is (`m59replay.py`
+  and the gate begin theirs seconds before what they ask).
 - **The bias** (`0x12BFE`–`0x12C3E`): `D336` = the map of slot `0x02DC`
   (**`0xA627`**, or **`0xA70B`** at pointer offset `0x12`; the two are
   byte for byte the same; first row 123 123 123 129 …) **plus `C539`
@@ -8349,8 +8355,8 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
   jump to twelve of ours at `0x06C80`, which make the same test and take the same hold
   with `88` bit 0 set: `JBC FC,4,rest; JBS 88,0,rest; LJMP 0x4BFA; rest: LJMP 0x4C11`.
   No cell of ours, no state: the factory's own hold, taken in one more case. **Where it
-  acts**: from 4,200 rpm at once, under it after ten seconds of an open plate (*Who
-  closes the loop, and when*, the flag's own rule). **What it leaves**: the loop's
+  acts**: at any engine speed from a hundred seconds behind the start on, before that from
+  4,200 rpm or after ten seconds of an open plate (*Who closes the loop, and when*). **What it leaves**: the loop's
   verdict, the adaptations' gates (they stand on `88` bit 0 already), the overrun's
   cut, the loop at any held pedal. `146`'s lift on the desk: 0 of 40 moments carried
   into the pull, by the controller's own seconds (*The ECU at the desk driven by a

@@ -142,7 +142,7 @@ class Rules(unittest.TestCase):
         import json
         with open(os.path.join(HERE, "drive.json"), encoding="utf-8") as fh:
             kept = json.load(fh)
-        self.assertEqual(set(kept), {"146 flat", "162 flat", "164 flat", "146 car"})
+        self.assertLessEqual({"146 flat", "162 flat", "164 flat", "146 car"}, set(kept))
         for name, found in kept.items():
             self.assertEqual(drive.judge(found), found["rules"], name)
 

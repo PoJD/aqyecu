@@ -405,8 +405,9 @@ it is: nothing of the converter's reads a byte this image moves (below).
   flag (`88` bit 0) is up. **`146`'s own lift on the desk at forty moments of the slow
   loop: carried into the pull at none, release 15 at three; the controller at −5 % and
   under behind the plate for 0.04 s at the most, release 15 for up to 0.70 s.** The flag
-  rises at once from 4,200 rpm, under it only after ten seconds of an open plate: every
-  lean reopening on file was above it (4,531 to 5,380 rpm). Nothing of the overrun's cut,
+  rises at once at any engine speed from a hundred seconds behind the start on (corrected
+  30/12/2026; before that from 4,200 rpm or after ten seconds of an open plate); the lean
+  reopenings on file were at 4,531 to 5,380 rpm. Nothing of the overrun's cut,
   of the loop at a held pedal or of the adaptations is touched.
 - **A spark of each cylinder's own at full load, at nought until it is asked for** (C72).
   The factory's code has a signed byte for each cylinder in the sum of its spark, behind

@@ -1272,10 +1272,10 @@ reopenings in 3rd and up on the `-tel9` captures carry some of it; one was felt.
   bytes of ours and three of the factory's update (`0x04BF7`), which take the ECU's own
   hold of the controller at nought with the full-load flag up — no cell, no timer.
 - **Where the hold acts** (read with the build, `../../ecu/README.md`, *Who closes the
-  loop, and when*): **the full-load flag rises at once only from 4,200 rpm**; under it
-  after ten seconds of an open plate. Under 4,200 rpm there is no enrichment to leave
-  the probe rich and the ECU itself leaves the loop closed; every reopening carried
-  lean on file was above it (4,531, 4,854, 4,781 and 5,380 rpm).
+  loop, and when*; corrected 30/12/2026): the full-load flag rises **at once at any
+  engine speed from a hundred seconds behind the start on**, before that only from
+  4,200 rpm or after ten seconds of an open plate. Every reopening carried lean on file
+  was above 4,200 rpm all the same (4,531, 4,854, 4,781 and 5,380 rpm).
 - **The built image on `146`'s lift** (the command below): **carried into the pull at 0
   of 40 moments, release 15 at 3**; at −5 % and under behind the plate for 0.04 s at
   the most, release 15 for up to 0.70 s. The gate holds it besides: the plate opened
