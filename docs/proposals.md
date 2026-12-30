@@ -70,7 +70,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| F15 | the learnt engine: a whole drive at the desk; the kept models scored on new captures (the road as a dynamometer is in `plan.md`) | a day or two, `lab/` |
+| F15 | the learnt engine: the fourth round on release 19's drives; the mixture off the idle at the desk | an hour behind each drive; a day, `lab/` |
 
 ## G. A new board
 
@@ -386,24 +386,19 @@ the rows' scale. E13 and E14 go into the same converter.
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
 
 *The owner*, 25/12: for the learning of it more than for what it gives. Steps 1 to 7 are
-done and scored: [`lab/README.md`](../lab/README.md). **What is left**:
+done and scored, and on 30/12 so were a whole drive at the desk, the two other ways of
+teaching, the kept models on `147`–`164` and a larger network:
+[`lab/README.md`](../lab/README.md). **What is left**:
 
-- **A whole drive at the desk**, the learnt engine under the image's program with the
-  driver's foot alone given: *the mixture off the idle*, and the front probe with it (the
-  desk's manifold holds twice what one can; the work by the mixture is the idle's law); *a
-  gear and a road* (the clutch is on no frame); then a recorded drive beside the car's own
-  frames, some four seconds of the machine for one of the car's.
-- **The two other ways of teaching**, as rivals: on `m59loop.py`'s sparks and plates that
-  nothing answers, and on the car's own orders of two settings.
-- **The kept models scored** by the rules already written (`lab/README.md`, *The next
-  round*, *Step 7*, *A small language model*) on captures after `146`: the lively cells
-  until three captures have a voice, `154`'s touches, the transformer; the knock on
-  `148`–`154`, then the gaps between its cylinders taught anew — **and with the heat**: the
-  evening's full throttle, the oil and the load each foretell evenings left out where the kept
-  line's three do not (`refuted.md` D21, *The heat of a long drive*). A model taught again (on
-  `136`–`138`, or `pull.py` with the road's slope) wants new captures of its own.
-- **Before a larger network**, what it has to beat is written first.
-- **Wanting**: a motorway drive captured, twenty minutes of full throttle on one setting (the heat apart from the settings: every step of 1 and 4 on file is one night's); seconds over 6,000 rpm; the scatter of one burn and the next off the idle; the desk's engine cold.
+- **The fourth round**, blind, by the rules already written (`lab/fourth.py`): the frozen
+  models on the captures behind `164` — the knock's line fitted anew, 1 and 4 counted at
+  last or not; the cell taught on over the orders against the kept one.
+- **The mixture off the idle at the desk** (`lab/drive.py`): the lambda controller swings a
+  quarter to two fifths slower than the car's, the probe at full throttle reads 0.18 V low.
+  The gas's time to the probe and the probe's rich voltage, fitted to the recordings; then
+  W4 asked on a drive they were not fitted to.
+- **Wanting**: seconds over 6,000 rpm; the scatter of one burn and the next off the idle;
+  the desk's engine cold; the clutch. The motorway evening is on file (`162`, `164`).
 
 It would not answer a rule never run better than the twin. It could give the engine off
 the idle without each mechanism reasoned, the falls' tail, and a second opinion. Nothing

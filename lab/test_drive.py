@@ -123,6 +123,14 @@ class Rules(unittest.TestCase):
         self.assertNotEqual(drive.judge(self.found(faults={"36": 9}))["W3"], "holds")
         self.assertNotEqual(drive.judge(self.found(swing_part=[5, 1.0, 1.4]))["W4"], "holds")
 
+    def test_the_kept_drives_verdicts_are_the_rules_on_their_figures(self):
+        import json
+        with open(os.path.join(HERE, "drive.json"), encoding="utf-8") as fh:
+            kept = json.load(fh)
+        self.assertEqual(set(kept), {"146 flat", "162 flat", "164 flat", "146 car"})
+        for name, found in kept.items():
+            self.assertEqual(drive.judge(found), found["rules"], name)
+
 
 if __name__ == "__main__":
     unittest.main()

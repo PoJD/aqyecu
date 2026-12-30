@@ -72,6 +72,7 @@ python lab/held.py drive [--write]          # step 7's two models on the capture
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
 python lab/held.py next [--write]           # the next round: the same weights on `143`-`146`, by the rules the first score left (lab/held-next.json)
 python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
+python lab/drive.py whole IMAGE 146 --write    # a recorded drive at the desk, the engine learnt, the foot alone given (the owner's image; lab/drive.json); run: one stretch
 python lab/causes.py [--write]               # the two other ways of teaching step 3's cell, scored (lab/causes.json); taught by `teach.py --also law | orders | again`
 python lab/fourth.py knock | calm CAPTURE...   # the fourth round, on captures behind `164` alone; freeze: the knock's lines it asks (lab/knock-next.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
@@ -1131,6 +1132,64 @@ hundredth asked: not worth its numbers.** The kept one stands. Six times the num
 heard a little more of the idle's order in every stop, so there is a little more to
 hear; it is a small part of what the best table lacked
 beside the kept one (0.114).
+
+## A whole drive at the desk (`drive.py`; 30/12/2026)
+
+Step 4's last part: an image's own program, from its reset, drives the learnt engine in
+the car's gear with the driver's foot alone given. `ecu/m59replay.py` puts a recording's
+air, speed and probes on the board and reads what the ECU answers; here the engine makes
+them itself. What is taken from the recording, what is the program's and what the
+engine's is in the tool's docstring, and so are its four rules, which went to `main`
+before a whole drive was run.
+
+`146` on release 15 and the evening of `162` and `164` on release 18 with the spark the
+car had kept over CAN, asked for on the desk's bus as it was at the car; pieces of 30 s,
+each begun at the recording's speed, a flat road (`lab/drive.json`):
+
+| | `146` | `162` | `164` |
+|---|---|---|---|
+| pieces, of them at full throttle | 49, 5 s | 63, 633 s | 50, 447 s |
+| **the road speed 10 s on**, km/h off the car's (r.m.s.) | 3.1 | 4.3 | 4.9 |
+| … by the ECU's own torque, the same car and road | 4.6 | 4.6 | 5.3 |
+| … held as it was | 21.2 | 17.7 | 17.5 |
+| … 30 s on, the desk / the ECU's torque | 4.4 / 7.8 | 9.6 / 10.8 | 9.6 / 11.4 |
+| the load, `A6`: open plate / full / let go | 4.0 / 4.3 / 1.9 | 3.4 / 3.9 / 1.1 | 4.1 / 3.9 / 1.7 |
+| its cap | 1.1 / 4.4 / 1.3 | 0.7 / 1.0 / 0.9 | 0.8 / 0.7 / 0.8 |
+| the spark, deg | 1.7 / 1.1 / 2.7 | 0.8 / 1.2 / 0.8 | 1.3 / 1.3 / 1.6 |
+| the lambda controller's swing at an open plate, s, the desk / the car | 0.82 / 0.58 | 0.66 / 0.52 | 0.68 / 0.55 |
+| W1 the speed | holds | holds | holds |
+| W2 the load, its cap, the spark | *does not hold* | holds | *does not hold* |
+| W3 no reset, hardly a fault | holds | holds | holds |
+| W4 the swing | *does not hold* | *does not hold* | *does not hold* |
+
+With the car's own road speed given, `146` holds W2 (2.7 / 2.8 / 0.7 of the load, 1.0 /
+0.6 / 2.1° of spark): what puts it over on the flat road is mostly the engine at another
+speed than the car's, up or down a hill the desk does not know.
+
+- **It runs, and it goes where the car went**: 162 pieces, 81 minutes, no reset, and the
+  speed a little nearer the car's than the ECU's own torque puts it. That margin is thin
+  on `162` and `164` (0.3 and 0.4 km/h), and the hills are in both.
+- **W2 misses by little**: a tenth of `A6` at an open plate on `164` and `146`. `146`'s
+  full throttle is five seconds, no reading.
+- **The mixture off the idle is the weak part, and W4 says so on every drive.** The
+  controller swings a quarter to two fifths slower than the car's; at the idle, where the
+  gas's way to the probe was fitted, it swings as the car's (2.04 s for 2.01 on `146`).
+  At full throttle the probe reads 0.18 V under the car's on `162` and `164`. The gas's
+  time by the air, and the probe's voltage in a rich mixture, are general knowledge here
+  and fitted to nothing.
+- **Between gears it falls short**: the driveline open, the engine is 150 to 240 rpm off
+  and the spark 4 to 7°. The clutch is on no frame.
+- **The faults it filed are the desk's**: both knock sensors "signal too low" and the
+  throttle's drive in a piece or two of a drive (it hears no engine, and its plate is
+  turned by a recording), one record of no P-code, and P1300 once on `164`, not looked
+  into. The car filed none on the three drives.
+
+**What it is for**: how an image behaves in a drive of the car's before it is written —
+where the load, the cap and the spark stand, whether it runs through — set beside the
+image before it on the same drive. **What it is not for**: a knock (the desk has none,
+ask `knock.py`), the lambda loop's timing off the idle, a change of gear, a cold engine,
+or a figure finer than the table's. Some forty minutes of four processors a drive; no
+part of the gate.
 
 ## The two other ways of teaching the cell, tried (`causes.py`; 30/12/2026)
 
