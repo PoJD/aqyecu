@@ -1628,9 +1628,9 @@ def messages(path, state, stop):
             st = os.stat(path)
             key = (st.st_mtime_ns, st.st_size)
             if key != seen:
-                seen = key
                 with open(path, encoding="utf-8-sig") as fh:   # PowerShell writes a BOM
                     text = fh.read().strip()
+                seen = key
                 with state.lock:
                     state.claude = {"text": text, "at": st.st_mtime} if text else None
         except FileNotFoundError:
@@ -1638,6 +1638,8 @@ def messages(path, state, stop):
                 seen = None
                 with state.lock:
                     state.claude = None
+        except (OSError, UnicodeDecodeError):
+            pass   # being replaced this moment (Windows refuses the open): the next round reads it
         stop.wait(1.0)
 
 
