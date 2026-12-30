@@ -156,6 +156,15 @@ SHA-256 `d97a3ec649a9b88758388f2c3418ddad9bafc92938d0fe23043108120998f2d7`.
 
 **If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
 
+## The converter's 10.0 and the display's file — not built; the pages wait for the owner's yes
+
+Nothing at the car yet. Built once he has confirmed the pages (Part 2, *The converter's
+10.0*); then the flash and the display's file together, every page looked at.
+- **After the flash, for the tyres**: all four at their pressure, cold; the first 20 km over
+  50 km/h teach it.
+- **The tyres' check, once**: 0.5 bar let out of one tyre, some 10 km over 50 km/h, and Tire
+  has to name that wheel; the tyre pumped up again.
+
 ## What `166` has left to give — a cloud session's, nothing at the car
 
 1. **The compression's model held to the car** (`lab/compress.py`): the car's own scatter of a
@@ -709,6 +718,59 @@ fuel_lh= air= advance= lambda= --record release20`, where the drive holds a stan
 minutes; none is asked for.
 
 **The way back** is release 19 by a write, nothing over CAN behind it.
+
+## The converter's 10.0 — why, and what it is to be
+
+*The owner*, 30/12/2026, going through `../proposals.md`'s E: the ECU's knocks by cylinder on
+the display, one figure for a soft tyre, the rest closed. **The pages below are the proposal
+he is to confirm; nothing is built.** MAJOR: the display's file changes with it.
+
+| Page | Tiles now | Tiles in 10.0 |
+|---|---|---|
+| 1 | CLT, OilTemp, EcuVolt, IAT, Unhealthy, RxLost | CLT, OilTemp, EcuVolt, IAT, **Tire**, **VddConv** |
+| 5 | PullRetard, DrvRetard, PullCyl, DrvRetCyl, Knocks, Load | **Knock1, Knock2, Knock3, Knock4**, DrvRetard, DrvRetCyl |
+
+The other six pages keep their tiles; PullRetard stays on 8.
+
+- **Knock1 to Knock4**: the knocks the ECU itself decided (0x6B6 page 11, `knock_ref` and
+  `knock_level`) in the pull running or the last one, from nought at the next. In pulls alone,
+  so cylinder 2's low down at pulling away are not in them. A cylinder's count comes every
+  1.92 s: the figure is up to two seconds late, and a knock less than two seconds before a
+  pull may be counted into it. Not known under release 19. The converter's own rule and the
+  drive's total, Knocks, go; `displaylog.py` loses that figure.
+- **DrvRetard, DrvRetCyl**: as today, the drive's largest retard in a pull, and whose.
+- **Misf1 to Misf4 live on the road too**: the last 60 s in which the ECU was counting,
+  standing or moving. **DrvMisfIdle (the MisfAvg of old) stays the warm idle's alone**, DrvMisf
+  the whole drive's.
+- **Tire**: 0, or the wheel whose tyre is soft: **1 front driver's, 2 front passenger's, 3 rear
+  passenger's, 4 rear driver's**; −1 until it is taught.
+- **0x603 is sent no more**, its layout kept in a comment and in git; JP1 lights the LEDs as
+  before. Its four rows go, and IdleSec, MisfIdle, CylWeak and WeakBy, which no page has.
+- **0x6B2's age looked at every tenth of a second, not every second** (was E13), and **Learn's
+  digit of the idle's air by the release** (was E14): the reset word `7800` from release 18,
+  its pages every 400 ms from 16 and 480 from 19.
+
+**The tyres, measured** on twenty unfiltered drives of 24/9 to 28/12 (0x4A0, four words, the
+low bit off, 0.01 km/h). The order is front left, front right, rear left, rear right: the first
+two run 0.9 % ahead on hard acceleration, and in a left turn (0x5A0) the first and third are the
+slower. A soft tyre rolls smaller and turns faster. The figure is (front left over front right)
+less (rear left over rear right): a turn moves both alike and falls out. Over 50 km/h, in windows
+of 4.7 km, 74 of them: **it stands within 0.04 % (one sigma), the furthest window 0.15 % from any
+four in a row taken for the reference, two in a row 0.13 %.** So: 0.2 %, twice running — no false
+alarm in the three months —, and which of the diagonal's two is said by the axle that moved.
+A tyre put 0.3 % off in the numbers is named rightly in 99 windows of 100, at 0.2 % in half.
+- *General, not measured here*: a quarter of the pressure gone is some 0.2 to 0.4 %. Hence the
+  check with 0.5 bar let out; the limit is set by it.
+- **It cannot see** all four soft alike, nor both of an axle, nor anything under 50 km/h: a
+  slow puncture in town is not found. It says so some 10 km into a road, no sooner.
+- **It has to be taught anew** after pumping up or a change of tyres: four windows, some 20 km,
+  kept in the EEPROM's free bytes. Proposed: ignition on, engine stopped, the accelerator held
+  to the floor and the brake pressed three times.
+
+**The memory, by trial builds** (XC8, 30/12/2026, drafts and not the code to come): 168 bytes
+free in 9.1; 0x603 gives 456, the knock rule 210, the figures with no page about 1,020; the ECU's
+knocks take 400 and the tyres 1,110. Some 330 left for the rest, **so the fast arithmetic is
+not touched**.
 
 ## Release 19 — why, and how it was read
 

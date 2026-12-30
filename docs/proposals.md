@@ -58,15 +58,8 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 ## E. The converter and the display
 
-| | what | needs |
-|---|---|---|
-| E6 | the drive's own trip set, timed accelerations, mean speed, tyre pressure by the wheels, the oil-check reminder | program memory (E7), rows and tiles |
-| E7 | program memory freed: 0x603's diagnostics, the fast arithmetic | about 1.7 KB to gain |
-| E8 | sensors on the display's analog inputs: wideband, fuel pressure, oil pressure | a sensor each, no converter change |
-| E12 | the display off the idle: roughness less the wheel's part, misfires standing and moving, knocks outside a pull | program memory (E7) |
-| E13 | the four's status judged stale at once | with the next converter |
-| E14 | Learn's idle digit told the reset word, and its seconds, by the release | with the next converter |
-| E16 | release 19's new pages on the display: the compression by pair, the ECU's own knocks by cylinder, the camshaft's edge | a new converter, program memory (E7) and rows given up for it, chosen with the owner |
+None open: all closed 30/12/2026 (*the owner*). What was taken is
+[`plan.md`](engine-health/plan.md), *The converter's 10.0*; what was not is in Part 3.
 
 ## F. The tools
 
@@ -94,7 +87,7 @@ hold the work up:
    every 180° of crank and the ECU's frame a roughness, so a stroke's compression and its
    burn cannot be told apart, nor the inlet valve from the exhaust valve — A1, A2, or B.
 2. **Data come only when the laptop rides along** — D.
-3. **The converter's program memory is full** — E7.
+3. **The converter's program memory is full**: a new figure costs an old one.
 
 What the warm idle still counts comes at random, goes with nothing the ECU does, and
 four fifths of it leaves with the electrical load on
@@ -317,90 +310,6 @@ pulls, no photographs of the display. The ECU's own frames carry what the K-line
 *Not checked*: where it sits, what powers it, what each loses of the ECU's burst.
 *From the makers' pages, 22/12; none tried.*
 
-## E. The converter and the display — why
-
-### E6. Figures a car shows today
-
-What nearly every trip computer has and this one has not: **the drive's own trip set** —
-distance, consumption, time, the fuel burnt standing — beside the tank's (0x600 and 0x602
-count from the fill). Then 0–100 and 80–120 km/h (perhaps the display's own Performance
-Meter; *not checked* on firmware 4.112), mean speed, a reminder of the oil check every
-500 km, a watch on tyre pressure from 0x4A0's wheel speeds. With no code, as rows on the
-car's own frames: the A/C, the brake, lateral acceleration, the steering angle, the
-injection time, the idle's target. The display's 63 rows and eight pages are full, so each
-costs one.
-
-### E7. Program memory freed by what no longer watches anything
-
-0x603's diagnostics, about 0.5 KB (the owner still reads them); the fast arithmetic
-(canfuel's `optimisation.md` §4 and §5), 1,230 bytes with no figure changed, but the worst
-pass up by about 4 ms (*reasoned*) against a receive FIFO of 11.7 ms. `FuelCntRaw` gives
-none: it is a row of the display's file.
-
-### E8. Sensors on the display's own inputs
-
-Six analog inputs, 0–5 V, ten bits, 5 V supplied on pin C6; each a sensor and rows in the TRI file.
-
-- **A wideband controller**: the air-fuel ratio itself, which no frame carries. A boss in the exhaust.
-- **Fuel pressure on the rail** (H7): whether it moves when the idle stumbles.
-- **Oil pressure at the switch**, 0–10 bar: the bus has the switch's state alone. A health
-  figure that bears on no open symptom. *Not checked*: the thread, the room, VW's figures.
-
-### E12. The display off the idle — what the pages cannot say today
-
-- **Rough 1–4 carry the crank wheel's pair** once the car moves, some 4 units at
-  5,000 rpm, so in a pull they say nothing of a cylinder (`refuted.md` D21, *The roughness
-  by cylinder in a pull is the crank wheel's*). In their place 1 less 4 and 3 less 2, or
-  the rows held at a standing idle. Whether the wheel's correction is learnt above its
-  first band is not read in the code yet.
-- **DrvMisf by where it fell**: half done in 7.0 (DrvMisfIdle); the counts moving are left.
-- **Knocks outside a pull** are counted with no engine speed, load or cylinder: the largest
-  retard there with its cylinder and engine speed, on page 5.
-
-### E13. The four's status judged stale at once, not within the second
-
-The audit's R6 X01.1, X02.1. The converter looks at 0x6B2's age once a second, so with it
-gone Learn can say "trims" on a status 0.9 s old and a gesture's condition hold on one
-1.5 s old. No harm found: the ECU judges every request itself. The same call moved to the
-100 ms slot, no byte more, and a test in canfuel. **Known and left** (X01.2): 0x6B6's pages
-have no age of their own.
-
-### E14. The idle's digit of Learn told the reset word by the release
-
-The converter takes the learnt word on `8000` for "not learnt"; release 18 leaves `7800`
-behind a write, so Learn calls the air learnt from the first idle (`159`; the audit's
-A029.4). The tools are mended (29/12); the converter's Learn is left. It shows only behind
-a write or a battery off, for a stand's first minutes, and the live page says it right.
-**Its seconds are pages counted**: release 19 sends a page every 480 ms for 400, so the
-rule's 20, 10 and 60 s are 24, 12 and 73 s there (22, 11 and 67 on releases 16 to 18).
-
-### E16. Release 19's new pages on the display
-
-*The owner*, 30/12/2026: can some of it be shown on the MFD; he may give up something shown
-now for a time — what, is for a session of its own. **A new converter is needed**: 0x6B6
-comes by pages, and a row of the display's file cannot pick a page. No change in the ECU.
-In the order of what each is worth:
-
-1. **The compression** (page 12): 1 less 4 and 3 less 2 as the drive's mean a segment, and
-   how many segments. The one that gains most: with the MFD in no laptop records, so every
-   ordinary drive's overrun would count instead of a captured one's. Two or three rows. To
-   be settled: the figure falls with the engine speed, so one band of it (some 1,300 to
-   1,900 rpm); the ECU's sums end with the key, so a figure is one drive's, photographed and
-   added up by `displaylog.py`, or kept in the converter's EEPROM (256 bytes left).
-2. **The knocks as the ECU decided them** (page 11), by cylinder: the row Knocks stays and
-   its rule in the converter, which tells a knock from a stored retard put back, goes — that
-   may free program memory (*not weighed*). A cylinder's count comes every 1.92 s. A row
-   more for the four as digits. An image before release 19 shows "not known" then.
-3. **The camshaft's edge** (page 11): it moves over years or in one jump, and the captures
-   have it. Release 20 files a fault of its own, P0016 (`plan.md`, *Release 20*), and the row
-   Fault shows that with no change here.
-
-**Not for the display**: the road as a dynamometer — it wants the slope and many pulls.
-**What it costs**: canfuel's 9.1 has 168 bytes of program memory left, and the display's 63
-rows and eight pages are full, so each new row takes one's place and E7 comes first.
-**The size is known** (`166`): the pairs stand a tenth of an rpm apart, so the rows want
-thousandths of an rpm. E13 and E14 go into the same converter.
-
 ## F. The tools — why
 
 ### F15. A learnt engine beside the fitted one — neural networks on the recordings
@@ -528,8 +437,13 @@ that are not here were done or taken into the plan. The figures behind each:
 ### The converter, the display, the board
 
 - **D3** a ring of the last drives in the EEPROM (25/12) — D2 would carry more.
-- **E1** the PIC18F26K80, 64 K (21/12) — not ordered; memory comes from E7.
+- **E1** the PIC18F26K80, 64 K (21/12) — not ordered.
 - **E5** the slow reopenings counted (25/12) — `tipinscan.py` reads them off a capture.
+- **E6** the drive's own trip set, timed accelerations, mean speed, the oil-check reminder (30/12) — of it only the tyres were wanted.
+- **E7** the fast arithmetic given up for memory (30/12) — the last resort, and not needed: 0x603 and figures with no tile pay.
+- **E8** sensors on the display's analog inputs (30/12) — closed with the rest.
+- **E12** the roughness less the wheel's part, misfires standing and moving apart, knocks outside a pull (30/12) — the roughness stays as it is, wheel and all.
+- **E16, the compression by pair** on the display (30/12) — `166` found the differences small; the captures have it. **The camshaft's edge** — release 20's fault shows it.
 - **The display's own warnings, lamp, pop-up and shift light** (22 and 25/12) — they disturb him; the figure's colour stays.
 - **The engine lamp on 0x604** (22/11) — the cluster shows it.
 - **`IdleHealth` on another scale** (8/11, 18/12) — every capture since 24/9 is read on it.
