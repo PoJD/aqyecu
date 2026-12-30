@@ -71,6 +71,7 @@ python lab/knock.py rough                   # the ECU's roughness by the knock c
 python lab/held.py drive [--write]          # step 7's two models on the captures held from them, by rules written first (lab/held-drive.json)
 python lab/held.py all [--write]            # the kept models on captures recorded after their weights, by rules written first (lab/held.json)
 python lab/held.py next [--write]           # the next round: the same weights on `143`-`146`, by the rules the first score left (lab/held-next.json)
+python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
 python lab/held.py speed --developed        # the same reading of the four captures the models were developed on
 python lab/held.py order                    # 142's order read link by link beside what was foretold for it
 python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the trim's target, asked of stops already driven (no network)
@@ -985,6 +986,44 @@ network leaves `calm.py`'s rows for the line** (below).
 **What the next round is**: the same rules on the captures after `146`, until three
 have a voice in the lively cells — two have. S3's "inside" as fixed above, with the
 idle air's learnt word not at its reset value added to it now, before `147` is read.
+
+### The third round, written before a score of it was read (30/12/2026)
+
+*The owner*: do all of what is left of `docs/proposals.md`'s F15. `third.py`: the same
+frozen weights on **every capture from `147` to `164`** — releases 16, 17 and 18, none
+of which a model saw a pass of — and the transformer's and the pull's models beside
+them. This section and the code went to `main` before the first score was run.
+
+- **A1′, S1, S2, B1′, B2, P1, P3, K1 to K3, L1, L2 as written before**, word for word
+  (above; *Step 7*; *A small language model*). S1's lively cells want three captures
+  with a voice: where the new ones alone have fewer, `144` and `146` stand beside them.
+- **P2 over every pull past 6,000 rpm since `136`**, as the last round wrote it.
+- **S3 with the learnt idle air**: a calm pass is inside what the cell was shown with
+  the intake air inside 9 to 42 °C *and* the learnt idle air (055.3) off the value a
+  write leaves — `8000`, release 18's `7800`. Nine tenths of a capture's calm passes,
+  as before, or it is not asked.
+- **KL, the line with the load**, fitted to every capture to `146`: *knows the charge*
+  if it passes K1 here where the kept line does not. **It was to be frozen before
+  release 16's drive and was not** (the last round wrote it and nobody did it): it is
+  fitted now, to those captures alone, by code unchanged since, and no number of it was
+  chosen. That is less than a freeze in time.
+- **KH, the evening's heat**: three lines fitted to `91`–`161` — the three conditions;
+  with the full throttle the evening had made before (`knock.hot()`: ln(1 + its seconds
+  over 3,000 rpm / 30)); with the oil — asked of `162` and `164` alone, **17 minutes of
+  full throttle in one evening on one spark** but for a step of cylinder 3. A heat
+  *foretells* where its gain over the three conditions' line is over nought on both, and
+  over all beyond its spread over the 200 draws; *is against it* the other way round;
+  else nothing is shown. In what they were fitted to a fold of `e` in the full throttle
+  made goes with × 1.63 of the rate (1.23 to 2.37), 5 °C of oil with × 1.70 (1.35 to
+  1.97) — inside evenings in which the spark was being moved up as they went on.
+- A row's spark is the cylinder's own from now on, the common one and its cell
+  (`pulls.py`'s `own1-4`); nought before release 16, so nothing frozen moves by it.
+
+**What it is not: blind to the project.** The tools read every one of these captures the
+day it was driven, and `docs/engine-health/refuted.md` D21 has their knocks by cylinder
+and says of the evening's hot part that it knocked no more than the cool. No weight,
+input or constant was chosen on them, but for the heat's two lines, whose form comes
+from `91`–`161`. **From release 19's first drive on a score is blind again.**
 
 ## A small language model (`lm.py`)
 

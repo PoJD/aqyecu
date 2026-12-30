@@ -34,7 +34,7 @@ clock:
     own1-4    each cylinder's own spark step acting at the row's middle, degCA, + earlier (release 16 on: the
               tuning's record and the ECU's own rule, `m59tune.cyl_step()`; 0 before) -- **`spark` carries the
               last cylinder's, `spark_all` none of it**: the two then part by that step as by a knock retard
-    intake, coolant   degC
+    intake, coolant, oil   degC (the oil the cluster's, 0x420)
     lam, loop the front lambda controller, %, and the share of the row its loop was closed
     altitude  the altitude factor
     rough1-4  the ECU's roughness of each cylinder, the mean of the evaluations the row saw (NaN: none)
@@ -89,12 +89,12 @@ ROW_S, SLOPE_S = road.ROW_S, road.SLOPE_S
 #: 50.0 to 50.5 in 3rd for 49.55. The gears are a quarter apart.
 CLOSED = (-0.02, 0.045)
 #: The kept tables' layout: a table kept under another one is made again.
-LAYOUT = 5
+LAYOUT = 6
 CYLINDERS = (1, 2, 3, 4)
 #: A cylinder's place in the firing order, 1-3-4-2: the knock sensor's level is sent by it.
 PLACE = {1: 0, 3: 1, 4: 2, 2: 3}
 COLUMNS = (("capture", "t", "gear", "v", "a", "ar", "rpm", "throttle", "wide", "cut", "said", "air", "load", "plate",
-            "spark", "spark_all", "tune", "intake", "coolant", "lam", "loop", "altitude")
+            "spark", "spark_all", "tune", "intake", "coolant", "oil", "lam", "loop", "altitude")
            + tuple(f"{k}{c}" for k in ("rough", "seen", "retard", "knock", "level", "factor", "own")
                    for c in CYLINDERS))
 #: What an image's maps fed each cylinder from 4,000 rpm at a load of 110
@@ -153,7 +153,7 @@ def build(path, frames=None):
     if not rows:
         return empty
     t0 = frames[0].ts_ms
-    burst, roadv, body = [], [], []
+    burst, roadv, body, oil = [], [], [], []
     for f in frames:
         d, t = f.data, (f.ts_ms - t0) / 1000.0
         if f.can_id == 0x280 and len(d) >= 8:
@@ -162,6 +162,8 @@ def build(path, frames=None):
             roadv.append((t, (d[2] | d[3] << 8) * 0.005, bool(d[1] & 0x08)))
         elif f.can_id == 0x288 and len(d) >= 3 and d[1] != 0xFF:
             body.append((t, d[1] * 0.75 - 48.0))
+        elif f.can_id == 0x420 and len(d) >= 4 and d[3] != 0xFF:
+            oil.append((t, canlog.oil_c(d[3])))
     release = next((s["release"] for _, s in reversed(ecuframe.fuel_status(path, frames)) if s.get("whole")), None)
     stood = []                                      # [(t, the 22 cells, the guard fell)]: release 16 on
     if release is not None and release >= m59tune.CYL_FROM:
@@ -189,7 +191,8 @@ def build(path, frames=None):
             since = None
             wide[i] = -1.0
     cells = {"rpm": _Held(bt, burst[:, 1]), "throttle": _Held(bt, burst[:, 2]), "said": _Held(bt, burst[:, 3]),
-             "cut": _Held(bt, burst[:, 4]), "coolant": _Held(*zip(*body)) if body else _Held([], [])}
+             "cut": _Held(bt, burst[:, 4]), "coolant": _Held(*zip(*body)) if body else _Held([], []),
+             "oil": _Held(*zip(*oil), old=5.0) if oil else _Held([], [])}
     for name in ("load", "lambda", "altitude", "loop"):
         cells[name] = _Held(*_series(rows, name, m59tel.scaled if name != "loop" else lambda _, v: float(v)))
     for name in ("air", "plate", "spark", "spark_all", "intake"):
@@ -235,7 +238,7 @@ def build(path, frames=None):
         out["a"].append(slope)
         out["ar"].append(turning)
         out["wide"].append(max(float(wide[a]), 0.0) if wide[a:b].min() >= 0 else 0.0)
-        for name in ("rpm", "said", "cut", "coolant", "air", "load", "plate", "spark", "spark_all", "intake",
+        for name in ("rpm", "said", "cut", "coolant", "oil", "air", "load", "plate", "spark", "spark_all", "intake",
                      "altitude", "loop"):
             out[name].append(cells[name].mean(e, t1))
         out["throttle"].append(cells["throttle"].low(e, t1))

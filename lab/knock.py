@@ -141,26 +141,67 @@ TOP_ON_FILE = (("the original's rows", 31.5, 90.0, 16, "5-10"), ("the rows 1.5 d
                ("the cap, 29 deg (`wot3`, `87`)", 30.75, 31.0, 0, "9"))
 
 
+#: The evenings (30/12/2026): each one's first capture -- a new one where a
+#: hundred minutes and more lie between a capture's end and the next one's
+#: start, by the recorder's host clock (from `98`) and the fixtures' README
+#: before it. A drive with no capture is in none of them.
+EVENINGS = (90, 92, 97, 98, 102, 104, 115, 116, 117, 131, 133, 136, 139, 143, 146, 147, 155, 162)
+#: The two of `hot()`, behind `rows()`' five: the logarithm of 1 + the
+#: seconds of full throttle over 3,000 rpm the evening had made before the
+#: row over `MADE_S`, less `MADE_AT`; the oil, a 5 degC, from `OIL_AT`.
+MADE_S, MADE_AT, MADE_RPM, OIL_AT, OIL_BY = 30.0, 2.0, 3000.0, 102.0, 5.0
+MADE_USE, OIL_USE = (0, 1, 2, 5), (0, 1, 2, 6)
+
+
 def rows(captures, kept=None):
     """{x: (n, 5) the conditions less `CENTRE` over `SCALE` -- the engine
     speed, the spark, the intake air, the cylinder's fuel, the load --,
-    cyl: (n,) 0 to 3, k: (n,) the knocks, capture, pull, s: the seconds a
-    row}: a row a cylinder and half a second, where the first four are
-    known (a load not heard stands at the centre)."""
+    cyl: (n,) 0 to 3, k: (n,) the knocks, capture, pull, t, oil, s: the
+    seconds a row}: a row a cylinder and half a second, where the first
+    four are known (a load not heard stands at the centre). **The spark is
+    the cylinder's**: the common one and its own step (`pulls.py`'s
+    `own1-4`, release 16 on; nought before it), no knock retard."""
     t = pull.rows(captures, kept)
     fed = (pulls.fuel(t) / 128.0 - 1.0) * 100.0
     ok = (t["rpm"] >= LOWEST) & ~np.isnan(t["spark_all"]) & ~np.isnan(t["intake"]) & ~np.isnan(fed).any(axis=1)
     load = np.nan_to_num(t["load"], nan=CENTRE[4])
-    x, cyl, k, cap, pl = [], [], [], [], []
+    x, cyl, k, cap, pl, at, oil = [], [], [], [], [], [], []
     for i, c in enumerate(CYLINDERS):
-        cond = np.stack([t["rpm"][ok], t["spark_all"][ok], t["intake"][ok], fed[ok, i], load[ok]], axis=1)
+        cond = np.stack([t["rpm"][ok], t["spark_all"][ok] + t[f"own{c}"][ok], t["intake"][ok], fed[ok, i], load[ok]], axis=1)
         x.append((cond - CENTRE) / SCALE)
         cyl.append(np.full(ok.sum(), i))
         k.append(t[f"knock{c}"][ok])
         cap.append(t["capture"][ok])
         pl.append(t["pull"][ok])
+        at.append(t["t"][ok])
+        oil.append(t["oil"][ok])
     return {"x": np.concatenate(x), "cyl": np.concatenate(cyl), "k": np.concatenate(k),
-            "capture": np.concatenate(cap), "pull": np.concatenate(pl), "s": pulls.ROW_S}
+            "capture": np.concatenate(cap), "pull": np.concatenate(pl), "t": np.concatenate(at), "oil": np.concatenate(oil),
+            "s": pulls.ROW_S}
+
+
+def made(capture, kept=None):
+    """(the seconds, sorted, of a capture's half seconds of full throttle
+    over `MADE_RPM`, those its evening's captures before it had made)."""
+    first = max(e for e in EVENINGS if e <= capture)
+
+    def hard(n):
+        t = pulls.table_of(n, kept)
+        return np.sort(t["t"][pulls.full(t, 0.0) & (t["rpm"] > MADE_RPM)]) if len(t["t"]) else np.zeros(0)
+    return hard(capture), pulls.ROW_S * sum(len(hard(n)) for n in pulls.captures(first, capture - 1))
+
+
+def hot(r, kept=None):
+    """`rows()` with the evening's heat behind its five conditions: what
+    full throttle the evening had made before each row, and the oil (one
+    not heard stands at `OIL_AT`)."""
+    s = np.zeros(len(r["k"]))
+    for c in np.unique(r["capture"]):
+        hard, before = made(int(c), kept)
+        m = r["capture"] == c
+        s[m] = before + pulls.ROW_S * np.searchsorted(hard, r["t"][m] - 1e-6)
+    more = np.stack([np.log1p(s / MADE_S) - MADE_AT, (np.nan_to_num(r["oil"], nan=OIL_AT) - OIL_AT) / OIL_BY], axis=1)
+    return dict(r, x=np.hstack([r["x"][:, :5], more]), made=s)
 
 
 def take(r, m):
