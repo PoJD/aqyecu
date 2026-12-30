@@ -1092,6 +1092,37 @@ S1, S2, B2, L1 and L2 stay as they are; the rest:
 - **B1″**: over its own doubt on two thirds of the captures.
 - P1 to P3 are not asked again without a network taught again: what stood was a curve.
 
+### What a larger network has to beat (30/12/2026)
+
+Written before one is built, from the third round's figures: the incumbent of every
+question a network here answers. A larger one is taught on what the incumbent was, or
+both are taught anew, and is judged by the same rule on captures behind its weights.
+
+| the question | who holds it, and how large | what has to fall |
+|---|---|---|
+| the air through the plate | step 2's network, 41 weights | the median 3.4 % with the plate open; at the idle and part throttle a map read between its points is as good, so there is nothing to win |
+| the engine's own speed, calm | "nothing changes", 0 | 0.7 % within 5 s; past it step 3's cell, 4,578 weights, 2.4 % |
+| … lively | the cell to 5 s, 2.8 and 5.4 %; the hybrid, 42 weights, past it, 16.7 % | both, by one model |
+| a spark nobody answers | the written law, 0 learnt | up by some 30 rpm for 3° — as a cause and not as the law's copy |
+| a touch's peak | the hybrid | 7.9 % |
+| the idle's next half turn | the transformer, 34,209 numbers | −2.765 nats, and the grade within a tenth on 8 of 11 |
+| the scatter by the conditions | a line in the lambda controller | its gain, 0.33 / 0.19 / 0.03 |
+| the torque in a pull | a curve, three numbers | 8 Nm from capture to capture, most of it the road's |
+| the knock | a line, 7 numbers | K1″ to K3″; 132 knocks on file in all |
+
+**Two of these are worth a larger network and the rest are not.** The lively speed past
+five seconds is missed by a sixth, and the idle's order is the one question here whose
+answer grew with every number spent on it so far. For the air, the pull and the
+knock the limit is the recordings, not the weights: a map, a curve and a line stand
+level with networks that had more to say.
+
+**The first one asked is the idle's** (`teach.py --lm larger`; the rule written here
+before it was taught): a transformer of six times the numbers, on the half turns the
+kept one learnt from. *Worth its numbers* where its likelihood is the higher on two
+thirds of the third round's captures with 5,000 half turns and by a hundredth of a nat
+over all of them. Those captures are behind both networks' lessons, and their score for
+the kept one had been read: no blind test.
+
 ## A small language model (`lm.py`)
 
 *The owner's*, 25/12/2026: a small language model of his own, for the learning of

@@ -662,15 +662,9 @@ def teach_lm(module, rows_of, steps, rate, out=sys.stdout, every=500):
     return module
 
 
-def lm_idle(args):
-    began = time.time()
-    torch.set_num_threads(THREADS)
-    torch.manual_seed(args.seed)
-    sts = lm.of(lm.TAUGHT, args.tables)
-    captures = sorted({s["capture"] for s in sts})
-    n = sum(len(s["tok"]) for s in sts)
-    print(f"{n:,} warm standing half turns in {len(sts)} stretches of captures {', '.join(map(str, captures))}", flush=True)
-    rng = np.random.default_rng(args.seed)
+def lm_batches(sts, seed):
+    """(step k's rows of the idle's half turns, (steps, batch, rate))."""
+    rng = np.random.default_rng(seed)
     parts = [tuple(torch.tensor(v) for v in lm.windows(s)) for s in sts]
     share = np.array([len(p[0]) - lm.CONTEXT for p in parts], dtype=np.float64)
     share /= share.sum()
@@ -686,6 +680,18 @@ def lm_idle(args):
         tok, lev, cyl, came = (torch.stack(c) for c in cut)
         return tok, (lev, cyl), came
 
+    return rows_of, LM_IDLE
+
+
+def lm_idle(args):
+    began = time.time()
+    torch.set_num_threads(THREADS)
+    torch.manual_seed(args.seed)
+    sts = lm.of(lm.TAUGHT, args.tables)
+    captures = sorted({s["capture"] for s in sts})
+    n = sum(len(s["tok"]) for s in sts)
+    print(f"{n:,} warm standing half turns in {len(sts)} stretches of captures {', '.join(map(str, captures))}", flush=True)
+    rows_of, (steps, _, rate) = lm_batches(sts, args.seed)
     module = GptT(lm.TOKENS, lm.CONTEXT, lm.WIDTH, lm.LAYERS, lm.HEADS, (lm.LEVELS, 4))
     teach_lm(module, rows_of, args.steps or steps, rate)
     model = module.export()
@@ -709,6 +715,53 @@ def lm_idle(args):
             if "text" in was:
                 kept["text"] = was["text"]
         lm.write(kept)
+    return 0
+
+
+#: The larger one: (width, layers, heads), six times the kept one's numbers.
+LARGER = (64, 4, 4)
+#: What it has to beat the kept one by, nats a half turn over all, besides two thirds of the captures.
+LARGER_NATS = 0.01
+
+
+def lm_larger(args):
+    """A larger transformer on the half turns the kept one was taught on,
+    set against it on the third round's captures; its weights stay beside
+    the tables, its score in `lab/idle-lm-larger.json`."""
+    import third
+    began = time.time()
+    torch.set_num_threads(THREADS)
+    torch.manual_seed(args.seed)
+    rows_of, _ = lm_batches(lm.of(lm.TAUGHT, args.tables), args.seed)
+    width, layers, heads = LARGER
+    module = GptT(lm.TOKENS, lm.CONTEXT, width, layers, heads, (lm.LEVELS, 4))
+    teach_lm(module, rows_of, args.steps or LM_IDLE[0], LM_IDLE[2] / 2)
+    model = lm.Gpt.from_json(module.export().to_json())
+    with open(os.path.join(tables.directory(args.tables), "idle-lm-larger.json"), "w", encoding="utf-8") as fh:
+        json.dump(model.to_json(), fh)
+    with open(lm.KEPT, encoding="utf-8") as fh:
+        small = lm.Gpt.from_json(json.load(fh)["net"])
+    sts, mine, other = lm.of(third.NEXT3, args.tables), {}, {}
+    for st in sts:
+        for net, to in ((model, mine), (small, other)):
+            at, got = lm.said(net, st)
+            to.setdefault(st["capture"], []).append(got)
+    by = {c: {"half_turns": sum(map(len, mine[c])), "the transformer": round(float(np.concatenate(mine[c]).mean()), 4),
+              "kept": round(float(np.concatenate(other[c]).mean()), 4)} for c in mine}
+    every = [np.concatenate([x for v in d.values() for x in v]) for d in (mine, other)]
+    by["all"] = {"half_turns": len(every[0]), "the transformer": round(float(every[0].mean()), 4), "kept": round(float(every[1].mean()), 4)}
+    verdict, higher, voices = lm.gains(by, "kept")
+    more = by["all"]["the transformer"] - by["all"]["kept"]
+    found = {"what": "a larger transformer of the idle's half turns against the kept one (lab/teach.py --lm larger)", "size": list(LARGER),
+             "numbers": model.numbers(), "against": small.numbers(), "learnt_from": list(lm.TAUGHT), "seed": args.seed,
+             "likelihood": by, "gains": [verdict, higher, voices], "more": round(more, 4),
+             "worth_it": verdict == "gains" and more >= LARGER_NATS}
+    print(f"{model.numbers():,} numbers for {small.numbers():,}: {by['all']['the transformer']:.4f} nats a half turn for {by['all']['kept']:.4f}, "
+          f"the higher on {higher} of {voices}: {'worth its numbers' if found['worth_it'] else 'not worth its numbers'}; {time.time() - began:.0f} s")
+    if args.write:
+        with open(os.path.join(HERE, "idle-lm-larger.json"), "w", encoding="utf-8") as fh:
+            json.dump(found, fh, indent=1)
+            fh.write("\n")
     return 0
 
 
@@ -758,8 +811,8 @@ def lm_text(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--lm", choices=("idle", "text"), help="step 5's language model (lab/lm.py): the idle's, kept as "
-                    "lab/idle-lm.json, or the text's, whose score alone is kept there")
+    ap.add_argument("--lm", choices=("idle", "text", "larger"), help="step 5's language model (lab/lm.py): the idle's, kept as "
+                    "lab/idle-lm.json, a larger one's (its score alone, lab/idle-lm-larger.json), or the text's, whose score alone is kept there")
     ap.add_argument("--also", choices=("law", "orders"), help="step 3's kept cell taught on, by a way of lab/causes.py")
     ap.add_argument("--steps", type=int, help="with --lm: the steps taken")
     ap.add_argument("--held", type=int, help="with --lm text: the characters of the held files scored (all)")
@@ -774,7 +827,7 @@ def main(argv=None):
                     "kept as lab/burn-net.json")
     args = ap.parse_args(argv)
     if args.lm:
-        return lm_idle(args) if args.lm == "idle" else lm_text(args)
+        return {"idle": lm_idle, "text": lm_text, "larger": lm_larger}[args.lm](args)
     if args.also:
         return also_main(args)
     if args.crank:
