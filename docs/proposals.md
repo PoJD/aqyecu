@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C84, D3, E15, F31.
+- **A new number follows the highest ever used**: A8, C85, D3, E15, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -50,6 +50,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | C82 | the crank wheel's teeth round each dead centre on the overrun's fuel cut, on a frame | room in a pass and in bank 8 (C75); after A1, or in its place |
 | C83 | the knock control's own decisions counted in the ECU, by cylinder: new, put back, the firings it could have judged | bank 3 has the room; a page for it wants bank 8's (C75); joins release 19 while it is not written |
 | C84 | the camshaft edge's place on the crank wheel, the ECU's own cell, on a page | a byte of a page (C75) |
+| C85 | a fault filed by our own code where the camshaft's edge has moved against the crank wheel | C84's cell on a page first; a reference of our own in the kept RAM; with release 19 if the desk bears it out |
 
 ## D. A record of every drive
 
@@ -328,6 +329,36 @@ alike) — and its half turn, `D3EC`, which it holds to its own plausibility.
   `lab/compress.py`'s wheel before any image.
 - **What it needs**: one byte of a page. Nothing on any frame carries it today, so no
   capture on file says where this car's edge stands.
+
+### C85. A fault where the camshaft has moved against the crank
+
+*The owner*, 30/12/2026, on what the code and the desk said the same day: **the factory's
+program files nothing for a camshaft that has moved.** P0341 (entry `0x58`, `0x1C389`) is
+filed only where the sender's level stops turning over from one revolution to the next
+(register `A9` not `55` or `AA` for twelve revolutions; at the desk within a second of a
+sender with no signal). The edge's place is measured at every edge (`D3EB`, 3° a count;
+`C4F2` in degrees) and set against a reference the ECU itself learns (`C4EC`, 108° at a
+reset, held to 78–138°, a 51st of the difference an edge under 2,800 rpm) — a belt a tooth
+out is learnt away. The one diagnosis that reads the difference is the camshaft adjuster's
+(`0x1CC5A`, entries `0x56`, `0x57`, no code of their own in the table), and this calibration
+leaves it out (`055D[24]` is nought). At the desk the edge put 15° to 174° either way, from
+the start or at a jump with the engine running, at 820 and 3,000 rpm: no fault, the sparks
+and injections as before. **VCDS shows the difference today**: group 212, field 1 (`C4EF`,
+108° less the edge's place, °CA, under 2,800 rpm).
+- **What it would be**: a reference of our own, the edge's place taken once at a warm idle
+  behind a write and kept (the kept RAM, with its complement), which nothing learns again;
+  the edge 4 counts (12°) and more from it for some two seconds files entry `0x58` by the
+  factory's own routine (`0x033A0`), once a key. A tooth of the belt is 15 to 18° (*general*;
+  this engine's sprockets not counted); a belt's stretch and the sender's delay are under a
+  count.
+- **What is not known**: where this car's edge stands and how far it moves with the engine
+  speed — no capture carries it (C84 first); what the ECU does with a record of `0x58` it
+  has not filed itself — its own check heals that entry while the level turns over, and a
+  filed one may stop the phase's synchronisation (`C0F8` bit 1) until then. The desk says
+  both before an image has it.
+- **The risk** is a fault that is none: the lamp, and a start without the camshaft's phase.
+  Hence the reference learnt on the car, the 12°, and the check left out where the desk
+  shows the record doing more than standing in the memory.
 
 ## D. A record of every drive — why
 
