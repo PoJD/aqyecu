@@ -180,6 +180,67 @@ def learn(tables_dir=None, seed=1, one_pass=False, out=sys.stdout):
     return model, cols, scales
 
 
+# --- the two other ways of teaching step 3's cell (lab/causes.py) ---------------------------------------------------
+
+#: As `STAGES`, from the kept cell's weights and not from chance ones.
+ALSO_STAGES = ((300, 200, 6, 64, 1e-3), (1000, 700, 4, 32, 4e-4))
+
+
+def loaded(model):
+    """A kept `engine.Engine` as a `Module` to teach on: `export()` undone."""
+    scales = (model.x_mean, model.x_spread, model.low, model.high, model.y_mean, model.y_spread)
+    module = Module(len(engine.ORDERS) + len(engine.GIVEN), scales, model.steady)
+    size = np.array([AIR_STEP, SPEED_STEP])
+    f = lambda v: torch.tensor(np.asarray(v, dtype=np.float32))         # noqa: E731
+    with torch.no_grad():
+        c = model.cell
+        for p, v in ((module.cell.weight_ih, c.Wx), (module.cell.weight_hh, c.Wh), (module.cell.bias_ih, c.bx), (module.cell.bias_hh, c.bh),
+                     (module.head.weight, model.W / size[:, None]), (module.head.bias, model.b / size)):
+            p.copy_(f(v).reshape(p.shape))
+    return module, scales
+
+
+def also(way, tables_dir=None, seed=1, out=sys.stdout):
+    """The kept cell taught on, by one of `causes.WAYS`; `engine.Engine`."""
+    import causes
+    torch.manual_seed(seed)
+    torch.set_num_threads(THREADS)
+    rng = np.random.default_rng(seed)
+    kept = engine.Engine.kept()
+    module, scales = loaded(kept)
+    cols = engine.of(engine.learnt_from(), tables_dir)
+    more = engine.of(causes.ORDERED, tables_dir) if way == "orders" else []
+    law = crank.Crank.kept() if way == "law" else None
+    for length, stride, times, batch, rate in ALSO_STAGES:
+        w = engine.windows(cols + more, length, stride)
+        if law is not None:                             # every window as recorded, and once more with an order nobody answered
+            again, good = causes.simulated(w, law, rng, SHOWN)
+            print(f"  an order nobody answered in {int(good.sum()):,} of {len(good):,} windows", file=out, flush=True)
+            w = {k: np.concatenate([w[k], again[k][good]]) for k in w}
+        print(f"  {len(w['y']):,} windows of {length * engine.PASS_S:g} s", file=out, flush=True)
+        teach(module, w, scales, times, batch, rate, out=out)
+    model = export(module, scales, kept.steady)
+    w = engine.windows(cols[:3], 400, 4000)
+    theirs = module.run(*tensors(w, scales)[:4], SHOWN).detach().numpy()
+    if np.abs(model.run(w, SHOWN) - theirs).max() * 100.0 > 0.5:
+        raise SystemExit("the model as numpy runs it is not the one PyTorch taught")
+    return model
+
+
+def also_main(args):
+    import causes
+    model = also(args.also, args.tables, args.seed)
+    if args.write:
+        path = causes.WAYS[args.also]
+        learnt = engine.learnt_from() + (list(causes.ORDERED) if args.also == "orders" else [])
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump({"what": f"step 3's cell taught on, the way \"{args.also}\" of lab/causes.py", "learnt_from": learnt, "seed": args.seed,
+                       "engine": model.to_json()}, fh, indent=1)
+            fh.write("\n")
+        print(f"kept: {path}, {os.path.getsize(path):,} bytes")
+    return 0
+
+
 # --- step 4: the crank's law written, the burn learnt -------------------------------------------------------------
 
 #: Step 4's teaching: (passes in a window, the stride, times through, windows a step, the step's length).
@@ -699,6 +760,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--lm", choices=("idle", "text"), help="step 5's language model (lab/lm.py): the idle's, kept as "
                     "lab/idle-lm.json, or the text's, whose score alone is kept there")
+    ap.add_argument("--also", choices=("law", "orders"), help="step 3's kept cell taught on, by a way of lab/causes.py")
     ap.add_argument("--steps", type=int, help="with --lm: the steps taken")
     ap.add_argument("--held", type=int, help="with --lm text: the characters of the held files scored (all)")
     ap.add_argument("--write", action="store_true", help="keep the model as lab/engine-net.json")
@@ -713,6 +775,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if args.lm:
         return lm_idle(args) if args.lm == "idle" else lm_text(args)
+    if args.also:
+        return also_main(args)
     if args.crank:
         return crank_main(args)
     if args.burn:
