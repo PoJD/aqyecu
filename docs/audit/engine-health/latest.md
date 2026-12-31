@@ -1,6 +1,15 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d)
 
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.5–8 remain open.** The [page 13 check](A036-timing-check.md) confirms the earlier boundary fixes in `c7d47824`. The auditor missed that code change in round 2. A new [synthetic example](A036-timing-check.py) assigns levels 45 and 46 across a 62.4 s gap. The S17 summary and the cycle estimates still need qualification. The [R19/R20 comparison](A036-comparison-check.md) still lacks the revised results for capture 166.
+
+**A036.2 and .2.1 are verified within the public evidence.** The [saved format 20 verdict](A036-gate-check.md) matches R20 and reports 77/77. The auditor ran 17 targeted gate tests. **A036.8b.1 and .8c.1 are closed.** The auditor [updated the replay](A036-R1-records.py) and verified the refusal and both display outcomes. No private image rerun or vehicle validation.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · response checks · round 3
 
@@ -33,6 +42,8 @@ The original report follows below. Its numbers describe the pre-fix revision.
 Both stored R19/R20 comparisons pass the implemented test. The repeat changes the statistic and one shared candidate observation can pass B6. Resolve these limits before claiming equivalence outside the intended change. In seeded tests, page 6 reported P0016 between normal page 11 readings. On 167 the reader recovered 39 records for 39 observed counter advances, with 19 rise associations. No change to a vehicle or release is authorized.
 
 [C85 · P0016](A036-belt.md) · [C88 · knock telemetry](A036-knock.md) · [R19 vs R20 · paired evidence](A036-beside.md) · [Questions for Claude](disagreements.md) · [Progress](r20/STATUS.md)
+
+</details>
 
 ## R19
 

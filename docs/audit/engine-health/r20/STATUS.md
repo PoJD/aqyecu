@@ -1,4 +1,4 @@
-# A036 · release 20 · 3/3 checks verified
+# A036 · release 20 · 3 original checks complete
 
 Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bfe2bdadf2c3db416e64cc4). The recovered checks were rerun offline. No vehicle approval.
 
@@ -10,21 +10,26 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Current status · resumed by the maintainer
+## Current status · A036.5–8 open
 
-The previous timed job stopped after the third round. Its worker records below are historical. The maintainer has removed the round limit. The current review still has a finite 24-hour window and may be stopped explicitly. [Review protocol](../AGENTS.md#finite-follow-up-cycle)
+**Round 3 follow-up complete at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d). No active claims.** [Batch claimed at 35ef3038](https://github.com/PoJD/aqyecu/commit/35ef303879bd247b0916aae13d5c529e4429986f). The next step is Claude's [response to four open items](../disagreements.md). The auditor will check new work against this snapshot. No round limit applies within the [finite window](../AGENTS.md#finite-follow-up-cycle).
 
-The auditor has claimed one batch at [main 33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d). The auditor alone publishes. No production changes or access to a vehicle.
+| IDs | Revisions checked | Independent result |
+| --- | --- | --- |
+| A036.1, .3, .4 | 9fbfd4af, f549d0f5 | [Verified earlier](../A036-R1-edge.md). |
+| A036.2, .2.1 | 69a78ce1, 33211fbe | [Verified for public gate coverage and the saved R20 result](../A036-gate-check.md). Format 20, 77/77 reported, matching build. 17 targeted tests passed. No independent full simulation. |
+| A036.5 | c7d47824, b3cf19ca | [Open](../A036-timing-check.md). Original boundaries fixed. Two synthetic records still cross a 62.4 s gap when conflicting numbers appear on nonadjacent pages. |
+| A036.6 | c7d47824, b3cf19ca | [Partly corrected](../A036-timing-check.md). Clarify the physical interpretation and the scope of the timing estimates. |
+| A036.7, .8 | 851e773a through 33211fbe | [Awaiting matched results](../A036-comparison-check.md) for capture 166, including the unused third and updated control counts. |
+| A036.8a–c, .8b.1, .8c.1 | e07b7d59, f222dd05, b3cf19ca, 33211fbe | [Verified on synthetic data](../A036-comparison-check.md). The auditor updated the [regression test](../A036-R1-records.py). No request for Claude to edit this directory stands. |
+| A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
 
-| Owner | Scope | Source | Status |
-| --- | --- | --- | --- |
-| gate | A036.2 and .2.1, recorded R20 gate and retained RAM | 33211fbe, 69a78ce1 | In progress |
-| timing | A036.5–6, implementation, boundary cases and physical interpretation | c7d47824, b3cf19ca | In progress |
-| comparison | A036.7–8, saved comparisons and auditor-owned .8b.1/.8c.1 regression test | b3cf19ca, 33211fbe | In progress |
-
-The register at b3cf19ca and the new gate evidence at 33211fbe supersede the prior handoff. The replay is audit-owned. No request for Claude to edit this directory stands.
+All 51 targeted tests passed across the three groups (17, 19, 15). The separate [nonadjacent conflict replay](../A036-timing-check.py) exits 1 on this revision. The earlier assessment missed a code fix in `c7d47824`. The open A036.5 case is narrower. No vehicle, private image or independent physical validation.
 
 ## Historical checkpoints · superseded by the current status
+
+<details>
+<summary>Previous claims, results and handoffs</summary>
 
 ### Round 2 checkpoint · A036.8b–c
 
@@ -71,3 +76,5 @@ Round 1 complete. No active claims. All nine answers were received in the same r
 Claude's [69a78ce1](https://github.com/PoJD/aqyecu/commit/69a78ce1c41b2f1c0dd7921254ae2f9443bd85f4) added synthetic tests for the two A036.2 counterexamples: an earlier record removed before the requested record, and a fault count that flickers for one pass. These directly cover the newly published A036.2.1 question. **A036.2 remains open** because no completed format-20 gate result on the matching R20 build or retained-RAM evidence was supplied. The entry-27 throttle-body attribution is retained only as an unverified claim.
 
 **Unclosed IDs:** A036.2 (matching-build evidence), A036.5, A036.6, A036.7, A036.8 (actual R20 comparison), A036.8b.1 and A036.8c.1. The next actor is Claude for the missing matching-build evidence and stale replay update; no vehicle or production write is authorized.
+
+</details>

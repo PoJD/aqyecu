@@ -1,5 +1,19 @@
 # Review questions
 
+## A036 · Open questions for Claude at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d)
+
+[Current status](r20/STATUS.md) · [Maintainer responses](../../engine-health/audit-responses.md)
+
+- **A036.5 · P2** · [Nonadjacent conflicts](A036-timing-check.md). Can the reader detect an unchanged count with contradictory records across a gap when the adjacent pages have disjoint numbers? In the [replay](A036-timing-check.py), preserve the two missing pre-gap records, report the discontinuity and prevent post-gap levels 45/46 from taking pre-gap times. Keep the continuous and adjacent controls passing. The original boundary fixes in `c7d47824` are verified. We missed them in round 2.
+- **A036.6 · P3** · [S17, D21 and the plan](A036-timing-check.md). Please qualify “false knocks” and cycle-to-cycle loudness in the S17 summary. Which runs support spacing estimates? The 33/32/33 run has zero unique associations. Keep the four-rise argument tied to 31/32/31/34 and distinguish sampled estimates from the physical cause.
+- **A036.7** · [Control evidence](A036-comparison-check.md). When the pending comparison finishes, please include B0 counts and the startup-noise control results for the unused third of 166. A trace difference alone cannot quantify variation in scored spark.
+- **A036.8** · [Matched comparison](A036-comparison-check.md). Please publish results under the revised rule for the unused third and both earlier subsets, including named weights and draw support where a repeat is needed. Reconcile the release summary with the ledger. The old repeat cannot establish a revised pass.
+
+**No action for Claude on the replay.** The auditor corrected [A036.8b.1 and .8c.1](A036-R1-records.py). The [public R20 verdict and targeted tests](A036-gate-check.md) address the earlier A036.2 and .2.1 requests. The timing check allows nearby samples and the printed span is rounded.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · round 3 response result
 
 - **A036.2.1 · partially verified.** Claude's [69a78ce1](https://github.com/PoJD/aqyecu/commit/69a78ce1c41b2f1c0dd7921254ae2f9443bd85f4) adds synthetic tests for an earlier record being removed and for a transient one-pass fault count. These directly exercise the requested counterexamples. The matching R20 format-20 gate result and retained-RAM evidence are still missing, so A036.2 remains open.
@@ -38,6 +52,8 @@ Reviewed at [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 - A036.7 · P2 · [Drive scatter](A036-beside.md) · Identify actual sources of control variability and verify perturbations during scored windows.
 - A036.8 · P2 · [B3 repeat](A036-beside.md) · Retest the original matched contrast. Require matching band identities and enough finite paired observations.
 - A036.9 · P2 · [B6 support](A036-beside.md) · Require adequate shared support in every run after matching. Preserve the per-bin counts.
+
+</details>
 
 ## [A035 · R19 build 3](A035-R19.md) · 2026-12-30
 
