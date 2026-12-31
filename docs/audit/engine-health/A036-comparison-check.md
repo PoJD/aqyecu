@@ -23,3 +23,18 @@ python3 -IB lab/test_beside.py ABandAskedAgain WhatTheRunsShare TheKept
 python3 -IB lab/beside.py show
 python3 -IB docs/audit/engine-health/A036-R1-records.py
 ```
+
+
+## Round 4 · newly published held-out third
+
+The [ledger addition](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c) was checked at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49). Both release hashes match. All 141 eligible 30 s pieces are now represented, but **only 47/141 (1,410 s) use the revised comparison**. The first two records are unchanged.
+
+| Subset | Pieces | B0 | Scattered burns | Verdict |
+| --- | ---: | --- | --- | --- |
+| 1/3 | 47 | absent (legacy) | absent | PASSED (legacy) |
+| 1/3+1 | 47 | absent (legacy) | absent | NOT PASSED |
+| 1/3+2 | 47 | 47/47 differing control pieces | 0/0/0 | PASSED (B0–B6) |
+
+Independently checked all 144 newly saved B3 bands: zero flags, 70–3,311 matched burns, minimum distance to flag threshold 0.490°. The C2 open 2,400–2,800 rpm band is −0.961° ± 0.431°, 111 matched burns. The B6 forecast is −1.500°, observed −1.316° with 279 matched burns out of 285/290/285; using printed rounded bins and minimum counts gives −1.325°, within tolerance. The new full-load A6 errors are 3.616/3.610 (limit 4.0). The older skip-1 flag remains −3.34° versus threshold 2.59°; the historic 16-draw replay (−0.844°, unpaired SE .366°, paired SE .417°) is not evidence under the new weights. No fresh simulation was run.
+
+**A036.7–8 remain open.** The unused third is now reported and passes the implemented rule. Startup noise is not burn scatter; B0 is a nonidentity check, not uncertainty calibration. Publish both remaining thirds under the revised rule, resolve any named bands with matching weights and draw support, and reconcile the release summary and response with the actual ledger (currently legacy pass / fail / revised pass). This is a partial evidence receipt, not a failure of the new third.

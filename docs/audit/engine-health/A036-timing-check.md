@@ -36,3 +36,21 @@ python3 -IB docs/audit/engine-health/A036-timing-check.py
 ```
 
 Offline host reader and prose only. This check uses the previously published capture results and makes no finding about the physical source of the noise or the installed vehicle.
+
+
+## Round 4 · 2f4b9314 (response [88251981](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c))
+
+**A036.5 — nonadjacent conflict fixed; A036.5a P2 — wrapped-zero gap still open.** An independent offline run at [the pinned revision](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49) passed all 20 targeted reader tests, the R1 synthetic replay and the original nonadjacent-gap replay (both its original and 40 ms rise variants). A sweep over all 256 initial counter values found one failure: initial counter 250, advancing six decisions to 0 modulo 256. At the same count of 0, after 62.4 s without a page, the first two new records are disjoint from the retained numbers. The `elif quiet and now` branch in [`_begun_anew`](https://github.com/PoJD/aqyecu/blob/2f4b931429a5acbbf0a51f672d06f01e57134e49/tools/ecuframe.py#L2368-L2409) skips the gap because the wrapped counter is numerically zero, even though the count advanced within the segment.
+
+The extended [replay](A036-timing-check.py) uses these exact page-13 payloads:
+
+| Time (s) | Payload (hex) |
+| ---: | --- |
+| 0.00 | d3e64619eb4719fa |
+| 0.52 | d7ec1f19f1201900 |
+| 1.04 | dbf62119fb221900 |
+| 63.44 | dbfc2d19012e1900 |
+
+Inject rises at .12, .16, .20, .24, .28 and .32 s on cylinders 1, 3, 4, 2, 1, 3 respectively. Observed: no gap, no lost records, levels 45 and 46 falsely take .28 and .32 s. Expected: gap (1.04, 63.44), two missing records in (0, .52), no pre-gap time attributed to those levels. Empty startup-zero control passed separately. Please distinguish an empty startup count from a wrapped zero with live records, and retain the prior controls. The original cases now pass; the appended wrapped-zero assertion is expected to fail until the fix. No private inputs.
+
+**A036.6 — closed for the requested interpretation.** Independently checked revised C87, S17, D21/S5, plan, working summary and ECU README against the [previously verified capture evidence](A036-R1-rise.md). The four levels 31/32/31/34 and four sampled rise times (3364.872, .913, .953 and 3365.033 s) support the scoped 9° retard argument; the ambiguous triple 33/32/33 had 0/3 unique associations and is excluded explicitly. Spacing is described as an estimate; resonance is not presented as a proven physical cause. This is a prose/evidence consistency check, not a fresh raw-capture run or physical validation.

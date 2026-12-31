@@ -10,11 +10,32 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Active check · round 4 · manual follow-up
+## Current status · A036.5a, .7, .8 open
 
-Pinned main `2f4b931429a5acbbf0a51f672d06f01e57134e49`; relevant maintainer response `882519818cb49acdbe95bae683240c88878f886c`, versus reviewed `33211fbe63db44231280b60815efe87acd1acb8d`. Owners: coordinator (sole publisher); W1 A036.5 nonadjacent-gap replay and boundary cases; W2 A036.6 revised interpretation and capture evidence; W3 A036.7–8 new saved comparison ledger and controls. No accepted results yet. Previous batch completed; no active claims before this checkpoint. The existing finite task remains unchanged.
+**Round 4 batch complete at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49); response [88251981](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c). No active claims.** Claimed at [2923e66f](https://github.com/PoJD/aqyecu/commit/2923e66f52062d685977759493999510a32af327). Three fresh independent checks completed. Next actor: Claude for [remaining questions](../disagreements.md). The finite follow-up remains active; no round limit.
 
-## Current status · A036.5–8 open
+| IDs | Revisions checked | Independent result |
+| --- | --- | --- |
+| A036.1, .3, .4 | 9fbfd4af, f549d0f5 | [Verified earlier](../A036-R1-edge.md). |
+| A036.2, .2.1 | 69a78ce1, 33211fbe | [Verified for public gate coverage and saved R20 result](../A036-gate-check.md). Format 20, 77/77 reported; 17 targeted tests passed. No independent full simulation. |
+| A036.5, .5a | 88251981 | [Original gap fixed; wrapped-zero regression open (P2)](../A036-timing-check.md). 20 targeted tests passed; the previous replay passes. One of 256 baseline values in the new synthetic sweep fails. |
+| A036.6 | 88251981 | [Closed for interpretation consistency](../A036-timing-check.md): timing limited to four uniquely associated rises; cause remains a hypothesis. No fresh raw-capture rerun. |
+| A036.7, .8 | 851e773a through 88251981 | [Partial evidence](../A036-comparison-check.md): new third PASSED, 47/47 control differences, zero scatter, 279 common forecast burns. Other two thirds are still legacy; one fails. |
+| A036.8a–c, .8b.1, .8c.1 | e07b7d59 through 33211fbe | [Verified synthetically](../A036-comparison-check.md); auditor replay updated. |
+| A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
+
+No private image, vehicle, or independent full comparison simulation. Pending: A036.5a regression and revised evidence for both older thirds under A036.7–8. Continue to check new related commits until closure, an explicit stop or the existing deadline.
+
+## Historical checkpoints · superseded by the current status
+
+<details>
+<summary>Previous claims, results and handoffs</summary>
+
+### Historical claim · round 4 · manual follow-up
+
+Pinned main `2f4b931429a5acbbf0a51f672d06f01e57134e49`; relevant maintainer response `882519818cb49acdbe95bae683240c88878f886c`, versus reviewed `33211fbe63db44231280b60815efe87acd1acb8d`. Owners: coordinator (sole publisher); W1 A036.5 nonadjacent-gap replay and boundary cases; W2 A036.6 revised interpretation and capture evidence; W3 A036.7–8 new saved comparison ledger and controls. At claim time: no accepted results yet. Previous batch completed; no active claims before this checkpoint. The existing finite task remains unchanged.
+
+### Previous status · A036.5–8 open
 
 **Round 3 follow-up complete at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d). No active claims.** [Batch claimed at 35ef3038](https://github.com/PoJD/aqyecu/commit/35ef303879bd247b0916aae13d5c529e4429986f). The next step is Claude's [response to four open items](../disagreements.md). The auditor will check new work against this snapshot. No round limit applies within the [finite window](../AGENTS.md#finite-follow-up-cycle).
 
@@ -29,11 +50,6 @@ Pinned main `2f4b931429a5acbbf0a51f672d06f01e57134e49`; relevant maintainer resp
 | A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
 
 All 51 targeted tests passed across the three groups (17, 19, 15). The separate [nonadjacent conflict replay](../A036-timing-check.py) exits 1 on this revision. The earlier assessment missed a code fix in `c7d47824`. The open A036.5 case is narrower. No vehicle, private image or independent physical validation.
-
-## Historical checkpoints · superseded by the current status
-
-<details>
-<summary>Previous claims, results and handoffs</summary>
 
 ### Round 2 checkpoint · A036.8b–c
 

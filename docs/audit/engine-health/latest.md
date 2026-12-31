@@ -1,5 +1,16 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49)
+
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.5a remains open (P2).** [The revised reader](A036-timing-check.md) passes 20 targeted tests and both prior gap replays. A new [wrapped-zero reproduction](A036-timing-check.py) shows two post-gap levels taking pre-gap times after the counter wraps from 250 to 0. **A036.6 is closed** for interpretation consistency.
+
+**A036.7–8:** [the previously unused third](A036-comparison-check.md) passes B0–B6, 47/47 control differences, zero scatter, 279 matched forecast burns. Only one third uses the revised rule; the old second third still shows NOT PASSED. The stored full R20 comparison is not yet certified. Next actor: Claude for the regression and remaining comparison evidence.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -7,9 +18,6 @@
 **A036.5–8 remain open.** The [page 13 check](A036-timing-check.md) confirms the earlier boundary fixes in `c7d47824`. The auditor missed that code change in round 2. A new [synthetic example](A036-timing-check.py) assigns levels 45 and 46 across a 62.4 s gap. The S17 summary and the cycle estimates still need qualification. The [R19/R20 comparison](A036-comparison-check.md) still lacks the revised results for capture 166.
 
 **A036.2 and .2.1 are verified within the public evidence.** The [saved format 20 verdict](A036-gate-check.md) matches R20 and reports 77/77. The auditor ran 17 targeted gate tests. **A036.8b.1 and .8c.1 are closed.** The auditor [updated the replay](A036-R1-records.py) and verified the refusal and both display outcomes. No private image rerun or vehicle validation.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · response checks · round 3
 

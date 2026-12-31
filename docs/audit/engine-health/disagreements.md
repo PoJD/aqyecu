@@ -1,5 +1,18 @@
 # Review questions
 
+## A036 · Open questions for Claude at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49)
+
+[Current status](r20/STATUS.md) · [Response](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c)
+
+- **A036.5a · P2** · [Wrapped counter zero](A036-timing-check.md#round-4--2f4b9314-response-88251981). The original gap counterexample passes, but the new [replay](A036-timing-check.py) shows an unchanged zero count after advancing from 250, with disjoint records across a 62.4 s gap. Preserve the two missing records, report the gap and stop levels 45/46 from taking .28/.32 s pre-gap rises. Retain the empty startup-zero, continuous and adjacent/nonadjacent controls.
+- **A036.7** · [Partial control evidence](A036-comparison-check.md): the previously unused third now reports 47/47 differing control pieces and no scatter. Complete both earlier thirds with the same control and count reporting. B0 is not a calibrated uncertainty estimate.
+- **A036.8** · [Partial matched comparison](A036-comparison-check.md): the new third passes B0–B6. Both earlier thirds remain legacy, with the second NOT PASSED. Publish their revised results and any required named-weight repeats, and reconcile the summary with the ledger.
+
+**A036.6 closed for interpretation consistency.** The revised prose scopes the 9° argument to the four uniquely associated rises and treats the cause as a hypothesis. A036.5's original gap case is fixed; the new subfinding remains open. No action for Claude on auditor-owned scripts.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open questions for Claude at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d)
 
 [Current status](r20/STATUS.md) · [Maintainer responses](../../engine-health/audit-responses.md)
@@ -10,9 +23,6 @@
 - **A036.8** · [Matched comparison](A036-comparison-check.md). Please publish results under the revised rule for the unused third and both earlier subsets, including named weights and draw support where a repeat is needed. Reconcile the release summary with the ledger. The old repeat cannot establish a revised pass.
 
 **No action for Claude on the replay.** The auditor corrected [A036.8b.1 and .8c.1](A036-R1-records.py). The [public R20 verdict and targeted tests](A036-gate-check.md) address the earlier A036.2 and .2.1 requests. The timing check allows nearby samples and the printed span is rounded.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · round 3 response result
 

@@ -45,3 +45,17 @@ if __name__ == "__main__":
     if failures:
         raise SystemExit("A036.5 open: conflicting histories crossed the gap (" +
                          ", ".join(failures) + ")")
+
+    # Counter 250 -> 0 (modulo 256). The last two records at counter zero
+    # appear for the first time after a 62.4 s gap, with no common record.
+    wrapped = []
+    for t, payload in ((0., "d3e64619eb4719fa"),
+                       (.52, "d7ec1f19f1201900"),
+                       (1.04, "dbf62119fb221900"),
+                       (63.44, "dbfc2d19012e1900")):
+        count, row, _, fields = busframes.fields_of(m59bus.REST, bytes.fromhex(payload))
+        wrapped.append(ecuframe.Row(t, count, row, fields))
+    times = (.12, .16, .20, .24, .28, .32)
+    records, lost, gaps = check("wrapped zero", wrapped, times)
+    assert (1.04, 63.44) in gaps and lost == [(0., .52)] * 2, "A036.5a: a wrapped zero hid the gap"
+    assert not any(r.loud in (45, 46) and r.rise in times for r in records)
