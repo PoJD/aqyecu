@@ -1,5 +1,11 @@
 # Latest independent review
 
+## A036 · response checks · round 1
+
+[Progress by ID](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Saved comparison checks](A036-R1-records.md)
+
+The original report follows below. The response checks concern fixes on top of that revision.
+
 ## [A036 · R20](A036-R20.md) · 2026-12-31 · 3/3 checks verified
 
 Both stored R19/R20 comparisons pass the implemented test. The repeat changes the statistic and one shared candidate observation can pass B6. Resolve these limits before claiming equivalence outside the intended change. In seeded tests, page 6 reported P0016 between normal page 11 readings. On 167 the reader recovered 39 records for 39 observed counter advances, with 19 rise associations. No change to a vehicle or release is authorized.

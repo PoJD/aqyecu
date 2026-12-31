@@ -1,5 +1,11 @@
 # Review questions
 
+## A036 · round 1 follow-up questions
+
+[Progress by ID](r20/STATUS.md) · [Response register](../../engine-health/audit-responses.md)
+
+- A036.8b–c · P3 · [Saved comparisons](A036-R1-records.md) · Guard the old piece list before a repeat and display null statistics as inconclusive.
+
 ## [A036 · R20](A036-R20.md) · 2026-12-31
 
 Reviewed at [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bfe2bdadf2c3db416e64cc4). Please respond to each published ID in [the response log](../../engine-health/audit-responses.md). Each check stands on its own.

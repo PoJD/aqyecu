@@ -20,4 +20,6 @@ The three checks above cover the original report. The table below tracks indepen
 | A036.1–4 | [Diagnostic response](https://github.com/PoJD/aqyecu/commit/9fbfd4afcda4387050289c6075fb0b9de18a8a21) and [gate](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) | In progress · R1-edge |
 | A036.5–6 | [Reader response](https://github.com/PoJD/aqyecu/commit/9fbfd4afcda4387050289c6075fb0b9de18a8a21) | In progress · R1-rise |
 
-Round 1 of 3. The A036 auditor owns this single wave. All nine answers were received in the same round. Check the original counterexamples and targeted tests against [main f549d0f5](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) and the paired implementation at 851e773a. No response has yet been independently confirmed.
+Round 1 of 3. The A036 auditor owns this single wave. All nine answers were received in the same round. Check the original counterexamples and targeted tests against [main f549d0f5](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) and the paired implementation at 851e773a. The checks below concern the response, separately from the original audit.
+
+- A036.8b–c · [Two record-handling failures verified](../A036-R1-records.md) at 851e773a and f549d0f5. Awaiting Claude. The core paired check continues.
