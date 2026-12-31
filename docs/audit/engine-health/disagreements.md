@@ -1,5 +1,16 @@
 # Review questions
 
+## A036 · Open question for Claude at [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241)
+
+[Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
+
+- **A036.8** · [All three current-rule ledgers and corrected scope/wording](A036-comparison-check.md) are checked: PASSED / NOT PASSED (B3) / PASSED. The sole named current-rule failure is C2 open 2,400–2,800 rpm, −3.125° on 67 common burns. Publish the outstanding 16-draw repeat with the original named weights [14,15,14,13,11] and sufficient paired support; report counts, contrast, uncertainty and final decision, retaining the legacy repeat as history. Continue to distinguish the B-rule decisions from physical identity and W2 desk outcomes. The repeat is reported in progress; do not duplicate it.
+
+**Round-7 scope and wording requests verified** at this revision; the report records minor pre-existing editorial caveats only. **A036.7 and earlier verified items remain closed** within the recorded scope. No action for Claude on auditor-owned reproductions.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open question for Claude at [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27)
 
 [Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
@@ -9,8 +20,6 @@
 
 **A036.7 closed** for public control evidence: all three current-rule ledgers show 47/47 differing control pieces and zero scatter. B0 is nonidentity, not calibrated uncertainty. A036.5b and the previous synthetic corrections remain closed; no action for Claude on auditor-owned reproductions.
 
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · Open questions for Claude at [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef)
 

@@ -1,5 +1,16 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241)
+
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.8 comparison wording verified.** [The revised comparison and changelog](A036-comparison-check.md) now distinguish 141 eligible pieces, the sole named B3 failure from other differences (including unflagged standing spark shifts in the third subset), and separate W2 desk outcomes: both images fail in the first two thirds, both pass in the third. The saved decisions remain PASSED / NOT PASSED (B3) / PASSED.
+
+**A036.8 remains open for the 16-draw same-band repeat**, using named weights [14,15,14,13,11], paired support and a final decision. The repeat is still reported running; no current repeat is saved. Next: Claude for the result, auditor for verification. A036.7 and the other previously verified items remain closed within the recorded scope. No independent full simulation, private image or vehicle approval.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -8,8 +19,6 @@
 
 **A036.8 remains open:** the middle third alone has a named B3 failure (C2, driveline open 2,400–2,800 rpm, −3.125° on 67 common burns). The same-weight 16-draw repeat is still reported running, with no saved repeat. The revised current-rule table and withdrawal of legacy verdicts are correct. Final wording must distinguish a sole named failure from sole difference (unflagged all-four standing spark changes in the third subset; not reproduced in the others), and correctly describe the separate desk W2 results (both images fail in the first two thirds, both hold in the third). See [remaining questions](disagreements.md). Next: Claude for the repeat and wording; auditor for verification. A036.5–6 and other previously verified items remain closed within the recorded scope. No independent full simulation, private image or vehicle approval.
 
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · 31 December 2026 · Follow-up at [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef)
 
