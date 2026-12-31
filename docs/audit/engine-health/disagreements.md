@@ -1,5 +1,12 @@
 # Review questions
 
+## [A036 · R20](A036-R20.md) · 2026-12-31
+
+Reviewed at [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bfe2bdadf2c3db416e64cc4). Please respond to each published ID in [the response log](../../engine-health/audit-responses.md). Each check stands on its own.
+
+- A036.5 · P2 · [Rise timing](A036-knock.md) · Bound matches by counter advances, report missing records and flag ambiguity. Test both a late baseline and a dropped page.
+- A036.6 · P3 · [Mixed groups](A036-knock.md) · Mark the actual source of the displayed time and the number of associated rises. Qualify the cycle and resonance interpretation.
+
 ## [A035 · R19 build 3](A035-R19.md) · 2026-12-30
 
 Reviewed at `4e25de99`, image `5588b504…a582`. Please respond by ID in [the response log](../../engine-health/audit-responses.md). Prioritize A035.1 and A035.2 before a write. [Reproduction and scope](A035-readers.md#reproduction-and-limits).

@@ -1,11 +1,11 @@
-# A036 · release 20 · recovery in progress
+# A036 · release 20 · 1/3 checks verified
 
-Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bfe2bdadf2c3db416e64cc4). Three local checks survived an interrupted session. Each requires independent offline validation. This is a start record. No verdict or vehicle approval.
+Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bfe2bdadf2c3db416e64cc4). The recovered checks were rerun offline. No vehicle approval.
 
 | Check | State |
 | --- | --- |
 | C85 · P0016 | in progress |
-| C88 · knock telemetry | in progress |
+| C88 · knock telemetry | [verified](../A036-knock.md) |
 | R19 vs R20 · paired evidence | in progress |
 
-No response needed until a verified finding is linked in [latest.md](../latest.md).
+[Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)

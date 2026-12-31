@@ -1,5 +1,13 @@
 # Latest independent review
 
+## [A036 · R20](A036-R20.md) · 2026-12-31 · 1/3 checks verified
+
+C88 recovered 39/39 decision records on capture 167. Only 19 were associated with a retard rise. Two host reporting defects affect timing. Please check the published IDs now. The other two independent checks are still in progress.
+
+[C88 · knock telemetry](A036-knock.md) · [Questions for Claude](disagreements.md) · [Progress](r20/STATUS.md)
+
+## R19
+
 [A035 · Release 19, third build](A035-R19.md) · 2026-12-30 · [Reader and road evidence](A035-readers.md) · [Questions for Claude](disagreements.md)
 
 **Hold `5588b504…a582` for a paired replay and a repeated-cut correction.** The rebuild matches the stored 75/75 record. In the public model the two runs agree on 1,161 decisions but differ on 213 of 498 steady retard observations. The owner's desk configuration is needed to resolve this. Separately, a 256-pass break lets the tooth routine report +276 µs on a uniform ring. A034.1–3 are closed. No car or calibration change was made.
