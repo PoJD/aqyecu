@@ -4873,6 +4873,11 @@ The spark standing at 400 to 800 rpm, 1.5 to 1.9° earlier on all four in `1/3+2
 a column a third, with the burns in common; what the older rule said of two of them stands below it as history, its verdicts withdrawn; the changelog says two passed and one did not, and that the drive as a
 whole is not said to have passed. *Still running*: the sixteen draws of that band by its own weights, four at a time and each four kept, the answer read at sixteen alone.
 
+**Round 7, accepted, all three of the wordings** (his `A036-first-third.py` run, exit 0; A036.7 closed by him). A rule that holds is not a difference that is nought: the changelog now has the load, the controller
+and the spark within the rule of release 19's and not the same, with the standing idle's 1.5 to 1.9° of `1/3+2` named beside the band; `lab/README.md` says that B3's one band is the only rule that fell, what the other three
+cylinders do in it, and that standing idle. W2, the drive's own rule beside the car, was said of the whole and is not so: read out of the ledger it holds for neither image in `1/3` (4.228, 4.217) and `1/3+1` (4.154, 4.160), and
+for both in `1/3+2`; it is now told by third and apart from B0 to B6, and corrected in release 19's paragraph of the changelog too. "On other burns" is "on another start"; 141 pieces, not the whole capture. *The sixteen draws are still running.*
+
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 
 Reproduced on his own traces, +2° named and 0° on the repeat. *Applied*: a named band keeps what each engine speed weighed, and the repeat is

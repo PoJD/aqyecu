@@ -146,10 +146,10 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
 as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, most likely a sound and no knock (*reasoned*).
 
 **Driven beside release 19 at the desk** (31/12/2026, `166` on the learnt engine; `../lab/README.md`, *Release 20
-beside release 19*): **by the rule as it stands now all three thirds are told: two passed, one did not**, on one band of cylinder 2's
-spark with the driveline open, in a shift, which is being asked again; until then the drive as a whole is not said to have passed (the audit's A036.8). On all three: no reset, no new
-fault, the load and the controller release 19's; the spark too, but for that band, not settled, and
-cylinder 3's at full throttle over 5,880 rpm, 1.3° later for the 1.5° foretold. The first image so tried; under a load of 117
+beside release 19*): **by the rule as it stands now all three thirds are told, 141 pieces of half a minute: two passed, one did not**, the one band named being cylinder 2's
+spark with the driveline open, in a shift, which is being asked again; until then the drive as a whole is not said to have passed (the audit's A036.8). On all three: no reset, no
+fault release 19 does not file as often, the load and the controller within the rule of release 19's — within it, not the same; the spark within it but for that band, not settled, a standing idle in one third 1.5 to 1.9° earlier
+on all four, not named and not seen in the other two, and cylinder 3's at full throttle over 5,880 rpm, 1.3° later for the 1.5° foretold. The first image so tried; under a load of 117
 cylinder 3 has no more than release 19 gave it (`docs/proposals.md` C89).
 
 ---
@@ -241,10 +241,10 @@ is: the converter reads none of the new page and takes the frames as before. Cyl
   3,800 and 4,000 rpm a step later at 120 and a step earlier at 130 — what release 17's fold and the kept correction left
   together, and what was driven.
 
-**Driven at the desk on its own drive** (31/12/2026, two thirds of `166` on the learnt engine, as the older image beside
+**Driven at the desk on its own drive** (31/12/2026, 141 pieces of half a minute of `166` on the learnt engine, as the older image beside
 release 20; `../lab/README.md`, *Release 20 beside release 19*): no reset, no hole in the load at full throttle, the controller
 never carried lean into a pull, and the road speed, the load, the spark and the controller where the car had them, but the
-load at full throttle, 4.2 off the car's in the mean, the learnt engine's own.
+load at full throttle, 4.2 off the car's in the mean in two thirds of them and 3.6 in the third (the limit 4.0), the learnt engine's own.
 
 ---
 

@@ -1290,9 +1290,9 @@ differ in nine pieces of ten: that there is something to read against, not that 
 
 ### Release 20 beside release 19, on `166` (31/12/2026)
 
-**By the rule as it stands now the whole drive has been told, a third at a time** (47 pieces of half a minute each, 141 in
-all; each image and release 19 a second time): **two thirds PASSED, one did NOT**, on one band and nothing else. That band is
-being asked again (`again`, sixteen draws), and until its answer is here the drive as a whole is not said to have passed
+**By the rule as it stands now every piece of the drive the comparison takes has been told, a third at a time** (47 pieces of half a minute each, 141 in
+all: the cold start, the long standing and what falls short of a piece are left out; each image and release 19 a second time): **two thirds PASSED, one did NOT**, B3 with its one named band the only rule that
+fell. That band is being asked again (`again`, sixteen draws), and until its answer is here the drive as a whole is not said to have passed
 (the audit's A036.7, A036.8).
 
 | the present rule | `1/3` | `1/3+1` | `1/3+2` |
@@ -1308,13 +1308,16 @@ being asked again (`again`, sixteen draws), and until its answer is here the dri
 | B5 holes in the load, the controller carried lean | none in any run | none in any run | none in any run |
 | B6 cylinder 3 at full throttle over 5,880 rpm, −1.5° foretold | −1.33°, 404 burns in common | −1.26°, 610 | −1.32°, 279 |
 
-In the other two thirds the named band reads +0.47° (its error 0.57°) and −0.96° (0.43°), under what is named.
-"0.11 for 0.14": the new image lies 0.11 from the old one, which lies 0.14 from itself on other
-burns. Cylinder 3's
+**A rule that holds says that the difference is within the rule, not that there is none.** In the other two thirds the named band reads +0.47° (its error 0.57°) and −0.96° (0.43°), under what is named; where it
+was named the other three cylinders lie the same way, −1.3 to −2.6°. Standing at 400 to 800 rpm the new image's spark lies 1.5 to 1.9° earlier on all four in
+`1/3+2`, some two of its own errors and not named, and does not come back in the other two (−0.24 to 0.00°, −0.22 to −0.06°).
+"0.11 for 0.14": the new image lies 0.11 from the old one, which lies 0.14 from itself on another
+start. Cylinder 3's
 is under 1.5° for the burns at the band's edge, where the engine is under the rule's speed or
 load a pass before; under a load of 117 it does not have the two steps at all
-(`docs/proposals.md` C89). Beside the car itself both read alike (W1, W3, W4 and W5 of
-`drive.py` hold; W2 does not, for either: the load at full throttle 4.2 off the car's).
+(`docs/proposals.md` C89). **Beside the car itself**, which is `drive.py`'s question and no part of B0 to B6, both read alike: W1, W3, W4 and
+W5 hold in every third; W2, the load at full throttle within 4.0 of the car's, holds for neither in `1/3` (4.23 and
+4.22 off, release 19 and 20) and in `1/3+1` (4.15, 4.16), and for both in `1/3+2` (3.62, 3.61).
 
 **What the first runs taught of the rule** — history: the older rule on `1/3` and `1/3+1`, no verdict of it standing any more. As it was written on 30/12 B3 named two bands
 on the first third, cylinders 1 and 2 with the driveline open, +1.0° and +0.5°, on cylinders
