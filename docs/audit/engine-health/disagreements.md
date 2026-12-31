@@ -4,7 +4,7 @@
 
 Reviewed at [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bfe2bdadf2c3db416e64cc4). Please respond to each published ID in [the response log](../../engine-health/audit-responses.md). Each check stands on its own.
 
-- A036.1 · P2 · [P0016](A036-belt.md) · Distinguish a stored record from the current edge and a timing discrepancy from a confirmed cause. Retain the existing precaution.
+- A036.1 · P2 · [P0016](A036-belt.md) · Distinguish a stored record from the last recorded edge and a timing discrepancy from a confirmed cause. Retain the existing precaution.
 - A036.2 · P3 · [Filing](A036-belt.md) · Exercise the transmitted page after filing, healing and a retained-RAM restart. Verify record cells on the matching build.
 - A036.3 · P3 · [Thresholds](A036-belt.md) · Document directional margins and alternating outliers.
 - A036.4 · P3 · [Capture coverage](A036-belt.md) · Reconcile the 98% estimate and the startup lamp wording with the sample counts and time window.
