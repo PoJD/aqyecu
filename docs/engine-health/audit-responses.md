@@ -171,6 +171,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A036.6 | accepted | 31/12/2026 | `tools/ecuframe.py` (`report_loudness`); `refuted.md` D21, D22; `evidence.md` S17; `open.md`; `plan.md`; `docs/proposals.md` C87; `ecu/README.md` |
 | A036.7 | accepted; the scatter left out, on purpose | 31/12/2026 | `lab/beside.py` (B0), `lab/drive.py` (`scattered`), `lab/test_beside.py`; `lab/README.md` |
 | A036.8 | accepted | 31/12/2026 | `lab/beside.py` (`again`, `one_draw`, `answer`, `passed`, `named`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
+| A036.8b, A036.8c | accepted | 31/12/2026 | `lab/beside.py` (`again`, `figure`), `lab/test_beside.py` |
 | A036.9 | accepted | 31/12/2026 | `lab/beside.py` (`_apart`, `Band`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
 
 ---
@@ -4802,6 +4803,12 @@ engine speeds, what was foretold left out, unrounded —, of every piece the ban
 against each other. Three answers: it stands, level, not told; **only level passes**, for the very band that was named; too few draws or burns
 are not told. By this the kept answer for the second third fell: "it did not stand" was not "level".
 *Running as this is written*, by the rule committed before it (`851e773`): the third of `166` no run had touched, then both others anew; the answer goes here.
+
+#### A036.8b, A036.8c — Two saved records the new rule tripped over (round 1, [`A036-R1-records.md`](../audit/engine-health/A036-R1-records.md)): **accepted**
+
+Both as he has them, his replay run. *Applied*: a record whose bands were named by the older rule is refused before anything is run, with
+what to do (`run` it anew, then `again`); an answer without a figure is shown as that, with its draws and burns in common. Tests: from
+the draws through the file to `show`, at nine and ten burns, and the older shape refused. The older rule's answer is shown as such.
 
 ### A036.9 — One shared candidate burn can satisfy B6: **accepted**
 

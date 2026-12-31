@@ -214,8 +214,10 @@ def table_of(capture, tables=None):
     path = capture if os.path.isfile(capture) else find(capture)
     name = f"{os.path.basename(path)[:-4]}-{os.path.getsize(path)}-{LAYOUT}.npz"
     kept = os.path.join(directory(tables), name)
-    if not os.path.isfile(kept):
-        np.savez_compressed(kept, **build(path))
+    if not os.path.isfile(kept):                # whole or not there: four processes may ask at once
+        part = f"{kept[:-4]}-{os.getpid()}.part.npz"
+        np.savez_compressed(part, **build(path))
+        os.replace(part, kept)
     with np.load(kept) as z:
         return {k: z[k] for k in z.files}
 

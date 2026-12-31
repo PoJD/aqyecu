@@ -1,10 +1,13 @@
 """beside.py: the rule on drives made up. No image: the program is the owner's."""
+import contextlib
+import io
 import json
 import os
 import pickle
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -132,6 +135,37 @@ class ABandAskedAgain(unittest.TestCase):
             self.assertEqual(beside.answer(few)[2], beside.UNTOLD, few)
         self.assertEqual(beside.answer([0.1, -0.1] * 8)[2], beside.LEVEL)
         self.assertEqual(beside.answer([2.0, -2.0] * 8)[2], beside.UNTOLD)      # nought in the mean, and an error over half a degree
+
+    def asked(self, n, **more):
+        """`again()` whole with a drive made up: `n` burns a draw of each image, no program and no process."""
+        found = {"capture": 166, "piece_s": 30.0, "skip": 0, "every": 1, "expected": [], "named": [self.BAND], "date": "", "pieces": 1, "rules": self.RULES, **more}
+        got = {"burns": np.array([[0.0, 2, 15.0]] * n), "rpm": np.array([2440.0]), "load": np.array([80.0])}
+        pool = mock.MagicMock()
+        with mock.patch.object(drive, "pieces", return_value=([(None, 0, 3000)], {})), mock.patch.object(beside, "ProcessPoolExecutor", return_value=pool), \
+                mock.patch.object(drive, "back", side_effect=lambda _, work: [(None, None, got)] * len(work)), \
+                mock.patch.object(drive, "state_of", return_value=np.array([drive.STATES.index("open")])):
+            found["again"] = beside.again(None, None, found, out=io.StringIO())
+        found["passed"] = beside.passed(found["rules"], found["named"], found["again"])
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as said:
+            path = os.path.join(d, "beside.json")
+            beside.keep_all({"x": found}, path)
+            with mock.patch.object(beside, "kept", return_value=beside.kept(path)):
+                self.assertEqual(beside.main(["show"]), 0)
+        return found["passed"], said.getvalue()
+
+    def test_an_answer_without_a_figure_is_shown(self):
+        """The audit's A036.8c: from the draws through the file to `show`."""
+        ok, said = self.asked(9)
+        self.assertFalse(ok)
+        self.assertIn("no figure on 8 draws of 9-9 burns in common, NOT TOLD", said)
+        ok, said = self.asked(10)
+        self.assertTrue(ok)
+        self.assertIn("+0.00 +- 0.00 on 8 draws of 10-10 burns in common, LEVEL", said)
+
+    def test_a_band_named_by_the_older_rule_is_refused(self):
+        """A036.8b: three numbers of pieces are not the band's pieces."""
+        with self.assertRaisesRegex(SystemExit, "anew"):
+            self.asked(10, named=[dict(self.BAND, pieces=[30, 40, 41])])
 
     def test_only_level_and_of_the_same_band_passes(self):
         named = [{k: v for k, v in self.BAND.items()}]

@@ -354,6 +354,8 @@ def again(before, after, found, draws=DRAWS, jobs=4, tables_dir=None, out=sys.st
     """Every band `found` names, every piece of it on `draws` more draws of
     both images; those kept already are gone on from."""
     capture, expected = found["capture"], [(t, expectation(t)) for t in found["expected"]]
+    if any(not isinstance(p, (list, tuple)) for b in found["named"] for p in b["pieces"]):
+        raise SystemExit("the bands were named by the rule before the audit's A036, three pieces of each: `run` it anew first, then `again`")
     got = drive.pieces(capture, found["piece_s"], tables_dir, standing=5)[0][found["skip"]::found["every"]]
     want = {}
     for b in found["named"]:
@@ -490,6 +492,12 @@ def in_words(b):
     return f"cylinder {b.cylinder} {b.state} {b.rpm}-{b.rpm + BAND} rpm {b.deg:+.2f} ({b.err:.2f}), {b.burns} burns in common of {'/'.join(map(str, b.runs))}"
 
 
+def figure(b):
+    """What a band asked again gave, in words; without two draws of enough burns it has no figure."""
+    counted = f" on {b['draws']} draws" + (f" of {min(b['burns'])}-{max(b['burns'])} burns in common" if b.get("burns") else "")
+    return ("no figure" if b["deg"] is None else f"{b['deg']:+.2f} +- {b['err']:.2f}") + counted + ", "
+
+
 def kept(path=KEPT):
     try:
         with open(path, encoding="utf-8") as fh:
@@ -537,8 +545,8 @@ def main(argv=None):
         for k, f in kept().items():
             print(f"{k}: {'PASSED' if f['passed'] else 'NOT PASSED'} ({f['date']}, {f['pieces']} pieces)"
                   + "".join(f"\n    {r} {v}" for r, v in f["rules"].items() if v != "holds")
-                  + "".join(f"\n    asked again, cylinder {b['cylinder']} {b['state']} {b['rpm']} rpm: {b['deg']:+.2f} +- {b['err']:.2f}, "
-                            + b.get("answer", "by the rule before A036") for b in f.get("again", ())))
+                  + "".join(f"\n    asked again, cylinder {b['cylinder']} {b['state']} {b['rpm']} rpm: " + figure(b)
+                            + (b["answer"].upper() if "answer" in b else "(by the rule before A036)") for b in f.get("again", ())))
         return 0
     if a.cmd == "again":
         everything = kept()
