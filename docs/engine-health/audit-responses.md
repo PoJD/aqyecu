@@ -4761,7 +4761,9 @@ Class and lamp are P0321's as written. The reader names the cells by the entry, 
 either, page 6's three parts are put together and held to our code, the side, present or sporadic, filed once, the engine speed
 and load of the filing, and to the sixteen bytes in the memory; page 11 of the same second beside them — his seeded
 picture, a sporadic P0016 beside 105 degCA, is one of the four, made by the ECU itself this time. Format 20.
-*Running as this is written*: release 20 through the gate at format 20; its answer goes here.
+**Release 20 is through the whole gate at format 20, 77 of 77** (31/12/2026, 4,331 s; the verdict of the very image written to the car, SHA-256
+`816bfd38…`, in `ecu/preflash.json`): the record was read off the bus sixteen times, for both sides at the idle and at 2,600 rpm, present and
+healed, before and after the ignition off and on with the RAM kept, each whole within 1.0 s, and the four readings of each alike.
 
 **Round 1** ([`A036-R1-edge.md`](../audit/engine-health/A036-R1-edge.md)), **accepted**, all four of his ways past the check now tests:
 the time the fault has been present is held to the memory *as the part was sent*, the count of the records in every header to the

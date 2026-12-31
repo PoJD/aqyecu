@@ -406,7 +406,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   5,880 rpm at full load**, a rule in the code (`m59tune.cyl_step(…, release)`);
                   **and how loud each decided knock was, 0x6B6's page 13** (`ecuframe.py --knocks`; was
                   C88: cylinder 2's at 2,500 to 2,650 rpm, a knock or the exhaust's resonance — the
-                  resonance is put right first, *the maintainer*); no map moved; the code version 10, the gate's format 19 with a check for each,
+                  resonance is put right first, *the maintainer*); no map moved; the code version 10, the gate's format 19 (20 from 31/12) with a check for each,
                   the desk's camshaft pin at the car's place; read on `167` and `168`: no
                   P0016, 3 without a knock to 6,300 rpm, its last ones at the rev limiter, cylinder 2's
                   most likely a sound; **every line at the car carries `--release 20`**; `ecu/README.md`, *Release 20*, *A fault for a moved

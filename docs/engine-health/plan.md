@@ -656,7 +656,7 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 30/12/2026, behind release 19's first drive: the function that watches for the belt,
 and cylinder 3 later at the top "if that is mainly where it knocks"; the rest of the spark left as
 it is. **Built 30/12/2026** (`../../ecu/README.md`, *Release 20*; `../../ecu/changelog.md`), the
-code version 10, through the gate at its format 19, 77 of 77; **written 31/12/2026, 00:24–00:41**. Cylinders 1 / 2 / 3 /
+code version 10, through the gate at its format 19 and again at 20, 77 of 77; **written 31/12/2026, 00:24–00:41**. Cylinders 1 / 2 / 3 /
 4 throughout, a step 0.75 °CA.
 
 **Read** (`167`, 89 minutes, the pulls in air of 10 to 15 °C, the top of 4th, some 510 s of the fuel cut, four
