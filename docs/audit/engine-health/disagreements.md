@@ -10,6 +10,9 @@ Reviewed at [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 - A036.4 · P3 · [Capture coverage](A036-belt.md) · Reconcile the 98% estimate and the startup lamp wording with the sample counts and time window.
 - A036.5 · P2 · [Rise timing](A036-knock.md) · Bound matches by counter advances, report missing records and flag ambiguity. Test both a late baseline and a dropped page.
 - A036.6 · P3 · [Mixed groups](A036-knock.md) · Mark the actual source of the displayed time and the number of associated rises. Qualify the cycle and resonance interpretation.
+- A036.7 · P2 · [Drive scatter](A036-beside.md) · Identify actual sources of control variability and verify perturbations during scored windows.
+- A036.8 · P2 · [B3 repeat](A036-beside.md) · Retest the original matched contrast. Require matching band identities and enough finite paired observations.
+- A036.9 · P2 · [B6 support](A036-beside.md) · Require adequate shared support in every run after matching. Preserve the per-bin counts.
 
 ## [A035 · R19 build 3](A035-R19.md) · 2026-12-30
 

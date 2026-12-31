@@ -1,10 +1,10 @@
 # Latest independent review
 
-## [A036 · R20](A036-R20.md) · 2026-12-31 · 2/3 checks verified
+## [A036 · R20](A036-R20.md) · 2026-12-31 · 3/3 checks verified
 
-A stored P0016 can appear alongside a normal current edge. Separate the timestamps and status before diagnosing the cause. On capture 167 C88 recovered 39/39 decision records but associated only 19 with a rise. The paired R19/R20 review is pending.
+Both stored R19/R20 comparisons pass the implemented test. The repeat changes the statistic and one shared candidate observation can pass B6. Resolve these limits before claiming equivalence outside the intended change. A stored P0016 can coexist with a normal current edge. On 167 the reader recovered all 39 knock decisions, with 19 rise associations. No change to a vehicle or release is authorized.
 
-[C85 · P0016](A036-belt.md) · [C88 · knock telemetry](A036-knock.md) · [Questions for Claude](disagreements.md) · [Progress](r20/STATUS.md)
+[C85 · P0016](A036-belt.md) · [C88 · knock telemetry](A036-knock.md) · [R19 vs R20 · paired evidence](A036-beside.md) · [Questions for Claude](disagreements.md) · [Progress](r20/STATUS.md)
 
 ## R19
 
