@@ -671,10 +671,10 @@ coast-downs; `168`, 30 minutes for the tyres), each beside what is written below
   cylinder at the hottest place there is (*reasoned*). With the mixture rich, over 5,900 rpm: one in 64 s for five in
   41. **So the plan's own next look, the row at 6,200 rpm or 3's fuel there, is not
   taken up**: no spark of the map's ends what the limiter makes, and he need not hold it there.
-- **Cylinder 2 pulling away: a sound, as predicted.** Fifteen at part throttle, most at 2,000 to 2,500 rpm in 1st to
+- **Cylinder 2 pulling away: as loud whatever the spark, as predicted; most likely a sound (*reasoned*).** Fifteen at part throttle, most at 2,000 to 2,500 rpm in 1st to
   3rd; page 13 has three runs, 33 / 32 / 33, 31 / 32 / 31 / 34 and 29 / 31, the decisions one to three cycles apart, each within a fifth, while
   the spark went up to 9° later. The ten asked for (01:11–01:21) had none; it came in the second half of the drive.
-- **Whether 3's own at the top are knocks page 13 does not settle**: 8 decisions within 1.2 s and 14 within 1.2 s, by the count, at
+- **Whether 3's own at the top are knocks page 13 does not settle**: 8 decisions within 1.25 s and 14 within 1.25 s, by the count, at
   1.05 to 1.26 times what they were held to, not ended by 4.5 to 5.25° less spark; in the first run the level fell a second
   later with the spark still late, in the second it lasted to the lift.
 - **The compression a second and a third time: borne out** (*Release 19*, below): 1 less 4 −0.114 ± 0.010 and
@@ -691,14 +691,16 @@ own 108 and that still, so **no reference had to be learnt**: the limits are fix
 and a write, a battery off or a fresh start with the belt already out change nothing. A tooth of the
 belt, 15 to 18° (*general*, not counted on this engine), leaves them on either side from either place; under a tooth
 it goes by the side — 12° early is out from 105 and let be from 108, 12° late the other way (A036.3). Two seconds of the edge out
-of its place running, 520 to 3,000 rpm, the sender itself in order. **Predicted: it never comes.**
+of its place running at the idle, some four at 2,600 rpm, judged at 520 to 3,000 rpm, the sender itself in order. **Predicted: it never comes.**
 **A P0016 is the edge out of its place for 25 looks**: the belt, the crank's or the camshaft's wheel, or the
 sender moved — no telling which, so the belt is looked at first (Part 1). **An edge at 105 or 108 beside the
 record clears nobody**: the record is what was, page 11 the edge's last turn, and it says neither that an edge
 came nor when (the audit's A036.1; "a fault of the program" was written here until then). On the capture the
 two are read apart: whether the record is a present one or sporadic, when it was filed by the ECU's own time,
 the page-11 edges of that minute, and whether the engine was then at 520 to 3,000 rpm, where it is judged. A
-present record beside a minute of edges at 105 or 108 *at those speeds* is the one that would point at the program.
+present record beside a minute of edges at 105 or 108 *at those speeds* is a reason to look at the program, no proof of its
+fault: with either sender's own fault standing, or while starting, the ECU judges nothing and heals nothing either, and the
+filing's own time is good to six minutes.
 
 **Cylinder 3 at the top.** Five of `166`'s eight knocks at full throttle were its own, at 5,980 to
 6,357 rpm in 4th, in 46 s there; none of the others'. The load is only 120 to 127 so high, and the

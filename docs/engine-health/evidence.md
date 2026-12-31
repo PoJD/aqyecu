@@ -5503,8 +5503,9 @@ not shown. **30/12** (`166`): cylinder 2's knock control twice took 12.75°, fou
 2,540–2,640 rpm pulling away in 2nd, and less spark did not end it; *the owner*: "it may be only the
 exhaust's resonance, it is heard somewhere in this range" (`refuted.md` D21, *Release 19's drive*;
 *reasoned*: a noise at the sensor, no knock). **31/12** (`167`): fifteen more, most at 2,000–2,500 rpm in 1st to 3rd, and now
-their loudness: in runs one to three cycles apart it stays within a fifth while the spark goes up to 9° later (*measured*; D21,
-*Release 20's drive*) — a sound, and this one the first suspect.
+their loudness: within a run it stays within a fifth while the spark goes up to 9° later (*measured*), the decisions one to three cycles
+apart (*an estimate*, from the retard read every 40 ms and the engine speed; D21, *Release 20's drive*) — most likely a sound, this one
+the first suspect (*reasoned*: page 13 has no word of the cause).
 
 ### S22. A tick once per engine cycle — reopened 11/11 night
 

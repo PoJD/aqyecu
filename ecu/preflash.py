@@ -2887,43 +2887,88 @@ BELT_S = {820: 2.4, 1500: 3.2, 2600: 5.6}
 
 def on_page(e, entry, wait=2.4):
     """The record of the fault table's `entry` **as the bus says it**: the
-    three parts of 0x6B6's page 6 put together, `m59bus.decode`'s names,
-    with the record's own sixteen bytes in the memory (`bytes`) and the
-    camshaft's edge of every page 11 heard meanwhile (`edges`, degCA); None
-    where no whole one came. The page is set to the record first: with
+    three parts of 0x6B6's page 6 put together, `m59bus.decode`'s names, and
+
+    - `bytes`: the record's own sixteen bytes in the memory;
+    - `off`: every cell of the three parts, the count of the records
+      with them, that is not what the memory held as the part was sent
+      (the memory looked at every `LOOK` and either side of the frame);
+    - `edges`: the camshaft's edge, degCA, of the page 11s among the parts
+      or within a round of the pages behind the last (`BESIDE`): an older
+      or a later one is not beside the record;
+    - `span`: the seconds from the first part to the last thing used.
+
+    None where no whole one came. The page is set to the record first: with
     the desk's own company in the memory its turn is some 15 s away."""
     at = filed(e).get(entry)
     if at is None:
         return None
-    n, since, end = (at - t.FAULTS) // 16, e.time, e.time + wait
+
+    def held():
+        return e.time, min(word(e, t.FAULTS_END), t.FAULTS_END) - t.FAULTS >> 4, bytes(e.m[at:at + 16])
+    n, since, end, looks = (at - t.FAULTS) // 16, e.time, e.time + wait, [held()]
     e.can.r[t.SHOWN & 0xFF] = n - 1 | 0x80 if n else 0xFF     # the cell is a message object's
     while e.time < end:
-        e.run(0.12)
-        got, parts, edges = {}, set(), []
-        for d in frames(e, since)[m59bus.REST]:
+        e.run(LOOK)
+        looks.append(held())
+        parts, edges = {}, []
+        for when, ident, d in e.sent:
+            if ident != m59bus.REST or when < since:
+                continue
             v = m59bus.decode(m59bus.REST, d)
             if v["page"] == m59bus.FAULT_PAGE and v.get("fault_i") == n and v.get("fault_part", 3) < 3:
-                got.update(v)
-                parts.add(v["fault_part"])
+                parts[v["fault_part"]] = when, v
             elif v["page"] == m59bus.KNOCK_PAGE:
-                edges.append(v["cam_edge"] % 60 * 3)
-        if len(parts) == 3 and edges:
-            return dict(got, bytes=bytes(e.m[at:at + 16]), edges=edges)
+                edges.append((when, v["cam_edge"] % 60 * 3))
+        if len(parts) < 3:
+            continue
+        first, last = min(w for w, _ in parts.values()), max(w for w, _ in parts.values())
+        edges = [(w, x) for w, x in edges if first <= w <= last + BESIDE]
+        if edges:
+            off = []
+            for part, (when, v) in sorted(parts.items()):
+                near = [x for k, x in enumerate(looks) if x[0] >= when - LOOK - 1e-6 and (k == 0 or looks[k - 1][0] < when)]
+                ways = [[f"{k} {v[k]:02X} for {w:02X}" for k, w in sent_of(part, records, r).items() if v[k] != w] for _, records, r in near]
+                off += min(ways, key=len)
+            return dict({k: x for _, v in parts.values() for k, x in v.items()}, bytes=looks[-1][2], off=off,
+                        edges=[x for _, x in edges], span=max(last, edges[-1][0]) - first)
     return None
+
+
+LOOK, BESIDE = 0.12, 0.56           # `on_page()`'s look at the memory, s; a round of 0x6B6's pages is 0.52
+
+
+def sent_of(part, records, r):
+    """What a part of the fault page has to carry of the record `r` with
+    `records` in the memory: every cell of it by `m59tel`'s own table."""
+    out = {"faults": records}
+    for f in t.FAULT_PARTS[part]:
+        if f.kind != "code":
+            out[f.name] = r[f.addr] | r[f.addr + 1] << 8 if f.kind == "recw" else r[f.addr]
+    return out
+
+
+def the_same(stages):
+    """What of one record changed from stage to stage, [(when, `on_page()`'s)]:
+    whatever the ECU does with it later, who filed it, of which kind, how
+    often, with what cells and when stay (the audit's A036.2)."""
+    of = lambda x: dict({k: x[k] for k in ("fault_code", "fault_entry", "fault_count", "first_a", "first_b", "first_time",  # noqa: E731
+                                           "last_a", "last_b", "last_time")}, kind=x["fault_state"] & 0x0F)
+    told = [(when, of(x)) for when, x in stages if x]
+    return [f"{when}: {k} {v:02X} for {told[0][1][k]:02X}" for when, x in told[1:] for k, v in x.items() if v != told[0][1][k]]
 
 
 def unlike(told, entry, kind, present, cells=None):
     """What is wrong with `on_page()`'s record: our code, `kind`, whether
-    `present`, filed once, its number -- and every byte of it the memory's;
+    `present`, filed once, its number -- and every cell the page carries the
+    memory's as it was sent (`off`; bytes 3, 5 and 6 of a record never travel);
     `cells`: what the first two stored cells have to be about, (the engine
     speed's byte, the load), each to within four."""
     if told is None:
         return ["no whole record on page 6"]
-    r, bad = told["bytes"], []
+    bad = []
     said = dict(fault_code=int(t.BELT_CODE[1:], 16), fault_entry=entry, fault_count=1)
-    mem = dict(fault_state=r[1], fault_obd=r[2], fault_count=r[7], first_a=r[8], first_b=r[9], first_time=r[10] | r[11] << 8,
-               last_a=r[12], last_b=r[13], last_time=r[14] | r[15] << 8, fault_entry=r[0])
-    bad += [f"{k} {told[k]:02X} for {v:02X}" for want in (said, mem) for k, v in want.items() if told[k] != v]
+    bad += [f"{k} {told[k]:02X} for {v:02X}" for k, v in said.items() if told[k] != v] + told["off"]
     if told["fault_state"] & 0x0F != kind or bool(told["fault_state"] & 0x40) != present or not told["fault_obd"]:
         bad.append(f"its state {told['fault_state']:02X}, {told['fault_obd']:02X}")
     if cells and any(abs(told[k] - v) > 4 for k, v in zip(("first_a", "first_b"), cells)):
@@ -2954,15 +2999,16 @@ def moved(image, before, arg):
       right files nothing.
     - **The bus says it** (format 20; the audit's A036.2): 0x6B6's page 6,
       its three parts decoded (`on_page()`), is the record in the memory
-      byte for byte -- our code, the side, present or not, filed once, the
+      cell by cell as each was sent, the records counted right -- our code, the side, present or not, filed once, the
       engine speed and the load of the filing (the cells the entry names)
       --, beside a page 11 with the edge out of its place; with the edge
       home the same record, a sporadic one, **beside an edge in its
       place**; and after the ignition off and on, the memory kept and the
-      crank still, the record as it was, page 11 with no edge yet."""
+      crank still, the record as it was, page 11 with no edge yet; **the
+      four of one record alike** in all that stays (`the_same()`)."""
     if not image.sends or not belts(image):
         return nothing_for("the image files no fault of our own for the camshaft's place")
-    bad, said, mine, pages = [], [], t.BELT_ENTRY, 0
+    bad, said, mine, pages, longest = [], [], t.BELT_ENTRY, 0, 0.0
     home = m59ecu.Ecu.CAM
 
     def began(rpm, cam_=home, wait=3.4):         # the factory's own lamp test is 3.1 s of the engine running
@@ -3029,6 +3075,10 @@ def moved(image, before, arg):
                 wrong.append(f"page 11's edge {sorted(set(was['edges']))} degCA")
             if wrong:
                 bad.append(f"the pin {move:+d} at {rpm} rpm, {when}: " + ", ".join(wrong))
+        changed = the_same([(when, was) for when, was, *_ in told])
+        if changed:
+            bad.append(f"the pin {move:+d} at {rpm} rpm, one record and not alike: " + ", ".join(changed))
+        longest = max([longest] + [was["span"] for _, was, *_ in told if was])
         pages += len(told)
         said.append(f"{move:+d} at {rpm:,} rpm in {got - at:.1f} s")
     e = began(3400)                                 # what jumped over the speeds, found under them
@@ -3058,7 +3108,7 @@ def moved(image, before, arg):
         f"the camshaft's edge at the car's place ({t.BELT_LEAST}-{t.BELT_MOST} degCA are the belt's own): nothing "
         f"filed, running, stopped and started again; {t.BELT_CODE} filed once, confirmed at once and the lamp on, "
         f"for {', '.join(said)}, half teeth of 3 degCA, sporadic as soon as the edge is home; page 6 says it as the "
-        f"memory has it, {pages} times read: the code, the side, present or not, the engine speed and the load, with the "
+        f"memory had it as each part was sent, {pages} times read, whole within {longest:.1f} s: the code, the side, present or not, the engine speed and the load, the four readings of a record alike in all that stays, with the "
         f"edge out, home again beside a page 11 in its place, and after the ignition off and on; nothing at +4 and -3, "
         f"nor over {t.BELT_RPM[1] * 40:,} rpm until the engine is back under it; at a start with the belt out "
         f"{0 if got is None else got:.1f} s from the power on; the sender dead is P0341 alone; no reset, the engine "

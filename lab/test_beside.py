@@ -110,31 +110,54 @@ def burns(*groups, cylinder=2, state="open", load=60.0, piece=0):
 @unittest.skipIf(np is None, "numpy is not installed")
 class ABandAskedAgain(unittest.TestCase):
     """The audit's A036.8: the repeat makes the figure B3 made, and too little is no yes."""
-    BAND = {"cylinder": 2, "state": "open", "rpm": 2400, "pieces": [[0, 30.0]]}
+    BAND = {"cylinder": 2, "state": "open", "rpm": 2400, "pieces": [[0, 30.0]], "weights": [[2400, 50]]}
+    TWO = dict(BAND, weights=[[2400, 20], [2640, 20]])
     RULES = {"B2": "holds", "B3": "does not hold: cylinder 2 open 2400-2800 rpm +3.00"}
 
     def test_the_same_engine_speeds_against_each_other(self):
         """3 deg later at both speeds, more burns at the later one: the band's plain mean is the same 16.5."""
         old, new = burns((20, 2440, 12), (60, 2680, 18)), burns((60, 2440, 15), (20, 2680, 21))
         self.assertAlmostEqual(old[:, 1].mean(), new[:, 1].mean())
-        n, d = beside.one_draw(old, new, self.BAND, [])
-        self.assertEqual((n, d), (40, 3.0))
-        self.assertEqual(beside.answer([d] * 8)[2], beside.STANDS)
+        n, d = beside.one_draw(old, new, self.TWO, [])
+        self.assertEqual((n, d), (40, {2400: 3.0, 2640: 3.0}))
+        self.assertEqual(beside.answer([d] * 8, self.TWO["weights"])[2], beside.STANDS)
+
+    def test_the_weights_are_those_the_band_was_named_by(self):
+        """A036.8a: +3 at 2,440 rpm in fifty burns, -3 at 2,680 where the older image's second run had ten: +2 it was
+        named by, and the repeat without that run made nought of the same traces."""
+        old, new, control = burns((50, 2440, 12), (50, 2680, 12)), burns((50, 2440, 15), (50, 2680, 9)), burns((50, 2440, 12), (10, 2680, 12))
+        band, = [b for b in beside.sparks([old, new, control], [])[0] if beside.off_it(b)]
+        self.assertAlmostEqual(band.deg, 2.0)
+        weights = [[rpm, min(n)] for rpm, n, _ in band.bins]
+        self.assertEqual(weights, [[2400, 50], [2640, 10]])
+        n, d = beside.one_draw(old, new, dict(self.BAND, weights=weights), [])
+        self.assertEqual(beside.answer([d] * 8, weights), (2.0, 0.0, beside.STANDS))
+
+    def test_a_speed_the_band_was_named_by_has_to_come(self):
+        weights = [[2400, 50], [2640, 10]]
+        self.assertEqual(beside.answer([{2400: 0.0}] * 20, weights), (None, None, beside.UNTOLD))
+        self.assertEqual(beside.answer([{2400: 0.0, 2640: 0.0}] * 7 + [{2400: 0.0}] * 13, weights)[2], beside.UNTOLD)
+        self.assertEqual(beside.answer([{2400: 0.0, 2640: 0.0}] * 8 + [{2400: 0.0}] * 12, weights)[2], beside.LEVEL)
+        # and one it was not named by weighs nothing
+        self.assertEqual(beside.one_draw(burns((50, 2440, 12), (50, 2680, 12)), burns((50, 2440, 12), (50, 2680, 40)), self.BAND, []), (50, {2400: 0.0}))
 
     def test_what_was_foretold_is_left_out(self):
         e = [("2 open 2400-2480 = +3", beside.expectation("2 open 2400-2480 = +3"))]
-        n, d = beside.one_draw(burns((20, 2440, 12), (20, 2680, 18)), burns((20, 2440, 15), (20, 2680, 18)), self.BAND, e)
-        self.assertEqual((n, d), (20, 0.0))
+        n, d = beside.one_draw(burns((20, 2440, 12), (20, 2680, 18)), burns((20, 2440, 15), (20, 2680, 18)), self.TWO, e)
+        self.assertEqual((n, d), (20, {2640: 0.0}))
 
     def test_a_piece_the_band_does_not_come_from_and_too_few_burns(self):
         self.assertEqual(beside.one_draw(burns((50, 2440, 12), piece=1), burns((50, 2440, 12), piece=1), self.BAND, []), (0, None))
         self.assertEqual(beside.one_draw(burns((50, 2440, 12)), burns((9, 2440, 12)), self.BAND, []), (9, None))
 
     def test_too_little_is_no_level(self):
-        for few in ([], [0.0], [0.0] * (beside.DRAWS - 1), [float("nan")] * 20, [None] * 20, [0.0] * 8 + [None] * 8):
-            self.assertEqual(beside.answer(few)[2], beside.UNTOLD, few)
-        self.assertEqual(beside.answer([0.1, -0.1] * 8)[2], beside.LEVEL)
-        self.assertEqual(beside.answer([2.0, -2.0] * 8)[2], beside.UNTOLD)      # nought in the mean, and an error over half a degree
+        w, of = self.BAND["weights"], lambda *x: [None if d is None else {2400: d} for d in x]     # noqa: E731
+        for few in ((), (0.0,), (0.0,) * (beside.DRAWS - 1), (None,) * 20, (0.0,) * 8 + (None,) * 8):
+            self.assertEqual(beside.answer(of(*few), w)[2], beside.UNTOLD, few)
+        self.assertEqual(beside.answer(of(*(0.1, -0.1) * 8), w)[2], beside.LEVEL)
+        self.assertEqual(beside.answer(of(*(2.0, -2.0) * 8), w)[2], beside.UNTOLD)      # nought in the mean, and an error over half a degree
+        x = np.array([0.3, -0.2, 0.1, 0.4, 0.0, -0.1, 0.2, 0.5])                        # one speed: the error is the mean's
+        self.assertAlmostEqual(beside.answer(of(*x), w)[1], x.std(ddof=1) / np.sqrt(8))
 
     def asked(self, n, **more):
         """`again()` whole with a drive made up: `n` burns a draw of each image, no program and no process."""
@@ -166,6 +189,20 @@ class ABandAskedAgain(unittest.TestCase):
         """A036.8b: three numbers of pieces are not the band's pieces."""
         with self.assertRaisesRegex(SystemExit, "anew"):
             self.asked(10, named=[dict(self.BAND, pieces=[30, 40, 41])])
+        with self.assertRaisesRegex(SystemExit, "anew"):
+            self.asked(10, named=[{k: v for k, v in self.BAND.items() if k != "weights"}])
+
+    def test_more_draws_go_on_from_those_kept(self):
+        """Through the file: its keys are words there."""
+        had = json.loads(json.dumps([dict(self.BAND, burns=[10] * 8, by_speed=[{"2400": 6.0}] * 8)]))
+        with mock.patch.object(beside, "DRAWS", 10), mock.patch.object(beside.again, "__defaults__", (10, 4, None, None)):
+            found = {"capture": 166, "piece_s": 30.0, "skip": 0, "every": 1, "expected": [], "named": [self.BAND], "again": had}
+            got = {"burns": np.array([[0.0, 2, 15.0]] * 10), "rpm": np.array([2440.0]), "load": np.array([80.0])}
+            with mock.patch.object(drive, "pieces", return_value=([(None, 0, 3000)], {})), mock.patch.object(beside, "ProcessPoolExecutor", return_value=mock.MagicMock()), \
+                    mock.patch.object(drive, "back", side_effect=lambda _, work: [(None, None, got)] * len(work)), \
+                    mock.patch.object(drive, "state_of", return_value=np.array([drive.STATES.index("open")])):
+                said, = beside.again(None, None, found, out=io.StringIO())
+        self.assertEqual((said["draws"], round(said["deg"], 3)), (10, 4.8))
 
     def test_only_level_and_of_the_same_band_passes(self):
         named = [{k: v for k, v in self.BAND.items()}]

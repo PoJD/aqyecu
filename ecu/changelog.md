@@ -142,7 +142,7 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
 
 **Read on `167` and `168`** (31/12/2026; `docs/engine-health/plan.md`, *Release 20*): no P0016 and no other fault, the edge at 105 or
 108°; the idle as release 19's; no knock at full throttle from 3,800 to 6,300 rpm on `167`, five of cylinder 3's over it, four of them
-as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, a sound and no knock.
+as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, most likely a sound and no knock (*reasoned*).
 
 **Driven beside release 19 at the desk** (31/12/2026, two thirds of `166` on the learnt engine; `../lab/README.md`, *Release 20
 beside release 19*): **passed** — no reset, no new fault, the load, the controller and every cylinder's spark release 19's, but

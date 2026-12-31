@@ -277,8 +277,8 @@ in that range (S17). Two ways, neither taken into release 20 at his word: the th
 the retard at 2,000 to 3,000 rpm lowered to 6°. **The first deafens it to a real knock by as much,
 the second leaves one 6° to end in.** What it costs as it is: a second of some 12° less spark in a
 pull away. **The owner, 30/12: kept, most likely never made** — the cause is put right, the exhaust's
-resonance, and the knock looked at again only if 2 still knocks after it. **Release 20's page 13 says which of the two it is: a
-sound** — as loud one to three cycles apart while the spark goes 9° later (`167`, `refuted.md` D21, *Release 20's drive*).
+resonance, and the knock looked at again only if 2 still knocks after it. **Release 20's page 13 speaks for a
+sound, and does not name it** — as loud, some one to three cycles apart, while the spark goes 9° later (`167`, `refuted.md` D21, *Release 20's drive*).
 
 ### C89. Cylinder 3's later spark at the top, in warm air
 

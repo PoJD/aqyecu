@@ -896,6 +896,26 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
         # one rise for the two knocks of a stretch: not said whose (A036.6)
         self.assertEqual([k.rise for k in ecuframe.heard_knocks(rows[2:], [found[1], found[3]])[0]], [None, None, 1.8])
 
+    def test_a_knock_not_known_of_competes_for_a_rise_behind_the_first_page(self):
+        # the audit's A036.5, round 1: 0.52 s a page, a rise 10 ms behind a page
+        def page(i, n, level=30):
+            e = lambda j: ((j & 63) << 2, level + j, 25) if j > 0 else (0, 0, 0)     # noqa: E731
+            return ecuframe.Row(i * 0.52, 0, 0, ecuframe.busframes.fields_of(
+                ecuframe.busframes.m59bus.REST, bytes([0xD3 + 4 * (i % 4), *e(n - 1), *e(n), n]))[3])
+        told = lambda rows, *times: [(k.loud, k.rise) for k in ecuframe.heard_knocks(rows, [(t, 1, 3.0, "knock") for t in times])[0]]     # noqa: E731
+        rows = [page(i, i) for i in range(3)]
+        self.assertEqual(told(rows, 0.53), [(31, None), (32, None)])
+        self.assertEqual(told(rows[1:], 0.53), [(32, None)])                    # less heard is no more known
+        self.assertEqual(told(rows[1:], 0.9), [(32, 0.9)])
+        self.assertEqual(told(rows[1:], 0.53, 0.9), [(32, None)])               # one of the two is, and which is not known
+        self.assertEqual(told([rows[0], page(1, 1)], 0.01), [(31, 0.01)])       # the count at nought: nothing before it
+        self.assertEqual(told([rows[0], page(6, 1), page(7, 2)], 3.13), [(32, None)])
+        # the same count behind a silence, and other knocks under its numbers; and a count gone back
+        for rows, gap in (([page(0, 0), page(1, 2), page(121, 2, 40)], (0.52, 62.92)), ([page(0, 0), page(1, 2), page(2, 1)], (0.52, 1.04))):
+            got, lost, silent = ecuframe.heard_knocks(rows)
+            self.assertEqual(([k.loud for k in got], lost), ([31, 32], []))
+            self.assertEqual([tuple(round(t, 2) for t in s) for s in silent], [gap])
+
     def test_a_silence_of_the_page_begins_the_count_anew(self):
         e = lambda n, loud: ((n & 63) << 2 | 1, loud, 20)     # noqa: E731
         rows = self.heard((*e(39, 30), *e(40, 31), 40), (0, 0, 0, 0, 0, 0, 0), (0, 0, 0, *e(1, 25), 1))

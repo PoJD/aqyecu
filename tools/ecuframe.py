@@ -2374,23 +2374,33 @@ def heard_knocks(second, found=()):
     (`knocks()`'s) is a knock's only inside that stretch, in order, and only where no other
     reading of the two rows is as good; a record that never came may have been any cylinder's,
     so it is tried as this one's and as another's. A knock decided before the first page, or in
-    a silence, is not in it."""
+    a silence, is not in it -- **but its rise may come just behind, so it stands for one there**:
+    no rise by the first page's time and `HEARD_LATE`, or in a silence, is anybody's for certain
+    unless the count was at nought. A silence is also a count that went back, or the same count with
+    other knocks under the same numbers: the ECU has begun anew."""
     pages = [r for r in second if "heard_n" in r.fields]
     if not pages:
         return None
     n = base = 0
-    was, spans, got, silent = None, {}, {}, []
+    was, spans, got, silent, had = None, {}, {}, [], {}
+    before = []                        # (the number they stand before, from, to): knocks not known of
     for r in pages:
         now = r.fields["heard_n"]
-        if was is not None and r.t - was.t > HEARD_GAP and now != was.fields["heard_n"]:
+        shown = {number: x for number, *x in busframes.m59bus.heard(r.fields)}
+        step = (now - was.fields["heard_n"]) & 0xFF if was is not None else 0
+        if was is None:
+            if now or shown:
+                before.append((0, float("-inf"), r.t))
+        elif step > 128 or (r.t - was.t > HEARD_GAP and step) or any(had[k] != shown[k] for k in had.keys() & shown.keys()):
             silent.append((was.t, r.t))
             base = n = n + 256
+            before.append((n, was.t, r.t))
         elif was is not None:
-            for _ in range((now - was.fields["heard_n"]) & 0xFF):
+            for _ in range(step):
                 n += 1
                 spans[n] = (was.t, r.t)
-        was = r
-        for number, c, loud, limit in busframes.m59bus.heard(r.fields):
+        was, had = r, shown
+        for number, (c, loud, limit) in shown.items():
             at = n - ((now - number) & 0xFF)
             if at > base:
                 got.setdefault(at, (c, loud, limit))
@@ -2399,10 +2409,14 @@ def heard_knocks(second, found=()):
         times = [k[0] for k in found if k[1] == c and k[3] == "knock"]
         ways = []
         for lost in (False, True):
-            of = [at for at in sorted(spans) if (got[at][0] == c if at in got else lost)]
-            placed = _placed([(spans[at][0] - HEARD_EARLY, spans[at][1] + HEARD_LATE) for at in of], times)
-            ways.append({of[i]: t for i, t in placed.items()})
-        rise.update({at: t for at, t in ways[0].items() if ways[1].get(at) == t})
+            for unknown in (False, True):
+                of = [(at, *spans[at]) for at in spans if (got[at][0] == c if at in got else lost)]
+                for at, a, b in before if unknown else ():
+                    of += [(at + 0.5, a, b)] * sum(a - HEARD_EARLY <= t <= b + HEARD_LATE for t in times)
+                of.sort()
+                placed = _placed([(a - HEARD_EARLY, b + HEARD_LATE) for _, a, b in of], times)
+                ways.append({of[i][0]: t for i, t in placed.items()})
+        rise.update({at: t for at, t in ways[0].items() if at in spans and all(w.get(at) == t for w in ways)})
     return ([Heard(at, *got[at], *spans[at], rise.get(at)) for at in sorted(got)],
             [spans[at] for at in sorted(spans) if at not in got], silent)
 

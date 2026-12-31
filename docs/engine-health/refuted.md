@@ -7042,10 +7042,10 @@ the rev limiter.**
   five fall within or a fraction of a second before such a stretch. The fifth, at 6,349 rpm in a rich mixture, was one count over the line.
   With the mixture rich, one in 64 s over 5,900 rpm for `166`'s five in 41. The plan's "twice at the most" is missed by
   the letter for it, and no step more is asked of the ECU: **the top is not held on the limiter**.
-- **A knock or a sound up there is not settled**: its level 1.05 to 1.26 times what it was held to, 8 decisions within 1.2 s and
-  14 within 1.2 s by the count, 4.5 to 5.25° less spark not ending them; the level fell a second later in one burst, with the lift in the other.
+- **A knock or a sound up there is not settled**: its level 1.05 to 1.26 times what it was held to, 8 decisions within 1.25 s and
+  14 within 1.25 s by the count, 4.5 to 5.25° less spark not ending them; the level fell a second later in one burst, with the lift in the other.
 - **1 and 4 none, on the fifth capture running**: with `162`, `164`, `166` and `168` 15 knocks in 1,736 s at 3,800 to 5,900 rpm, 0.09 a 10 s.
-- **Cylinder 2 at part throttle: fifteen, at 1,574 to 3,620 rpm, most at 2,000 to 2,500 in 1st to 3rd, the retard to 10.5° — a sound.**
+- **Cylinder 2 at part throttle: fifteen, at 1,574 to 3,620 rpm, most at 2,000 to 2,500 in 1st to 3rd, the retard to 10.5° — most likely a sound (*reasoned*).**
   Page 13 gives each decision's level: 33 / 32 / 33, 31 / 32 / 31 / 34, 29 / 31, over some 30 allowed, the decisions of a run one to three cycles apart (the retard is read every 40 ms, a cycle is 50), **as loud
   while the spark goes up to 9° later**; a knock would have died (*reasoned*). It is what was foretold; the exhaust's resonance is the first
   suspect (S17). Ten times pulling away in 2nd on purpose, 01:11–01:21, had none.
@@ -7306,7 +7306,7 @@ down): `166` booked cylinder 2 ten knocks at part throttle in 2nd and 3rd at 2,3
 retard of 12.75°, by four decisions within a quarter of a second that 12° less spark did not end (*measured*; D21,
 *Release 19's drive*). The exhaust resonates in that range (S17, *owner*), and cylinder 2's window is
 the one this sensor hears more in anyway. *Reasoned*: a sound of the body or the exhaust in that window, not a
-burn; **borne out on `167`** (31/12, release 20's page 13): decided one to three cycles apart at a loudness within a fifth
+burn; **spoken for by `167`** (31/12, release 20's page 13): decided one to three cycles apart (an estimate, from the retard and the engine speed) at a loudness within a fifth
 while the spark went up to 9° later (D21, *Release 20's drive*). **The resonance is
 put right first** (*the owner*, 30/12); if 2 knocks on after it, that is looked at then (`../proposals.md` C87).
 

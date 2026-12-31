@@ -1280,10 +1280,13 @@ python3 lab/beside.py run IMAGE_IN_THE_CAR NEW_IMAGE 166 --expect "3 full 5880-6
 **A band B3 names is asked again**: `python3 lab/beside.py again BEFORE AFTER "19 20 166 1/3+1"`
 runs every piece it comes from on eight more draws of both images and makes B3's own figure of
 each: the same engine speeds against each other, what was foretold left out, the two images of a
-draw paired. **It stands, it is level, or it is not told, and only level passes** (the audit's
+draw paired, **each speed by what it weighed when the band was named** (to the audit's A036.8a the repeat
+weighed them by its own two runs, and +2° named was nought asked again of the very same traces); a speed that does not come
+in eight draws leaves the figure untold. **It stands, it is level, or it is not told, and only level passes** (the audit's
 A036.8; to 31/12/2026 the mean of the whole band on three pieces, and "does not stand" passed).
 **Fifty burns all three runs have in common** are wanted of every band and of what is foretold,
-each 80 rpm weighed by the fewest any of them has there (A036.9).
+each 80 rpm weighed by the fewest any of them has there (A036.9). A rule B0 wants the two runs of the image before to
+differ in nine pieces of ten: that there is something to read against, not that it is a calibrated error.
 
 ### Release 20 beside release 19, on `166` (31/12/2026): nothing moved but cylinder 3's spark
 

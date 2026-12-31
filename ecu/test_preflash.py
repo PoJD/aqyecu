@@ -12,6 +12,7 @@ import math
 import os
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -21,6 +22,7 @@ import m59ecu          # noqa: E402
 import m59img          # noqa: E402
 import preflash as p   # noqa: E402
 import sparkmap        # noqa: E402
+from preflash import t   # noqa: E402
 
 SHA = "ab" * 32
 engine = p.engine                   # as it is, where a test puts another in its place
@@ -895,6 +897,78 @@ class TheMovedCells(unittest.TestCase):
         self.assertLessEqual(max(map(len, walks)), p.WALK)
 
 
+class TheRecordOnTheBus(unittest.TestCase):
+    """Format 20 (the audit's A036.2): our fault's record read off 0x6B6's page 6, against the memory's."""
+    REC = bytes((t.BELT_ENTRY, 0x51, 0x51, 0, 6, 0x44, 0x28, 1, 20, 30, 0x34, 0x12, 0xFE, 0xFE, 0xFE, 0xFE))
+
+    class Fake:
+        """What `on_page()` asks of an `Ecu`: the memory with one record, whose present time goes on by a half
+        second, and the frames `sent` [(second, bytes)]."""
+        def __init__(self, sent, rec, grows=False):
+            self.time, self.all, self.rec, self.grows = 0.0, sent, rec, grows
+            self.can = types.SimpleNamespace(r=bytearray(256))
+            self.m = bytearray(65536)
+            self.m[t.FAULTS:t.FAULTS + 16] = rec
+            self.m[t.FAULTS_END:t.FAULTS_END + 2] = (t.FAULTS + 16).to_bytes(2, "little")
+
+        def run(self, s):
+            self.time += s
+            self.m[t.FAULTS + 4] = self.rec[4] + (int(self.time * 2) if self.grows else 0)
+
+        @property
+        def sent(self):
+            return [(at, p.m59bus.REST, d) for at, d in self.all if at <= self.time]
+
+    def pages(self, r=REC, count=1, at=(0.2, 0.72, 1.24), edge_at=0.5, edge=41):
+        head = lambda page: page << 4 | 3     # noqa: E731
+        parts = (bytes((head(6), count, 0x00, 0x00, 0x16, r[1], r[2], r[7])), bytes((head(6), count, 0x40, *r[8:12], r[4])),
+                 bytes((head(6), count, 0x80, *r[12:16], r[0])))
+        return sorted([*zip(at, parts), (edge_at, p.m59bus.encode(p.m59bus.REST, 3, {"page": p.m59bus.KNOCK_PAGE, "cam_edge": edge}))])
+
+    def wrong(self, sent, rec=REC, present=True, **k):
+        return p.unlike(p.on_page(self.Fake(sent, rec, **k), t.BELT_ENTRY), t.BELT_ENTRY, t.BELT_LATE, present, (20.5, 30))
+
+    def test_the_record_as_it_is(self):
+        told = p.on_page(self.Fake(self.pages(), self.REC), t.BELT_ENTRY)
+        self.assertEqual((p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30)), told["edges"], told["bytes"]), ([], [123], self.REC))
+        self.assertAlmostEqual(told["span"], 1.04)
+        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, False))           # present, and not
+        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_EARLY, True))
+        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (68, 30)))  # the filing's engine speed
+
+    def test_every_bit_of_every_part_is_held(self):
+        """The count of the records and the time it has been present with them: his eight and his nought."""
+        whole = self.pages()
+        for k, (at, d) in enumerate(whole):
+            if d[0] >> 4 != 6:
+                continue
+            for bit in (*range(8, 16), *range(24, 64)):
+                e = bytearray(d)
+                e[bit // 8] ^= 1 << bit % 8
+                self.assertTrue(self.wrong(whole[:k] + [(at, bytes(e))] + whole[k + 1:]), (k, bit))
+
+    def test_the_time_it_has_been_present_is_the_memorys_as_it_was_sent(self):
+        sent = lambda n: self.pages(self.REC[:4] + bytes((n,)) + self.REC[5:])     # noqa: E731
+        self.assertEqual(self.wrong(sent(7), grows=True), [])           # 0.72 s: one half second on, 1.24 s two
+        self.assertTrue(self.wrong(sent(6), grows=True))
+        self.assertTrue(self.wrong(sent(8), grows=True))
+
+    def test_an_edge_of_another_moment_is_none(self):
+        for at in (0.1, 2.3):
+            self.assertEqual(self.wrong(self.pages(edge_at=at)), ["no whole record on page 6"])
+        for k in range(4):
+            self.assertTrue(self.wrong(self.pages()[:k] + self.pages()[k + 1:]))    # a part, or page 11, that never came
+
+    def test_what_stays_from_stage_to_stage(self):
+        at = lambda r, seen=True: ("home", p.on_page(self.Fake(self.pages(r), r), t.BELT_ENTRY))     # noqa: E731
+        healed = self.REC[:1] + b"\x11" + self.REC[2:]
+        self.assertEqual(p.the_same([at(self.REC), at(healed)]), [])
+        for byte in (7, 8, 9, 10, 11, 12, 14):
+            r = bytearray(healed)
+            r[byte] ^= 1
+            self.assertEqual(len(p.the_same([at(self.REC), at(bytes(r))])), 1, byte)
+
+
 class TheImage(unittest.TestCase):
     def test_what_is_ours(self):
         orig = b"\xff" * 0x40000
@@ -973,17 +1047,6 @@ class TheImage(unittest.TestCase):
             if _ < t.BELT_RPM[1] * 40:
                 self.assertEqual(y.belt((home + move) % 60 * 3), kind)
         self.assertEqual({k for _, _, k in p.BELT_RUNS}, {None, t.BELT_LATE, t.BELT_EARLY})
-        # format 20 (the audit's A036.2): our fault's record read off page 6 of the bus, against the memory's
-        rec = bytes((t.BELT_ENTRY, 0x51, 0x51, 0, 6, 0x44, 0x28, 1, 20, 30, 0x34, 0x12, 0xFE, 0xFE, 0xFE, 0xFE))
-        told = dict(bytes=rec, fault_code=0x0016, fault_state=0x51, fault_obd=0x51, fault_count=1, first_a=20, first_b=30,
-                    first_time=0x1234, last_a=0xFE, last_b=0xFE, last_time=0xFEFE, fault_entry=t.BELT_ENTRY)
-        self.assertEqual(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30)), [])
-        for name in told.keys() - {"bytes"}:
-            self.assertTrue(p.unlike(dict(told, **{name: told[name] ^ 1}), t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30)), name)
-        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, False))           # present, and not
-        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_EARLY, True))
-        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (68, 30)))  # the filing's engine speed
-        self.assertTrue(p.unlike(None, t.BELT_ENTRY, t.BELT_LATE, True))
         # format 18 (the audit's A035): the counts at three moments, the cut again, a pass by the mean of four
         self.assertEqual(p.KNOCK_LATE[0], 0.0)
         self.assertEqual((len(p.KNOCK_LATE), len(p.PASS_PHASES)), (3, 4))

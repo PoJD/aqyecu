@@ -31,7 +31,8 @@ draws did differ (B0).
 releases 19 and 20 and no whole drive; the audit's A036 in it from 31/12/2026: B0, what B3 and B6 count,
 `again`):
 
-    B0  there is a yardstick: the image before's two runs differ in nine pieces of ten and more
+    B0  there is a yardstick: the image before's two runs differ in nine pieces of ten and more (that they
+        differ, and no more: how far chance goes is B3's `chance()`)
     B1  it ran: no reset, and no fault filed which the image before does not file on the same drive (nor
         one of its own in three pieces more)
     B2  the load, its cap, the lambda controller and the front probe, in each state of the drive of half a
@@ -56,7 +57,8 @@ one foretold and not found is. PASSED: all six; else each that is not, by name.
 
 **A band B3 names is asked again**: `again` runs every piece it comes from on
 eight more draws of both images (`--draws 16` goes on from those) and makes **the same figure
-of each draw** -- the same engine speeds against each other, what was foretold left out,
+of each draw** -- the same engine speeds against each other, each by what it weighed when the band was
+named (the audit's A036.8a), what was foretold left out,
 nothing rounded --, the two images of a draw against each other. Three answers
 (`answer()`): **it stands**, the difference over `SPARK_OFF` by twice its error; **level**, under it by
 as much; else **not told**, and more draws are asked for. Only level lets B3 pass: too few
@@ -307,7 +309,8 @@ def passed(rules, named=(), again=()):
 
 def named(rows, bands):
     """[{the cylinder, state, engine speed of each band B3 names, every
-    piece with burns of it: [its number, the seconds of it that are wanted]}]."""
+    piece with burns of it: [its number, the seconds of it that are wanted],
+    and `weights`: what each engine speed weighed in B3's figure}]."""
     burns, out = tell(rows)["burns"], []
     for b in filter(off_it, bands):
         until = {}
@@ -318,7 +321,8 @@ def named(rows, bands):
                 w = (t[:, 1] == b.cylinder) & (state[i] == drive.STATES.index(b.state)) & (got["rpm"][i] >= b.rpm) & (got["rpm"][i] < b.rpm + BAND)
                 if w.any():
                     until[piece] = max(until.get(piece, 0.0), float(t[w, 0].max()) + 2.0)
-        out.append({"cylinder": b.cylinder, "state": b.state, "rpm": b.rpm, "pieces": [[p, round(s, 1)] for p, s in sorted(until.items())]})
+        out.append({"cylinder": b.cylinder, "state": b.state, "rpm": b.rpm, "pieces": [[p, round(s, 1)] for p, s in sorted(until.items())],
+                    "weights": [[rpm, min(n)] for rpm, n, _ in b.bins]})
     return out
 
 
@@ -329,40 +333,57 @@ def _band(b, c, s, lo):
 STANDS, LEVEL, UNTOLD = "it stands", "level", "not told"
 
 
-def answer(differences, asked=None):
-    """(the mean of the draws' differences, its error, the answer) -- a
-    draw that gave none is None or not finite and is left out; under `DRAWS`
-    of them, or with more than one in ten of the `asked` without one, nothing is told."""
-    x = np.array([d for d in differences if d is not None and np.isfinite(d)], dtype=float)
-    if len(x) < 2:
+def contrast(draws, weights):
+    """B3's figure made of `draws`, [{engine speed: the difference there}]:
+    every speed by what it weighed when the band was named, its difference
+    the mean of the draws that have it. None where a speed has none: a
+    figure without it would be another one (the audit's A036.8a)."""
+    of = [[d[rpm] for d in draws if rpm in d] for rpm, _ in weights]
+    if not weights or not all(of):
+        return None
+    return float(sum(n * np.mean(x) for (_, n), x in zip(weights, of)) / sum(n for _, n in weights))
+
+
+def answer(draws, weights):
+    """(the figure of all the draws, its error, the answer): `draws`
+    `one_draw()`'s, [{engine speed: the difference} or None]. The error is
+    by each draw left out in turn. Nothing is told under `DRAWS` of them,
+    with more than one in ten without enough burns, or with an engine speed
+    of the named figure in fewer than `DRAWS` of them."""
+    x = [d for d in draws if d]
+    apart = [contrast(x[:i] + x[i + 1:], weights) for i in range(len(x))]
+    if len(x) < 2 or None in apart:
         return None, None, UNTOLD
-    d, err = float(x.mean()), float(x.std(ddof=1) / np.sqrt(len(x)))
-    if len(x) < max(DRAWS, 0.9 * (asked or len(differences))):
+    d, err = contrast(x, weights), float(np.sqrt((len(x) - 1) / len(x) * np.sum((np.array(apart) - np.mean(apart)) ** 2)))
+    if len(x) < max(DRAWS, 0.9 * len(draws)) or min(sum(rpm in d_ for d_ in x) for rpm, _ in weights) < DRAWS:
         return d, err, UNTOLD
     return d, err, STANDS if abs(d) - TWICE * err > SPARK_OFF else LEVEL if abs(d) + TWICE * err <= SPARK_OFF else UNTOLD
 
 
 def one_draw(before, after, band, expected):
     """One draw of a band asked again, `burns_of()` of each image: (the
-    burns in common, the difference or None) -- B3's own figure of the two."""
-    two = [besides(b, expected) for b in (before, after)]
-    n, d, *_ = _apart(two, [_band(b, *_which(band)) & np.isin(b[:, 5], [p for p, _ in band["pieces"]]) for b in two], DRAW_BURNS)
-    return n, d
+    burns in common at the engine speeds the band was named by, {each
+    speed: the difference there}, or None under `DRAW_BURNS` of them)."""
+    two, speeds = [besides(b, expected) for b in (before, after)], {rpm for rpm, _ in band["weights"]}
+    *_, bins = _apart(two, [_band(b, *_which(band)) & np.isin(b[:, 5], [p for p, _ in band["pieces"]]) for b in two])
+    bins = [b for b in bins if b[0] in speeds]
+    n = sum(min(k) for _, k, _ in bins)
+    return n, {rpm: d for rpm, _, d in bins} if n >= DRAW_BURNS else None
 
 
 def again(before, after, found, draws=DRAWS, jobs=4, tables_dir=None, out=sys.stdout):
     """Every band `found` names, every piece of it on `draws` more draws of
     both images; those kept already are gone on from."""
     capture, expected = found["capture"], [(t, expectation(t)) for t in found["expected"]]
-    if any(not isinstance(p, (list, tuple)) for b in found["named"] for p in b["pieces"]):
-        raise SystemExit("the bands were named by the rule before the audit's A036, three pieces of each: `run` it anew first, then `again`")
+    if any("weights" not in b or any(not isinstance(p, (list, tuple)) for p in b["pieces"]) for b in found["named"]):
+        raise SystemExit("the bands were named by an older rule, without the pieces or the weights of the figure: `run` it anew first, then `again`")
     got = drive.pieces(capture, found["piece_s"], tables_dir, standing=5)[0][found["skip"]::found["every"]]
     want = {}
     for b in found["named"]:
         for p, s in b["pieces"]:
             want[p] = max(want.get(p, 0.0), s)
-    had = {_which(b): b for b in found.get("again", ()) if "differences" in b}
-    done = min([len(had[_which(b)]["differences"]) if _which(b) in had else 0 for b in found["named"]])
+    had = {_which(b): b for b in found.get("again", ()) if "by_speed" in b}
+    done = min([len(had[_which(b)]["by_speed"]) if _which(b) in had and had[_which(b)]["weights"] == b["weights"] else 0 for b in found["named"]])
     seeds, work = range(3 + done, 3 + max(draws, done)), []
     for seed in seeds:
         for image in (before, after):
@@ -374,14 +395,16 @@ def again(before, after, found, draws=DRAWS, jobs=4, tables_dir=None, out=sys.st
     each = [np.concatenate(ran[i:i + len(want)]) for i in range(0, len(ran), len(want))]
     said = []
     for b in found["named"]:
-        old = had.get(_which(b), {"differences": [], "burns": []}) if done else {"differences": [], "burns": []}
+        old = had[_which(b)] if done else {"by_speed": [], "burns": []}
         new = [one_draw(each[i], each[i + 1], b, expected) for i in range(0, len(each), 2)]
-        burns, apart = old["burns"][:done] + [n for n, _ in new], old["differences"][:done] + [d for _, d in new]
-        d, err, how = answer(apart)
-        said.append(dict(b, draws=len(apart), burns=burns, differences=apart, deg=d, err=err, answer=how))
+        burns, apart = old["burns"][:done] + [n for n, _ in new], [d and {int(k): x for k, x in d.items()} for d in old["by_speed"][:done]] + [d for _, d in new]
+        d, err, how = answer(apart, b["weights"])
+        said.append(dict(b, draws=len(apart), burns=burns, by_speed=[d_ and {str(k): x for k, x in d_.items()} for d_ in apart],
+                         deg=d, err=err, answer=how))
         print(f"cylinder {b['cylinder']} {b['state']} {b['rpm']}-{b['rpm'] + BAND} rpm, {len(b['pieces'])} pieces on {len(apart)} more draws, "
               f"{min(burns)}-{max(burns)} burns in common: " + ("" if d is None else f"{d:+.2f} +- {err:.2f}, ") + how.upper(), file=out)
-        print("   draw by draw " + " ".join("-" if x is None else f"{x:+.2f}" for x in apart), file=out)
+        print("   speed by speed, its weight, in how many draws, the difference: " + ", ".join(
+            f"{rpm} {n} {len(x)}" + (f" {np.mean(x):+.2f}" if x else "") for rpm, n in b["weights"] for x in [[d_[rpm] for d_ in apart if d_ and rpm in d_]]), file=out)
     return said
 
 

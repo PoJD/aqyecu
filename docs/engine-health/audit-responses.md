@@ -171,6 +171,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A036.6 | accepted | 31/12/2026 | `tools/ecuframe.py` (`report_loudness`); `refuted.md` D21, D22; `evidence.md` S17; `open.md`; `plan.md`; `docs/proposals.md` C87; `ecu/README.md` |
 | A036.7 | accepted; the scatter left out, on purpose | 31/12/2026 | `lab/beside.py` (B0), `lab/drive.py` (`scattered`), `lab/test_beside.py`; `lab/README.md` |
 | A036.8 | accepted | 31/12/2026 | `lab/beside.py` (`again`, `one_draw`, `answer`, `passed`, `named`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
+| A036.8a | accepted | 31/12/2026 | `lab/beside.py` (`named`, `contrast`, `answer`, `one_draw`, `again`), `lab/test_beside.py`; `lab/README.md` |
 | A036.8b, A036.8c | accepted | 31/12/2026 | `lab/beside.py` (`again`, `figure`), `lab/test_beside.py` |
 | A036.9 | accepted | 31/12/2026 | `lab/beside.py` (`_apart`, `Band`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
 
@@ -4761,6 +4762,12 @@ and load of the filing, and to the sixteen bytes in the memory; page 11 of the s
 picture, a sporadic P0016 beside 105 degCA, is one of the four, made by the ECU itself this time. Format 20.
 *Running as this is written*: release 20 through the gate at format 20; its answer goes here.
 
+**Round 1** ([`A036-R1-edge.md`](../audit/engine-health/A036-R1-edge.md)), **accepted**, all four of his ways past the check now tests:
+the time the fault has been present is held to the memory *as the part was sent*, the count of the records in every header to the
+records there, page 11 has to be of the parts' own round of pages, and one record's four readings have to be alike in who filed it, of which
+kind, how often, with what cells and when. "Byte for byte" is withdrawn: bytes 3, 5 and 6 of a record never travel. Of his 120 single
+bits none passes now.
+
 ### A036.3 — The tolerance depends on direction: **accepted**
 
 His table is the window's arithmetic, and a count of 25 takes either side. Written so; the tooth is said to be general
@@ -4780,6 +4787,12 @@ printed. The count's advance, the records that came and those that never did are
 which the count moved. The pairing was held to every possible one on 6,000 small random cases: none differs. **On `167`
 all 39 records come, 13 with a time known for their own; the tool had given 19.** Two whole turns of the count, or a restart the count hides, it cannot tell, as he says.
 
+**Round 1** ([`A036-R1-rise.md`](../audit/engine-health/A036-R1-rise.md)), **accepted**: a knock decided before the first page, or in a
+silence, stands as one that may own a rise up to 0.1 s behind it, as many as there are such rises, and only what every number of them
+gives alike is said; his two boundary cases give nobody the rise, and with the count at nought at the start there is no such knock. The same count with other
+knocks under its numbers, or a count gone back, is a silence. Held to every possible pairing on 4,000 small random cases: none differs. `167`
+stays at 13 of 39, `168` at its one.
+
 ### A036.6 — Mixed groups mislabel a rise as a page time: **accepted, and the prose with it**
 
 *Applied*: a run with a knock not known for its own is printed by its stretch, with how many rises lie in it and how many knocks are
@@ -4787,6 +4800,9 @@ known. **"In consecutive cycles" is withdrawn**: the retard is read every 40 ms,
 are 4 to 6 cycles for three steps, so not one a cycle; the others are one to three apart. What the argument rests on is kept: the level
 within a fifth while the spark went 9° later, now on the four of 3,364.9 s alone, each with a rise of its own. That it is a sound, and the
 exhaust's, stays *reasoned* wherever it is said. Cylinder 3's bursts are 8 and 14 within 1.2 s each, by the count.
+
+**Round 1**, **accepted**: C87, `open.md` and S17 say *most likely* a sound, *reasoned*; the cycles between decisions are said to be an estimate
+from the retard and the engine speed; the two bursts at the top are 1.25 s.
 
 ### A036.7 — Drive seeds do not vary burn scatter: **accepted; the scatter left out, on purpose**
 
@@ -4796,6 +4812,8 @@ elsewhere. *Applied*: said so; the burns with a scatter counted in every run; a 
 image's two runs have to differ in nine pieces of ten. *Not done*: the scatter switched on. The two images are to meet the same burns, and
 no scatter fitted to a warm idle is worth much at 5,000 rpm; what a burn's own scatter would do is said to be not asked.
 
+**Round 1**: agreed, B0 says that the runs differ and no more; written so.
+
 ### A036.8 — B3 switches from matched bins to a pooled mean on repeat: **accepted**
 
 His +3° in both bins passed as nought: reproduced, now a test. *Applied*: `again` makes B3's own figure of each draw — the same
@@ -4803,6 +4821,13 @@ engine speeds, what was foretold left out, unrounded —, of every piece the ban
 against each other. Three answers: it stands, level, not told; **only level passes**, for the very band that was named; too few draws or burns
 are not told. By this the kept answer for the second third fell: "it did not stand" was not "level".
 *Running as this is written*, by the rule committed before it (`851e773`): the third of `166` no run had touched, then both others anew; the answer goes here.
+
+#### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
+
+Reproduced on his own traces, +2° named and 0° on the repeat. *Applied*: a named band keeps what each engine speed weighed, and the repeat is
+that same contrast: each speed's mean difference over the draws that have it, by the named weights, its error by each draw left out in turn; a speed
+in fewer than eight draws leaves it untold, one the band was not named by weighs nothing. His case is a test and stands at +2.0. A record without the
+weights is refused as the older ones are. The comparison running as this is written is told by this rule: what its runs gave is kept, only the telling is new.
 
 #### A036.8b, A036.8c — Two saved records the new rule tripped over (round 1, [`A036-R1-records.md`](../audit/engine-health/A036-R1-records.md)): **accepted**
 

@@ -409,7 +409,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   resonance is put right first, *the maintainer*); no map moved; the code version 10, the gate's format 19 with a check for each,
                   the desk's camshaft pin at the car's place; read on `167` and `168`: no
                   P0016, 3 without a knock to 6,300 rpm, its last ones at the rev limiter, cylinder 2's
-                  a sound; **every line at the car carries `--release 20`**; `ecu/README.md`, *Release 20*, *A fault for a moved
+                  most likely a sound; **every line at the car carries `--release 20`**; `ecu/README.md`, *Release 20*, *A fault for a moved
                   camshaft*, `docs/engine-health/plan.md`, *Release 20*)
 tools/            Python, standard library unless noted below
 test/fixtures/    recordings from the car; README.md documents every one

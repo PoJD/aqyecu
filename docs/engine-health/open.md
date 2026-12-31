@@ -134,7 +134,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21). **Cylinder 2's retard at a light to middling pull away in 2nd, 1,400 to 4,000 rpm, on every
-image since release 10, reached 12.75° on `166` and 10.5° on `167`: a sound the sensor hears there and no knock** —
+image since release 10, reached 12.75° on `166` and 10.5° on `167`: most likely a sound the sensor hears there and no knock** (*reasoned*) —
 in runs of decisions one to three cycles apart its level stays within a fifth while the spark goes 9° later (release 20's
 page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
 away. No symptom (*the owner*, 29/12): **the exhaust's resonance is put right first**, and the

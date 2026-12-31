@@ -5178,7 +5178,7 @@ ways twice, the phone's GPS and barometer beside them**; then half an hour witho
 
 **Changes after**:
 - *measured*: no knock from 3,800 to 6,300 rpm on `167`, five of cylinder 3's over it, four of them as the rev limiter
-  cuts in (`refuted.md` D21, *Release 20's drive*); **cylinder 2's knocks pulling away are as loud whatever the spark: a sound**;
+  cuts in (`refuted.md` D21, *Release 20's drive*); **cylinder 2's knocks pulling away are as loud whatever the spark: most likely a sound (*reasoned*)**;
   **the compression on the fuel cut a second and a third time the same** (`evidence.md` H1); **the car rolls as the published
   shape says, 474 ± 5 N at 90 km/h, and the engine gives 148 to 150 Nm by the road** (`plan.md`, *The touches and the
   coast-downs*); the idle 28, every predicted figure inside; the fault memory empty, no P0016, the converter's test
