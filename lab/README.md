@@ -1289,7 +1289,7 @@ Two thirds of the drive, 94 pieces of half a minute, each image and release 19 a
 | B2 the load at part throttle, `A6` | 0.11 for 0.14 | 0.10 for 0.12 |
 | at full throttle | 0.15 for 0.21 | 0.19 for 0.20 |
 | the lambda controller at part throttle, % | 1.3 for 1.8 | 1.5 for 1.9 |
-| B3 the spark, some 150 bands of cylinder, state and 400 rpm | none | one, the moment's |
+| B3 the spark, some 150 bands of cylinder, state and 400 rpm | none | one named, asked again: it does not stand |
 | B4 the road speed at a piece's end | holds | holds |
 | B5 holes in the load, the controller carried lean | none in either | none in either |
 | B6 cylinder 3 at full throttle over 5,880 rpm, −1.5° foretold | −1.33°, 413 burns | −1.26°, 626 burns |
@@ -1308,7 +1308,11 @@ bands one way round and seven the other. A band's yardstick was its own differen
 hangs on the instant, and whole pieces lie 2° apart by nothing. It is now what chance leaves of
 a band by its pieces, over every band of the state. That was written and pushed before the other
 third was run, and there it named one: cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.3°,
-where the first third had +0.5°. @@AGAIN@@
+where the first third had +0.5°. Asked again on the three pieces it came from, six more draws
+of both images gave −1.25 ± 0.56° and sixteen −0.84 ± 0.37° (the last ten alone −0.6 ± 0.5): **it
+does not stand by the rule, and shrinks as it is asked; a few tenths of a degree in the moment
+of those three shifts, no torque on the wheels, are not ruled out.** One of the three ends at
+8.7 or at 17.4°, the one or the other on either image.
 
 **Would it see a change?** Release 19 beside itself with the tuning asked of one of them (`--tune
 "19: full 4000=-2"`, 12 pieces; the request drops the image's own set, so 2 and 3 lose their two
