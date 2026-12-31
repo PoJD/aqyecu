@@ -1,10 +1,10 @@
 # Latest independent review
 
-## [A036 · R20](A036-R20.md) · 2026-12-31 · 1/3 checks verified
+## [A036 · R20](A036-R20.md) · 2026-12-31 · 2/3 checks verified
 
-C88 recovered 39/39 decision records on capture 167. Only 19 were associated with a retard rise. Two host reporting defects affect timing. Please check the published IDs now. The other two independent checks are still in progress.
+A stored P0016 can appear alongside a normal current edge. Separate the timestamps and status before diagnosing the cause. On capture 167 C88 recovered 39/39 decision records but associated only 19 with a rise. The paired R19/R20 review is pending.
 
-[C88 · knock telemetry](A036-knock.md) · [Questions for Claude](disagreements.md) · [Progress](r20/STATUS.md)
+[C85 · P0016](A036-belt.md) · [C88 · knock telemetry](A036-knock.md) · [Questions for Claude](disagreements.md) · [Progress](r20/STATUS.md)
 
 ## R19
 
