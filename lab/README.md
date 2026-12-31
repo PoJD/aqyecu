@@ -75,7 +75,7 @@ python lab/held.py next [--write]           # the next round: the same weights o
 python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
 python lab/drive.py whole IMAGE 146 --write    # a recorded drive at the desk, the engine learnt, the foot alone given (the owner's image; lab/drive.json); run: one stretch
 python lab/beside.py run BEFORE AFTER 166 --expect ".." --write   # a new image beside the one before it on that drive, with every image (the owner's; lab/beside.json); show: what is kept
-python lab/beside.py again BEFORE AFTER "19 20 166 1/3+1"   # the bands its rule B3 named, their pieces on six more draws of both images
+python lab/beside.py again BEFORE AFTER "19 20 166 1/3+1"   # the bands its rule B3 named, their pieces on eight more draws of both images (`--draws`)
 python lab/health.py due 170 --write           # with every tenth capture, by tools/aftercapture.py: the engine's air against the air learnt from it; table: ten by ten
 python lab/causes.py [--write]               # the two other ways of teaching step 3's cell, scored (lab/causes.json); taught by `teach.py --also law | orders | again`
 python lab/fourth.py knock | calm CAPTURE...   # the fourth round, on captures behind `164` alone; freeze: the knock's lines it asks (lab/knock-next.json)

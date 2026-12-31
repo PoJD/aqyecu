@@ -144,7 +144,7 @@ def held(flag, least=HELD_S):
 
 def tell(rows):
     """The figures of `rows`, one a piece: (the state of each pass, the
-    image before's run, the new one's, the image before's on other burns),
+    image before's run, the new one's, the image before's from another start),
     each run (its cells, resets, faults)."""
     size, ends = {}, [[], []]
     holes, burns, faults, resets = [0, 0, 0], ([], [], []), ({}, {}, {}), [0, 0, 0]

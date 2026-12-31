@@ -243,7 +243,7 @@ is: the converter reads none of the new page and takes the frames as before. Cyl
 
 **Driven at the desk on its own drive** (31/12/2026, 141 pieces of half a minute of `166` on the learnt engine, as the older image beside
 release 20; `../lab/README.md`, *Release 20 beside release 19*): no reset, no hole in the load at full throttle, the controller
-never carried lean into a pull, and the road speed, the load, the spark and the controller where the car had them, but the
+never carried lean into a pull, and the road speed, the load, the spark and the controller within `drive.py`'s rules of the car's, but the
 load at full throttle, 4.2 off the car's in the mean in two thirds of them and 3.6 in the third (the limit 4.0), the learnt engine's own.
 
 ---

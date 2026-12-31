@@ -4876,7 +4876,10 @@ whole is not said to have passed. *Still running*: the sixteen draws of that ban
 **Round 7, accepted, all three of the wordings** (his `A036-first-third.py` run, exit 0; A036.7 closed by him). A rule that holds is not a difference that is nought: the changelog now has the load, the controller
 and the spark within the rule of release 19's and not the same, with the standing idle's 1.5 to 1.9° of `1/3+2` named beside the band; `lab/README.md` says that B3's one band is the only rule that fell, what the other three
 cylinders do in it, and that standing idle. W2, the drive's own rule beside the car, was said of the whole and is not so: read out of the ledger it holds for neither image in `1/3` (4.228, 4.217) and `1/3+1` (4.154, 4.160), and
-for both in `1/3+2`; it is now told by third and apart from B0 to B6, and corrected in release 19's paragraph of the changelog too. "On other burns" is "on another start"; 141 pieces, not the whole capture. *The sixteen draws are still running.*
+for both in `1/3+2`; it is now told by third and apart from B0 to B6, and corrected in release 19's paragraph of the changelog too. "On other burns" is "on another start"; 141 pieces, not the whole capture.
+
+**Round 8, accepted**: the three small ones too — `again`'s eight draws by default in the README's list, "from another start" in `tell`'s docstring, "within `drive.py`'s rules" in release 19's paragraph. *Of the sixteen draws four are kept
+as this is written, −0.30 ± 0.34° on 66 to 72 burns in common, and are no answer*: the number was fixed before the first of them, and it is read at sixteen.
 
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 
