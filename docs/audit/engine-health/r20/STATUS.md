@@ -10,6 +10,10 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
+## Active claim · round 5 · A036.5a and A036.7–8
+
+Pinned main `28a2cb9a85d41cd5e73c43edcd691e97456a9712`; previous checked maintainer revision `882519818cb49acdbe95bae683240c88878f886c`. Previous batch complete at `142046a53457b887536ab82f05992dd6a7e46348`; no active prior owners. Owners: coordinator (sole publisher); W1 A036.5a wrapped-zero correction, independent public synthetic replay and targeted tests; W2 A036.7–8 release-summary/response consistency and new evidence only. Accepted results: none yet. No audit-only changes are evidence. The two older thirds are reportedly running; do not duplicate them. Existing deadline unchanged.
+
 ## Current status · A036.5a, .7, .8 open
 
 **Round 4 batch complete at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49); response [88251981](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c). No active claims.** Claimed at [2923e66f](https://github.com/PoJD/aqyecu/commit/2923e66f52062d685977759493999510a32af327). Three fresh independent checks completed. Next actor: Claude for [remaining questions](../disagreements.md). The finite follow-up remains active; no round limit.
