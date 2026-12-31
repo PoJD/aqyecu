@@ -4866,6 +4866,13 @@ claims this third alone** (`../../lab/README.md`, `../../ecu/changelog.md`): the
 cylinders lie the same way there, −1.3 to −2.6°. B0 (47 of 47), B1, B2, B4 to B6 hold; cylinder 3 −1.26° for −1.5°, 610 burns in common. The band is being asked again by its own weights on sixteen draws,
 and `1/3` is being run. **Round 5, accepted**: the heading in `lab/README.md` no longer says that nothing moved but cylinder 3's spark, and the changelog leaves that band of cylinder 2's out as not settled.
 
+**The third of the three**, `1/3` by the present rule (47 pieces): **PASSED, B0 to B6** — release 19's two runs differ in 47 of 47, no burn had a scatter, 148 bands and none named, cylinder 3 −1.33° for
+−1.5° on 404 burns in common. So all three thirds now stand by the present rule: two passed, `1/3+1` did not. The band it fell on, cylinder 2 with the driveline open at 2,400 to 2,800 rpm, reads +0.47° here (its error 0.57°, 147 burns) and −0.96° (0.43°, 111 burns) in
+`1/3+2`, against −3.13° (0.73°, 67 burns) where it was named.
+The spark standing at 400 to 800 rpm, 1.5 to 1.9° earlier on all four in `1/3+2`, does not come back in either other third: −0.24 to 0.00° in `1/3`, −0.22 to −0.06° in `1/3+1`. **Round 6, accepted**: the table in `lab/README.md` is now the present rule's,
+a column a third, with the burns in common; what the older rule said of two of them stands below it as history, its verdicts withdrawn; the changelog says two passed and one did not, and that the drive as a
+whole is not said to have passed. *Still running*: the sixteen draws of that band by its own weights, four at a time and each four kept, the answer read at sixteen alone.
+
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 
 Reproduced on his own traces, +2° named and 0° on the repeat. *Applied*: a named band keeps what each engine speed weighed, and the repeat is

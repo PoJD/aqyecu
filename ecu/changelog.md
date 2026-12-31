@@ -146,8 +146,9 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
 as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, most likely a sound and no knock (*reasoned*).
 
 **Driven beside release 19 at the desk** (31/12/2026, `166` on the learnt engine; `../lab/README.md`, *Release 20
-beside release 19*): **by the rule as it stands now one third of the drive is told, the third no run had touched, and
-it passed**; the second, run anew, did not, on one band of cylinder 2's spark in a shift, which is being asked again, and the first is being run (the audit's A036.8). On all three: no reset, no new fault, the load, the controller and the spark release 19's, but for that band of cylinder 2's, not settled, and
+beside release 19*): **by the rule as it stands now all three thirds are told: two passed, one did not**, on one band of cylinder 2's
+spark with the driveline open, in a shift, which is being asked again; until then the drive as a whole is not said to have passed (the audit's A036.8). On all three: no reset, no new
+fault, the load and the controller release 19's; the spark too, but for that band, not settled, and
 cylinder 3's at full throttle over 5,880 rpm, 1.3° later for the 1.5° foretold. The first image so tried; under a load of 117
 cylinder 3 has no more than release 19 gave it (`docs/proposals.md` C89).
 

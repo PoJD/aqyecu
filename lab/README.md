@@ -1290,34 +1290,33 @@ differ in nine pieces of ten: that there is something to read against, not that 
 
 ### Release 20 beside release 19, on `166` (31/12/2026)
 
-**By the rule as it stands now one third of the drive has been told so far**, the one no run had touched before it
-(47 pieces): **PASSED, B0 to B6** — release 19's two runs differ in all 47, 144 bands and none named, cylinder 3
-−1.32° for −1.5°, 279 burns in common. The two thirds below are the older rule's; the second of them is NOT PASSED in
-`lab/beside.json`, since an answer to a named band that is not *level* no longer passes. **Run anew, that second third is NOT PASSED again**,
-on the same one band of B3 (cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.13°, 67 burns in common) and on nothing
-else; the band is being asked again, and the first third run (the audit's A036.7, A036.8).
+**By the rule as it stands now the whole drive has been told, a third at a time** (47 pieces of half a minute each, 141 in
+all; each image and release 19 a second time): **two thirds PASSED, one did NOT**, on one band and nothing else. That band is
+being asked again (`again`, sixteen draws), and until its answer is here the drive as a whole is not said to have passed
+(the audit's A036.7, A036.8).
 
-Two thirds of the drive, 94 pieces of half a minute, each image and release 19 a second time:
+| the present rule | `1/3` | `1/3+1` | `1/3+2` |
+|---|---|---|---|
+| the verdict | **PASSED** | **NOT PASSED** (B3) | **PASSED** |
+| B0 release 19's two runs differ; burns with a scatter of their own | 47 of 47; none | 47 of 47; none | 47 of 47; none |
+| B1 resets, faults | none; none that release 19 does not file as often | the same | the same |
+| B2 the load at part throttle, `A6` | 0.11 for 0.14 | 0.10 for 0.12 | 0.11 for 0.13 |
+| at full throttle | 0.15 for 0.21 | 0.19 for 0.20 | 0.12 for 0.19 |
+| the lambda controller at part throttle, % | 1.3 for 1.8 | 1.5 for 1.9 | 1.5 for 1.8 |
+| B3 the spark by cylinder, state and 400 rpm | 148 bands, none named | 151, **one named: cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.13°**, 67 burns in common | 144, none named |
+| B4 the road speed at a piece's end | holds | holds | holds |
+| B5 holes in the load, the controller carried lean | none in any run | none in any run | none in any run |
+| B6 cylinder 3 at full throttle over 5,880 rpm, −1.5° foretold | −1.33°, 404 burns in common | −1.26°, 610 | −1.32°, 279 |
 
-| | the first third | another third |
-|---|---|---|
-| B1 resets, faults | none; none that release 19 does not file as often | the same |
-| B2 the load at part throttle, `A6` | 0.11 for 0.14 | 0.10 for 0.12 |
-| at full throttle | 0.15 for 0.21 | 0.19 for 0.20 |
-| the lambda controller at part throttle, % | 1.3 for 1.8 | 1.5 for 1.9 |
-| B3 the spark, some 150 bands of cylinder, state and 400 rpm | none | one named, asked again: it does not stand |
-| B4 the road speed at a piece's end | holds | holds |
-| B5 holes in the load, the controller carried lean | none in either | none in either |
-| B6 cylinder 3 at full throttle over 5,880 rpm, −1.5° foretold | −1.33°, 413 burns | −1.26°, 626 burns |
-
+In the other two thirds the named band reads +0.47° (its error 0.57°) and −0.96° (0.43°), under what is named.
 "0.11 for 0.14": the new image lies 0.11 from the old one, which lies 0.14 from itself on other
-burns. **By the older rule release 20 passed, release 19 on everything else the drive asks.** Cylinder 3's
+burns. Cylinder 3's
 is under 1.5° for the burns at the band's edge, where the engine is under the rule's speed or
 load a pass before; under a load of 117 it does not have the two steps at all
 (`docs/proposals.md` C89). Beside the car itself both read alike (W1, W3, W4 and W5 of
 `drive.py` hold; W2 does not, for either: the load at full throttle 4.2 off the car's).
 
-**What the first whole drive taught of the rule.** As it was written on 30/12 B3 named two bands
+**What the first runs taught of the rule** — history: the older rule on `1/3` and `1/3+1`, no verdict of it standing any more. As it was written on 30/12 B3 named two bands
 on the first third, cylinders 1 and 2 with the driveline open, +1.0° and +0.5°, on cylinders
 release 20 does not touch. **By the same rule release 19 did not pass beside itself**, on four
 bands one way round and seven the other. A band's yardstick was its own difference on one other draw; at a shift the spark
@@ -1325,8 +1324,8 @@ hangs on the instant, and whole pieces lie 2° apart by nothing. It is now what 
 a band by its pieces, over every band of the state. That was written and pushed before the other
 third was run, and there it named one: cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.3°,
 where the first third had +0.5°. Asked again on the three pieces it came from, six more draws
-of both images gave −1.25 ± 0.56° and sixteen −0.84 ± 0.37° (the last ten alone −0.6 ± 0.5): **it
-does not stand by the rule, and shrinks as it is asked; a few tenths of a degree in the moment
+of both images gave −1.25 ± 0.56° and sixteen −0.84 ± 0.37° (the last ten alone −0.6 ± 0.5): **by
+that older rule it did not stand, and it shrank as it was asked; a few tenths of a degree in the moment
 of those three shifts, no torque on the wheels, are not ruled out.** One of the three ends at
 8.7 or at 17.4°, the one or the other on either image.
 
