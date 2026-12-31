@@ -51,8 +51,8 @@ cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either 
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
 **Its first drive found no fault, no P0016, and the idle as release 19's** (`167`: the grade 28, every
 predicted figure inside).
-The converter is on 9.1; **10.0 is built** (the knocks by cylinder, a soft tyre) and may be flashed, the tyres' rule holding on their
-pressures too (`plan.md`, *The converter's 10.0*). The write reset every adaptation. **The images of releases 15 to 18
+The converter is on **10.0** since 31/12 (the knocks by cylinder, a soft tyre), the display in order and the tyres
+taught, Tire 0 (`plan.md`, *The converter's 10.0*). The write reset every adaptation. **The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
 (29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
 
@@ -145,11 +145,11 @@ knock looked at again only if 2 still knocks then (*the owner*, 30/12).
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **D21 (the knock) stays closed**: 1 and 4, whose knocks would have reopened it, had none at full throttle on
-`162`, `164`, `166`, `167` and `168`. The unease felt at the idle behind pulls stays S1's: the first
+`162`, `164`, `166`, `167` and `168`; 1 had one on the display's drive of 31/12, 04:56, at 4.5° (six in all, 1 / 4 / 1 / 0, in some seven minutes of full throttle by his estimate: 0.14 a 10 s). The unease felt at the idle behind pulls stays S1's: the first
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **The converter's 10.0 and the display's file**, when he chooses; then the tyres' check.
+1. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
 2. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
    compression rules out in bar, and release 20 beside 19 and 18 on the road.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights

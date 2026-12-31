@@ -302,6 +302,7 @@ What it rests on is `engine-health/refuted.md` D21, *Cylinder 4 at a light pedal
 - **What**: in 4's fuel map the rows at 2,000, 3,000 and 4,000 rpm: **+3 at the loads 36 and 43, +1 at 50**, nothing from 60
   up; 1, 2 and 3 untouched. Nine bytes, no code. 4 then stands at +4 at 2,000 rpm, as its row at 1,480 rpm
   always has, at +3 at 3,000, and falls to today's at 60. 5th at 65–85 km/h (`A6` 40–75) loses a part of its level mixture under `A6` 60.
+  4 burns 2.4 % richer than 1 at `A6` 30–48 today (0.1 % on releases 11 and 12): 3.2 with +1, 4.0 with +2, 4.7 with +3.
 - **What to expect** (*modelled*): 4's misfires at a light pedal from 0.46 to 0.1–0.3 a minute, its weak strokes to a third, its
   roughness 0.85 → 0.6–0.7; those at the pedal's release fewer too, the same cells (*reasoned*). The lambda controller there
   −0.6 %. Not none: the car had 0.27 a minute on that fuel.

@@ -120,21 +120,11 @@ below, and in `refuted.md` D21.
 
 # Part 1 — what to do
 
-## The converter's 10.0 and the display's file — built, may be flashed
+## The tyres' check — once, when he chooses
 
-Built 30/12/2026 (canfuel's `changelog.md`, *10.0*; Part 2, *The converter's 10.0*).
-The tyres measured again on their pressures, 31/12/2026: **the limit holds, the flash may go on** (Part 2,
-*The tyres, measured again*).
-- **The flash and the display's file in one session**, never one without the other: canfuel's
-  `python tools/flash.py --power-from-programmer --preserve-eeprom` (the display unplugged, the
-  PICkit on, JP2 off, the ignition off, each confirmed), then the display back and mfd15's
-  `python tools/odss.py all`.
-- **Then every page looked at**, the ignition on and the engine started once: page 1 Tire −1 and
-  Knocks 0; page 5 Knock1 to Knock4 at 0 two seconds after the start; the trip, the tank and the
-  average as they were; CylConfig and Learn as before.
-- **After the flash, for the tyres**: all four at their pressure, cold; the first 20 km over
-  50 km/h teach it, Tire −1 to 0 — **some of it at 60 to 80, some at 110 to 130, not all motorway**.
-- **The tyres' check, once, no tyre ever under its pressure**: all four, cold, pumped 0.4 to 0.5 bar over
+The converter's 10.0 is in the car since 31/12/2026, the display in order, the tyres taught
+at the end of the first 70 km: Tire 0 (Part 2, *The converter's 10.0*).
+- **No tyre ever under its pressure**: all four, cold, pumped 0.4 to 0.5 bar over
   their pressure (no higher than the full-load figure on the car's sticker and the tyre's own maximum); **the
   gesture** — ignition on, engine stopped, the accelerator held to the floor, the brake three
   times, Tire goes to −1 — and some 20 km over 50 km/h, Tire 0. Then ONE let down to its pressure,
@@ -250,7 +240,7 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 20`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
+  --release 20`. **Without a laptop, on the converter's 10.0** (flashed 31/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
@@ -281,10 +271,9 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   request refused, though nobody asked for 0): the battery off for a minute.
 Refused, not taken in or no answer to a request: nothing more sent that
 day.
-1. **The MFD back in, the converter on 9.1** (flashed
-   26/12, canfuel's `changelog.md`; the
-   MFD's file is 9.0's and stays; checked in the car 27/12): CylConfig and Learn kept through
-   a step of the trim, Knocks counting the ECU's steps; **DrvMisf (page
+1. **The MFD back in, the converter on 10.0** (flashed
+   31/12 with its own display's file, canfuel's `changelog.md`; in order): Knocks (page 1) the ECU's own decisions in
+   the drive's pulls, Knock1 to Knock4 (page 5) the last pull's; **a knock on 1 again and again is told him**; **DrvMisf (page
    4) is now every misfire of the whole drive, and the misfires a minute
    of warm idle, DrvMisf until then, are DrvMisfIdle (page 7)** — the
    one written as `--drv-misf-idle`; **1 and 3 resting
@@ -741,7 +730,8 @@ minutes; none is asked for.
 
 *The owner*, 30/12/2026, going through `../proposals.md`'s E: the ECU's knocks by cylinder on
 the display, one figure for a soft tyre, the rest closed. **The pages below are
-confirmed by him the same day, and so is the gesture; built 30/12/2026, not flashed.** MAJOR: the display's file changes with it.
+confirmed by him the same day, and so is the gesture; built 30/12/2026, flashed 31/12/2026
+(canfuel's `flashing.md`) and in order by his word; Tire at 0 on the first drive's photographs, 68.6 km.** MAJOR: the display's file changes with it.
 
 | Page | Tiles now | Tiles in 10.0 |
 |---|---|---|
@@ -799,7 +789,7 @@ owner's check of 30–31/12; he let them down that night (neither the figures be
 is told). So the rule was asked once more, of `168`'s capture without the filter (31/12/2026, 02:16, half an
 hour, release 20 in the ECU), by canfuel's `test/tyre_scan.c`, the converter's own code (`make -C
 ../canfuel/test build/tyre_scan`). *Predicted: every window behind the reference within 0.15 % of it, no two
-running over 0.2 %.* **Read: it holds, and 10.0 is flashed as it is.**
+running over 0.2 %.* **Read: it holds, and 10.0 was flashed as it is.**
 - Six windows of 4.7 km, two behind the four of the reference: **+0.047 and −0.005 %, Tire 0**; without the first
   window, the tyres warming, the one left −0.031 %.
 - **It stands as still as before**: the six scatter by 0.045 % (one sigma) for the twenty drives' 0.039; in

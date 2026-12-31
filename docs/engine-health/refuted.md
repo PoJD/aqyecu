@@ -7049,6 +7049,11 @@ the rev limiter.**
   Page 13 gives each decision's level: 33 / 32 / 33 in consecutive cycles, 31 / 32 / 31 / 34, 29 / 31, over some 30 allowed, **as loud
   while the spark goes up to 9° later**; a knock would have died (*reasoned*). It is what was foretold; the exhaust's resonance is the first
   suspect (S17). Ten times pulling away in 2nd on purpose, 01:11–01:21, had none.
+- **The first drive on the display behind it** (31/12, 04:56, no capture, 68.6 km, the converter's 10.0): 6 knocks in its
+  pulls, 1 / 4 / 1 / 0, by *the owner* 2's at some 5,000 to 5,500 rpm, 3's near 5,800, **1's near 5,000 with the
+  drive's largest retard, 4.5°**, the others 3.0°. Some seven minutes
+  of full throttle in 4th and 5th by his estimate, no longer held on the limiter: **about 0.14 a 10 s**, under his limit of 0.3.
+  One knock of 1's, its first at this spark. Not again and again: D21 stays as it is, the next drives' Knock1 is looked at.
 - The ECU's own count 0 / 16 / 23 / 0, 3's bursts in it whole, beside the retard's rises 0 / 15 / 5 / 0; none by the level outright.
 
 **Cylinder 4 at a light pedal, by the fuel it is given** (31/12, *the owner* asked it after `168`'s six
@@ -7066,6 +7071,19 @@ a steady open pedal, 1,800–2,700 rpm, `A6` 28–48; cylinders 1 / 2 / 3 / 4). 
   fuel stands at 1.4 to 1.5 steps on every image. −0.25 for −0.38 % is inside the errors. The front probe's mean is 0.44 to
   0.45 V throughout. **What moved is the four against each other**, as built: the ripple between 1 and 4 at 1,900–2,200 rpm and `A6`
   30–40 is 3.6, 2.9 and 2.1 mV on `140`, `167` and `168` for `136`'s 0.7.
+- **1 and 4 against each other, by the front probe** (the ripple read by `tunestep.py`'s law at 1,800–2,700 rpm, a scratch
+  script, 69 captures; 1 less 4 in steps, minus: 4 the richer; the error from drive to drive). *Measured*:
+
+  | | `A6` 30–48 | in fuel, 4 over 1 | `A6` 50–75 | 2 less 3 at 30–48 |
+  |---|---|---|---|---|
+  | releases 1–10 | −6.1 ± 0.4 | 4.7 % | −5.9 ± 0.2 | −2.6 ± 0.2 |
+  | releases 11–12, the search's fuel | **−0.1 ± 0.1** | 0.1 % | −0.7 ± 0.1 | −0.2 ± 0.6 |
+  | release 13 on, 4 given some back | **−3.1 ± 0.2** | 2.4 % | −0.3 ± 0.4 | −1.1 ± 0.2 |
+
+  **So the return undid half of the levelling at a light load, as built (the maps' own 1 less 4 went from +3.6 to +0.6 there), and
+  nothing of it from `A6` 50 up.** The same on every drive from `140` to `168`. More to 4 alone takes a step
+  each: +1 some 3.2 %, +2 4.0, +3 4.7 — releases 1 to 10's again (*modelled*). 2 less 3's −1.1 was not asked for; the
+  maps' own there did not move, and a contrast far from level lends the other some (`tunestep.py`): not settled.
 - **What 4 got back did calm it, by about half of what the taking had cost**: 0.85 of a unit between 1.08 and 0.68.
   `140` alone read 1.03 and was taken for no answer; it was the roughest of its kind. Every figure of a cylinder's roughness follows its
   own fuel by −0.10 ± 0.01 of a unit a step, the four alike.

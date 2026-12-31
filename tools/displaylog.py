@@ -28,8 +28,7 @@ DrvMisfIdle -- renamed and nothing else, so it goes on in `drv_misf_ecu`
 new one**: every misfire the ECU counted on the whole drive, a count that
 stands at 254 once there. It goes to `drv_misf_all` and is not compared:
 it grows with the drive.
-**From 10.0** (built 30/12/2026; canfuel's changelog says when it is in the
-car) **Knocks stands on page 1 and is another count** (`KNOCKS_10_0`), page 5
+**From 10.0** (in the car since 31/12/2026) **Knocks stands on page 1 and is another count** (`KNOCKS_10_0`), page 5
 has the last pull's by cylinder (Knock1-4, not kept here), and Misf1-4 count
 on the road too.
 **DrvWeakBy** is the roughest cylinder's roughness (VCDS 202) less the
