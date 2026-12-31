@@ -11,40 +11,58 @@ write is refused by the gate's verdict alone.
 
     python lab/beside.py run BEFORE AFTER 166 [--expect "3 full 5880-6600 load 117- = -1.5"] [--expect "part lam"]
         [--every 3] [--skip 0] [--jobs 4] [--tune "20: full 4000=-1"] [--write]
-    python lab/beside.py again BEFORE AFTER "19 20 166 1/3+1" [--draws 6]      # every band B3 named there
+    python lab/beside.py again BEFORE AFTER "19 20 166 1/3+1" [--draws 8]      # every band B3 named there
     python lab/beside.py show                    # what is kept: lab/beside.json
 
 **How far two runs lie apart by nothing** is measured each time: the
-image before is run twice, on two draws of the burns' scatter. A program a
-few instructions longer meets its burns a moment later, which is the same
-as another draw. So what the new image does is read against that.
+image before is run twice, on two draws. **A draw is another start and no
+scatter of the burns** (the audit's A036.7; "two draws of the burns'
+scatter" was written here until then, and is not so): the engine of a drive
+is quiet, every burn the mean one, and a draw's number moves only the air mass
+meter's noise at the idle the program is begun at. From there each run meets
+the pieces with its slow loops, its controller and its crank a little
+elsewhere. A program a few instructions longer meets its burns a moment
+later too, so what the new image does is read against that. **What a
+burn's own scatter would do to the two is not asked**; the burns with one are
+counted in every run (`scattered`), and so are the pieces in which the
+draws did differ (B0).
 
 **The rule** (`judge()`; written 30/12/2026 with two pieces of `166` seen on
-releases 19 and 20 and no whole drive):
+releases 19 and 20 and no whole drive; the audit's A036 in it from 31/12/2026: B0, what B3 and B6 count,
+`again`):
 
+    B0  there is a yardstick: the image before's two runs differ in nine pieces of ten and more
     B1  it ran: no reset, and no fault filed which the image before does not file on the same drive (nor
         one of its own in three pieces more)
     B2  the load, its cap, the lambda controller and the front probe, in each state of the drive of half a
         minute and more: the mean size of the difference no more than one and a half times the image
         before's against itself, and `FLOOR` over it
-    B3  the spark as each cylinder got it, by state and by 400 rpm, fifty burns and more: within `SPARK_OFF`
+    B3  the spark as each cylinder got it, by state and by 400 rpm, held at the same engine speeds (80 rpm by
+        80 rpm, each weighed by the burns **all three runs** have there), fifty burns in common and more: within `SPARK_OFF`
         of the image before's, over `SURE` times what chance leaves of a band's mean: how far a piece's own
         mean lies from the same piece's on another draw, over every band of that state (`chance()`), by the
         pieces the band is made of
     B4  the road speed at a piece's end: within the same one and a half times and 0.2 km/h
     B5  no hole: the load at full throttle 10 of `A6` under both runs of the image before for 0.3 s, or the
         controller at -10 % and under for 0.3 s there (refuted.md D29), no oftener than in the image before
-    B6  what was foretold is there: every `--expect` found, a spark's within `SPARK_OFF`
+    B6  what was foretold is there: every `--expect` found, a spark's within `SPARK_OFF`, on fifty burns and more
+        in common as in B3 -- fewer is "not enough" and no yes. Its engine speed and load are the ones the desk's
+        10 ms rows have at the burn, not the ones the program decided by: at the edge of a rule the two part
 
 `--expect` is what the image's changelog says it moves, **written before the
 run**: a cylinder's spark (`CYLINDER STATE RPM-RPM [load FROM-TO] = DEG`; `all`
 for the four) or a state's cell (`STATE CELL`). A difference foretold is no fault;
 one foretold and not found is. PASSED: all six; else each that is not, by name.
 
-**A band B3 names is asked again**: `again` runs the three pieces it comes from
-most on six more draws of both images (`--draws 16` goes on from those), and the band is the image's where their
-means still lie apart (`stands()`); else it was the moment, and the comparison
-has passed. A shift's spark hangs on the instant it falls on -- one piece of
+**A band B3 names is asked again**: `again` runs every piece it comes from on
+eight more draws of both images (`--draws 16` goes on from those) and makes **the same figure
+of each draw** -- the same engine speeds against each other, what was foretold left out,
+nothing rounded --, the two images of a draw against each other. Three answers
+(`answer()`): **it stands**, the difference over `SPARK_OFF` by twice its error; **level**, under it by
+as much; else **not told**, and more draws are asked for. Only level lets B3 pass: too few
+draws, or too few burns in common, are "not told" and no level (the audit's A036.8; until 31/12/2026 the
+repeat took the mean of the whole band, on three pieces, rounded, and passed whatever did not stand). A shift's
+spark hangs on the instant it falls on -- one piece of
 `166` ends at 8.7 or at 17.4 deg, on either image. Of the other rules nothing
 is asked again by itself: another third of the drive is `--skip 1`. *B3 and
 `again` are of 31/12/2026, behind the first whole drive*: until then B3's
@@ -62,6 +80,7 @@ import os
 import pickle
 import re
 import sys
+from collections import namedtuple
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -79,7 +98,14 @@ TIMES, LEAST_S = 1.5, 30.0
 #: B3, deg: over the image before's own difference; the band, rpm; the burns wanted.
 SPARK_OFF, BAND, BURNS = 0.4, 400, 50
 SURE = 3.0                      # B3: errors of a band's mean, over some 150 bands a drive
+STEP = 80.0                     # the engine speeds held against each other inside a band, rpm
+#: `again`: the draws it wants, a draw's burns in common, the errors its answer wants.
+DRAWS, DRAW_BURNS, TWICE = 8, 10, 2.0
+DIFFER = 0.9                    # B0
 SPEED_OFF = 0.2
+#: One band of B3: the burns all three runs have in common, the new image's less the one before's, one error of it by
+#: chance, the burns of each run before the matching, and speed by speed (rpm, each run's burns, the difference).
+Band = namedtuple("Band", "cylinder state rpm burns deg err runs bins")
 #: B5: the hole in the load, A6; the controller carried lean, %; for this long, s.
 HOLE, LEAN, HELD_S = 10.0, -10.0, 0.3
 MORE = 2                        # pieces more with a fault the image before files too
@@ -120,11 +146,14 @@ def tell(rows):
     each run (its cells, resets, faults)."""
     size, ends = {}, [[], []]
     holes, burns, faults, resets = [0, 0, 0], ([], [], []), ({}, {}, {}), [0, 0, 0]
+    scattered, differ = [0, 0, 0], 0
     for piece, (state, *runs) in enumerate(rows):
         full = state == drive.STATES.index("full")
         base, new, again = (r[0] for r in runs)
+        differ += any(not np.array_equal(base[c], again[c], equal_nan=True) for c in FLOOR)
         for n, (got, r, f) in enumerate(runs):
             resets[n] += r
+            scattered[n] += got.get("scattered", 0)
             for x in f:
                 faults[n][str(x)] = faults[n].get(str(x), 0) + 1
             burns[n].append(burns_of(state, got, piece))
@@ -144,7 +173,8 @@ def tell(rows):
                         x[0] += int(m.sum())
                         x[1] += float(d[m].sum())
                         x[2] += float(np.abs(d[m]).sum())
-    return {"size": size, "ends": ends, "holes": holes, "burns": [np.concatenate(b) for b in burns], "faults": faults, "resets": resets}
+    return {"size": size, "ends": ends, "holes": holes, "burns": [np.concatenate(b) for b in burns], "faults": faults, "resets": resets,
+            "scattered": scattered, "differ": [differ, len(rows)]}
 
 
 def _means(b, where):
@@ -172,50 +202,64 @@ def chance(burns):
 
 
 def sparks(burns, expected):
-    """B3 and the sparks of B6: (the bands [(cylinder, state, from, burns,
-    the new image's less the one before's, one error of it by chance)],
-    the foretold [(its text, burns, found, against itself)])."""
-    left, told = [b.copy() for b in burns], []
+    """B3 and the sparks of B6: (the `Band`s, the foretold [(its text, the
+    cylinder, deg, `_apart()`'s four)])."""
+    told, left = [], [b.copy() for b in burns]
     for text, e in expected:
-        if "deg" not in e:
-            continue
-        for c in e["cylinders"]:
-            where = [(b[:, 0] == c) & (b[:, 2] == drive.STATES.index(e["state"])) & (b[:, 3] >= e["rpm"][0]) & (b[:, 3] < e["rpm"][1])
-                     & (b[:, 4] >= e["load"][0]) & (b[:, 4] < e["load"][1]) for b in left]
+        for c in e.get("cylinders", ()):
+            where = [_foretold(b, e, c) for b in left]
             told.append((text, c, e["deg"], *_apart(left, where)))
             left = [b[~w] for b, w in zip(left, where)]
     bands, off = [], chance(burns)
     for k, s in enumerate(drive.STATES):
         for lo in range(0, 7200, BAND):
             for c in (1, 2, 3, 4):
-                where = [(b[:, 0] == c) & (b[:, 2] == k) & (b[:, 3] >= lo) & (b[:, 3] < lo + BAND) for b in left]
-                n, d, _ = _apart(left, where)
-                if n >= BURNS:
+                where = [_band(b, c, s, lo) for b in left]
+                n, d, runs, bins = _apart(left, where)
+                if d is not None:
                     size = np.array([m for m, _ in _means(left[0], where[0]).values()], dtype=float)
-                    bands.append((c, s, lo, n, d, off[k] * float(np.sqrt((size ** 2).sum())) / size.sum()))
+                    bands.append(Band(c, s, lo, n, d, off[k] * float(np.sqrt((size ** 2).sum())) / size.sum(), runs, bins))
     return bands, told
 
 
-def _apart(burns, where, step=80.0):
-    """(burns, the new image's mean spark less the one before's, that one's
-    against itself), each held at the same engine speeds: weighed by 80 rpm."""
-    if min(w.sum() for w in where) < BURNS:
-        return int(min(w.sum() for w in where)), None, None
+def _foretold(b, e, c):
+    """Which burns one `expectation()` is about, for cylinder `c`."""
+    return ((b[:, 0] == c) & (b[:, 2] == drive.STATES.index(e["state"])) & (b[:, 3] >= e["rpm"][0]) & (b[:, 3] < e["rpm"][1])
+            & (b[:, 4] >= e["load"][0]) & (b[:, 4] < e["load"][1]))
+
+
+def besides(b, expected):
+    """The burns nothing was foretold of."""
+    out = np.ones(len(b), dtype=bool)
+    for _, e in expected:
+        for c in e.get("cylinders", ()):
+            out &= ~_foretold(b, e, c)
+    return b[out]
+
+
+def _apart(burns, where, least=BURNS):
+    """(the burns every run has in common, the second run's mean spark less
+    the first's or None under `least` of them, each run's burns before the
+    matching, [(rpm, each run's burns there, the difference)]): held at the same
+    engine speeds, each `STEP` weighed by the fewest any run has there --
+    so one burn of the new image never stands for fifty (the audit's A036.9)."""
+    runs = [int(w.sum()) for w in where]
     cells = [{} for _ in burns]
     for cell, b, w in zip(cells, burns, where):
-        for k, x in zip((b[w, 3] // step).astype(int), b[w, 1]):
-            cell.setdefault(k, []).append(x)
-    both = [k for k in cells[0] if all(k in c for c in cells)]
-    if not both:
-        return 0, None, None
-    n = np.array([len(cells[0][k]) for k in both], dtype=float)
-    mean = [np.array([np.mean(c[k]) for k in both]) for c in cells]
-    return int(n.sum()), float((n * (mean[1] - mean[0])).sum() / n.sum()), float((n * (mean[2] - mean[0])).sum() / n.sum())
+        for k, x in zip((b[w, 3] // STEP).astype(int), b[w, 1]):
+            cell.setdefault(int(k), []).append(x)
+    both = sorted(k for k in cells[0] if all(k in c for c in cells))
+    bins = [(int(k * STEP), [len(c[k]) for c in cells], float(np.mean(cells[1][k]) - np.mean(cells[0][k]))) for k in both]
+    n = np.array([min(b[1]) for b in bins], dtype=float)
+    if n.sum() < least:
+        return int(n.sum()), None, runs, bins
+    return int(n.sum()), float((n * [b[2] for b in bins]).sum() / n.sum()), runs, bins
 
 
 def judge(told, expected=()):
     """{rule: "holds" or what does not} of `tell()`'s figures."""
-    out = {}
+    out, (differ, of) = {}, told["differ"]
+    out["B0"] = "holds" if differ >= DIFFER * of else f"does not hold: the older image's two runs are the same in {of - differ} pieces of {of}"
     was = {x: max(told["faults"][0].get(x, 0), told["faults"][2].get(x, 0)) for f in told["faults"] for x in f}
     new = [f"{x} in {n}" + (f" for {was[x]}" if was[x] else "") for x, n in sorted(told["faults"][1].items()) if not was[x] or n > was[x] + MORE]
     if told["resets"][1]:
@@ -232,35 +276,49 @@ def judge(told, expected=()):
                 off.append(f"{c} {s} {a[2] / a[0]:.3g} for {own[2] / own[0]:.3g}")
     out["B2"] = "holds" if not off else "does not hold: " + ", ".join(off)
     bands, found = sparks(told["burns"], expected)
-    off = [f"cylinder {c} {s} {lo}-{lo + BAND} rpm {d:+.2f}" for c, s, lo, _, d, err in bands if abs(d) > SPARK_OFF + SURE * err]
+    off = [f"cylinder {b.cylinder} {b.state} {b.rpm}-{b.rpm + BAND} rpm {b.deg:+.2f}" for b in bands if off_it(b)]
     out["B3"] = "holds" if not off else "does not hold: " + ", ".join(off)
     mine, own = (float(np.sqrt(np.mean(np.square(x)))) for x in told["ends"])
     out["B4"] = "holds" if mine <= TIMES * own + SPEED_OFF else f"does not hold: {mine:.2f} km/h for {own:.2f}"
     out["B5"] = "holds" if told["holes"][1] <= max(told["holes"][0], told["holes"][2]) else f"does not hold: {told['holes'][1]} for {told['holes'][0]}, {told['holes'][2]}"
-    off = [f"{t!r} cylinder {c}: " + (f"{d:+.2f}" if d is not None else f"{n} burns") for t, c, deg, n, d, _ in found if d is None or abs(d - deg) > SPARK_OFF]
+    off = [f"{t!r} cylinder {c}: " + (f"{d:+.2f}" if d is not None else f"{n} burns in common, not enough") for t, c, deg, n, d, *_ in found if d is None or abs(d - deg) > SPARK_OFF]
     off += [f"{s} {c}: no difference" for s, c in sorted(foretold - seen)]
     if expected:
         out["B6"] = "holds" if not off else "does not hold: " + ", ".join(off)
     return out
 
 
-def passed(rules, again=()):
-    """Whether every rule holds, B3 also where each band it named was asked
-    again and none of them stands."""
+def off_it(band):
+    """Whether B3 names this band."""
+    return abs(band.deg) > SPARK_OFF + SURE * band.err
+
+
+def _which(b):
+    return b["cylinder"], b["state"], b["rpm"]
+
+
+def passed(rules, named=(), again=()):
+    """Whether every rule holds; B3 also where each band it `named` was
+    asked again, itself and not another, and came out level."""
     left = [k for k, v in rules.items() if v != "holds"]
-    return not left or (left == ["B3"] and len(again) == rules["B3"].count("cylinder") and not any(a["stands"] for a in again))
+    said = {_which(a): a.get("answer") for a in again}
+    return not left or (left == ["B3"] and len(named) == rules["B3"].count("cylinder") and all(said.get(_which(b)) == LEVEL for b in named))
 
 
 def named(rows, bands):
-    """[{the cylinder, state, engine speed of each band B3 names, the
-    pieces it comes from most}] -- by the burns times the difference."""
+    """[{the cylinder, state, engine speed of each band B3 names, every
+    piece with burns of it: [its number, the seconds of it that are wanted]}]."""
     burns, out = tell(rows)["burns"], []
-    for c, s, lo, _, d, err in bands:
-        if abs(d) <= SPARK_OFF + SURE * err:
-            continue
-        a, b = (_means(x, _band(x, c, s, lo)) for x in burns[:2])
-        size = {p: a[p][0] * (b[p][1] - a[p][1]) * np.sign(d) for p in a.keys() & b.keys()}
-        out.append({"cylinder": c, "state": s, "rpm": lo, "pieces": sorted(sorted(size, key=size.get)[-3:])})
+    for b in filter(off_it, bands):
+        until = {}
+        for piece, (state, *runs) in enumerate(rows):
+            for got, _, _ in runs[:2]:
+                t = got["burns"][got["burns"][:, 0] >= 0]
+                i = np.minimum((t[:, 0] / drive.PASS_S).astype(int), len(state) - 1)
+                w = (t[:, 1] == b.cylinder) & (state[i] == drive.STATES.index(b.state)) & (got["rpm"][i] >= b.rpm) & (got["rpm"][i] < b.rpm + BAND)
+                if w.any():
+                    until[piece] = max(until.get(piece, 0.0), float(t[w, 0].max()) + 2.0)
+        out.append({"cylinder": b.cylinder, "state": b.state, "rpm": b.rpm, "pieces": [[p, round(s, 1)] for p, s in sorted(until.items())]})
     return out
 
 
@@ -268,36 +326,60 @@ def _band(b, c, s, lo):
     return (b[:, 0] == c) & (b[:, 2] == drive.STATES.index(s)) & (b[:, 3] >= lo) & (b[:, 3] < lo + BAND)
 
 
-def stands(before, after):
-    """(the difference of two images' means over draws, its error, whether
-    it stands over what B3 allows)."""
-    d = float(np.mean(after) - np.mean(before))
-    err = float(np.sqrt(np.var(before, ddof=1) / len(before) + np.var(after, ddof=1) / len(after)))
-    return d, err, bool(abs(d) > SPARK_OFF + SURE * err)
+STANDS, LEVEL, UNTOLD = "it stands", "level", "not told"
 
 
-def again(before, after, found, draws=6, jobs=4, tables_dir=None, out=sys.stdout):
-    """Every band `found` names, its pieces on `draws` more draws each --
-    those it has been asked on already kept, and gone on from."""
-    capture = found["capture"]
+def answer(differences, asked=None):
+    """(the mean of the draws' differences, its error, the answer) -- a
+    draw that gave none is None or not finite and is left out; under `DRAWS`
+    of them, or with more than one in ten of the `asked` without one, nothing is told."""
+    x = np.array([d for d in differences if d is not None and np.isfinite(d)], dtype=float)
+    if len(x) < 2:
+        return None, None, UNTOLD
+    d, err = float(x.mean()), float(x.std(ddof=1) / np.sqrt(len(x)))
+    if len(x) < max(DRAWS, 0.9 * (asked or len(differences))):
+        return d, err, UNTOLD
+    return d, err, STANDS if abs(d) - TWICE * err > SPARK_OFF else LEVEL if abs(d) + TWICE * err <= SPARK_OFF else UNTOLD
+
+
+def one_draw(before, after, band, expected):
+    """One draw of a band asked again, `burns_of()` of each image: (the
+    burns in common, the difference or None) -- B3's own figure of the two."""
+    two = [besides(b, expected) for b in (before, after)]
+    n, d, *_ = _apart(two, [_band(b, *_which(band)) & np.isin(b[:, 5], [p for p, _ in band["pieces"]]) for b in two], DRAW_BURNS)
+    return n, d
+
+
+def again(before, after, found, draws=DRAWS, jobs=4, tables_dir=None, out=sys.stdout):
+    """Every band `found` names, every piece of it on `draws` more draws of
+    both images; those kept already are gone on from."""
+    capture, expected = found["capture"], [(t, expectation(t)) for t in found["expected"]]
     got = drive.pieces(capture, found["piece_s"], tables_dir, standing=5)[0][found["skip"]::found["every"]]
-    want = sorted({p for b in found["named"] for p in b["pieces"]})
-    had = {(b["cylinder"], b["state"], b["rpm"]): b["means"] for b in found.get("again", ())}
-    done = min([len(had.get((b["cylinder"], b["state"], b["rpm"]), [[]])[0]) for b in found["named"]])
-    seeds = range(3 + done, 3 + max(draws, done))
-    work = [(image, capture, *got[p], True, seed, False, None) for image in (before, after) for seed in seeds for p in want]
-    with ProcessPoolExecutor(jobs) as pool:
-        ran = [burns_of(drive.state_of(x[0], x[1]), x[2], p) for x, p in zip(drive.back(pool, work), want * 2 * len(seeds))]
-    said, each = [], [np.concatenate(ran[i:i + len(want)]) for i in range(0, len(ran), len(want))]
+    want = {}
     for b in found["named"]:
-        mean = [float(x[_band(x, b["cylinder"], b["state"], b["rpm"]) & np.isin(x[:, 5], b["pieces"]), 1].mean()) for x in each]
-        old = had.get((b["cylinder"], b["state"], b["rpm"]), [[], []]) if done else [[], []]
-        mean = [old[0][:done] + [round(m, 1) for m in mean[:len(seeds)]], old[1][:done] + [round(m, 1) for m in mean[len(seeds):]]]
-        d, err, still = stands(*mean)
-        said.append(dict(b, draws=len(mean[0]), means=mean, deg=round(d, 2), err=round(err, 2), stands=still))
-        print(f"cylinder {b['cylinder']} {b['state']} {b['rpm']}-{b['rpm'] + BAND} rpm, {len(b['pieces'])} pieces on {len(mean[0])} more draws: {d:+.2f} +- {err:.2f}, "
-              + ("IT STANDS" if still else "it does not stand"), file=out)
-        print("   draw by draw " + " | ".join(" ".join(f"{m:.1f}" for m in x) for x in mean), file=out)
+        for p, s in b["pieces"]:
+            want[p] = max(want.get(p, 0.0), s)
+    had = {_which(b): b for b in found.get("again", ()) if "differences" in b}
+    done = min([len(had[_which(b)]["differences"]) if _which(b) in had else 0 for b in found["named"]])
+    seeds, work = range(3 + done, 3 + max(draws, done)), []
+    for seed in seeds:
+        for image in (before, after):
+            for p in sorted(want):
+                s, a, b = got[p]
+                work.append((image, capture, s, a, min(b, a + int(want[p] / drive.PASS_S)), True, seed, False, None))
+    with ProcessPoolExecutor(jobs) as pool:
+        ran = [burns_of(drive.state_of(x[0], x[1]), x[2], p) for x, p in zip(drive.back(pool, work), sorted(want) * 2 * len(seeds))]
+    each = [np.concatenate(ran[i:i + len(want)]) for i in range(0, len(ran), len(want))]
+    said = []
+    for b in found["named"]:
+        old = had.get(_which(b), {"differences": [], "burns": []}) if done else {"differences": [], "burns": []}
+        new = [one_draw(each[i], each[i + 1], b, expected) for i in range(0, len(each), 2)]
+        burns, apart = old["burns"][:done] + [n for n, _ in new], old["differences"][:done] + [d for _, d in new]
+        d, err, how = answer(apart)
+        said.append(dict(b, draws=len(apart), burns=burns, differences=apart, deg=d, err=err, answer=how))
+        print(f"cylinder {b['cylinder']} {b['state']} {b['rpm']}-{b['rpm'] + BAND} rpm, {len(b['pieces'])} pieces on {len(apart)} more draws, "
+              f"{min(burns)}-{max(burns)} burns in common: " + ("" if d is None else f"{d:+.2f} +- {err:.2f}, ") + how.upper(), file=out)
+        print("   draw by draw " + " ".join("-" if x is None else f"{x:+.2f}" for x in apart), file=out)
     return said
 
 
@@ -377,21 +459,35 @@ def run(before, after, capture, expected=(), every=3, skip=0, piece=30.0, standi
         print(row, file=out)
     bands, found = sparks(told["burns"], expected)
     print("  the spark by cylinder, deg: the new less the older (one error by chance), the bands furthest apart", file=out)
-    for c, s, lo, n, d, own in sorted(bands, key=lambda b: -abs(b[4]))[:8]:
-        print(f"    cylinder {c} {s:8s} {lo}-{lo + BAND} rpm {d:+.2f} ({own:.2f}), {n} burns", file=out)
-    for t, c, deg, n, d, own in found:
-        print(f"  foretold {t!r}, cylinder {c}: " + (f"{d:+.2f} ({own:+.2f}), {n} burns" if d is not None else f"{n} burns, not enough"), file=out)
+    furthest = sorted(bands, key=lambda b: -abs(b.deg))[:8]
+    for b in furthest:
+        print("    " + in_words(b), file=out)
+    for t, c, deg, n, d, runs, bins in found:
+        print(f"  foretold {t!r}, cylinder {c}: " + (f"{d:+.2f}, " if d is not None else "not enough, ") + shared(n, runs, bins), file=out)
+    print(f"  the older image's two runs differ in {told['differ'][0]} pieces of {told['differ'][1]}; burns with a scatter of their own {told['scattered']}", file=out)
     print(f"  {len(bands)} bands; holes {told['holes']}; faults {told['faults']}; resets {told['resets']}", file=out)
     for k, v in rules.items():
         print(f"  {k} {v}", file=out)
-    print("PASSED" if passed(rules) else "NOT PASSED", file=out)
+    names_of = named(rows, bands)
+    print("PASSED" if passed(rules, names_of) else "NOT PASSED", file=out)
     return {"before": {"release": names[0][1], "sha256": names[0][0]}, "after": {"release": names[1][1], "sha256": names[1][0]},
-            "capture": capture, "piece_s": piece, "named": named(rows, bands), "every": every, "skip": skip, "pieces": len(got), "date": datetime.date.today().strftime("%d/%m/%Y"),
+            "capture": capture, "piece_s": piece, "named": names_of, "every": every, "skip": skip, "pieces": len(got), "date": datetime.date.today().strftime("%d/%m/%Y"),
             "tune": tune and list(map(str, tune)), "expected": [t for t, _ in expected], "passed": passed(rules), "rules": rules,
-            "cells": cells, "bands": len(bands), "furthest": [[c, s, lo, n, round(d, 2), round(own, 2)] for c, s, lo, n, d, own in sorted(bands, key=lambda b: -abs(b[4]))[:8]],
-            "foretold": [[t, c, deg, n, d and round(d, 2)] for t, c, deg, n, d, _ in found],
+            "cells": cells, "bands": len(bands), "furthest": [in_words(b) for b in furthest],
+            "every_band": [f"{b.cylinder} {b.state} {b.rpm}: {b.deg:+.3f} ({b.err:.3f}), {shared(b.burns, b.runs, b.bins)}" for b in bands],
+            "foretold": [[t, c, deg, n, d and round(d, 3), shared(n, runs, bins)] for t, c, deg, n, d, runs, bins in found],
+            "scattered": told["scattered"], "differ": told["differ"],
             "speed_end": [round(float(np.sqrt(np.mean(np.square(x)))), 3) for x in told["ends"]],
             "holes": told["holes"], "faults": told["faults"], "resets": told["resets"], "car": whole}
+
+
+def shared(n, runs, bins):
+    """A matching in words: the burns in common, each run's before it, and speed by speed each run's and the difference."""
+    return (f"{n} burns in common of {'/'.join(map(str, runs))}; " + ", ".join(f"{rpm}: {'/'.join(map(str, k))} {d:+.1f}" for rpm, k, d in bins)).rstrip("; ")
+
+
+def in_words(b):
+    return f"cylinder {b.cylinder} {b.state} {b.rpm}-{b.rpm + BAND} rpm {b.deg:+.2f} ({b.err:.2f}), {b.burns} burns in common of {'/'.join(map(str, b.runs))}"
 
 
 def kept(path=KEPT):
@@ -432,7 +528,7 @@ def main(argv=None):
     p.add_argument("before")
     p.add_argument("after")
     p.add_argument("key", help='the comparison kept: "19 20 166 1/3"')
-    p.add_argument("--draws", type=int, default=6)
+    p.add_argument("--draws", type=int, default=DRAWS)
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--tables")
     sub.add_parser("show", help="the comparisons kept")
@@ -442,7 +538,7 @@ def main(argv=None):
             print(f"{k}: {'PASSED' if f['passed'] else 'NOT PASSED'} ({f['date']}, {f['pieces']} pieces)"
                   + "".join(f"\n    {r} {v}" for r, v in f["rules"].items() if v != "holds")
                   + "".join(f"\n    asked again, cylinder {b['cylinder']} {b['state']} {b['rpm']} rpm: {b['deg']:+.2f} +- {b['err']:.2f}, "
-                            + ("it stands" if b["stands"] else "it does not stand") for b in f.get("again", ())))
+                            + b.get("answer", "by the rule before A036") for b in f.get("again", ())))
         return 0
     if a.cmd == "again":
         everything = kept()
@@ -453,7 +549,7 @@ def main(argv=None):
             print("B3 named no band there")
             return 0
         found["again"] = again(a.before, a.after, found, a.draws, a.jobs, a.tables)
-        found["passed"] = passed(found["rules"], found["again"])
+        found["passed"] = passed(found["rules"], found["named"], found["again"])
         keep_all(everything)
         print("PASSED" if found["passed"] else "NOT PASSED")
         return 0 if found["passed"] else 1

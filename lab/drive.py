@@ -149,6 +149,13 @@ def make(model=None, mixture=True):
             self.torque = 0.0                       # the engine's own at the crank over the last two turns, Nm
             self._work, self._turned = 0.0, 0.0
 
+        scattered = 0                               # burns given a scatter of their own (`still`: none, the audit's A036.7)
+
+        def scatter(self, c):
+            got = super().scatter(c)
+            self.scattered += any(got)
+            return got
+
         # -- the mixture's work, the wall and the gas's way, off the idle
         def rich(self, x):
             share = min(max((self.now - twinbeyond.IDLE_MG) / (twinbeyond.IDLE_MG / 2), 0.0), 1.0)
@@ -447,10 +454,11 @@ def one(job):
     brake = brakes(capture, s["t"])
     model = crank.Crank.kept()
     loop = begin(image, {k: float(s[k][a]) for k in ("altitude", "intake")}, model, seed, quick, tune=tune)
-    n = len(loop.engine.rows)
+    n, before = len(loop.engine.rows), loop.engine.scattered
     got = drive(loop, way, brake, model, flat)
     start = loop.time - way.n * PASS_S          # every burn: seconds behind the piece's start, the cylinder, its spark, lambda
     got["burns"] = np.array([(r[0] - start, r[1], r[3], r[5]) for r in loop.engine.rows[n:]])
+    got["scattered"] = loop.engine.scattered - before
     return None, brake, got, len(loop.resets), faults(loop)
 
 

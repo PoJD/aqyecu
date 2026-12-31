@@ -99,15 +99,78 @@ class AMomentsChance(unittest.TestCase):
         self.assertIn("cylinder 1 open", self.ruled(-4.0))
 
 
-    def test_a_band_asked_again(self):
-        rules = {"B2": "holds", "B3": "does not hold: cylinder 2 open 2400-2800 rpm -3.34"}
-        self.assertFalse(beside.passed(rules))
-        self.assertTrue(beside.passed(rules, [{"stands": False}]))
-        self.assertFalse(beside.passed(rules, [{"stands": True}]))
-        self.assertFalse(beside.passed(dict(rules, B2="does not hold: x"), [{"stands": False}]))
-        two = [8.7, 17.4, 8.7, 8.7, 17.4, 8.7]                                      # one piece, two ways to end
-        self.assertFalse(beside.stands(two, two[::-1])[2])
-        self.assertTrue(beside.stands([10.0, 10.1, 9.9, 10.0], [8.5, 8.6, 8.4, 8.5])[2])
+def burns(*groups, cylinder=2, state="open", load=60.0, piece=0):
+    """`burns_of()`'s rows: (how many, rpm, deg) each."""
+    return np.array([(cylinder, deg, drive.STATES.index(state), rpm, load, piece) for n, rpm, deg in groups for _ in range(n)], dtype=float)
+
+
+@unittest.skipIf(np is None, "numpy is not installed")
+class ABandAskedAgain(unittest.TestCase):
+    """The audit's A036.8: the repeat makes the figure B3 made, and too little is no yes."""
+    BAND = {"cylinder": 2, "state": "open", "rpm": 2400, "pieces": [[0, 30.0]]}
+    RULES = {"B2": "holds", "B3": "does not hold: cylinder 2 open 2400-2800 rpm +3.00"}
+
+    def test_the_same_engine_speeds_against_each_other(self):
+        """3 deg later at both speeds, more burns at the later one: the band's plain mean is the same 16.5."""
+        old, new = burns((20, 2440, 12), (60, 2680, 18)), burns((60, 2440, 15), (20, 2680, 21))
+        self.assertAlmostEqual(old[:, 1].mean(), new[:, 1].mean())
+        n, d = beside.one_draw(old, new, self.BAND, [])
+        self.assertEqual((n, d), (40, 3.0))
+        self.assertEqual(beside.answer([d] * 8)[2], beside.STANDS)
+
+    def test_what_was_foretold_is_left_out(self):
+        e = [("2 open 2400-2480 = +3", beside.expectation("2 open 2400-2480 = +3"))]
+        n, d = beside.one_draw(burns((20, 2440, 12), (20, 2680, 18)), burns((20, 2440, 15), (20, 2680, 18)), self.BAND, e)
+        self.assertEqual((n, d), (20, 0.0))
+
+    def test_a_piece_the_band_does_not_come_from_and_too_few_burns(self):
+        self.assertEqual(beside.one_draw(burns((50, 2440, 12), piece=1), burns((50, 2440, 12), piece=1), self.BAND, []), (0, None))
+        self.assertEqual(beside.one_draw(burns((50, 2440, 12)), burns((9, 2440, 12)), self.BAND, []), (9, None))
+
+    def test_too_little_is_no_level(self):
+        for few in ([], [0.0], [0.0] * (beside.DRAWS - 1), [float("nan")] * 20, [None] * 20, [0.0] * 8 + [None] * 8):
+            self.assertEqual(beside.answer(few)[2], beside.UNTOLD, few)
+        self.assertEqual(beside.answer([0.1, -0.1] * 8)[2], beside.LEVEL)
+        self.assertEqual(beside.answer([2.0, -2.0] * 8)[2], beside.UNTOLD)      # nought in the mean, and an error over half a degree
+
+    def test_only_level_and_of_the_same_band_passes(self):
+        named = [{k: v for k, v in self.BAND.items()}]
+        said = lambda **k: [dict(self.BAND, answer=beside.LEVEL, **{})] if not k else [dict(dict(self.BAND, answer=beside.LEVEL), **k)]  # noqa: E731
+        self.assertTrue(beside.passed(self.RULES, named, said()))
+        self.assertFalse(beside.passed(self.RULES, named, []))
+        for other in ({"cylinder": 4}, {"state": "part"}, {"rpm": 2800}, {"answer": beside.UNTOLD}, {"answer": beside.STANDS}, {"answer": None}):
+            self.assertFalse(beside.passed(self.RULES, named, said(**other)), other)
+        self.assertFalse(beside.passed(dict(self.RULES, B2="does not hold: x"), named, said()))
+        self.assertFalse(beside.passed(self.RULES, [], said()))              # a record that does not say which
+
+
+@unittest.skipIf(np is None, "numpy is not installed")
+class WhatTheRunsShare(unittest.TestCase):
+    """The audit's A036.9: a burn of the new image is one burn."""
+
+    def test_one_shared_burn_is_not_enough(self):
+        on = {"cylinder": 3, "state": "full", "load": 125.0}
+        old, e = burns((50, 6000, 24), **on), [(t, beside.expectation(t)) for t in ["3 full 5880-6600 load 117- = -1.5"]]
+        for olds in (old, burns((1, 6000, 24), (49, 6280, 24), **on)):
+            new = burns((1, 6000, 22.5), (49, 6120, 24), **on)
+            _, told = beside.sparks([olds, new, olds], e)
+            self.assertEqual((told[0][3], told[0][4], told[0][5]), (1, None, [50, 50, 50]))
+        _, told = beside.sparks([old, burns((50, 6000, 22.5), **on), old], e)
+        self.assertEqual(told[0][3:], (50, -1.5, [50, 50, 50], [(6000, [50, 50, 50], -1.5)]))
+
+    def test_the_yardstick_has_to_be_one(self):
+        self.assertEqual(ruled(ran(3))["B0"], "holds")
+        self.assertIn("the same in 1 pieces of 1", ruled(ran(3), again=ran(1))["B0"])
+
+    def test_no_burn_of_a_drive_has_a_scatter_of_its_own(self):
+        """What two draws differ by is their start (the audit's A036.7)."""
+        car = drive.make(mixture=False)(1)
+        car.quiet = True
+        self.assertEqual(({car.scatter(c) for c in range(4) for _ in range(25)}, car.scattered), ({(0.0, 0.0)}, 0))
+        car.quiet = False
+        for c in range(4):
+            car.scatter(c)
+        self.assertEqual(car.scattered, 4)
 
 
 class GoingOn(unittest.TestCase):
@@ -138,14 +201,14 @@ class TheKept(unittest.TestCase):
         with open(os.path.join(root, "ecu", "tel_releases.json"), encoding="utf-8") as fh:
             releases = {int(n): r["sha256"] for n, r in json.load(fh).items() if n.isdigit()}
         with open(os.path.join(HERE, "beside.json"), encoding="utf-8") as fh:
-            driven = {f["after"]["sha256"] for f in json.load(fh).values()}
+            driven = {(f["before"]["sha256"], f["after"]["sha256"]) for f in json.load(fh).values()}
         n = max(releases)
-        self.assertIn(releases[n], driven, f"release {n} was not driven beside the one before it: lab/beside.py run")
+        self.assertIn((releases[n - 1], releases[n]), driven, f"release {n} was not driven beside the one before it: lab/beside.py run")
 
     @unittest.skipIf(np is None, "numpy is not installed")
     def test_what_is_kept_says_what_its_rules_say(self):
         for k, found in beside.kept().items():
-            self.assertEqual(found["passed"], beside.passed(found["rules"], found.get("again", ())), k)
+            self.assertEqual(found["passed"], beside.passed(found["rules"], found["named"], found.get("again", ())), k)
             self.assertEqual(k, beside.key(found))
 
 
