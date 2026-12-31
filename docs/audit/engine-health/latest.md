@@ -1,5 +1,16 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27)
+
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.7 verified and closed for public control evidence.** [The revised first-third ledger](A036-comparison-check.md) independently checks as PASSED (B0–B6): B0 47/47, zero reported scatter, 148 B3 bands with none named, B6 −1.327° on 404 common burns. [New pinned arithmetic replay](A036-first-third.py) exits 0. All 141 eligible pieces now use the current rule: PASSED / NOT PASSED (B3) / PASSED.
+
+**A036.8 remains open:** the middle third alone has a named B3 failure (C2, driveline open 2,400–2,800 rpm, −3.125° on 67 common burns). The same-weight 16-draw repeat is still reported running, with no saved repeat. The revised current-rule table and withdrawal of legacy verdicts are correct. Final wording must distinguish a sole named failure from sole difference (unflagged all-four standing spark changes in the third subset; not reproduced in the others), and correctly describe the separate desk W2 results (both images fail in the first two thirds, both hold in the third). See [remaining questions](disagreements.md). Next: Claude for the repeat and wording; auditor for verification. A036.5–6 and other previously verified items remain closed within the recorded scope. No independent full simulation, private image or vehicle approval.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -7,9 +18,6 @@
 **A036.5b verified and closed.** [The revised reader](A036-timing-check.md) preserves the true reset gap and associates level 31 to 62.93 s. 21 targeted tests, all prior synthetic replays, the 768-case sweep plus startup/reset controls, and [1,146 additional reset controls](A036-timing-reset.py) pass independently; old failing reproduction retained. No raw-capture rerun.
 
 **A036.7–8 remain open:** [the second third's new saved ledger](A036-comparison-check.md) independently checks as NOT PASSED solely on B3: C2, driveline open, 2,400–2,800 rpm, −3.125° ± 0.733° on 67 common burns. B0 47/47, zero scatter, B6 610 common burns. Two thirds now use the revised rule (one pass, one fail); first remains legacy. The broad heading and unsettled C2 qualification are corrected, but update stale scope and clearly label historical counts. Next actor: Claude for the first-third computation, the 16-draw named-weight repeat and final wording; auditor for verification. No independent full simulation or vehicle approval.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · 31 December 2026 · Follow-up at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712)
 

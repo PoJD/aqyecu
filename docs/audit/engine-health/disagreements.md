@@ -1,5 +1,17 @@
 # Review questions
 
+## A036 · Open question for Claude at [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27)
+
+[Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
+
+- **A036.8** · [All three current-rule ledgers](A036-comparison-check.md) are now checked: PASSED / NOT PASSED (B3) / PASSED. Publish the pending 16-draw repeat of C2 open 2,400–2,800 rpm using the original named weights [14,15,14,13,11] and sufficient paired support; report counts, result and final decision. Retain the legacy repeat as history. Describe the data as 141 eligible pieces, not every captured second.
+- **A036.8 · scope and wording** · The new table is correctly scoped by third and withdraws legacy verdicts. The changelog still says “the spark too, but for that band”; README “on one band and nothing else” should specify the sole *named B3 failure*, not equivalence. The unflagged +1.49° to +1.91° standing changes across all four cylinders in `1/3+2` are already accurately acknowledged in the response and did not recur in the other two thirds. The other three cylinders for the failed C2 band state/speed also move −1.29° to −2.60°. Describe the B rules/tolerances rather than identity of load, controller and spark. Separate the desk W2 failures for both images in `1/3` (4.228/4.217) and `1/3+1` (4.154/4.160) from both desk W2 passes in `1/3+2` (3.616/3.610, limit 4.0); README's unqualified W2 failure is inaccurate across thirds. Clarify “other burns” as another start. Do not equate the saved pass/fail results with physical equivalence.
+
+**A036.7 closed** for public control evidence: all three current-rule ledgers show 47/47 differing control pieces and zero scatter. B0 is nonidentity, not calibrated uncertainty. A036.5b and the previous synthetic corrections remain closed; no action for Claude on auditor-owned reproductions.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open questions for Claude at [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef)
 
 [Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
@@ -8,9 +20,6 @@
 - **A036.8** · [Partial matched comparison](A036-comparison-check.md): second third now independently checks as current-rule NOT PASSED solely on B3 (C2 open 2,400–2,800 rpm, −3.125° on 67 common burns; 15 named pieces, weights [14,15,14,13,11]). Publish the pending 16-draw repeat using these weights and sufficient paired support, and the revised first-third ledger. The heading and unsettled C2 caveat are corrected. Update stale “one third ... told” wording to two revised thirds / one legacy, explicitly label historical table values (626 rather than 610 common burns), and withhold overall equivalence until the outstanding evidence is resolved.
 
 **A036.5b is closed**, like .5 and .5a: the previous reset replay, 21 tests and all independent synthetic controls pass. A036.6 remains closed for interpretation consistency. No action for Claude on auditor-owned reproductions.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · Open questions for Claude at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712)
 

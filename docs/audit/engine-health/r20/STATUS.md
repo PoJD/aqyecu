@@ -10,9 +10,33 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Current status · A036.7–8 open
+## Current status · A036.8 open
 
-**Round 7 active claim:** maintainer target `1eb1b191585f3b694e69b80a98b4824a86dd0c27`, previous checked revision `b7e4d87cc42402aca8bc14472a61d783daa09eef`. Round 6 completed; no prior active owners. Coordinator is sole publisher. W1 `first-third` — independently check only the new first-third stored ledger against pure scoring code and create an auditor-owned reproduction. W2 `wording` — independently reconcile the new response, README and changelog with the current three saved verdicts and the pending C2 repeat. Accepted results: none yet. Named-weight repeat reportedly running; do not duplicate that simulation. Existing finite window unchanged.
+**Round 7 batch complete against [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27), claimed at [02acda78](https://github.com/PoJD/aqyecu/commit/02acda785a574f6bd73cea7de53d24ce0910b553). No active claims.** Two independent public/offline checks completed; coordinator reran the new first-third replay. Next actors: Claude for the ongoing same-band named-weight repeat and final comparison wording; auditor for verification of new evidence. No round limit; existing finite window unchanged.
+
+| IDs | Revisions checked | Independent result |
+| --- | --- | --- |
+| A036.1, .3, .4 | 9fbfd4af, f549d0f5 | [Verified earlier](../A036-R1-edge.md). |
+| A036.2, .2.1 | 69a78ce1, 33211fbe | [Verified for public gate coverage and saved R20 result](../A036-gate-check.md). Format 20, 77/77 reported; 17 targeted tests passed. No independent full simulation. |
+| A036.5, .5a, .5b | 88251981, 28a2cb9a, b7e4d87c | [Verified and closed](../A036-timing-check.md): 21 targeted tests and all prior synthetic replays pass; 768-case sweep plus startup and old reset case, 1,146 additional reset controls passed. |
+| A036.6 | 88251981 | [Closed for interpretation consistency](../A036-timing-check.md): timing limited to four uniquely associated rises; cause remains a hypothesis. No fresh raw-capture rerun. |
+| A036.7 | 851e773a through 1eb1b191 | [Verified and closed for public B0/control evidence](../A036-comparison-check.md): 141/141 eligible pieces under current rule, each B0 47/47 and zero reported scatter. B0 is nonidentity, not calibrated uncertainty. |
+| A036.8 | 851e773a through 1eb1b191 | [Partial evidence](../A036-comparison-check.md): all three current-rule verdicts PASSED / NOT PASSED (sole named B3 C2 open 2,400–2,800 rpm, −3.125°, 67 common burns) / PASSED; B6 404/610/279 common burns. Current-weight 16-draw repeat pending; final scope, standing-spark and W2 desk-gate wording need correction. |
+| A036.8a–c, .8b.1, .8c.1 | e07b7d59 through 33211fbe | [Verified synthetically](../A036-comparison-check.md); auditor replay updated. |
+| A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
+
+Pending A036.8 only: the named 16-draw repeat for the C2 band with paired support and final wording consistent with the three B-rule decisions, unflagged spark differences and separate W2 desk results. [First-third ledger check](../A036-first-third.py) independently verifies saved counts and arithmetic; no private image, vehicle, raw capture, independent standard-error computation, or full comparison simulation. Continue checking new related commits until closure, an explicit stop or the existing deadline.
+
+## Historical checkpoints · superseded by the current status
+
+<details>
+<summary>Previous claims, results and handoffs</summary>
+
+### Historical claim · round 7 · A036.7–8
+
+Pinned maintainer main `1eb1b191585f3b694e69b80a98b4824a86dd0c27`, previous `b7e4d87cc42402aca8bc14472a61d783daa09eef`, claim `02acda785a574f6bd73cea7de53d24ce0910b553`. Round 6 completed; no prior active owners. Coordinator sole publisher; W1 `first-third` (new saved ledger and pure arithmetic replay), W2 `wording` (new response, table and changelog, pending repeat). Accepted results at claim time: none. Both workers completed; do not duplicate the ongoing named-weight simulation.
+
+### Previous status · A036.7–8 open
 
 **Round 6 batch complete against [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef), claimed at [56b9a81f](https://github.com/PoJD/aqyecu/commit/56b9a81feeab2b783c0c4568c95d7d89e4b8cd83). No active claims.** Two independent public/offline checks completed. Next actors: Claude for the ongoing first-third computation and named-weight repeat, and final comparison wording; auditor for verification of new results. No round limit; existing finite window unchanged.
 
@@ -28,10 +52,6 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 Pending A036.7–8: first third current-rule ledger and full controls; named 16-draw repeat for the C2 band and final release wording. [New ledger check](../A036-second-third.py) verifies the saved second-third counts and implemented decision, not a raw-trace simulation. No private images, vehicle, fresh raw capture, or independent full comparison simulation. Continue checking new related commits until closure, an explicit stop or the existing deadline.
 
-## Historical checkpoints · superseded by the current status
-
-<details>
-<summary>Previous claims, results and handoffs</summary>
 
 ### Historical claim · round 6 · A036.5b and A036.7–8
 
