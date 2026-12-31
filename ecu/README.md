@@ -3207,13 +3207,14 @@ knocks or the exhaust's resonance in the sensor's window (`docs/engine-health/re
 - **On the bus**: 0x6B6's page 13 (`frames.md`), two knocks a page of 520 ms, on from the last shown: sixteen in a row
   are out in some four seconds. `m59bus.heard()` takes a page apart; `tools/ecuframe.py --knocks` prints them, a run
   of one cylinder's a line, each at its retard's rise **where that rise can be only its own**: the count says in
-  which stretch between two pages a knock was decided, and a rise outside it is none of its (the audit's A036.5); a
+  which stretch between two pages a knock was decided, and a rise outside it is none of its, and a silence of the page is
+  bridged only by a record that comes again as it was (the audit's A036.5); a
   run with one not known so is given its stretch and how many are (A036.6).
 - **What it tells** (*reasoned*): a knock is loud once and ends with the step later it brings; a sound of the
   exhaust or the body keeps its level from cycle to cycle whatever the spark. **What it does not**: a stroke not
   decided a knock is not in it, and the level is the sensor's, in no unit of pressure.
-- **On the car** (`167`): cylinder 2's at a light to middling pull, 33 / 32 / 33 and 31 / 32 / 31 / 34, the decisions one
-  to three cycles apart by the rises of the retard and the engine speed (an estimate: the retard is read every 40 ms, a cycle is 51), while the spark went up to 9° later — most likely a sound (*reasoned*: page 13 gives the order
+- **On the car** (`167`): cylinder 2's at a light to middling pull, 33 / 32 / 33 and 31 / 32 / 31 / 34; the second's four, each with a rise of the retard for its own, some one
+  to three cycles apart (an estimate: the retard is read every 40 ms, a cycle is 51), while the spark went 9° later — most likely a sound (*reasoned*: page 13 gives the order
   and the level, not the cycle nor what made the noise; `docs/engine-health/refuted.md` D21, *Release 20's drive*).
   Cylinder 3's at the rev limiter it does not settle.
 - **At the desk**: the gate's *the knock control's decisions counted* holds every knock's number, cylinder, level and

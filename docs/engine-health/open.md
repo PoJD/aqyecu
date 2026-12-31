@@ -135,7 +135,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21). **Cylinder 2's retard at a light to middling pull away in 2nd, 1,400 to 4,000 rpm, on every
 image since release 10, reached 12.75° on `166` and 10.5° on `167`: most likely a sound the sensor hears there and no knock** (*reasoned*) —
-in runs of decisions one to three cycles apart its level stays within a fifth while the spark goes 9° later (release 20's
+in the one run of four decisions whose times are known its level stays within a tenth while the spark goes 9° later (`167`, release 20's
 page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
 away. No symptom (*the owner*, 29/12): **the exhaust's resonance is put right first**, and the
 knock looked at again only if 2 still knocks then (*the owner*, 30/12).
@@ -270,8 +270,8 @@ the rhythm follows the engine's speed. His to watch.
 
 *Owner*: a resonance over a wide band of engine speeds, and metal knocking on metal when
 the exhaust is moved by hand; the flex behind the manifold suspected. The garage found
-nothing (8/12). **Cylinder 2's false knocks at 2,000 to 2,650 rpm lie in its band** (`166`, `167`: as loud from cycle to
-cycle whatever the spark; *the owner*, 30/12: "it may be only the exhaust's resonance"). A flex broken inside would rattle so, and one cracked through would leak
+nothing (8/12). **The knocks the ECU decides for cylinder 2 at 2,000 to 2,650 rpm lie in its band**, most likely a sound and perhaps this one
+(*reasoned*, no recording names it: `167`, four decisions as loud while the spark went 9° later; *the owner*, 30/12: "it may be only the exhaust's resonance"). A flex broken inside would rattle so, and one cracked through would leak
 between the probes (H2; *reasoned*). **To be put right** (*the owner*, 30/12: the cause, not the
 knock control); how and when is his, no step in `plan.md` yet.
 **Evidence**: [S17](evidence.md#s17-a-new-exhaust-sound-from-a-new-place).

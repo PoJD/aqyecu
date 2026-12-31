@@ -4805,6 +4805,13 @@ stays at 13 of 39, `168` at its one.
 count at nought and both silences as `test_a_knock_not_known_of_competes_for_a_rise_behind_the_first_page`, and every possible pairing on 500 random captures of the page is now a test too
 (`test_what_is_said_is_what_every_pairing_says`; it fails with the knocks before the first page taken out).
 
+**Resumed at `33211fbe`** ([`A036-timing-check.md`](../audit/engine-health/A036-timing-check.md)), **accepted**: his replay run, both cases as he has them.
+*Applied*, and a step further than asked: every record heard is kept with its number and compared, not the last page's alone; **a silence with the same count on both sides is bridged
+only by a record known before it that comes again behind it the same in every byte**. Others under a known number put the new beginning in the silences since
+it was last shown that nothing bridges; and where no number comes twice, nothing says it is the same count, so it is a silence too. His case gives 31 to 34, two lost between 0 and 0.52 s, the
+silence 1.04 to 63.44 s, and nobody the levels behind it; his replay exits 0. Test: `test_a_silence_is_bridged_by_a_record_alone`, with a record contradicted a page late and two
+silences of which one is bridged. `167` stays at 13 of 39, `168` at its one. What is left: a new beginning whose records are the old ones to the byte.
+
 ### A036.6 — Mixed groups mislabel a rise as a page time: **accepted, and the prose with it**
 
 *Applied*: a run with a knock not known for its own is printed by its stretch, with how many rises lie in it and how many knocks are
@@ -4818,6 +4825,9 @@ from the retard and the engine speed; the two bursts at the top are 1.25 s.
 
 *Round 2*: nothing more is claimed than that the level stays while the spark goes later; what makes the noise no recording here can say, and the
 documents say so. No evidence is to come for it until the exhaust's resonance is put right (`../proposals.md` C87).
+
+**Resumed at `33211fbe`**, **accepted**: S17 in `open.md` no longer says "false knocks" nor "from cycle to cycle"; the argument stands on 31 / 32 / 31 / 34 alone, its four decisions each with a rise
+of their own, wherever it is made (`open.md`, S17, D21 and its link in S5, the plan, C87, `ecu/README.md`), the cycles an estimate; of 33 / 32 / 33 it is said that no rise is known for its own. Resonance stays *reasoned*.
 
 ### A036.7 — Drive seeds do not vary burn scatter: **accepted; the scatter left out, on purpose**
 

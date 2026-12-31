@@ -917,6 +917,27 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
             self.assertEqual(([k.loud for k in got], lost), ([31, 32], []))
             self.assertEqual([tuple(round(t, 2) for t in s) for s in silent], [gap])
 
+    def test_a_silence_is_bridged_by_a_record_alone(self):
+        # the audit's A036.5, resumed: the same count behind a minute of silence, the pages next to it with no number in common
+        def page(i, last, level=30):
+            e = lambda j: ((j & 63) << 2 | (j - 1) % 4, level + j, 25) if j > 0 else (0, 0, 0)     # noqa: E731
+            return ecuframe.Row(round(i * 0.52, 2), 0, 0, ecuframe.busframes.fields_of(
+                ecuframe.busframes.m59bus.REST, bytes([0xD3 + 4 * (i % 4), *e(last - 1), *e(last), 6 if last else 0]))[3])
+        rises = [(t, c, 3.0, "knock") for t, c in zip((.08, .09, .10, .11, .16, .17), (1, 3, 4, 2, 1, 3))]
+        before = [page(0, 0), page(1, 2), page(2, 4)]
+        for behind, levels, gap, lost in (
+                ([page(3, 6)], range(31, 37), [], 0),                                          # no silence
+                ([page(122, 4), page(123, 6)], range(31, 37), [], 0),                          # 3 and 4 again as they were
+                ([page(122, 6)], range(31, 35), [(1.04, 63.44)], 2),                           # 5 and 6 alone: nobody's word whose
+                ([page(122, 2, 40), page(123, 4, 40), page(124, 6, 40)], range(31, 35), [(1.04, 63.44)], 2),      # his
+                ([page(122, 6, 40), page(123, 2, 40)], range(31, 35), [(1.04, 63.44)], 2)):    # contradicted a page later
+            got, gone, silent = ecuframe.heard_knocks(before + behind, rises)
+            self.assertEqual(([k.loud for k in got], silent, gone), (list(levels), gap, [(0.0, 0.52)] * lost))
+            self.assertTrue(all(k.until <= 0.52 for k in got))
+        # two silences, the first with pages behind it that agree: the beginning is put in the second
+        got, gone, silent = ecuframe.heard_knocks(before + [page(20, 4), page(140, 2, 40)], rises)
+        self.assertEqual(([k.loud for k in got], silent), ([31, 32, 33, 34], [(10.4, 72.8)]))
+
     def test_what_is_said_is_what_every_pairing_says(self):
         """Every pairing in order of as many rises as can be, with nought to all the rises behind the first page a knock's
         not known of: a rise is a knock's where all of them have it so, and nowhere else."""

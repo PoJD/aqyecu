@@ -2366,6 +2366,46 @@ def _placed(windows, rises):
     return {i: t for i, t in first.items() if last.get(i) == t}
 
 
+def _begun_anew(pages):
+    """The indexes of the page-13 rows before which the ECU's count begins anew, or may have: a
+    count that went back, one that went on over a silence -- and **a silence with the same count on
+    both sides that no record carries over** (the audit's A036.5): only a record known before it and
+    shown again behind it, the same in every byte, says that it is still the same count. Other
+    knocks under a number already known, however many pages later, put the new beginning in the
+    silences since that number was last shown that nothing carries over, else in all of them, or
+    before that page where there was none."""
+    anew = set()
+    while True:
+        kept, gaps, open_, wrong, n = {}, [], set(), set(), 0
+        for i, r in enumerate(pages):
+            now = r.fields["heard_n"]
+            step = (now - pages[i - 1].fields["heard_n"]) & 0xFF if i else 0
+            quiet = i > 0 and r.t - pages[i - 1].t > HEARD_GAP
+            if i in anew or step > 128 or (quiet and step):
+                anew.add(i)
+                wrong |= open_
+                kept, gaps, open_ = {}, [], set()
+            elif quiet and now:
+                gaps.append(i)
+                open_.add(i)
+            n += step
+            for number, *x in busframes.m59bus.heard(r.fields):
+                at = n - ((now - number) & 0xFF)
+                if at in kept:
+                    since = {g for g in gaps if g > kept[at][0]}
+                    if kept[at][1] != x:
+                        wrong |= since & open_ or since or {i}
+                    else:
+                        open_ -= since
+                kept[at] = (i, x)
+            if wrong:
+                break
+        wrong |= open_
+        if not wrong:
+            return anew
+        anew |= wrong
+
+
 def heard_knocks(second, found=()):
     """0x6B6's page 13 (release 20 on) knock by knock: ([Heard], [(since, until)] of every knock
     the count went on by whose record never came, the silences [(from, to)]), or None for a
@@ -2376,22 +2416,21 @@ def heard_knocks(second, found=()):
     so it is tried as this one's and as another's. A knock decided before the first page, or in
     a silence, is not in it -- **but its rise may come just behind, so it stands for one there**:
     no rise by the first page's time and `HEARD_LATE`, or in a silence, is anybody's for certain
-    unless the count was at nought. A silence is also a count that went back, or the same count with
-    other knocks under the same numbers: the ECU has begun anew."""
+    unless the count was at nought. What is a silence, `_begun_anew()` says."""
     pages = [r for r in second if "heard_n" in r.fields]
     if not pages:
         return None
     n = base = 0
-    was, spans, got, silent, had = None, {}, {}, [], {}
+    was, spans, got, silent, anew = None, {}, {}, [], _begun_anew(pages)
     before = []                        # (the number they stand before, from, to): knocks not known of
-    for r in pages:
+    for i, r in enumerate(pages):
         now = r.fields["heard_n"]
         shown = {number: x for number, *x in busframes.m59bus.heard(r.fields)}
         step = (now - was.fields["heard_n"]) & 0xFF if was is not None else 0
         if was is None:
             if now or shown:
                 before.append((0, float("-inf"), r.t))
-        elif step > 128 or (r.t - was.t > HEARD_GAP and step) or any(had[k] != shown[k] for k in had.keys() & shown.keys()):
+        elif i in anew:
             silent.append((was.t, r.t))
             base = n = n + 256
             before.append((n, was.t, r.t))
@@ -2399,7 +2438,7 @@ def heard_knocks(second, found=()):
             for _ in range(step):
                 n += 1
                 spans[n] = (was.t, r.t)
-        was, had = r, shown
+        was = r
         for number, (c, loud, limit) in shown.items():
             at = n - ((now - number) & 0xFF)
             if at > base:

@@ -672,8 +672,8 @@ coast-downs; `168`, 30 minutes for the tyres), each beside what is written below
   41. **So the plan's own next look, the row at 6,200 rpm or 3's fuel there, is not
   taken up**: no spark of the map's ends what the limiter makes, and he need not hold it there.
 - **Cylinder 2 pulling away: as loud whatever the spark, as predicted; most likely a sound (*reasoned*).** Fifteen at part throttle, most at 2,000 to 2,500 rpm in 1st to
-  3rd; page 13 has three runs, 33 / 32 / 33, 31 / 32 / 31 / 34 and 29 / 31, the decisions one to three cycles apart, each within a fifth, while
-  the spark went up to 9° later. The ten asked for (01:11–01:21) had none; it came in the second half of the drive.
+  3rd; page 13 has three runs, 33 / 32 / 33, 31 / 32 / 31 / 34 and 29 / 31, each within a fifth; the four of the second, each with a rise of the retard for its own, some one to
+  three cycles apart (an estimate), while the spark went 9° later. The ten asked for (01:11–01:21) had none; it came in the second half of the drive.
 - **Whether 3's own at the top are knocks page 13 does not settle**: 8 decisions within 1.25 s and 14 within 1.25 s, by the count, at
   1.05 to 1.26 times what they were held to, not ended by 4.5 to 5.25° less spark; in the first run the level fell a second
   later with the spark still late, in the second it lasted to the lift.
