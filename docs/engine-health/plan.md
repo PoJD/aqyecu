@@ -818,6 +818,11 @@ running over 0.2 %.* **Read: it holds, and 10.0 is flashed as it is.**
   So a reference taught wholly on a motorway stands some 0.09 to 0.12 % off on a slow road: under the
   limit, no false alarm, but a soft tyre is then found sooner on one side and later on the other. **It is
   taught on a mixed road** (Part 1); the code stays.
+- **What it is in pressure**, *general, not measured on this car*: a 185/65 R15 on a car's front axle on
+  rollers rolled 0.88 to 0.95 % larger at 2.6 bar than at 1.4, near a straight line and the same from 20 to
+  120 km/h ([Anghelache and Moisescu, 2017](https://doi.org/10.1088/1757-899X/252/1/012014)): **some
+  0.08 % for 0.1 bar**, so the limit of 0.2 % is about 0.26 bar and 0.3 %, named every time here, about 0.4.
+  A lower sidewall may give less.
 - *What it does not show*: two windows are the least that says anything, and no tyre was soft. The check with one
   tyre 0.4 to 0.5 bar under the rest stays (Part 1).
 
