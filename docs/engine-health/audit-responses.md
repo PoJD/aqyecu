@@ -167,7 +167,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A036.2 | accepted; the "as P0321's" was wrong | 31/12/2026 | `ecu/preflash.py` (`on_page`, `unlike`, `moved`), format 20, release 20 through it again; `ecu/README.md` |
 | A036.3 | accepted | 31/12/2026 | `ecu/README.md`, *A fault for a moved camshaft*; `plan.md` Part 2 *Release 20* |
 | A036.4 | accepted | 31/12/2026 | `plan.md` Part 2 *Release 20* |
-| A036.5 | accepted | 31/12/2026 | `tools/ecuframe.py` (`heard_knocks`, `_placed`, `loudness`), `tools/test_ecuframe.py` |
+| A036.5, A036.5a | accepted | 31/12/2026 | `tools/ecuframe.py` (`heard_knocks`, `_placed`, `loudness`), `tools/test_ecuframe.py` |
 | A036.6 | accepted | 31/12/2026 | `tools/ecuframe.py` (`report_loudness`); `refuted.md` D21, D22; `evidence.md` S17; `open.md`; `plan.md`; `docs/proposals.md` C87; `ecu/README.md` |
 | A036.7 | accepted; the scatter left out, on purpose | 31/12/2026 | `lab/beside.py` (B0), `lab/drive.py` (`scattered`), `lab/test_beside.py`; `lab/README.md` |
 | A036.8 | accepted | 31/12/2026 | `lab/beside.py` (`again`, `one_draw`, `answer`, `passed`, `named`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
@@ -4812,6 +4812,12 @@ it was last shown that nothing bridges; and where no number comes twice, nothing
 silence 1.04 to 63.44 s, and nobody the levels behind it; his replay exits 0. Test: `test_a_silence_is_bridged_by_a_record_alone`, with a record contradicted a page late and two
 silences of which one is bridged. `167` stays at 13 of 39, `168` at its one. What is left: a new beginning whose records are the old ones to the byte.
 
+**A036.5a, round 4** ([`A036-timing-check.md`](../audit/engine-health/A036-timing-check.md)), **accepted**: his replay run, and it failed as he has it — 250, six
+decisions, 0, and the silence behind it was passed over, because a count of nought was read as an empty one. *Applied* (`_begun_anew`): nought is empty only
+while the count has not moved since its beginning and no record has been shown. Test, `test_a_count_turned_over_to_nought_is_a_count`: his case begun at each of the
+256 counts, and at nought both turned over and at the start; an empty nought through a minute of silence is still none, and a record that comes behind it is.
+On the reader before this it fails at 250. `A036-timing-check.py` ends with exit 0; `167`'s reading is the same to the byte.
+
 ### A036.6 — Mixed groups mislabel a rise as a page time: **accepted, and the prose with it**
 
 *Applied*: a run with a knock not known for its own is printed by its stretch, with how many rises lie in it and how many knocks are
@@ -4846,6 +4852,11 @@ engine speeds, what was foretold left out, unrounded —, of every piece the ban
 against each other. Three answers: it stands, level, not told; **only level passes**, for the very band that was named; too few draws or burns
 are not told. By this the kept answer for the second third fell: "it did not stand" was not "level".
 *Running as this is written*, by the rule committed before it (`851e773`): the third of `166` no run had touched, then both others anew; the answer goes here.
+
+**Round 4, the first of the three**: the third no run had touched (`1/3+2`, 47 pieces): **PASSED, B0 to B6**, his recount of it agreed with. Release 19's two runs differ in 47 pieces of 47, no
+burn had a scatter; 144 bands, none named; cylinder 3's −1.32° for the −1.5° foretold, 279 burns in common. *And, not named, said here because all four are alike*: standing, at 400 to 800 rpm, the
+new image's spark lies 1.5 to 1.9° earlier on each of the four, some two of its own errors. The two other thirds are being run by the same rule; **until they are told the release's summary
+claims this third alone** (`../../lab/README.md`, `../../ecu/changelog.md`): the table of the first two is said to be the older rule's, whose second third stands in the ledger as NOT PASSED.
 
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 

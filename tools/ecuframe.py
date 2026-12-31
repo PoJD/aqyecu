@@ -2373,23 +2373,27 @@ def _begun_anew(pages):
     shown again behind it, the same in every byte, says that it is still the same count. Other
     knocks under a number already known, however many pages later, put the new beginning in the
     silences since that number was last shown that nothing carries over, else in all of them, or
-    before that page where there was none."""
+    before that page where there was none. **A count at nought is empty only while it has not moved
+    and no record has been shown**: one that turned over to nought is a count like any other (the
+    audit's A036.5a)."""
     anew = set()
     while True:
-        kept, gaps, open_, wrong, n = {}, [], set(), set(), 0
+        kept, gaps, open_, wrong, n, live = {}, [], set(), set(), 0, False
         for i, r in enumerate(pages):
             now = r.fields["heard_n"]
             step = (now - pages[i - 1].fields["heard_n"]) & 0xFF if i else 0
             quiet = i > 0 and r.t - pages[i - 1].t > HEARD_GAP
+            shown = list(busframes.m59bus.heard(r.fields))
             if i in anew or step > 128 or (quiet and step):
                 anew.add(i)
                 wrong |= open_
-                kept, gaps, open_ = {}, [], set()
-            elif quiet and now:
+                kept, gaps, open_, live = {}, [], set(), False
+            elif quiet and (live or shown):
                 gaps.append(i)
                 open_.add(i)
             n += step
-            for number, *x in busframes.m59bus.heard(r.fields):
+            live = live or bool(now or step or shown)
+            for number, *x in shown:
                 at = n - ((now - number) & 0xFF)
                 if at in kept:
                     since = {g for g in gaps if g > kept[at][0]}

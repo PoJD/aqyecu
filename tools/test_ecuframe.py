@@ -938,6 +938,30 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
         got, gone, silent = ecuframe.heard_knocks(before + [page(20, 4), page(140, 2, 40)], rises)
         self.assertEqual(([k.loud for k in got], silent), ([31, 32, 33, 34], [(10.4, 72.8)]))
 
+    def test_a_count_turned_over_to_nought_is_a_count(self):
+        # the audit's A036.5a: the same from every count the capture may begin at, 250 on to 0 among them
+        def page(i, base, last, begun):
+            e = lambda j: ((base + j & 63) << 2 | (j - 1) % 4, 30 + j, 25) if j > 0 or begun else (0, 0, 0)     # noqa: E731
+            return ecuframe.Row(round(i * 0.52, 2), 0, 0, ecuframe.busframes.fields_of(
+                ecuframe.busframes.m59bus.REST,
+                bytes([0xD3 + 4 * (i % 4), *e(last - 1), *e(last), base + last & 0xFF]))[3])
+        rises = [(t, c, 3.0, "knock") for t, c in zip((.12, .16, .20, .24, .28, .32), (1, 3, 4, 2, 1, 3))]
+        for base in range(256):
+            for begun in (True, False) if base == 0 else (True,):           # nought turned over, and nought at the start
+                before = [page(i, base, last, begun) for i, last in ((0, 0), (1, 2), (2, 6))]
+                before[2] = page(2, base, 4, begun)._replace(
+                    fields=dict(page(2, base, 4, begun).fields, heard_n=base + 6 & 0xFF))
+                got, lost, silent = ecuframe.heard_knocks(before + [page(122, base, 6, begun)], rises)
+                self.assertEqual(([k.loud for k in got], lost, silent),
+                                 ([31, 32, 33, 34], [(0.52, 1.04)] * 2, [(1.04, 63.44)]), (base, begun))
+                self.assertTrue(all(k.rise is None or k.loud < 35 for k in got))
+        # nought that has not moved and shows nothing is empty: a silence in it is none
+        rows = [page(0, 0, 0, False), page(120, 0, 0, False), page(121, 0, 1, False)]
+        got, lost, silent = ecuframe.heard_knocks(rows)
+        self.assertEqual(([k.loud for k in got], lost, silent), ([31], [], []))
+        # nought with a record behind the silence and none before it: it has gone round, and nobody knows when
+        self.assertEqual(ecuframe.heard_knocks([rows[0], page(120, 0, 0, True)]), ([], [], [(0.0, 62.4)]))
+
     def test_what_is_said_is_what_every_pairing_says(self):
         """Every pairing in order of as many rises as can be, with nought to all the rises behind the first page a knock's
         not known of: a rise is a knock's where all of them have it so, and nowhere else."""

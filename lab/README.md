@@ -1290,6 +1290,12 @@ differ in nine pieces of ten: that there is something to read against, not that 
 
 ### Release 20 beside release 19, on `166` (31/12/2026): nothing moved but cylinder 3's spark
 
+**By the rule as it stands now one third of the drive has been told so far**, the one no run had touched before it
+(47 pieces): **PASSED, B0 to B6** — release 19's two runs differ in all 47, 144 bands and none named, cylinder 3
+−1.32° for −1.5°, 279 burns in common. The two thirds below are the older rule's; the second of them is NOT PASSED in
+`lab/beside.json`, since an answer to a named band that is not *level* no longer passes. Both are being run anew
+(the audit's A036.7, A036.8).
+
 Two thirds of the drive, 94 pieces of half a minute, each image and release 19 a second time:
 
 | | the first third | another third |
@@ -1304,7 +1310,7 @@ Two thirds of the drive, 94 pieces of half a minute, each image and release 19 a
 | B6 cylinder 3 at full throttle over 5,880 rpm, −1.5° foretold | −1.33°, 413 burns | −1.26°, 626 burns |
 
 "0.11 for 0.14": the new image lies 0.11 from the old one, which lies 0.14 from itself on other
-burns. **Release 20 passes, and is release 19 on everything else the drive asks.** Cylinder 3's
+burns. **By the older rule release 20 passed, release 19 on everything else the drive asks.** Cylinder 3's
 is under 1.5° for the burns at the band's edge, where the engine is under the rule's speed or
 load a pass before; under a load of 117 it does not have the two steps at all
 (`docs/proposals.md` C89). Beside the car itself both read alike (W1, W3, W4 and W5 of
