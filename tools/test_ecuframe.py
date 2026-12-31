@@ -959,6 +959,15 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
         rows = [page(0, 0, 0, False), page(120, 0, 0, False), page(121, 0, 1, False)]
         got, lost, silent = ecuframe.heard_knocks(rows)
         self.assertEqual(([k.loud for k in got], lost, silent), ([31], [], []))
+        # and so is a nought the ECU began anew at (A036.5b), from any count and through more silences than one
+        for base in range(1, 128):
+            old = page(0, base, 0, True)
+            anew = [r._replace(t=r.t + 0.52) for r in (page(0, 0, 0, False), page(120, 0, 0, False), page(240, 0, 0, False), page(241, 0, 1, False))]
+            got, lost, silent = ecuframe.heard_knocks([old, *anew], [(125.33, 1, 3.0, "knock")])
+            self.assertEqual(([(k.loud, k.rise) for k in got], lost, silent), ([(31, 125.33)], [], [(0.0, 0.52)]), base)
+            # and once it counts, a silence in it is one again: gone round to nought too
+            got, lost, silent = ecuframe.heard_knocks([old, *anew, page(400, 0, 1, False)._replace(fields=page(400, 0, 3, False).fields)])
+            self.assertEqual((len(got), len(silent)), (1, 2), base)
         # nought with a record behind the silence and none before it: it has gone round, and nobody knows when
         self.assertEqual(ecuframe.heard_knocks([rows[0], page(120, 0, 0, True)]), ([], [], [(0.0, 62.4)]))
 

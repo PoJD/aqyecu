@@ -2374,8 +2374,8 @@ def _begun_anew(pages):
     knocks under a number already known, however many pages later, put the new beginning in the
     silences since that number was last shown that nothing carries over, else in all of them, or
     before that page where there was none. **A count at nought is empty only while it has not moved
-    and no record has been shown**: one that turned over to nought is a count like any other (the
-    audit's A036.5a)."""
+    since its own beginning and no record has been shown**: one that turned over to nought is a count
+    like any other (the audit's A036.5a), and the step back to a nought begun anew is none of its own (A036.5b)."""
     anew = set()
     while True:
         kept, gaps, open_, wrong, n, live = {}, [], set(), set(), 0, False
@@ -2387,12 +2387,13 @@ def _begun_anew(pages):
             if i in anew or step > 128 or (quiet and step):
                 anew.add(i)
                 wrong |= open_
-                kept, gaps, open_, live = {}, [], set(), False
-            elif quiet and (live or shown):
-                gaps.append(i)
-                open_.add(i)
+                kept, gaps, open_, live = {}, [], set(), bool(now or shown)
+            else:
+                live = live or bool(now or step or shown)
+                if quiet and live:
+                    gaps.append(i)
+                    open_.add(i)
             n += step
-            live = live or bool(now or step or shown)
             for number, *x in shown:
                 at = n - ((now - number) & 0xFF)
                 if at in kept:

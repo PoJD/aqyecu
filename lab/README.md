@@ -1288,7 +1288,7 @@ A036.8; to 31/12/2026 the mean of the whole band on three pieces, and "does not 
 each 80 rpm weighed by the fewest any of them has there (A036.9). A rule B0 wants the two runs of the image before to
 differ in nine pieces of ten: that there is something to read against, not that it is a calibrated error.
 
-### Release 20 beside release 19, on `166` (31/12/2026): nothing moved but cylinder 3's spark
+### Release 20 beside release 19, on `166` (31/12/2026)
 
 **By the rule as it stands now one third of the drive has been told so far**, the one no run had touched before it
 (47 pieces): **PASSED, B0 to B6** — release 19's two runs differ in all 47, 144 bands and none named, cylinder 3
