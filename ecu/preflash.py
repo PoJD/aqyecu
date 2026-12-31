@@ -2885,32 +2885,34 @@ BELT_RUNS = ((6, 820, t.BELT_LATE), (-6, 820, t.BELT_EARLY), (5, 820, t.BELT_LAT
 BELT_S = {820: 2.4, 1500: 3.2, 2600: 5.6}
 
 
-def on_page(e, entry, wait=2.4):
+def on_page(e, entry, wait=3.6):
     """The record of the fault table's `entry` **as the bus says it**: the
     three parts of 0x6B6's page 6 put together, `m59bus.decode`'s names, and
 
     - `bytes`: the record's own sixteen bytes in the memory;
     - `off`: every cell of the three parts, the count of the records
       with them, that is not what the memory held as the part was sent
-      (the memory looked at every `LOOK` and either side of the frame);
+      (the memory looked at every `LOOK`, over the last two passes before
+      the frame and at once behind it: a fault of the desk's own company
+      is filed and taken back within one pass, again and again);
     - `edges`: the camshaft's edge, degCA, of the page 11s among the parts
       or within a round of the pages behind the last (`BESIDE`): an older
       or a later one is not beside the record;
     - `span`: the seconds from the first part to the last thing used.
 
     None where no whole one came. The page is set to the record first: with
-    the desk's own company in the memory its turn is some 15 s away."""
-    at = filed(e).get(entry)
-    if at is None:
-        return None
-
-    def held():
-        return e.time, min(word(e, t.FAULTS_END), t.FAULTS_END) - t.FAULTS >> 4, bytes(e.m[at:at + 16])
-    n, since, end, looks = (at - t.FAULTS) // 16, e.time, e.time + wait, [held()]
-    e.can.r[t.SHOWN & 0xFF] = n - 1 | 0x80 if n else 0xFF     # the cell is a message object's
+    the desk's own company in the memory its turn is some 15 s away; and set anew where the record has
+    moved, one before it taken out."""
+    end, at = e.time + wait, None
     while e.time < end:
+        now = filed(e).get(entry)
+        if now is None:
+            return None
+        if now != at:
+            at, n, since, looks = now, (now - t.FAULTS) // 16, e.time, []
+            e.can.r[t.SHOWN & 0xFF] = n - 1 | 0x80 if n else 0xFF     # the cell is a message object's
+        looks.append((e.time, min(word(e, t.FAULTS_END), t.FAULTS_END) - t.FAULTS >> 4, bytes(e.m[at:at + 16])))
         e.run(LOOK)
-        looks.append(held())
         parts, edges = {}, []
         for when, ident, d in e.sent:
             if ident != m59bus.REST or when < since:
@@ -2924,10 +2926,10 @@ def on_page(e, entry, wait=2.4):
             continue
         first, last = min(w for w, _ in parts.values()), max(w for w, _ in parts.values())
         edges = [(w, x) for w, x in edges if first <= w <= last + BESIDE]
-        if edges:
+        if edges and looks[-1][0] >= last:
             off = []
             for part, (when, v) in sorted(parts.items()):
-                near = [x for k, x in enumerate(looks) if x[0] >= when - LOOK - 1e-6 and (k == 0 or looks[k - 1][0] < when)]
+                near = [x for k, x in enumerate(looks) if x[0] >= when - 0.02 - 1e-6 and (k == 0 or looks[k - 1][0] < when)]
                 ways = [[f"{k} {v[k]:02X} for {w:02X}" for k, w in sent_of(part, records, r).items() if v[k] != w] for _, records, r in near]
                 off += min(ways, key=len)
             return dict({k: x for _, v in parts.values() for k, x in v.items()}, bytes=looks[-1][2], off=off,
@@ -2935,7 +2937,7 @@ def on_page(e, entry, wait=2.4):
     return None
 
 
-LOOK, BESIDE = 0.12, 0.56           # `on_page()`'s look at the memory, s; a round of 0x6B6's pages is 0.52
+LOOK, BESIDE = 0.005, 0.56           # `on_page()`'s look at the memory, s; a round of 0x6B6's pages is 0.52
 
 
 def sent_of(part, records, r):
