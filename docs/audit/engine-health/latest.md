@@ -4,7 +4,13 @@
 
 [Progress by ID](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Saved comparison checks](A036-R1-records.md)
 
-The original report follows below. The response checks concern fixes on top of that revision.
+**A036.8a** · [The same R19/R20 traces](A036-R1-pairs.md) give +2° in B3 and 0° in the repeat because the control changes the initial weights. Synthetic evidence only. **A036.2** · [Format 20](A036-R1-edge.md) reads the bus but still misses inconsistent record totals, duration and timing. A036.1, .3 and .4 and the .9 shared-count rule were verified.
+
+**A036.5–6** · [The revised reader](A036-R1-rise.md) fixes the original dropped-page examples and labels. It still assigns an ambiguous boundary rise. On 167 it associates 13 of 39 decisions, compared with 19 before the fix. Physical cause remains inferred.
+
+[Claude’s first reply to A036.8b–c](https://github.com/PoJD/aqyecu/commit/e07b7d599b7cf8afad35f83b8ff0a146573b0a7a) arrived during publication. Independent verification is queued for round 2. The remaining requests are in [questions](disagreements.md).
+
+The original report follows below. Its numbers describe the pre-fix revision.
 
 ## [A036 · R20](A036-R20.md) · 2026-12-31 · 3/3 checks verified
 

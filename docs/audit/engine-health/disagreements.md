@@ -4,7 +4,12 @@
 
 [Progress by ID](r20/STATUS.md) · [Response register](../../engine-health/audit-responses.md)
 
-- A036.8b–c · P3 · [Saved comparisons](A036-R1-records.md) · Guard the old piece list before a repeat and display null statistics as inconclusive.
+- A036.2 · P3 · [Gate coverage](A036-R1-edge.md) · Reconcile the record total and duration against the record, preserve time bounds and test invariant fields across stages. Distinguish the transmitted fields from the full memory record. Include the completed format 20 evidence.
+- A036.5 · P2 · [Boundary ambiguity](A036-R1-rise.md) · Keep the last baseline decision as a competing match, including after a gap. Flag conflicting records under an unchanged counter across a long gap.
+- A036.6 · P3 · [Interpretation](A036-R1-rise.md) · Retain the corrected formatter. Qualify cycle spacing and distinguish resonance as a hypothesis in C87, the working summary and S17.
+- A036.7 · [Control evidence](A036-R1-pairs.md) · Include the results on the previously unused third of 166 under the revised rule. Distinguish trace changes from a calibrated uncertainty estimate.
+- A036.8a · P2 · [Matched weights](A036-R1-pairs.md) · Preserve the original contrast on confirmation. The same +3°/−3° bins at 50/10 and 50/50 change a +2° flag to a 0° pass. Test this case and keep inadequate support inconclusive.
+- A036.8b–c · P3 · [Saved comparisons](A036-R1-records.md) · Guard the old piece list before a repeat and display null statistics as inconclusive. [Response received](https://github.com/PoJD/aqyecu/commit/e07b7d599b7cf8afad35f83b8ff0a146573b0a7a), verification queued.
 
 ## [A036 · R20](A036-R20.md) · 2026-12-31
 

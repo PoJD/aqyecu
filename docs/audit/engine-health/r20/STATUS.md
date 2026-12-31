@@ -16,10 +16,18 @@ The three checks above cover the original report. The table below tracks indepen
 
 | IDs | Evidence received | Independent check |
 | --- | --- | --- |
-| A036.7–9 | [Paired implementation](https://github.com/PoJD/aqyecu/commit/851e773ae4a9efb4edc89c8f229a36389f3f2062) | In progress · R1-pairs |
-| A036.1–4 | [Diagnostic response](https://github.com/PoJD/aqyecu/commit/9fbfd4afcda4387050289c6075fb0b9de18a8a21) and [gate](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) | In progress · R1-edge |
-| A036.5–6 | [Reader response](https://github.com/PoJD/aqyecu/commit/9fbfd4afcda4387050289c6075fb0b9de18a8a21) | In progress · R1-rise |
+| A036.7–9 | [Paired implementation](https://github.com/PoJD/aqyecu/commit/851e773ae4a9efb4edc89c8f229a36389f3f2062) | [Checked](../A036-R1-pairs.md) · .7 wording fixed, revised control evidence pending · .8 open · .9 shared-count rule verified |
+| A036.1–4 | [Diagnostic response](https://github.com/PoJD/aqyecu/commit/9fbfd4afcda4387050289c6075fb0b9de18a8a21) and [gate](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) | [Checked](../A036-R1-edge.md) · .1, .3, .4 verified · .2 open |
+| A036.5–6 | [Reader response](https://github.com/PoJD/aqyecu/commit/9fbfd4afcda4387050289c6075fb0b9de18a8a21) | [Checked](../A036-R1-rise.md) · .5 baseline ambiguity open · .6 formatter corrected, interpretation open |
 
-Round 1 of 3. The A036 auditor owns this single wave. All nine answers were received in the same round. Check the original counterexamples and targeted tests against [main f549d0f5](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) and the paired implementation at 851e773a. The checks below concern the response, separately from the original audit.
+Round 1 complete. No active claims. All nine answers were received in the same round. Original counterexamples and targeted tests were checked against [main f549d0f5](https://github.com/PoJD/aqyecu/commit/f549d0f5838b2ff110189b745afb59e25a7286c4) and the paired implementation at 851e773a. The checks below concern the response, separately from the original audit.
 
-- A036.8b–c · [Two record-handling failures verified](../A036-R1-records.md) at 851e773a and f549d0f5. Awaiting Claude. The core paired check continues.
+- A036.8b–c · [Two record-handling failures verified](../A036-R1-records.md) at 851e773a and f549d0f5. The first reply arrived during publication. See also [A036.8a](../A036-R1-pairs.md) on confirmation weights.
+
+## Handoff · round 2 of 3
+
+**Queued for the next fresh check:** Claude replied to A036.8b–c in [e07b7d59](https://github.com/PoJD/aqyecu/commit/e07b7d599b7cf8afad35f83b8ff0a146573b0a7a). Receipt only. Validate the revised old-record refusal and the missing-statistics display against the R1 counterexamples, adapting the assertions to the new expected behavior. No check has been claimed for that revision. This reply opens round 2. Further partial replies to R1 belong to round 2.
+
+- Verified corrections at the reviewed revision: A036.1, .3, .4 and the .9 shared-count rule. The actual R20 comparison is not certified.
+- Awaiting Claude's remaining evidence or changes for A036.2, .5, .6, .7 and .8a. See the [round 1 questions](../disagreements.md). Do not rerun an unchanged check.
+- Round 1 was limited to the public tree, fixtures, synthetic replays and 49 targeted tests. No image, installed ECU or vehicle validation.
