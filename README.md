@@ -85,12 +85,12 @@ holds each to a limit:
 | … bytes that differ from the original, maps and code | — | 9,836 | 10,620 | 10,842 | the recipe's and no other |
 | … the least room left under a bank's bound, bytes | — | 9 in bank 8, 19 in bank 7 | 0 in bank 8, 19 in bank 7 | 0 in bank 8, 19 in bank 7 | none at or past the bound |
 | **RAM** — the kept window's bytes laid out for our cells, of 128 | 0 | 71 | 71 | 71 | no other byte of it given a value |
-| … the stack at its deepest, bytes | 28 | 36 | 38 | 36 | 99 |
+| … the stack at its deepest, bytes | 28 | 36 | 40 | 36 | 99 |
 | **Processor** — what the interrupts leave the main loop, at the idle / at 6,150 rpm and full throttle | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % | 83 % / 55 % |  |
 | … of its time in our own code, there | 0 | 3.0 % / 2.8 % | 2.8 % / 2.9 % | 2.8 % / 2.9 % | 4 % |
-| … a pass of the main loop at 5,250 rpm and full throttle at the car's own load | 10.16 ms | 10.82 ms | 10.87 ms | 10.89 ms | 10.96 ms |
-| … a pass of the main loop at 5,250 rpm and full throttle, a retard held at 15.00 deg on cylinder 3, its own tuning, the point nearest its limit | 10.11 ms | 10.80 ms | 10.86 ms | 10.88 ms | 10.91 ms |
-| **Bus** — the ECU's frames a second, at the idle | 400 | 656 | 656 | 656 |  |
+| … a pass of the main loop at 5,250 rpm and full throttle at the car's own load | 10.16 ms | 10.82 ms | 10.86 ms | 10.89 ms | 10.96 ms |
+| … a pass of the main loop at 5,250 rpm and full throttle, a retard held at 15.00 deg on cylinder 3, its own tuning, the point nearest its limit | 10.11 ms | 10.80 ms | 10.85 ms | 10.88 ms | 10.91 ms |
+| **Bus** — the ECU's frames a second, at the idle | 400 | 656 | 657 | 656 |  |
 | … their share of the bus's 500 kbit/s | 9.6 % | 15.7 % | 15.7 % | 15.7 % | the original's and 8 % |
 
 Weighed by the gate at the desk, each image beside the original, among its 77 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**

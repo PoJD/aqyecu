@@ -1146,7 +1146,11 @@ his phone. Check the platform and for a VCDS install; if unclear, ask once.
   DrvMisf until the converter's 7.0, 23/12/2026, only the name changed;
   never mixed with 2.1's dips), DrvIdleMin, DrvRetard, DrvWeakCyl and DrvWeakBy
   (`--weak-by`) — with **DrvMisf from page 4** (`--drv-misf-all`; from
-  7.0 every misfire of the whole drive), Knocks from page 5 and
+  7.0 every misfire of the whole drive), Knocks from page 5 (**from the
+  converter's 10.0 on page 1, and another count: the ECU's own decisions in the
+  drive's pulls, never set beside 9.1's**; page 5 then has the last pull's by
+  cylinder, Knock1–4, the drive's retard and whose; **a wheel's number on page
+  1's Tire is told him at once**) and
   Adapt1/Adapt2 from page 6;
   to version 2.1 it was the summary page (DrvHealth, DrvMisf, DrvWeak and
   the previous drive's). Its link
@@ -1208,7 +1212,8 @@ on; from its 9.1, in the car since 26/12 and checked there 27/12, "on" is a REST
   the floor, the ignition on, the engine stopped; to 7.0 a fault in the memory too, from 7.1 without
   one, *the maintainer*, 23/12;
   canfuel's `frames.md`, *0x6B8*): the gesture is his word for that one
-  request.
+  request. (10.0's fourth gesture, the accelerator held down and the brake three
+  times, teaches the converter the tyres and sends nothing.)
 - **The A/C, the parking brake, the brake pedal, the lights, the
   engine lamp and the driver's door are on the bus**, and the odometer
   in an unfiltered capture (`tools/canlog.py --states`;

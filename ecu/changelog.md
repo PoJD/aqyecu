@@ -146,7 +146,7 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
 ## Release 19 — built and written 30/12/2026, 21:04
 
 SHA-256 `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`; 10,620 bytes from the original; **through the gate at its format 18, 75 of
-75**, against release 18 with `--changes maps`. *The owner*, 30/12/2026
+75, and again at format 19 on 31/12, 77 of 77**, against release 18 with `--changes maps`. *The owner*, 30/12/2026
 (`docs/engine-health/plan.md`, *Release 19*): **the full-throttle spark that has stood in
 release 18's kept RAM since 29/12, 23:16, made the image's own** (was `docs/proposals.md` C81)
 **— and, built anew the same day under the same number, the knock control's own decisions

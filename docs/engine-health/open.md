@@ -50,7 +50,8 @@ cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either 
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
 **Release 20 is built and not written**: a fault of our own where the toothed belt has jumped, cylinder
 3's spark 1.5° later over 5,880 rpm, and how loud each decided knock was on the bus (`plan.md`, *Release 20*).
-The converter is on 9.1. The write reset every adaptation. **The images of releases 15 to 18
+The converter is on 9.1; **10.0 is built** (the knocks by cylinder, a soft tyre) and waits for the tyres measured again
+(`plan.md`, *The converter's 10.0*). The write reset every adaptation. **The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
 (29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
 
