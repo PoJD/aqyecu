@@ -7024,6 +7024,32 @@ cylinder 3 alone.**
 - The ECU's own count 1 / 15 / 6 / 0 beside the retard's rises 1 / 12 / 6 / 0; stored retards put back 3 / 51 / 3 / 0
   beside 3 / 40 / 3 / 0; none by the level outright.
 
+**Release 20's drive** (31/12 night, `167`, 89 minutes, the intake 10 to 15 °C in the pulls, and `168`, 30 minutes, two short pulls;
+`ecuframe.py --knocks`, page 13; cylinders 1 / 2 / 3 / 4; *measured*). **Clean to 6,300 rpm; what is left of 3's lies at
+the rev limiter.**
+
+| rpm | s of pulls | knocks | a 10 s |
+|---|---|---|---|
+| 3,800–5,900 (`167`) | 192 | none | 0 |
+| 3,800–5,900 (`168`) | 7 | 0 / 1 / 0 / 0 (4,465 rpm, 3rd) | |
+| 5,900–6,300 | 60 | none (`166`: four of 3's in 38 s) | 0 |
+| over 6,300 | 29 | 0 / 0 / 5 / 0 | **1.7** |
+
+- **Cylinder 3's two more steps do what they were for** where they act alone: none from 5,900 to 6,300 rpm.
+- **Its five, at 6,349 to 6,384 rpm in three bursts, are the limiter's but for one**: over some 6,410 rpm the front probe
+  falls from 0.87 to 0.04 V at full throttle, for 0.7 to 3 s at a time — injections left out (*reasoned*) —, and four of the
+  five fall within or a fraction of a second before such a stretch. The fifth, at 6,349 rpm in a rich mixture, was one count over the line.
+  With the mixture rich, one in 64 s over 5,900 rpm for `166`'s five in 41. The plan's "twice at the most" is missed by
+  the letter for it, and no step more is asked of the ECU: **the top is not held on the limiter**.
+- **A knock or a sound up there is not settled**: its level 1.05 to 1.26 times what it was held to, 8 decisions in 0.7 s and
+  14 in 1.2 s, 4.5 to 5.25° less spark not ending them; the level fell a second later in one burst, with the lift in the other.
+- **1 and 4 none, on the fifth capture running**: with `162`, `164`, `166` and `168` 15 knocks in 1,736 s at 3,800 to 5,900 rpm, 0.09 a 10 s.
+- **Cylinder 2 at part throttle: fifteen, at 1,574 to 3,620 rpm, most at 2,000 to 2,500 in 1st to 3rd, the retard to 10.5° — a sound.**
+  Page 13 gives each decision's level: 33 / 32 / 33 in consecutive cycles, 31 / 32 / 31 / 34, 29 / 31, over some 30 allowed, **as loud
+  while the spark goes up to 9° later**; a knock would have died (*reasoned*). It is what was foretold; the exhaust's resonance is the first
+  suspect (S17). Ten times pulling away in 2nd on purpose, 01:11–01:21, had none.
+- The ECU's own count 0 / 16 / 23 / 0, 3's bursts in it whole, beside the retard's rises 0 / 15 / 5 / 0; none by the level outright.
+
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
 `147` at 1,452 s, 1,714 rpm, `A6` 45, 3°; `154` at 180 s, 2,284 rpm, `A6` 56, cylinder 2
@@ -7206,7 +7232,8 @@ down): `166` booked cylinder 2 ten knocks at part throttle in 2nd and 3rd at 2,3
 retard of 12.75°, by decisions in consecutive cycles that 12° less spark did not end (*measured*; D21,
 *Release 19's drive*). The exhaust resonates in that range (S17, *owner*), and cylinder 2's window is
 the one this sensor hears more in anyway. *Reasoned*: a sound of the body or the exhaust in that window, not a
-burn; not shown, the loudness of a decided knock being on no frame to release 19; release 20 sends it (`plan.md`, *Release 20*). **The resonance is
+burn; **borne out on `167`** (31/12, release 20's page 13): decided in consecutive cycles at a loudness within a fifth
+while the spark went up to 9° later (D21, *Release 20's drive*). **The resonance is
 put right first** (*the owner*, 30/12); if 2 knocks on after it, that is looked at then (`../proposals.md` C87).
 
 **S5 as it stood** (moved here whole; a symptom or a hypothesis named below

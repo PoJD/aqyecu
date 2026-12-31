@@ -96,6 +96,11 @@ below, *Read*.
 [`0d50b9a`](https://github.com/PoJD/aqyecu/blob/0d50b9a/docs/engine-health/plan.md); what they
 gave is *Release 19*, below, *Read*.
 
+**Release 20's write, the top of 4th and the pulling away behind it, and the coast-downs** (31/12 night;
+`167`, `168`): their steps in this file at
+[`0039aa1`](https://github.com/PoJD/aqyecu/blob/0039aa1/docs/engine-health/plan.md), steps 1 and 2; what they
+gave is *Release 20* and *The touches and the coast-downs*, below, *Read*.
+
 **The converter's 7.5, 8.0 and 9.0**, flashed and checked on the display by the owner
 (25/12/2026), their reasons and what was to be seen: this file at
 [`plan.md` at 5e59867](https://github.com/PoJD/aqyecu/blob/5e59867/docs/engine-health/plan.md).
@@ -114,49 +119,6 @@ below, and in `refuted.md` D21.
 ---
 
 # Part 1 — what to do
-
-## 1. The coast-downs — a quarter of an hour, only on a dry road and in calm air
-
-Not made on 28/12: wind. **With any captured drive, the engine and the tyres warm.**
-**A wind that moves more than leaves, over some 2 m/s (7 km/h): another day.** One
-straight, nearly level stretch of a kilometre and more where 90 km/h is allowed,
-nobody behind; the A/C off, the windows shut; **the phone recording GPS and the
-barometer beside the capture** (Part 2, *The road's slope from a phone*):
-- from about 40 km/h **full throttle in 3rd to 90 km/h**;
-- at once **neutral, the clutch pedal let go, the engine left running**, neither
-  the brake nor the accelerator touched, down to 40 km/h (about a minute);
-  traffic ends a run, and it is made again;
-- turned round and **the same the other way over the same stretch**, straight
-  back, by no other road; **twice each way**.
-- Said to the session: that they were made and about when, how many people in the
-  car, how full the tank, and whether any wind was felt.
-
-## 2. Release 20 — its write, and the top of 4th behind it
-
-Built 30/12/2026, through the gate (77 of 77), **not written**. Release 19 with a fault of our own where the
-toothed belt has jumped, cylinder 3's spark later over 5,880 rpm, and how loud each decided knock was on the bus.
-`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
-SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`.
-1. **Before the black cable**: the fault memory (*The protocol after every change*, 1).
-2. **The verdict**: `python ecu/preflash.py --verdict 816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`
-   says *may be written*; anything else, no write.
-3. **The write** by `ecu/README.md`, *At the car — in this order*, with `--slow`; the
-   ignition off, the cable out at once, the ignition left off a minute (*After every write*).
-4. **The first ignition**: nothing touched until the positioner is quiet; then
-   `python tools/firstlook.py CAPTURE --release 20` — GO, or no start; `python
-   tools/ecutune.py --expect own --release 20` — the image's own set, nothing kept; the
-   first standing idle by `firstlook.py … --release 20 --idle`. **The engine lamp out by the
-   end of that idle.**
-5. **A captured drive, the pulls**: once `standready.py` says GO the stand of *After every
-   write*, then full throttle where it is safe — **in 4th over 5,900 rpm some forty seconds in
-   all**, the rest at 3,800 to 5,900 rpm as it comes. No warm stop of 25 minutes.
-6. **From the write on every line at the car carries `--release 20`.**
-7. **Pulling away in 2nd as he does, through 2,300 to 2,700 rpm, some ten times over the drive**: whether
-   cylinder 2's knocks there are knocks.
-8. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
-   time: about ten minutes in all, over as many drives as the road gives.
-
-**If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
 
 ## The converter's 10.0 and the display's file — built, may be flashed
 
@@ -179,14 +141,20 @@ The tyres measured again on their pressures, 31/12/2026: **the limit holds, the 
   some 10 km over 50 km/h: **Tire has to name that wheel**. Then all four to their pressure,
   cold, the gesture and 20 km again.
 
-## What `166` has left to give — a cloud session's, nothing at the car
+## If P0016 ever comes
+
+The engine off, the belt and its marks looked at before it is driven on (release 20's own fault for a belt
+that has jumped; Part 2, *Release 20*).
+
+## What `166` to `168` have left to give — a cloud session's, nothing at the car
 
 1. **The compression's model held to the car** (`lab/compress.py`): the car's own scatter of a
    segment by engine speed in the place of the assumed one, and what a null then rules out in bar;
    **and whether the figure stands still** (*A compression that comes and goes*, below): overrun by
-   overrun, by the seconds since the cut and since the last high revs, by the oil; the scatter of 3
+   overrun, by the seconds since the cut and since the last high revs, by the oil (by thirds of `166` and
+   `167` it does); the scatter of 3
    less 2 from frame to frame beside 1 less 4's.
-2. **The road as a dynamometer**: `lab/dyno.py` taken from a study to a tool — release 19 beside 18
+2. **The road as a dynamometer**: `lab/dyno.py` taken from a study to a tool — releases 18, 19 and 20
    in the same gear over the same speeds, with the drive's own scatter beside the difference.
 
 ## The first stand of a drive — the oil at 90 °C, band 1, the converter's test
@@ -258,43 +226,46 @@ within seven seconds**, released between; **Learn goes from 222 to 212** (from t
 converter's 9.0 on from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 19 --fix --confirm --persistent --out
+tools/ecufuel.py --release 20 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`,
-**release 19** (written 30/12, 20:47–21:04, SHA-256 `7396aec8…5987`; `165`, `166`): release 18
-with the full-throttle spark that had been kept over CAN in its maps and its set — **cylinders
-1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, set 1 and the default —, the
+`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
+**release 20** (written 31/12, 00:24–00:41, SHA-256 `816bfd38…8f62`; `167`, `168`): release 19
+with a fault of our own where the toothed belt has jumped (P0016), cylinder 3's spark two steps later still from
+5,880 rpm at full load, and how loud each decided knock was on page 13. The spark is release 19's: **cylinders
+1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, set 1 and the default; the
 knock control's decisions and the camshaft's edge on page 11, the crank's teeth on the fuel cut
 on page 12. The idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4
 of a unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130,
 **`tooth48+early30`** by itself.
-**Nothing is kept over CAN**: `python tools/ecutune.py --expect own --release 19`. `--load 0` is
+**Nothing is kept over CAN**: `python tools/ecutune.py --expect own --release 20`. `--load 0` is
 the maps without the cylinders' four — on his word.
 **No setting of the idle kept**: the image's own is in force. The front probe's
 threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
 the image's own and no byte past 124 to 140; 0x6B2 says which.
-**Every line at the car carries `--release 19`.**
+**Every line at the car carries `--release 20`.**
 **The way back**:
 - **Release 12's idle at once, without a write** (each request on the owner's word):
-  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 19`, with the
+  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 20`, with the
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 19`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
+  --release 20`. **Without a laptop, on the converter's 9.1** (flashed 26/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
-  says so (`ecutry.py --expect tooth48+early30 --release 19`). **Before any work on the
+  says so (`ecutry.py --expect tooth48+early30 --release 20`). **Before any work on the
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
   own recipe, `preflash.py --verdict` *may be written* (the gate's format is 19 since 30/12:
   releases 19 and 20 have passed it, **every earlier one, release 18 too, is run anew in the cloud
-  first** and is refused until then; **release 18**, SHA-256
+  first** and is refused until then; **release 19**, SHA-256
+  `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`, the same spark and idle, nothing over CAN behind
+  it; **release 18**, SHA-256
   `b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`, begins on +2 / −2 / −1 / +2, and today's
   spark is asked for over CAN and kept behind it, `refuted.md` D21; release 17 begins on its own +3 for cylinder 1, SHA-256
   `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`), every line then with its own
@@ -699,8 +670,33 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 30/12/2026, behind release 19's first drive: the function that watches for the belt,
 and cylinder 3 later at the top "if that is mainly where it knocks"; the rest of the spark left as
 it is. **Built 30/12/2026** (`../../ecu/README.md`, *Release 20*; `../../ecu/changelog.md`), the
-code version 10, through the gate at its format 19, 77 of 77; **not written**. Cylinders 1 / 2 / 3 /
+code version 10, through the gate at its format 19, 77 of 77; **written 31/12/2026, 00:24–00:41**. Cylinders 1 / 2 / 3 /
 4 throughout, a step 0.75 °CA.
+
+**Read** (`167`, 89 minutes, the pulls in air of 10 to 15 °C, the top of 4th, some 510 s of the fuel cut, four
+coast-downs; `168`, 30 minutes for the tyres), each beside what is written below:
+- **The fault for the belt: never came**, as predicted; the edge at 105 or 108 °CA throughout, the page
+  empty, the lamp out from the start on.
+- **3,800 to 5,900 rpm: as predicted**, no knock at all in 192 s; one of 2's in 7 s on `168`.
+- **Cylinder 3 over 5,900 rpm: by the letter missed, five knocks for the two allowed**, in 73 s of 4th for the
+  forty planned; 1, 2 and 4 none, as predicted. **Where the two steps act alone they answer: 5,900 to
+  6,300 rpm, none in 60 s for `166`'s four in 38.** All five lie at 6,349 to 6,384 rpm, and four of them where the
+  front probe falls from 0.87 to 0.04 V at full throttle — the rev limiter leaving injections out, a lean
+  cylinder at the hottest place there is (*reasoned*). With the mixture rich, over 5,900 rpm: one in 64 s for five in
+  41. **So the plan's own next look, the row at 6,200 rpm or 3's fuel there, is not
+  taken up**: no spark of the map's ends what the limiter makes, and he need not hold it there.
+- **Cylinder 2 pulling away: a sound, as predicted.** Fifteen at part throttle, most at 2,000 to 2,500 rpm in 1st to
+  3rd; page 13 has three runs in consecutive cycles, 33 / 32 / 33, 31 / 32 / 31 / 34 and 29 / 31, each within a fifth, while
+  the spark went up to 9° later. The ten asked for (01:11–01:21) had none; it came in the second half of the drive.
+- **Whether 3's own at the top are knocks page 13 does not settle**: 8 decisions in 0.7 s and 14 in 1.2 s at
+  1.05 to 1.26 times what they were held to, not ended by 4.5 to 5.25° less spark; in the first run the level fell a second
+  later with the spark still late, in the second it lasted to the lift.
+- **The compression a second and a third time: borne out** (*Release 19*, below): 1 less 4 −0.114 ± 0.010 and
+  −0.125 ± 0.020 rpm for −0.108 ± 0.008; 3 less 2 +0.043 ± 0.009 and −0.005 ± 0.018.
+- **The idle: all seven as predicted** (`check 167 --before 166`), the grade 28 for 30, 1.3 of the ECU's
+  counts a minute for 2.2; the learnt idle air right behind one touch.
+- **The look before the first start wants a minute**: with `--filter kept` and the engine stopped the
+  adapter loses nine in ten of 0x6B6, and `firstlook.py` said NO GO on too short a stretch, GO once page 11 was in.
 
 **The fault for a jumped belt, why it is made so.** `165` and `166` show this car's edge at 105 or
 108 °CA behind the gap and nowhere else — one count and its neighbour, 98 % the lower, the same from
@@ -733,7 +729,7 @@ what it was held to. Read on cylinder 2 pulling away at 2,300 to 2,700 rpm:
 - *Not known*: whether he meets it at all in one drive; `166` had it twice.
 
 **The compression a second time**: *Release 19*, below, *Read*. A second drive that says 4 less than
-1 by as much bears it out; one that does not leaves it to `166`'s road.
+1 by as much bears it out; one that does not leaves it to `166`'s road. *(It did: above.)*
 
 **The idle is release 19's**: `changecheck.py check NN --before 166 --expect grade= common_all= rpm=
 fuel_lh= air= advance= lambda= --record release20`, where the drive holds a standing idle of four
@@ -861,14 +857,17 @@ compression; `165`, its first idle):
   second drive before anything is said of the engine; the names have the gate's planted case behind
   them. **It is nought at 1,280 to 1,600 rpm**, where a leak would be plainest (*general*), and grows with the
   engine speed. **It is small**: 0.3 µs a segment at 1,600 to 2,000 rpm, where the model, not yet held to the car,
-  gives a cylinder at 9.5 bar for 12 some 1.9.
+  gives a cylinder at 9.5 bar for 12 some 1.9. **Borne out by `167` and `168`**, with the same shape by engine speed: the three
+  together −0.112 ± 0.006, and +0.019 / −0.125 / −0.158 at 1,280–1,600 / 1,600–2,000 / 2,000–2,560 rpm; 3 less 2
+  +0.031 ± 0.005, +0.115 / +0.062 / −0.050. A trait that stands still from drive to drive and is not there at
+  the low speeds: the wheel's teeth or the charge, no seal (*reasoned*).
 - **The idle: all seven as predicted** (`check 166 --before 159`), the grade 30 for 25.
 - Faults none, the converter's test at 560 s, no reopening carried lean of 28.
 
 **A compression that comes and goes** (*the owner*, 30/12/2026: he suspects one that is right most of
 the time and now and then not; H1's form, a valve that seats late or not cleanly — the garage's 12 bar
 on all four does not speak against it, a tester holds the best of its strokes, *general*). `166` is
-enough for it, all at the desk (Part 1, *What `166` has left to give*); the page sends sums of some 13
+enough for it, all at the desk (Part 1, *What `166` to `168` have left to give*); the page sends sums of some 13
 strokes a second at 1,600 rpm, not strokes. On the model (`lab/compress.py`'s crank at 1,600 rpm, its
 sizes not held to the car: a stroke of 3 less one of 2 scatters by 4.5 µs, a cylinder at 9.5 bar moves
 it by 1.9, one with no compression by 13):
@@ -1450,7 +1449,22 @@ In the plan on the owner's word (28/12/2026; both were what `../proposals.md`'s 
 wanted of the car). **They are the learnt engine's and the road's, no part of an
 image's check.** **The touches were made 28/12** (`154`, 158 to 365 s: nine touches
 and three slow sweeps) and wait for `lab/`'s blind score; **the coast-downs were not:
-wind** (Part 1, step 1).
+wind**; they were made 31/12 (`167`, 4,897 to 5,326 s).
+
+**Read** (`python lab/coast.py PHONE_DIR --capture 167 --air 3 --hpa 970`; the owner alone, dry, no wind
+felt, the tank about 35 l; the phone's recording his and in no repository; `../../lab/README.md`, *The drag*):
+- **Four whole ones, twice each way over one stretch**, 92 to 38 km/h in 56 to 64 s, neither brake nor pedal; two
+  more broken off by the brake left out.
+- **The drag is the published shape's**: 269 ± 5 N at 50 km/h for 255, 357 ± 3 at 70 for 347, **474 ± 5 at 90 for
+  471**; drawn on by the square 620 ± 11 at 110 for 625 and 796 ± 18 at 130 for 809 — a newton metre at the crank in
+  4th at the most. The two pairs by themselves 481 and 467 at 90. So `lab/`'s weighing, and every kept curve on it,
+  stands as it is.
+- **The wind along the stretch 0.7 m/s**, the height over it 2.3 m, the cabin 8.3 m higher at 144 km/h as
+  on 28/12; the GPS 0.8 % over the bus's road speed for the 1.3 to 1.45 % of 28/12 — the tyres were
+  let down between, though the speeds and the way it is read differ too.
+- **The full throttle in 3rd before each, the slope known: 148 / 150 / 148 / 149 Nm** at 2,700 to 4,650
+  rpm, the learnt curve's 147 to 148; the ECU's own figure 158 to 159. The four stand within 2 Nm of each other; pulls
+  on other roads, taken as level, scattered by 16.
 
 - **The touches.** The engine is over 1,200 rpm for 69 s of the 2.5 hours the engine
   models learnt from, and no capture among them has a standing touch. The five of
@@ -1464,7 +1478,7 @@ wind** (Part 1, step 1).
   stretch tell the slope from the drag, and the full-throttle run in 3rd before each,
   40 to 90 km/h (about 2,000 to 4,450 rpm), then stands on a stretch whose slope is known.
   A phone's barometer and GPS give the slope of any road (*The road's slope from a
-  phone*, below) — and not the drag: the coast-downs stay for that.
+  phone*, below) — and not the drag: the coast-downs gave that.
 - **The wind is not left out.** The two ways take the slope away exactly and the wind
   only in part: the car meets each place at another speed going back, and what the
   wind adds with the speed then passes for drag. *Modelled* (a scratch script, not
@@ -1503,8 +1517,7 @@ alone (`lab/README.md`, *The road's slope from a phone*).
   the west-north-west, along the roads only); 4th and 5th at 3,500 to 5,500 rpm 127
   and 144 Nm level, 140 and 145 with both.
 - **What it is for**: a pull on any road weighed by the road, the wind left as one
-  number a drive; the coast-downs give the drag the weighing still takes from the
-  published shape.
+  number a drive; the coast-downs gave the drag, the published shape's (above).
 
 ### F2. The adapter with a filter set — read
 
@@ -3393,9 +3406,10 @@ ranking is.
   common_all= rpm= fuel_lh= air= advance= lambda=`): **all seven as predicted**, and the knock at 3,800 to
   5,900 rpm, which no `--expect` holds; the compression not (*Release 19*, above, *Read*). **Not
   foreseen**: cylinder 3's knocks over 5,900 rpm, 2's 12.75° pulling away.
-- **Release 20** (built 30/12, not written; the pulls alone, the idle read only where the drive holds
-  one: `--before 166 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda= --record release20`):
-  the knock over 5,900 rpm is *Release 20*'s, above.
+- **Release 20** (written 31/12, 00:41; `167`, recorded as `release20`: `--before 166 --expect grade=
+  common_all= rpm= fuel_lh= air= advance= lambda=`): **all seven as predicted**; the knock over 5,900 rpm by the
+  letter not, 2's sound and the compression as predicted (*Release 20*, above, *Read*). **Not foreseen**: the
+  rev limiter's lean cylinders behind four of 3's five knocks.
 - **Step 3, repair A — the soak of 3's and 4's chambers and inlet
   ports, and the EPR flush** (a repair: the pulls and the warm stop
   both): `--expect floor_d3+@H13 swells_h-@H1

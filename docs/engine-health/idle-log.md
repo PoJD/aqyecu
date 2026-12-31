@@ -5165,3 +5165,23 @@ stand after the write, 37 pulls — up to 21 s over 5,900 rpm in 4th —, then s
 
 The same evening **release 20 built** at his word, not written: a fault of our own where the toothed belt has
 jumped, cylinder 3's spark later over 5,880 rpm, and how loud each decided knock was on the bus.
+
+## 31 December 2026, night — release 20 written, its first drive, the coast-downs
+
+**Repairs**: release 20 written, 00:24–00:41 (`816bfd38…8f62`): a fault of our own where the toothed belt has jumped,
+cylinder 3's spark later from 5,880 rpm, how loud each decided knock was on the bus. Every adaptation reset by the write.
+The four tyres had been let down to their pressures the same night, before it.
+
+**Tests**: the look before the first start, GO; a drive of 89 minutes (`167`): the stand after the write, 24 pulls, the top of
+4th, twenty times pulling away in 2nd, 510 s of the fuel cut for the compression, and **four coast-downs from 92 to 38 km/h, both
+ways twice, the phone's GPS and barometer beside them**; then half an hour without the adapter's filter for the tyres (`168`).
+
+**Changes after**:
+- *measured*: no knock from 3,800 to 6,300 rpm on `167`, five of cylinder 3's over it, four of them as the rev limiter
+  cuts in (`refuted.md` D21, *Release 20's drive*); **cylinder 2's knocks pulling away are as loud whatever the spark: a sound**;
+  **the compression on the fuel cut a second and a third time the same** (`evidence.md` H1); **the car rolls as the published
+  shape says, 474 ± 5 N at 90 km/h, and the engine gives 148 to 150 Nm by the road** (`plan.md`, *The touches and the
+  coast-downs*); the idle 28, every predicted figure inside; the fault memory empty, no P0016, the converter's test
+  passed 15 minutes in; 48 misfire counts while moving, 31 of them cylinder 4's, most rolling out of gear in the coast-downs;
+- *felt*: nothing reported;
+- *not known*: cylinder 4's counts at a light steady pedal, 6 in 380 s on `168` for one or so in as long on `167`; warm intake air on this spark.

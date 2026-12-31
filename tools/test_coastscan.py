@@ -233,12 +233,14 @@ class AgainstTheFixtures(unittest.TestCase):
         the pulls on release 15's spark with 2 and 3 later, over CAN --
         163, the idle between them, has none; and 107 in tel9r19drive, 166
         (30/12, evening), the first drive on release 19, some ten minutes of
-        it overrun for the compression -- 165, its first idle, has none.
+        it overrun for the compression -- 165, its first idle, has none; and 95 in
+        tel9r20drive, 167, and 22 in tel9r20tyres, 168 (31/12, night), the
+        first drive on release 20 and the tyres' straight on from it.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 3695)
+        self.assertEqual(self.total, 3812)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -344,7 +346,9 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "161_tel9r18idle_z1.txt": 13,
                                         "162_tel9r18spark15_z1.txt": 40,
                                         "164_tel9r18spark3_z1.txt": 35,
-                                        "166_tel9r19drive_z1.txt": 107})
+                                        "166_tel9r19drive_z1.txt": 107,
+                                        "167_tel9r20drive_z1.txt": 95,
+                                        "168_tel9r20tyres_z1.txt": 22})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-39.48 s after a real lift across the corpus, never at once.

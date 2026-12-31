@@ -95,13 +95,12 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 19 is the image in the car** since 30/12/2026, 21:04, nothing kept over CAN beside it. **Release 20
-is built and waits for its write** (below): a fault of our own for a toothed belt that has jumped,
-cylinder 3's spark later at the top, and how loud each decided knock was. Until it is in the car anything new joins it under the same number.
+**Release 20 is the image in the car** since 31/12/2026, 00:41, nothing kept over CAN beside it. Nothing is
+waiting for the next one.
 
 ---
 
-## Release 20 — built 30/12/2026, not written
+## Release 20 — built 30/12/2026, written 31/12/2026, 00:41
 
 SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`; 10,842 bytes from the
 original; **through the gate at its format 19, 77 of 77**, against release 19 with `--changes maps`.
@@ -140,6 +139,10 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
   what is allowed, at the idle and 2,600 rpm, over the speeds, at a start, with the sender dead, the lamp —,
   and cylinder 3's spark at the top. The desk's camshaft pin stands where this car's does (105°; 171 to
   format 18, which would have been a fault).
+
+**Read on `167` and `168`** (31/12/2026; `docs/engine-health/plan.md`, *Release 20*): no P0016 and no other fault, the edge at 105 or
+108°; the idle as release 19's; no knock at full throttle from 3,800 to 6,300 rpm on `167`, five of cylinder 3's over it, four of them
+as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, a sound and no knock.
 
 ---
 

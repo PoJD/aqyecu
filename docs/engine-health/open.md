@@ -38,18 +38,19 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ---
 
-## Where it stands — 30 December 2026
+## Where it stands — 31 December 2026
 
-**The car.** **Release 19 is in the ECU since 30/12, 21:04**,
-`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`
-(`7396aec8…5987`; what is in it and in those before it: `../../ecu/changelog.md`), nothing kept over CAN
-beside it: the full-throttle spark is its own, release 15's with 2 and 3 later, **cylinders 1 / 2 / 3 / 4
-at 0 / −2 / −2 / 0 steps of 0.75°**; it counts the knock control's decisions, shows the camshaft's edge and
-reads the crank's teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
+**The car.** **Release 20 is in the ECU since 31/12, 00:41**,
+`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`
+(`816bfd38…8f62`; what is in it and in those before it: `../../ecu/changelog.md`), nothing kept over CAN
+beside it: the full-throttle spark is release 15's with 2 and 3 later, **cylinders 1 / 2 / 3 / 4
+at 0 / −2 / −2 / 0 steps of 0.75°**, cylinder 3 two more from 5,880 rpm; it files a fault of our own, P0016, where
+the toothed belt has jumped, and sends how loud each decided knock was, the camshaft's edge and the crank's
+teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-**Release 20 is built and not written**: a fault of our own where the toothed belt has jumped, cylinder
-3's spark 1.5° later over 5,880 rpm, and how loud each decided knock was on the bus (`plan.md`, *Release 20*).
+**Its first drive found no fault, no P0016, and the idle as release 19's** (`167`: the grade 28, every
+predicted figure inside).
 The converter is on 9.1; **10.0 is built** (the knocks by cylinder, a soft tyre) and may be flashed, the tyres' rule holding on their
 pressures too (`plan.md`, *The converter's 10.0*). The write reset every adaptation. **The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
@@ -101,20 +102,25 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 - **The hesitation after an upshift at full throttle is gone** (S32, closed 29/12 at
   *the owner's* word, `refuted.md` D29): release 16 holds the lambda controller at nought
   there, and none of 54 reopenings in 3rd and up was carried lean.
-- **The spark at full throttle, 0 / −2 / −2 / 0 on 1 / 2 / 3 / 4, holds on a third drive and another day**
-  (`166`, `refuted.md` D21, *Release 19's drive*): **3 knocks in 560 s at 3,800 to 5,900 rpm, 0.05 a 10 s, none
-  of them 1's or 4's**; with `162` and `164` 14 in 1,537 s, 0.09. **Over 5,900 rpm in 4th cylinder 3 knocks
-  alone, five times in 46 s** — its two steps later stand there as one, the load being low so high up; release
-  20 gives it two more. *Not known*: warm intake air on it.
+- **The spark at full throttle, 0 / −2 / −2 / 0 on 1 / 2 / 3 / 4, holds on a fourth drive**
+  (`167`, `refuted.md` D21, *Release 20's drive*): **no knock in 192 s at 3,800 to 5,900 rpm**; with `162`,
+  `164`, `166` and `168` 15 in 1,736 s, 0.09 a 10 s, none of them 1's or 4's. **Cylinder 3's two more steps
+  from 5,880 rpm clear 5,900 to 6,300 rpm** — none in 60 s for four in 38 —; what is left of its knocks, five
+  in 29 s, lies over 6,300, four of the five as the rev limiter cuts in and the mixture goes lean. Nothing more to be
+  done in the ECU; the top is not a place to stay. *Not known*: warm intake air on it.
 - **The camshaft stands where it should against the crank**: its edge at 105 to 108 °CA at every engine speed
-  through 85 minutes, the factory's own figure 108. No tooth of the belt is out, as H24 was settled (`refuted.md` C34).
-- **A relative compression, read on the fuel cut for the first time: 3 is not weaker than 2** — no difference
-  resolved in some 750 s of the cut —, **and 4 gives back a little less than 1**, −0.108 ± 0.008 rpm, the same
-  in each third of the drive, but nothing under 1,600 rpm, where a leak would be plainest. One drive; a second is wanted before anything is said of the engine.
-- **The converter's test passed on the first drive after each of the last four writes**
+  through three hours of driving, the factory's own figure 108. No tooth of the belt is out, as H24 was settled (`refuted.md` C34).
+- **A relative compression, read on the fuel cut on three captures alike: 3 is not weaker than 2** — +0.031 ± 0.005 rpm,
+  if anything the other way —, **and 4 gives back a little less than 1**, −0.112 ± 0.006, the same on each
+  drive and in each third of one, but nothing under 1,600 rpm, where a leak would be plainest: a standing
+  trait of the wheel or the charge and no seal (*reasoned*).
+- **What the car takes to roll is measured**: four coast-downs, both ways over one stretch, 474 ± 5 N at 90
+  km/h for the published shape's 471, and within some 15 N of it from 50 to 130. **The engine weighed by the road on the same
+  stretch gives 148 to 150 Nm at 2,700 to 4,650 rpm in 3rd**, the learnt curve's 147 to 148 (`../../lab/README.md`, *The drag*).
+- **The converter's test passed on the first drive after each of the last five writes**
   (9 to 16 minutes in, 149 to 187 s in its window), **its own figure 0.00 to 0.02 at
   the report, 0.00 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
-  not come back**: Fault 0 after both drives of 28/12 on the display and through twenty
+  not come back**: Fault 0 after both drives of 28/12 on the display and through twenty-two
   captures. So
   the P0422 of 28/12 night stands as read — a test met on a converter not yet lit
   again behind half an hour of idling (*reasoned*; *Other* in `evidence.md`) —, **not
@@ -124,26 +130,24 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21). **Cylinder 2's retard at a light to middling pull away in 2nd, 1,400 to 4,000 rpm, on every
-image since release 10, reached 12.75° on `166`**, twice, at 2,540 to 2,640 rpm: four decisions in
-consecutive cycles that 12° less spark did not end, so more likely a noise the sensor hears there than a
-knock — *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
-away. No symptom (*the owner*, 29/12), watched: **the exhaust's resonance is put right first**, and the
-knock looked at again only if 2 still knocks then (*the owner*, 30/12). Release 20 says how loud each was.
+image since release 10, reached 12.75° on `166` and 10.5° on `167`: a sound the sensor hears there and no knock** —
+in runs of consecutive cycles its level stays within a fifth while the spark goes 9° later (release 20's
+page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
+away. No symptom (*the owner*, 29/12): **the exhaust's resonance is put right first**, and the
+knock looked at again only if 2 still knocks then (*the owner*, 30/12).
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **D21 (the knock) stays closed**: 1 and 4, whose knocks would have reopened it, had none at full throttle on
-`162`, `164` and `166`. The unease felt at the idle behind pulls stays S1's: the first
+`162`, `164`, `166`, `167` and `168`. The unease felt at the idle behind pulls stays S1's: the first
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **The coast-downs**, with any captured drive on a dry road in calm air, the phone
-   recording beside it (not made 28/12: wind).
-2. **Release 20's write, when he chooses, and the top of 4th behind it**: some forty seconds over 5,900 rpm;
-   nothing hurries. **Overrun as it comes**, about ten minutes in all in 3rd or 4th, for the compression a
-   second time; behind it, at the desk, what `166` has left to give (`plan.md`).
+1. **The converter's 10.0 and the display's file**, when he chooses; then the tyres' check.
+2. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): whether the
+   compression comes and goes, and release 20 beside 19 and 18 on the road.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
@@ -190,7 +194,7 @@ about 61 through the autumn's repairs on the factory's fuel. Two things lie on t
 cool intake air more than doubles them** (2.5 a minute under 15 °C, 0.9 over 30); both pass, and no
 stop shows anything that stays (*The idle behind the pulls*).
 
-What is left on releases 13 to 18 falls at random and goes with nothing the ECU does.
+What is left on releases 13 to 20 falls at random and goes with nothing the ECU does.
 
 **Closes** with S3, the same day (*the owner*, 26/11); short of that he may close it as
 acceptable, cause known.
@@ -262,8 +266,8 @@ the rhythm follows the engine's speed. His to watch.
 
 *Owner*: a resonance over a wide band of engine speeds, and metal knocking on metal when
 the exhaust is moved by hand; the flex behind the manifold suspected. The garage found
-nothing (8/12). **Cylinder 2's false knocks at 2,500 to 2,650 rpm lie in its band** (`166`; *the owner*,
-30/12: "it may be only the exhaust's resonance"). A flex broken inside would rattle so, and one cracked through would leak
+nothing (8/12). **Cylinder 2's false knocks at 2,000 to 2,650 rpm lie in its band** (`166`, `167`: as loud from cycle to
+cycle whatever the spark; *the owner*, 30/12: "it may be only the exhaust's resonance"). A flex broken inside would rattle so, and one cracked through would leak
 between the probes (H2; *reasoned*). **To be put right** (*the owner*, 30/12: the cause, not the
 knock control); how and when is his, no step in `plan.md` yet.
 **Evidence**: [S17](evidence.md#s17-a-new-exhaust-sound-from-a-new-place).
@@ -365,7 +369,7 @@ that would tell.
   inlet seat ring and up to its exhaust seat's edge; the mixture's reading fits a
   diluted charge and a lost one alike.
 - **Against**: compression 12 bar even on all four; **on the overrun's fuel cut 3 gives back no less than 2**
-  (`166`; a seal of 3's that leaks all the time and as much as the idle asks would have shown, one that comes and
+  (`166` to `168`; a seal of 3's that leaks all the time and as much as the idle asks would have shown, one that comes and
   goes not yet looked for); the vacuum gauge steady; no tick at
   3's place at the idle. A burnt or worn seat face is unlikely: such a fault stands
   still.

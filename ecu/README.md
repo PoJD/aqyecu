@@ -3192,7 +3192,7 @@ ECU knows which, and release 19 counts it where it is decided.**
   5,250 rpm and full throttle, which the passes' relief below pays for.
 
 
-### How loud each decided knock was — release 20, built 30/12/2026
+### How loud each decided knock was — release 20, built 30/12/2026, read 31/12
 
 *The owner*, 30/12/2026 (was `docs/proposals.md` C88), behind `166`: cylinder 2's retard went to 12.75° twice at
 2,540 to 2,640 rpm in 2nd, by decisions that less spark did not end, and nothing on the bus says whether they were
@@ -3210,6 +3210,9 @@ knocks or the exhaust's resonance in the sensor's window (`docs/engine-health/re
 - **What it tells** (*reasoned*): a knock is loud once and ends with the step later it brings; a sound of the
   exhaust or the body keeps its level from cycle to cycle whatever the spark. **What it does not**: a stroke not
   decided a knock is not in it, and the level is the sensor's, in no unit of pressure.
+- **On the car** (`167`): cylinder 2's at a light to middling pull, 33 / 32 / 33 and 31 / 32 / 31 / 34 in consecutive
+  cycles while the spark went up to 9° later — a sound (`docs/engine-health/refuted.md` D21, *Release 20's drive*).
+  Cylinder 3's at the rev limiter it does not settle.
 - **At the desk**: the gate's *the knock control's decisions counted* holds every knock's number, cylinder, level and
   limit on the page to the registers of the decision.
 
@@ -3292,6 +3295,7 @@ has jumped. **`m59try.py`'s `belt` routine, 24 looks and the 25th files** (`m59t
   (`OURS`).
 - **What it does not do**: no spark, no injection, no substitute value; the ECU still learns the edge's new
   place by itself.
+- **On the car** (`167`, `168`, two hours): never filed, the edge at 105 or 108 throughout.
 - **At the desk** the gate's *a camshaft out of its place filed* (below). `Ecu.CAM`, the pin's half tooth, is 38
   from here on, the car's own place; it was 60, 171 °CA, which this image would call a jumped belt.
 
@@ -8304,7 +8308,7 @@ what is predicted): **the trim's target alone**, built on his word the same nigh
 release 14's recipe; 7 bytes from release 14's image — six of the four words at
 `0x06CC0` (*The trim's target*, above: `66 06 9A 01 00 00 33 03` for `CD 04 CD 04 00 00
 00 00`, cylinders 1, 3, 4, 2) and the release's number at `0x06CCA`. **Built at the desk
-and through the gate; written 28/12/2026, about 01:10, the image in the ECU, read on
+and through the gate; written 28/12/2026, about 01:10, in the ECU to 28/12, 20:36, read on
 `146`** (`changelog.md`: the target met on both warm stops). Made in one line:
 
 ```
@@ -8419,7 +8423,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
 - **At the desk**: `m59tune.py --image`, `m59try.py --image`, `m59bus.py --image` and
   `m59tune.py image ORIG --recipe NAME` whole; the gate's three checks for it (*The gate
   before a write*, formats 11 and 12); `tools/firstlook.py --release 16` wants page 10 and the
-  four cells at nought before the first start. **Written 28/12/2026, 20:36–20:53, and the image in the ECU: `tools/ecufuel.py`,
+  four cells at nought before the first start. **Written 28/12/2026, 20:36–20:53, in the ECU to 29/12, 02:12: `tools/ecufuel.py`,
   `ecutune.py` and `ecutry.py` take `--release 16`, and every line at the car
   carries it.** Read on `147` to `154`; the spark found over CAN the same night is
   kept in it (`docs/engine-health/plan.md`, *Between the sessions*) and goes into
@@ -8430,7 +8434,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_15 --release 16 --code 6
 *The owner*, 29/12/2026 (`docs/engine-health/plan.md`, *Release 17*: why, on what
 seconds each value stands, and what is predicted): release 16 with the spark found
 over CAN the night of 28–29/12 hardwired, **built at the desk, through the gate, and written
-29/12/2026, 02:12–02:29: the image in the ECU**.
+29/12/2026, 02:12–02:29, in the ECU to 04:28**.
 **`cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9`**,
 **release 17**, SHA-256
 `0c3e085885ab08f37901c7b56571900ec44a97bcc78959522d1f60112c2a3b32`; 1,679 bytes from
@@ -8677,7 +8681,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_18 --release 19 --code 9
   outside our cells; the four new checks (*The gate before a write*, formats 16 to 18).
 - **Not in it**: a fault of our own for a moved camshaft (release 20's).
 
-### Release 20 — a fault for a jumped belt, cylinder 3's spark at the top, how loud a knock was; built 30/12/2026, not written
+### Release 20 — a fault for a jumped belt, cylinder 3's spark at the top, how loud a knock was; built 30/12/2026, written 31/12/2026
 
 *The owner*, 30/12/2026, behind release 19's first drive (`docs/engine-health/plan.md`, *Release 20*).
 **`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`**,

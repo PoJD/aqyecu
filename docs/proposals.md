@@ -45,7 +45,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` read further (`plan.md`, *What `166` has left to give*); an image |
+| C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` to `168` read further (`plan.md`, *What `166` to `168` have left to give*); an image |
 | C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | **likely never**: the resonance is put right first; only if 2 knocks on after it; an image |
 
 ## D. A record of every drive
@@ -64,7 +64,7 @@ None open: all closed 30/12/2026 (*the owner*). What was taken is
 
 | | what | needs |
 |---|---|---|
-| F15 | the learnt engine: the fourth round's verdicts on release 19's next drive; the engine over 6,000 rpm and cold | an hour behind the drive, `lab/` |
+| F15 | the learnt engine: the fourth round's verdicts on the captures behind `164`; the engine over 6,000 rpm and cold | an hour behind the drive, `lab/` |
 
 ## G. A new board
 
@@ -120,7 +120,7 @@ four fifths of it leaves with the electrical load on
   there stops the engine. **Tried first at the desk**: a steady 800 Hz from a phone through
   the divider, the recording's periods even or not. A bought card needs a stereo line
   input; the cheapest USB ones have a microphone's alone.
-- **Release 19 compares the compression on the fuel cut with nothing connected** (`166`: 3 no
+- **Release 19 compares the compression on the fuel cut with nothing connected** (`166` to `168`: 3 no
   weaker than 2, `plan.md`, *Release 19*); A1 is then for the burn at the idle, or for a
   compression it leaves unclear.
 
@@ -275,8 +275,8 @@ in that range (S17). Two ways, neither taken into release 20 at his word: the th
 the retard at 2,000 to 3,000 rpm lowered to 6°. **The first deafens it to a real knock by as much,
 the second leaves one 6° to end in.** What it costs as it is: a second of some 12° less spark in a
 pull away. **The owner, 30/12: kept, most likely never made** — the cause is put right, the exhaust's
-resonance, and the knock looked at again only if 2 still knocks after it. Release 20 sends how loud
-each decided knock was (was C88), which says which of the two it is.
+resonance, and the knock looked at again only if 2 still knocks after it. **Release 20's page 13 says which of the two it is: a
+sound** — as loud in consecutive cycles while the spark goes 9° later (`167`, `refuted.md` D21, *Release 20's drive*).
 
 ## D. A record of every drive — why
 
@@ -387,8 +387,8 @@ that are not here were done or taken into the plan. The figures behind each:
 
 - **C82** the crank's teeth round each dead centre on the overrun's fuel cut (30/12) — done, in release 19:
   0x6B6's page 12, `tools/teethscan.py` (`ecu/README.md`, *The crank's teeth on the fuel cut*). Bank 8 is full with it.
-- **C85** a fault of our own for a moved camshaft (30/12) — built into release 20 (`ecu/README.md`, *A fault for a moved camshaft*).
-- **C88** how loud each decided knock was (30/12) — built into release 20 (`ecu/README.md`, *How loud each decided knock was*).
+- **C85** a fault of our own for a moved camshaft (30/12) — done, in release 20 (`ecu/README.md`, *A fault for a moved camshaft*).
+- **C88** how loud each decided knock was (30/12) — done, in release 20, read on `167` (`ecu/README.md`, *How loud each decided knock was*).
 - **C26** the knock at part throttle (24/12) — no cell of the map knocks.
 - **C30** the closed-throttle spark's column at load 22, and a time on the switch (24/12) —
   release 7's raise did not soften the release, and the engine would hang in the changes (`refuted.md` D28).
