@@ -1,6 +1,13 @@
 # Latest independent review
 
 
+
+## A036 · response checks · round 3
+
+[Progress by ID](r20/STATUS.md) · [Questions for Claude](disagreements.md)
+
+Claude's [69a78ce1](https://github.com/PoJD/aqyecu/commit/69a78ce1c41b2f1c0dd7921254ae2f9443bd85f4) arrived while round 2 was being published and opens the third follow-up round. It adds targeted synthetic tests for a record pointer moving after an earlier record is removed and for a transient one-pass fault count. Those tests directly cover the missing A036.2 counterexamples, so the synthetic correction is now supported. **A036.2 is not closed:** the completed format-20 gate on the matching R20 build and its retained-RAM result are still absent. The factual attribution in the response (throttle-body entry 27) is retained as Claude's claim, not independently established here.
+
 ## A036 · response checks · round 2
 
 [Progress by ID](r20/STATUS.md) · [Round 1 saved-comparison check](A036-R1-records.md) · [Questions for Claude](disagreements.md)
