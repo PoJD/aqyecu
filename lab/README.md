@@ -75,6 +75,7 @@ python lab/held.py next [--write]           # the next round: the same weights o
 python lab/third.py all [--write]           # the third round: every kept model on `147`-`164` (lab/held-third.json); freeze: the knock's rivals (lab/knock-rivals.json)
 python lab/drive.py whole IMAGE 146 --write    # a recorded drive at the desk, the engine learnt, the foot alone given (the owner's image; lab/drive.json); run: one stretch
 python lab/beside.py run BEFORE AFTER 166 --expect ".." --write   # a new image beside the one before it on that drive, with every image (the owner's; lab/beside.json); show: what is kept
+python lab/beside.py again BEFORE AFTER "19 20 166 1/3+1"   # the bands its rule B3 named, their pieces on six more draws of both images
 python lab/health.py due 170 --write           # with every tenth capture, by tools/aftercapture.py: the engine's air against the air learnt from it; table: ten by ten
 python lab/causes.py [--write]               # the two other ways of teaching step 3's cell, scored (lab/causes.json); taught by `teach.py --also law | orders | again`
 python lab/fourth.py knock | calm CAPTURE...   # the fourth round, on captures behind `164` alone; freeze: the knock's lines it asks (lab/knock-next.json)
@@ -1273,7 +1274,50 @@ python3 lab/beside.py run IMAGE_IN_THE_CAR NEW_IMAGE 166 --expect "3 full 5880-6
   gate's verdict is the one a write asks for; this engine is a learnt one, and `numpy` is no
   part of `ecu/`.
 
-@@RESULT@@
+**A band B3 names is asked again**: `python3 lab/beside.py again BEFORE AFTER "19 20 166 1/3+1"`
+runs the three pieces it comes from most on six more draws of both images, some ten minutes,
+and says whether it stands.
+
+### Release 20 beside release 19, on `166` (31/12/2026): nothing moved but cylinder 3's spark
+
+Two thirds of the drive, 94 pieces of half a minute, each image and release 19 a second time:
+
+| | the first third | another third |
+|---|---|---|
+| B1 resets, faults | none; none that release 19 does not file as often | the same |
+| B2 the load at part throttle, `A6` | 0.11 for 0.14 | 0.10 for 0.12 |
+| at full throttle | 0.15 for 0.21 | 0.19 for 0.20 |
+| the lambda controller at part throttle, % | 1.3 for 1.8 | 1.5 for 1.9 |
+| B3 the spark, some 150 bands of cylinder, state and 400 rpm | none | one, the moment's |
+| B4 the road speed at a piece's end | holds | holds |
+| B5 holes in the load, the controller carried lean | none in either | none in either |
+| B6 cylinder 3 at full throttle over 5,880 rpm, −1.5° foretold | −1.33°, 413 burns | −1.26°, 626 burns |
+
+"0.11 for 0.14": the new image lies 0.11 from the old one, which lies 0.14 from itself on other
+burns. **Release 20 passes, and is release 19 on everything else the drive asks.** Cylinder 3's
+is under 1.5° for the burns at the band's edge, where the engine is under the rule's speed or
+load a pass before; under a load of 117 it does not have the two steps at all
+(`docs/proposals.md` C89). Beside the car itself both read alike (W1, W3, W4 and W5 of
+`drive.py` hold; W2 does not, for either: the load at full throttle 4.2 off the car's).
+
+**What the first whole drive taught of the rule.** As it was written on 30/12 B3 named two bands
+on the first third, cylinders 1 and 2 with the driveline open, +1.0° and +0.5°, on cylinders
+release 20 does not touch. **By the same rule release 19 did not pass beside itself**, on four
+bands one way round and seven the other. A band's yardstick was its own difference on one other draw; at a shift the spark
+hangs on the instant, and whole pieces lie 2° apart by nothing. It is now what chance leaves of
+a band by its pieces, over every band of the state. That was written and pushed before the other
+third was run, and there it named one: cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.3°,
+where the first third had +0.5°. @@AGAIN@@
+
+**Would it see a change?** Release 19 beside itself with the tuning asked of one of them (`--tune
+"19: full 4000=-2"`, 12 pieces; the request drops the image's own set, so 2 and 3 lose their two
+steps later): NOT PASSED, cylinders 2 and 3 at full throttle +1.5° at 4,800 to 5,200 rpm and +1.3°
+at 5,200 to 5,600, as they should. The two steps at 4,000 rpm themselves, some 60 burns a
+cylinder in one piece, lie under what it names (−1.3° there): **a change of a degree in a band the drive passes in
+a second or two is not found unless it is foretold.**
+
+**What it cannot say**: a fault filed in one piece or the load of a minute's standing can fall so by
+itself — release 19 beside itself had both. The idle is `idletwin.py`'s and the gate's.
 
 ## The engine's air, ten captures at a time (`health.py`; 30/12/2026)
 

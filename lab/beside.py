@@ -11,6 +11,7 @@ write is refused by the gate's verdict alone.
 
     python lab/beside.py run BEFORE AFTER 166 [--expect "3 full 5880-6600 load 117- = -1.5"] [--expect "part lam"]
         [--every 3] [--skip 0] [--jobs 4] [--tune "20: full 4000=-1"] [--write]
+    python lab/beside.py again BEFORE AFTER "19 20 166 1/3+1" [--draws 6]      # every band B3 named there
     python lab/beside.py show                    # what is kept: lab/beside.json
 
 **How far two runs lie apart by nothing** is measured each time: the
@@ -40,12 +41,15 @@ run**: a cylinder's spark (`CYLINDER STATE RPM-RPM [load FROM-TO] = DEG`; `all`
 for the four) or a state's cell (`STATE CELL`). A difference foretold is no fault;
 one foretold and not found is. PASSED: all six; else each that is not, by name.
 
-**What does not hold is asked again on other pieces** (`--skip 1`) before it is
-said of the image: a fault filed once or a minute at the idle can fall so by
-itself. What comes again is the image's. *B3 is as it stands since 31/12/2026,
-behind the first whole drive*: until then its yardstick was the band's own
-difference on the one other draw, and by that release 19 did not pass
-beside itself.
+**A band B3 names is asked again**: `again` runs the three pieces it comes from
+most on six more draws of both images (`--draws 16` goes on from those), and the band is the image's where their
+means still lie apart (`stands()`); else it was the moment, and the comparison
+has passed. A shift's spark hangs on the instant it falls on -- one piece of
+`166` ends at 8.7 or at 17.4 deg, on either image. Of the other rules nothing
+is asked again by itself: another third of the drive is `--skip 1`. *B3 and
+`again` are of 31/12/2026, behind the first whole drive*: until then B3's
+yardstick was the band's own difference on the one other draw, and by that
+release 19 did not pass beside itself.
 
 Some 45 minutes of four processors for one piece in three of a drive like
 `166`. `BEFORE` and `AFTER` are the owner's images with the side file beside
@@ -240,8 +244,61 @@ def judge(told, expected=()):
     return out
 
 
-def passed(rules):
-    return all(v == "holds" for v in rules.values())
+def passed(rules, again=()):
+    """Whether every rule holds, B3 also where each band it named was asked
+    again and none of them stands."""
+    left = [k for k, v in rules.items() if v != "holds"]
+    return not left or (left == ["B3"] and len(again) == rules["B3"].count("cylinder") and not any(a["stands"] for a in again))
+
+
+def named(rows, bands):
+    """[{the cylinder, state, engine speed of each band B3 names, the
+    pieces it comes from most}] -- by the burns times the difference."""
+    burns, out = tell(rows)["burns"], []
+    for c, s, lo, _, d, err in bands:
+        if abs(d) <= SPARK_OFF + SURE * err:
+            continue
+        a, b = (_means(x, _band(x, c, s, lo)) for x in burns[:2])
+        size = {p: a[p][0] * (b[p][1] - a[p][1]) * np.sign(d) for p in a.keys() & b.keys()}
+        out.append({"cylinder": c, "state": s, "rpm": lo, "pieces": sorted(sorted(size, key=size.get)[-3:])})
+    return out
+
+
+def _band(b, c, s, lo):
+    return (b[:, 0] == c) & (b[:, 2] == drive.STATES.index(s)) & (b[:, 3] >= lo) & (b[:, 3] < lo + BAND)
+
+
+def stands(before, after):
+    """(the difference of two images' means over draws, its error, whether
+    it stands over what B3 allows)."""
+    d = float(np.mean(after) - np.mean(before))
+    err = float(np.sqrt(np.var(before, ddof=1) / len(before) + np.var(after, ddof=1) / len(after)))
+    return d, err, bool(abs(d) > SPARK_OFF + SURE * err)
+
+
+def again(before, after, found, draws=6, jobs=4, tables_dir=None, out=sys.stdout):
+    """Every band `found` names, its pieces on `draws` more draws each --
+    those it has been asked on already kept, and gone on from."""
+    capture = found["capture"]
+    got = drive.pieces(capture, found["piece_s"], tables_dir, standing=5)[0][found["skip"]::found["every"]]
+    want = sorted({p for b in found["named"] for p in b["pieces"]})
+    had = {(b["cylinder"], b["state"], b["rpm"]): b["means"] for b in found.get("again", ())}
+    done = min([len(had.get((b["cylinder"], b["state"], b["rpm"]), [[]])[0]) for b in found["named"]])
+    seeds = range(3 + done, 3 + max(draws, done))
+    work = [(image, capture, *got[p], True, seed, False, None) for image in (before, after) for seed in seeds for p in want]
+    with ProcessPoolExecutor(jobs) as pool:
+        ran = [burns_of(drive.state_of(x[0], x[1]), x[2], p) for x, p in zip(drive.back(pool, work), want * 2 * len(seeds))]
+    said, each = [], [np.concatenate(ran[i:i + len(want)]) for i in range(0, len(ran), len(want))]
+    for b in found["named"]:
+        mean = [float(x[_band(x, b["cylinder"], b["state"], b["rpm"]) & np.isin(x[:, 5], b["pieces"]), 1].mean()) for x in each]
+        old = had.get((b["cylinder"], b["state"], b["rpm"]), [[], []]) if done else [[], []]
+        mean = [old[0][:done] + [round(m, 1) for m in mean[:len(seeds)]], old[1][:done] + [round(m, 1) for m in mean[len(seeds):]]]
+        d, err, still = stands(*mean)
+        said.append(dict(b, draws=len(mean[0]), means=mean, deg=round(d, 2), err=round(err, 2), stands=still))
+        print(f"cylinder {b['cylinder']} {b['state']} {b['rpm']}-{b['rpm'] + BAND} rpm, {len(b['pieces'])} pieces on {len(mean[0])} more draws: {d:+.2f} +- {err:.2f}, "
+              + ("IT STANDS" if still else "it does not stand"), file=out)
+        print("   draw by draw " + " | ".join(" ".join(f"{m:.1f}" for m in x) for x in mean), file=out)
+    return said
 
 
 def release_of(image):
@@ -329,7 +386,7 @@ def run(before, after, capture, expected=(), every=3, skip=0, piece=30.0, standi
         print(f"  {k} {v}", file=out)
     print("PASSED" if passed(rules) else "NOT PASSED", file=out)
     return {"before": {"release": names[0][1], "sha256": names[0][0]}, "after": {"release": names[1][1], "sha256": names[1][0]},
-            "capture": capture, "every": every, "skip": skip, "pieces": len(got), "date": datetime.date.today().strftime("%d/%m/%Y"),
+            "capture": capture, "piece_s": piece, "named": named(rows, bands), "every": every, "skip": skip, "pieces": len(got), "date": datetime.date.today().strftime("%d/%m/%Y"),
             "tune": tune and list(map(str, tune)), "expected": [t for t, _ in expected], "passed": passed(rules), "rules": rules,
             "cells": cells, "bands": len(bands), "furthest": [[c, s, lo, n, round(d, 2), round(own, 2)] for c, s, lo, n, d, own in sorted(bands, key=lambda b: -abs(b[4]))[:8]],
             "foretold": [[t, c, deg, n, d and round(d, 2)] for t, c, deg, n, d, _ in found],
@@ -343,6 +400,12 @@ def kept(path=KEPT):
             return json.load(fh)
     except FileNotFoundError:
         return {}
+
+
+def keep_all(everything, path=KEPT):
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(everything, fh, indent=1)
+        fh.write("\n")
 
 
 def key(found):
@@ -365,13 +428,35 @@ def main(argv=None):
     p.add_argument("--tables")
     p.add_argument("--keep", help="a file for every run's own passes, outside the repository; one broken off goes on from it")
     p.add_argument("--write", action="store_true")
+    p = sub.add_parser("again", help="the bands B3 named, on more draws")
+    p.add_argument("before")
+    p.add_argument("after")
+    p.add_argument("key", help='the comparison kept: "19 20 166 1/3"')
+    p.add_argument("--draws", type=int, default=6)
+    p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--tables")
     sub.add_parser("show", help="the comparisons kept")
     a = ap.parse_args(argv)
     if a.cmd == "show":
         for k, f in kept().items():
             print(f"{k}: {'PASSED' if f['passed'] else 'NOT PASSED'} ({f['date']}, {f['pieces']} pieces)"
-                  + "".join(f"\n    {r} {v}" for r, v in f["rules"].items() if v != "holds"))
+                  + "".join(f"\n    {r} {v}" for r, v in f["rules"].items() if v != "holds")
+                  + "".join(f"\n    asked again, cylinder {b['cylinder']} {b['state']} {b['rpm']} rpm: {b['deg']:+.2f} +- {b['err']:.2f}, "
+                            + ("it stands" if b["stands"] else "it does not stand") for b in f.get("again", ())))
         return 0
+    if a.cmd == "again":
+        everything = kept()
+        found = everything[a.key]
+        if [release_of(x)[0] for x in (a.before, a.after)] != [found[x]["sha256"] for x in ("before", "after")] or found["tune"]:
+            raise SystemExit(f"{a.key} is of other images, or tuned")
+        if not found["named"]:
+            print("B3 named no band there")
+            return 0
+        found["again"] = again(a.before, a.after, found, a.draws, a.jobs, a.tables)
+        found["passed"] = passed(found["rules"], found["again"])
+        keep_all(everything)
+        print("PASSED" if found["passed"] else "NOT PASSED")
+        return 0 if found["passed"] else 1
     expected = [(t, expectation(t)) for t in a.expect]
     for image in (a.before, a.after):
         drive.m59loop.owned(image)
@@ -379,9 +464,7 @@ def main(argv=None):
     if a.write:
         everything = kept()
         everything[key(found)] = found
-        with open(KEPT, "w", encoding="utf-8") as fh:
-            json.dump(everything, fh, indent=1)
-            fh.write("\n")
+        keep_all(everything)
     return 0 if found["passed"] else 1
 
 

@@ -107,7 +107,9 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   stand and pulls in it, **what the image moves written as
                   `--expect` before the run**, some 45 minutes in the
                   background, unasked, its answer in `lab/beside.json`
-                  committed with the image and told him; a step beside the
+                  committed with the image and told him; **a band its rule B3
+                  names is asked again before anything is said of the image**
+                  (`lab/beside.py again`, ten minutes); a step beside the
                   gate and no part of it (a learnt engine; `numpy`): NOT
                   PASSED refuses no write by itself, it is looked into and
                   he decides; `lab/test_beside.py` is red until the newest

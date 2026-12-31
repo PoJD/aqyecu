@@ -99,6 +99,17 @@ class AMomentsChance(unittest.TestCase):
         self.assertIn("cylinder 1 open", self.ruled(-4.0))
 
 
+    def test_a_band_asked_again(self):
+        rules = {"B2": "holds", "B3": "does not hold: cylinder 2 open 2400-2800 rpm -3.34"}
+        self.assertFalse(beside.passed(rules))
+        self.assertTrue(beside.passed(rules, [{"stands": False}]))
+        self.assertFalse(beside.passed(rules, [{"stands": True}]))
+        self.assertFalse(beside.passed(dict(rules, B2="does not hold: x"), [{"stands": False}]))
+        two = [8.7, 17.4, 8.7, 8.7, 17.4, 8.7]                                      # one piece, two ways to end
+        self.assertFalse(beside.stands(two, two[::-1])[2])
+        self.assertTrue(beside.stands([10.0, 10.1, 9.9, 10.0], [8.5, 8.6, 8.4, 8.5])[2])
+
+
 class GoingOn(unittest.TestCase):
     def test_a_comparison_broken_off_goes_on_from_its_file(self):
         s = {"t": np.arange(500) * drive.PASS_S, "rpm": np.full(500, 2000.0), "throttle": np.full(500, 9.0), "kmh": np.full(500, 60.0), "gear": np.full(500, 4), "closed": np.ones(500, dtype=bool)}
@@ -134,7 +145,7 @@ class TheKept(unittest.TestCase):
     @unittest.skipIf(np is None, "numpy is not installed")
     def test_what_is_kept_says_what_its_rules_say(self):
         for k, found in beside.kept().items():
-            self.assertEqual(found["passed"], beside.passed(found["rules"]), k)
+            self.assertEqual(found["passed"], beside.passed(found["rules"], found.get("again", ())), k)
             self.assertEqual(k, beside.key(found))
 
 

@@ -144,6 +144,11 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
 108°; the idle as release 19's; no knock at full throttle from 3,800 to 6,300 rpm on `167`, five of cylinder 3's over it, four of them
 as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, a sound and no knock.
 
+**Driven beside release 19 at the desk** (31/12/2026, two thirds of `166` on the learnt engine; `../lab/README.md`, *Release 20
+beside release 19*): **passed** — no reset, no new fault, the load, the controller and every cylinder's spark release 19's, but
+cylinder 3's at full throttle over 5,880 rpm, 1.3° later for the 1.5° foretold. The first image so tried; under a load of 117
+cylinder 3 has no more than release 19 gave it (`docs/proposals.md` C89).
+
 ---
 
 ## Release 19 — built and written 30/12/2026, 21:04
@@ -232,6 +237,11 @@ is: the converter reads none of the new page and takes the frames as before. Cyl
   stands a step later than release 15's at a load of 130 and a step earlier from 140, and at
   3,800 and 4,000 rpm a step later at 120 and a step earlier at 130 — what release 17's fold and the kept correction left
   together, and what was driven.
+
+**Driven at the desk on its own drive** (31/12/2026, two thirds of `166` on the learnt engine, as the older image beside
+release 20; `../lab/README.md`, *Release 20 beside release 19*): no reset, no hole in the load at full throttle, the controller
+never carried lean into a pull, and the road speed, the load, the spark and the controller where the car had them, but the
+load at full throttle, 4.2 off the car's in the mean, the learnt engine's own.
 
 ---
 
