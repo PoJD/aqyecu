@@ -155,20 +155,14 @@ SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`.
    cylinder 2's knocks there are knocks.
 8. **Overrun as it comes**, in 3rd or 4th from some 2,500 rpm down, for the compression a second
    time: about ten minutes in all, over as many drives as the road gives.
-9. **A second capture, for the tyres, without `--filter`** — this one alone: once the pulls and the
-   rest are in, the first capture is closed and `python tools/usbtin_capture.py --out …` begun with no
-   filter, **some 30 km over 50 km/h**, no pulls asked. Uploaded whole to `raw-captures` as
-   `…_unfiltered_z1.txt.gz`; never committed whole.
 
 **If P0016 ever comes**: the engine off, the belt and its marks looked at before it is driven on.
 
-## The converter's 10.0 and the display's file — built, flashed after the tyres are measured
+## The converter's 10.0 and the display's file — built, may be flashed
 
 Built 30/12/2026 (canfuel's `changelog.md`, *10.0*; Part 2, *The converter's 10.0*).
-- **Before the flash: the tyres measured again** (*the owner*, 31/12/2026; open until it is done). All four were
-  let down to their pressures the night of 30–31/12. Release 20 written and driven first, with its
-  capture without the filter (step 2, 9); a cloud session then runs the tyres' measuring on it
-  anew (Part 2, *The tyres, measured again*). **Its answer first, then the converter is flashed.**
+The tyres measured again on their pressures, 31/12/2026: **the limit holds, the flash may go on** (Part 2,
+*The tyres, measured again*).
 - **The flash and the display's file in one session**, never one without the other: canfuel's
   `python tools/flash.py --power-from-programmer --preserve-eeprom` (the display unplugged, the
   PICkit on, JP2 off, the ignition off, each confirmed), then the display back and mfd15's
@@ -177,7 +171,7 @@ Built 30/12/2026 (canfuel's `changelog.md`, *10.0*; Part 2, *The converter's 10.
   Knocks 0; page 5 Knock1 to Knock4 at 0 two seconds after the start; the trip, the tank and the
   average as they were; CylConfig and Learn as before.
 - **After the flash, for the tyres**: all four at their pressure, cold; the first 20 km over
-  50 km/h teach it, Tire −1 to 0.
+  50 km/h teach it, Tire −1 to 0 — **some of it at 60 to 80, some at 110 to 130, not all motorway**.
 - **The tyres' check, once, no tyre ever under its pressure**: all four, cold, pumped 0.4 to 0.5 bar over
   their pressure (no higher than the full-load figure on the car's sticker and the tyre's own maximum); **the
   gesture** — ignition on, engine stopped, the accelerator held to the floor, the brake three
@@ -446,7 +440,7 @@ change's own step says which.
      in by `ecuclear.py` listening (the image in the ECU sends its fault page;
      *the owner*, 20/12: whichever is plugged in); on a captured drive
      alone the capture's first fault page (0x6B6; 0x6B1 to release 9) is it.
-2. The USBtin capture from before the ignition, **always with `--filter kept`** (but release 20's second, for the tyres: step 2, 9), **no VCDS log** on an
+2. The USBtin capture from before the ignition, **always with `--filter kept`**, **no VCDS log** on an
    image with both frames (`…-tel3` to `…-tel8`) or the new ones
    (`…-tel9`, the image in the ECU)
    unless the step names groups. On an image with 0x6B0 alone: 003,
@@ -804,20 +798,28 @@ A tyre put 0.3 % off in the numbers is named rightly in 99 windows of 100, at 0.
   set otherwise than when taught; never with a tyre soft, which it would take for right. **The gesture**: ignition on, engine stopped, the accelerator held
   to the floor and the brake pressed three times.
 
-**The tyres, measured again — why.** Every one of the twenty drives above was on tyres pumped over their
-pressures, all four, by the owner's check of 30–31/12; he let them down that night (neither the figures before
-nor whether they were cold is told). The rule was measured on a state the car is no longer in. **The capture
-has to be without the filter**, and is read by canfuel's `test/tyre_scan.c`, the converter's own code
-(`make -C ../canfuel/test build/tyre_scan`; over the twenty drives: 0.043 % rms, the furthest 0.10 %, Tire 0): `--filter kept` does not let 0x4A0 or 0x5A0 in, so `166` and the drive's first
-capture say nothing of a wheel. Asked of it, by the same rule — over 50 km/h, windows of 4.7 km, the first four
-the reference:
-- **where the figure stands now**: a step from the three months' is expected and is no fault, the four not
-  having been let down by the same share; it is why the converter is to be taught after this and not before;
-- **whether it stands as still**: every window behind the reference within 0.15 % of it, no two running over 0.2 %.
-  *Predicted: it does.* Then the limit of 0.2 % and the converter's code stay as designed;
-- **wider than that**: the limit is set anew before anything is flashed. Two windows and more behind the
-  reference are the least that says anything, hence the 30 km; fewer is not measured yet.
-- The first minutes are the tyres warming; the reference is taken with and without the first window.
+**The tyres, measured again.** The twenty drives above were on tyres over their pressures, all four, by the
+owner's check of 30–31/12; he let them down that night (neither the figures before nor whether they were cold
+is told). So the rule was asked once more, of `168`'s capture without the filter (31/12/2026, 02:16, half an
+hour, release 20 in the ECU), by canfuel's `test/tyre_scan.c`, the converter's own code (`make -C
+../canfuel/test build/tyre_scan`). *Predicted: every window behind the reference within 0.15 % of it, no two
+running over 0.2 %.* **Read: it holds, and 10.0 is flashed as it is.**
+- Six windows of 4.7 km, two behind the four of the reference: **+0.047 and −0.005 %, Tire 0**; without the first
+  window, the tyres warming, the one left −0.031 %.
+- **It stands as still as before**: the six scatter by 0.045 % (one sigma) for the twenty drives' 0.039; in
+  windows of 1.2 km 0.049 for 0.048.
+- **The step from the three months' is small**: the mean −0.053 % for −0.010, inside what single drives
+  differ by; held to the old reference no window is over 0.07 %. The four were let down by about the same share.
+- **One wheel put faster in the numbers by 0.25, 0.3 and 0.4 % is named rightly each time**, all four wheels, at
+  the second window behind the reference.
+- **The figure rises with the road speed, and always has** (the laptop's own note on `168`): over the
+  twenty drives −0.056 % at 50 to 65 km/h, −0.015 at 80 to 95, +0.030 at 110 to 125; on `168` −0.125, −0.066
+  and −0.009, the same slope a little lower. *Reasoned*: the driven front pair slips a little with the pull.
+  So a reference taught wholly on a motorway stands some 0.09 to 0.12 % off on a slow road: under the
+  limit, no false alarm, but a soft tyre is then found sooner on one side and later on the other. **It is
+  taught on a mixed road** (Part 1); the code stays.
+- *What it does not show*: two windows are the least that says anything, and no tyre was soft. The check with one
+  tyre 0.4 to 0.5 bar under the rest stays (Part 1).
 
 **As built** (canfuel `365b0d2`, 30/12/2026): 214 bytes of program memory left of 32,768, RAM a third
 used, the fast arithmetic not touched. Run over the captures the converter's count is right: on
