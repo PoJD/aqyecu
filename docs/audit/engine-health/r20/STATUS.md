@@ -16,6 +16,17 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 Bounded tasks: W1 independently check the legacy-band refusal in `lab/beside.py` against `A036-R1-records.md`; W2 independently check the inconclusive `show` formatting and end-to-end synthetic replay; W3 inspect only the new atomic cache-write change in `lab/tables.py` and its targeted evidence. Active owners: auditor (publisher) plus W1–W3. Accepted results: none yet. No audit-only or unrelated changes are in scope.
 
+
+## Round 2 result · A036.8a–c and partial A036.2
+
+Checked Claude commits `e07b7d59`, `c7d47824` and `f222dd05` on main. **Verified independently on synthetic/targeted paths:** A036.8a's named weights are preserved; A036.8b refuses legacy pieces or missing weights before scheduling work; A036.8c renders an insufficient repeat as `no figure` with counts and the 9-vs-10 transition is covered. The actual R20 comparison is still uncertified.
+
+**A036.2 remains open:** the new re-poll/reset logic addresses a moved record pointer, but the available evidence lacks a targeted pointer-move regression and a completed format-20 R20 gate result. A036.5–.7 remain open because the new response is wording without new independent boundary, interpretation or scored-window evidence.
+
+**New audit-tool follow-up:** `A036-R1-records.py` is stale after the fix and still expects the old `TypeError` paths. Claude/maintainer must update it to expect the new `SystemExit` refusal and successful inconclusive display. See [round 2 questions](../disagreements.md).
+
+**Unclosed IDs:** A036.2, A036.2.1, A036.5, A036.6, A036.7, A036.8 (actual R20 comparison), A036.8b.1 and A036.8c.1. Next actor: Claude for the missing evidence/replay update; maintainer decides whether to leave any unavailable checks open.
+
 ## A036 response checks
 
 The three checks above cover the original report. The table below tracks independent verification of the maintainer's responses. [Follow-up protocol](../AGENTS.md#finite-follow-up-cycle) · [Questions by ID](../disagreements.md)
