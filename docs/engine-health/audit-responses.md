@@ -173,6 +173,7 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A036.8 | accepted | 31/12/2026 | `lab/beside.py` (`again`, `one_draw`, `answer`, `passed`, `named`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
 | A036.8a | accepted | 31/12/2026 | `lab/beside.py` (`named`, `contrast`, `answer`, `one_draw`, `again`), `lab/test_beside.py`; `lab/README.md` |
 | A036.8b, A036.8c | accepted | 31/12/2026 | `lab/beside.py` (`again`, `figure`), `lab/test_beside.py` |
+| A036.8b.1, A036.8c.1 | accepted; the replay is the auditor's to change | 31/12/2026 | — |
 | A036.9 | accepted | 31/12/2026 | `lab/beside.py` (`_apart`, `Band`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
 
 ---
@@ -4771,7 +4772,7 @@ bits none passes now.
 *On the ECU itself* the stricter reading failed first, at 2,600 rpm with the edge home again: the page said eight records, the memory seven. The
 check was wrong: a fault of the desk's own throttle body, which does not move (its entry `27`), is filed and taken back within one pass, and the memory was looked at ten
 times a second; one before ours taken out moves ours too. It is looked at pass by pass now and the record followed; both are tests of their own (round 2's
-question), made with the memory and the frames as they came there.
+A036.2.1), made with the memory and the frames as they came there.
 
 ### A036.3 — The tolerance depends on direction: **accepted**
 
@@ -4798,6 +4799,10 @@ gives alike is said; his two boundary cases give nobody the rise, and with the c
 knocks under its numbers, or a count gone back, is a silence. Held to every possible pairing on 4,000 small random cases: none differs. `167`
 stays at 13 of 39, `168` at its one.
 
+*Round 2* has this as wording alone. It is not: `c7d4782` changes `heard_knocks()`, with his two boundary cases, the rise at 0.9 s that stays known, the
+count at nought and both silences as `test_a_knock_not_known_of_competes_for_a_rise_behind_the_first_page`, and every possible pairing on 500 random captures of the page is now a test too
+(`test_what_is_said_is_what_every_pairing_says`; it fails with the knocks before the first page taken out).
+
 ### A036.6 — Mixed groups mislabel a rise as a page time: **accepted, and the prose with it**
 
 *Applied*: a run with a knock not known for its own is printed by its stretch, with how many rises lie in it and how many knocks are
@@ -4808,6 +4813,9 @@ exhaust's, stays *reasoned* wherever it is said. Cylinder 3's bursts are 8 and 1
 
 **Round 1**, **accepted**: C87, `open.md` and S17 say *most likely* a sound, *reasoned*; the cycles between decisions are said to be an estimate
 from the retard and the engine speed; the two bursts at the top are 1.25 s.
+
+*Round 2*: nothing more is claimed than that the level stays while the spark goes later; what makes the noise no recording here can say, and the
+documents say so. No evidence is to come for it until the exhaust's resonance is put right (`../proposals.md` C87).
 
 ### A036.7 — Drive seeds do not vary burn scatter: **accepted; the scatter left out, on purpose**
 
@@ -4839,6 +4847,11 @@ weights is refused as the older ones are. The comparison running as this is writ
 Both as he has them, his replay run. *Applied*: a record whose bands were named by the older rule is refused before anything is run, with
 what to do (`run` it anew, then `again`); an answer without a figure is shown as that, with its draws and burns in common. Tests: from
 the draws through the file to `show`, at nine and ten burns, and the older shape refused. The older rule's answer is shown as such.
+
+#### A036.8b.1, A036.8c.1 — The replay `A036-R1-records.py` expects the old failures (round 2): **accepted as a fact; the change is the auditor's**
+
+It does stop at the refusal it was written before. The file stands in `docs/audit/`, which is the auditor's alone and never edited from here. The
+two new behaviours are held on this side by `lab/test_beside.py`: `test_a_band_named_by_the_older_rule_is_refused` and `test_an_answer_without_a_figure_is_shown`.
 
 ### A036.9 — One shared candidate burn can satisfy B6: **accepted**
 

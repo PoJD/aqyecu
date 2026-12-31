@@ -13,6 +13,7 @@ import errno
 import io
 import json
 import os
+import random
 import tempfile
 import unittest
 import unittest.mock
@@ -915,6 +916,45 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
             got, lost, silent = ecuframe.heard_knocks(rows)
             self.assertEqual(([k.loud for k in got], lost), ([31, 32], []))
             self.assertEqual([tuple(round(t, 2) for t in s) for s in silent], [gap])
+
+    def test_what_is_said_is_what_every_pairing_says(self):
+        """Every pairing in order of as many rises as can be, with nought to all the rises behind the first page a knock's
+        not known of: a rise is a knock's where all of them have it so, and nowhere else."""
+        def pairings(windows, rises):
+            best = [[]]
+
+            def on(i, k, so_far):
+                if i == len(windows):
+                    if len(so_far) > len(best[0]):
+                        best[:] = [so_far]
+                    elif len(so_far) == len(best[0]):
+                        best.append(so_far)
+                    return
+                on(i + 1, k, so_far)
+                for j in range(k, len(rises)):
+                    if windows[i][0] <= rises[j] <= windows[i][1]:
+                        on(i + 1, j + 1, so_far + [(i, j)])
+            on(0, 0, [])
+            return best
+        dice, given, withheld = random.Random(36), 0, 0
+        for _ in range(500):
+            n = base = dice.randrange(1, 200)
+            counts = [n := n + dice.choice((0, 0, 1, 1, 2)) for _ in range(dice.randrange(1, 4))]
+            rows = [ecuframe.Row(i * 0.52, 0, 0, dict(heard_n=k, **{f"heard_{x}{j}": v for j in (0, 1) for x, v in
+                    (("at", ((k - 1 + j) & 63) << 2), ("loud", 30), ("limit", 25))})) for i, k in enumerate([base, *counts])]
+            rises = sorted(round(dice.uniform(-0.1, 0.52 * len(counts) + 0.1), 3) for _ in range(dice.randrange(5)))
+            windows = [(0.52 * i - ecuframe.HEARD_EARLY, 0.52 * (i + 1) + ecuframe.HEARD_LATE)
+                       for i, (a, b) in enumerate(zip([base, *counts], counts)) for _ in range(b - a)]
+            near, sure = sum(t <= ecuframe.HEARD_LATE for t in rises), None
+            for g in range(near + 1):
+                for one in pairings([(-1.0, ecuframe.HEARD_LATE)] * g + windows, rises):
+                    this = {i - g: rises[j] for i, j in one if i >= g}.items()
+                    sure = set(this) if sure is None else sure & this
+            got = {k.at - 1: k.rise for k in ecuframe.heard_knocks(rows, [(t, 1, 3.0, "knock") for t in rises])[0]}
+            said = {(i, t) for i, t in got.items() if t is not None}
+            self.assertEqual((len(got), said), (len(windows), sure), (counts, rises))
+            given, withheld = given + len(said), withheld + len(got) - len(said)
+        self.assertGreater(min(given, withheld), 100)
 
     def test_a_silence_of_the_page_begins_the_count_anew(self):
         e = lambda n, loud: ((n & 63) << 2 | 1, loud, 20)     # noqa: E731
