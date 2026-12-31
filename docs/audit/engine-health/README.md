@@ -1,6 +1,6 @@
 # Independent engine health reviews
 
-[Audit runner and recovery](runner/README.md) · [Coordinator instructions](AGENTS.md)
+[On-demand reviews and follow-up checks](AGENTS.md) · [A036 response status](r20/STATUS.md)
 
 [R6 and C14 consolidated draft](work/FINAL.md) · [R6 checkpoints](work/STATUS.md) · [A020 · R6 to R13](A020-R13.md) · [Checkpoints](r13/STATUS.md) · [R6 workflow](work/SPEC.md)
 

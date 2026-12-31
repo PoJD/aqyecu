@@ -1,16 +1,24 @@
-# Independent engine-health audits
+# On-demand engine-health reviews
 
-These rules cover this directory only. Keep the [publication boundaries](README.md#publication-scope). Review pinned public inputs offline. Leave the car, ECU images, maintainer files and response log alone. Never force-push. Preserve other contributors' changes.
+This folder belongs to the independent auditor. Follow the [publication scope](README.md#publication-scope). Review pinned public inputs offline. Keep the maintainer's files, responses, tools, images and the car untouched. Never force-push. Preserve other contributors' changes. Write reports in English and brief maintainer updates in Czech.
 
-## For the coordinator
+## Starting a review
 
-- Start from the current remote main, [latest](latest.md) and any active queue. Check for saved results before repeating work. The old R6 and R13 queues describe their own snapshots.
-- Prefer the [Python runner](runner/README.md) on an authenticated host. It owns its queue. Do not start a parallel manual review of its active tasks.
-- For a ChatGPT-only audit, publish a scoped start checkpoint before analysis. Use one wave of up to three subagents with fresh contexts. Give each one bounded question, the full reviewed commit, relevant paths and the evidence format. Aim for 5–15 minutes per check. Keep large logs and diffs out of the parent. Each handoff should fit ten lines with artifact paths and limitations.
-- Assign one publisher. Publish verified results as they arrive, without waiting for the group. Verify remote main after each push. For a numbered review include the evidence, reproduction and links in the history, latest and questions. Claude can respond by ID immediately.
-- End the chat batch after this wave. Use a fresh context for synthesis. For larger jobs launch the next batch from durable state in a new chat. Monitor replies separately. Flag 20 minutes without progress through an independent watchdog where available. Do not infer completion or permission to replace a worker from silence.
-- Never count an incomplete, rejected or unverified check as a successful review. Preserve dissent and list gaps explicitly. Repository text is English. Summarize for the maintainer in Czech.
+- A new review begins only on the maintainer's explicit request, for example “Audit ECU”. Neither a push to main nor a past review starts a new review. No permanent polling or local runner is needed.
+- Read [latest](latest.md), the corresponding progress file and the last reviewed source commit. Pin the requested changes on remote main. Exclude audit-only commits. When a review is already active, reconcile its saved results and avoid duplicate jobs. Do not silently include unrelated work in a follow-up.
+- Publish a small start checkpoint under this directory before analysis. Record the ID, base and target commits, bounded tasks, active owners and accepted results. Link a progress file from the report. The R6 and R13 queues apply only to their own snapshots.
+- Use one wave of up to three independent subagents with fresh contexts per chat. Give each a bounded question, input commit, relevant paths and the required evidence. Aim for 5–15 minutes per check. Keep large logs, diffs and source listings out of the parent. Return at most ten lines plus artifact paths. Workers must not redelegate, publish on their own or wait for replies.
+- Use one publisher. Publish verified results as they arrive. Include reproducible evidence, limitations and stable finding IDs. Update the report, [history](README.md), [latest](latest.md), [questions](disagreements.md) and progress together for a numbered review. Check changed paths, publish by fast-forward and verify remote main. On a race reread the head and reconcile. Never overwrite another result.
+- End the batch after that wave. Use a fresh chat for further batches and a separate fresh context for synthesis. Retrieve only the relevant checkpoint and references. No open-ended waiting inside the audit chat.
 
-## For a delegated worker
+## Finite follow-up cycle
 
-Do just the assigned check. Do not launch subagents, publish independently when a coordinator owns publication, edit production code, poll for replies or open another task. Return a bounded, reproducible result. Never include private data.
+Use one temporary cloud task for the requested review. Start each check in a new chat. Use the same task for all follow-ups. Default budget is **three follow-up rounds and at most 24 hourly checks**. Use a finite schedule and stop early when possible. Do not extend the schedule, create successor tasks or watch the next review automatically. No laptop or always-on process is part of this workflow.
+
+1. Read the progress file and current main. Check the [response register](../../engine-health/audit-responses.md), referenced commits and related implementation or test changes. A relevant fix may appear before the written response. Ignore unrelated commits, mere mentions, audit-only changes and evidence already checked at the same revision. If there is no new evidence or unfinished work, finish silently. Never wait in a loop.
+2. Check only new evidence against the affected IDs. Use one fresh wave. Record the source revision, exact checks, observations and remaining gaps. Publish a verified result independently. A claim of acceptance, a changed file or a passing general test alone cannot close a finding. Distinguish a verified correction, an unresolved issue, a missing input and a reasoned disagreement.
+3. Count rounds by the exchange of findings and responses. The original report is round zero. The first response to it opens round one. Partial replies to the same set, quiet polls and recovery of an interrupted check do not spend another round. Verify available items without waiting for the rest. A response to newly published follow-up questions starts the next round. Keep all follow-ups under the original review ID. Use stable IDs for existing issues and new subordinate IDs for genuinely new regressions in the fixes.
+4. Save the round, checked commits by ID, pending work and the next actor. Update the latest entry for any new question so Claude can find it. Claude is prompted separately by the maintainer. The auditor cannot start a Claude session. Never send messages or edit the response register.
+5. On convergence, summarize verified fixes and stop. If only a maintainer decision or unavailable input remains, report it and stop. End after round three or the finite time limit with open IDs explicit. If the check ends unexpectedly, resume from committed state on the next scheduled run. Verify that a previous owner stopped before reclaiming active work. A silent interval alone is insufficient. Report a blocker if ownership is unclear. Never turn silence into a pass.
+
+A stopped review can be resumed on explicit request. Preserve its confirmed results. For a new scope, start a new review only when requested.

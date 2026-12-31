@@ -9,3 +9,15 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 | R19 vs R20 · paired evidence | [verified](../A036-beside.md) |
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
+
+## A036 response checks
+
+The three checks above cover the original report. The table below tracks independent verification of the maintainer's responses. [Follow-up protocol](../AGENTS.md#finite-follow-up-cycle) · [Questions by ID](../disagreements.md)
+
+| IDs | Evidence received | Independent check |
+| --- | --- | --- |
+| A036.1–4 | Awaiting response | Open |
+| A036.5–6 | Awaiting response | Open |
+| A036.7–9 | [Changes to the paired comparison](https://github.com/PoJD/aqyecu/commit/851e773ae4a9efb4edc89c8f229a36389f3f2062) | Queued for verification |
+
+Round 1 of 3 is open. No follow-up result has been counted yet. Check the queued implementation even if the response register is still pending. Keep further partial responses to these original questions in this round.
