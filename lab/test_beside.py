@@ -1,7 +1,9 @@
 """beside.py: the rule on drives made up. No image: the program is the owner's."""
 import json
 import os
+import pickle
 import sys
+import tempfile
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -79,6 +81,27 @@ class TheRule(unittest.TestCase):
                 beside.expectation(text)
         self.assertEqual(beside.expectation("let go lam"), {"state": "let go", "cell": "lam"})
         self.assertEqual(beside.expectation("all let go 1800-2000 = +0.75")["cylinders"], (1, 2, 3, 4))
+
+
+class GoingOn(unittest.TestCase):
+    def test_a_comparison_broken_off_goes_on_from_its_file(self):
+        s = {"t": np.arange(500) * drive.PASS_S, "rpm": np.full(500, 2000.0), "throttle": np.full(500, 9.0), "kmh": np.full(500, 60.0), "gear": np.full(500, 4), "closed": np.ones(500, dtype=bool)}
+        with tempfile.TemporaryDirectory() as d:
+            image, keep = os.path.join(d, "a.bin"), os.path.join(d, "keep.pkl")
+            with open(image, "wb") as fh:
+                fh.write(b"one")
+            work = [(image, 166, s, a, a + 100, True, 1, False, None) for a in (0, 100, 200)]
+            self.assertEqual(beside.began(None, work), [])
+            self.assertEqual(beside.began(keep, work), [])
+            with open(keep, "ab") as fh:
+                for n in (7, 8):
+                    pickle.dump((None, {"n": n}, 0, []), fh)
+                fh.write(pickle.dumps((None, {"n": 9}, 0, []))[:-5])      # the break in the middle of a record
+            for _ in range(2):
+                ran = beside.began(keep, work)
+                self.assertEqual([(r[0].a, r[0].n, r[2]["n"]) for r in ran], [(0, 100, 7), (100, 100, 8)])
+            with self.assertRaises(SystemExit):
+                beside.began(keep, work[:2])
 
 
 class TheKept(unittest.TestCase):

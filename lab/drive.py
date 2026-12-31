@@ -61,6 +61,7 @@ with four stretches of `146` seen in the building):
 (`m59loop.owned()`), never the repository's. Some four seconds of a
 processor for one of the car's, and `LEAD` more to begin each piece."""
 import argparse
+import copy
 import json
 import math
 import os
@@ -450,7 +451,28 @@ def one(job):
     got = drive(loop, way, brake, model, flat)
     start = loop.time - way.n * PASS_S          # every burn: seconds behind the piece's start, the cylinder, its spark, lambda
     got["burns"] = np.array([(r[0] - start, r[1], r[3], r[5]) for r in loop.engine.rows[n:]])
-    return way, brake, got, len(loop.resets), faults(loop)
+    return None, brake, got, len(loop.resets), faults(loop)
+
+
+def back(pool_, jobs):
+    """`one()` on each of `jobs`, in their order, each piece's `Way` put to
+    it here: it holds the whole drive's series, and sent home with every
+    run a hundred runs were ten gigabytes (31/12/2026)."""
+    for job, ran in zip(jobs, pool_.map(one, jobs)):
+        yield (way_of(job), *ran[1:])
+
+
+_WAYS = {}
+
+
+def way_of(job):
+    """The `Way` of one of `one()`'s jobs, a drive's own arrays held once."""
+    s, a, b = job[2:5]
+    if id(s) not in _WAYS:
+        _WAYS[id(s)] = Way(s, a, b)
+    way = copy.copy(_WAYS[id(s)])
+    way.a, way.n, way.t0 = a, b - a, float(s["t"][a])
+    return way
 
 
 def faults(loop):
@@ -570,7 +592,7 @@ def whole(image, capture, piece=30.0, flat=True, jobs=4, seed=1, quick=False, ta
         left[f"{every - 1} pieces of {every}"] = piece * (len(got) - len(got[skip::every]))
         got = got[skip::every]
     with ProcessPoolExecutor(jobs) as pool_:
-        return gather(capture, piece, flat, left, pool_.map(one, [(image, capture, s, a, b, flat, seed, quick, tune) for s, a, b in got]), len(got), out)
+        return gather(capture, piece, flat, left, back(pool_, [(image, capture, s, a, b, flat, seed, quick, tune) for s, a, b in got]), len(got), out)
 
 
 def gather(capture, piece, flat, left, ran, many, out=sys.stdout):

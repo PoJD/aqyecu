@@ -220,15 +220,45 @@ def release_of(image):
     return sha, None
 
 
+def began(keep, work):
+    """What `keep` holds of `work` already, one record a run in their order
+    behind the first, which names them: a comparison broken off goes on from
+    there. A file of other runs is refused, one with none begun."""
+    if not keep:
+        return []
+    mine = [(release_of(w[0])[0], w[1], w[3], w[4], *w[5:]) for w in work]
+    ran = []
+    if not os.path.exists(keep):
+        with open(keep, "wb") as fh:
+            pickle.dump(mine, fh)
+        return ran
+    with open(keep, "rb") as fh:
+        if pickle.load(fh) != mine:
+            raise SystemExit(f"{keep} holds the runs of another comparison")
+        whole = fh.tell()
+        while True:
+            try:
+                x = pickle.load(fh)
+            except (EOFError, pickle.UnpicklingError):
+                break
+            whole = fh.tell()
+            ran.append((drive.way_of(work[len(ran)]), *x))
+    os.truncate(keep, whole)                    # a record the break cut in two is run again
+    return ran
+
+
 def run(before, after, capture, expected=(), every=3, skip=0, piece=30.0, standing=5, jobs=4, tune=None, tables_dir=None, keep=None, out=sys.stdout):
     got, left = drive.pieces(capture, piece, tables_dir, standing=standing)
     left[f"{every - 1} pieces of {every}"] = piece * (len(got) - len(got[skip::every]))
     got = got[skip::every]
     work = [(image, capture, s, a, b, True, seed, False, t) for s, a, b in got for image, seed, t in ((before, 1, None), (after, 1, tune), (before, 2, None))]
-    ran = []
+    ran = began(keep, work)
     with ProcessPoolExecutor(jobs) as pool:
-        for x in pool.map(drive.one, work):
+        for x in drive.back(pool, work[len(ran):]):
             ran.append(x)
+            if keep:
+                with open(keep, "ab") as fh:
+                    pickle.dump(x[1:], fh)
             if len(ran) % 15 == 0:
                 print(f"  {len(ran)} of {len(work)} runs", file=sys.stderr, flush=True)
     names = [release_of(before), release_of(after)]
@@ -240,9 +270,6 @@ def run(before, after, capture, expected=(), every=3, skip=0, piece=30.0, standi
     for i in range(0, len(ran), 3):
         way, brake = ran[i][0], ran[i][1]
         rows.append((drive.state_of(way, brake), *((r[2], r[3], r[4]) for r in ran[i:i + 3])))
-    if keep:                                    # every run whole, for another look without another hour
-        with open(keep, "wb") as fh:
-            pickle.dump(rows, fh)
     told = tell(rows)
     rules = judge(told, expected)
     print(f"\n--- release {names[1][1]} beside {names[0][1]} on {capture}: the mean size of the difference, and the older image's against itself", file=out)
@@ -301,7 +328,7 @@ def main(argv=None):
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--tune", help="what is asked of AFTER over CAN: \"20: full 4000=-1\"")
     p.add_argument("--tables")
-    p.add_argument("--keep", help="a file for every run's own passes, outside the repository")
+    p.add_argument("--keep", help="a file for every run's own passes, outside the repository; one broken off goes on from it")
     p.add_argument("--write", action="store_true")
     sub.add_parser("show", help="the comparisons kept")
     a = ap.parse_args(argv)
