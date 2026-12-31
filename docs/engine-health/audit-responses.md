@@ -4768,6 +4768,11 @@ records there, page 11 has to be of the parts' own round of pages, and one recor
 kind, how often, with what cells and when. "Byte for byte" is withdrawn: bytes 3, 5 and 6 of a record never travel. Of his 120 single
 bits none passes now.
 
+*On the ECU itself* the stricter reading failed first, at 2,600 rpm with the edge home again: the page said eight records, the memory seven. The
+check was wrong: a fault of the desk's own throttle body, which does not move (its entry `27`), is filed and taken back within one pass, and the memory was looked at ten
+times a second; one before ours taken out moves ours too. It is looked at pass by pass now and the record followed; both are tests of their own (round 2's
+question), made with the memory and the frames as they came there.
+
 ### A036.3 — The tolerance depends on direction: **accepted**
 
 His table is the window's arithmetic, and a count of 25 takes either side. Written so; the tooth is said to be general

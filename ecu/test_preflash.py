@@ -953,6 +953,38 @@ class TheRecordOnTheBus(unittest.TestCase):
         self.assertTrue(self.wrong(sent(6), grows=True))
         self.assertTrue(self.wrong(sent(8), grows=True))
 
+    def test_a_record_before_it_taken_out_moves_it(self):
+        """The number it had is another's then: what was heard under it is dropped, and the page set to it anew."""
+        class Moves(self.Fake):
+            def run(fake, s):
+                super().run(s)
+                two = fake.time < 0.4
+                table = (b"\x02" + self.REC[1:] if two else b"") + self.REC
+                fake.m[t.FAULTS:t.FAULTS + 32] = table.ljust(32, b"\0")
+                fake.m[t.FAULTS_END:t.FAULTS_END + 2] = (t.FAULTS + len(table)).to_bytes(2, "little")
+        old = [(at, d[:2] + bytes((d[2] | 1,)) + d[3:]) for at, d in self.pages(count=2, at=(0.2, 0.3, 0.5)) if d[0] >> 4 == 6]
+        new = self.pages(at=(0.72, 1.24, 1.76), edge_at=1.0)
+        fake = Moves(sorted(old + new), self.REC)
+        fake.run(0.0)
+        told = p.on_page(fake, t.BELT_ENTRY)
+        self.assertEqual((p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30)), told["fault_i"], told["faults"]), ([], 0, 1))
+        self.assertAlmostEqual(told["span"], 1.04)
+        self.assertEqual(fake.can.r[t.SHOWN & 0xFF], 0xFF)          # the first record's next
+        self.assertIsNone(p.on_page(Moves(old, self.REC), t.BELT_ENTRY))
+
+    def test_a_fault_of_one_pass_is_in_the_count_of_that_pass_alone(self):
+        class Flickers(self.Fake):
+            def run(fake, s):
+                super().run(s)
+                n = 2 if 0.71 <= fake.time < 0.72 else 1
+                fake.m[t.FAULTS + 16:t.FAULTS + 32] = b"\x02" + self.REC[1:]
+                fake.m[t.FAULTS_END:t.FAULTS_END + 2] = (t.FAULTS + 16 * n).to_bytes(2, "little")
+        held = lambda sent: p.unlike(p.on_page(Flickers(sent, self.REC), t.BELT_ENTRY), t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30))     # noqa: E731
+        two = lambda k: [(at, d[:1] + b"\x02" + d[2:]) if at == k else (at, d) for at, d in self.pages()]     # noqa: E731
+        self.assertEqual(held(two(0.72)), [])
+        self.assertEqual(held(two(1.24)), ["faults 02 for 01"])
+        self.assertEqual(held(self.pages()), [])                    # the count a pass before it
+
     def test_an_edge_of_another_moment_is_none(self):
         for at in (0.1, 2.3):
             self.assertEqual(self.wrong(self.pages(edge_at=at)), ["no whole record on page 6"])
