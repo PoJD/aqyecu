@@ -973,6 +973,17 @@ class TheImage(unittest.TestCase):
             if _ < t.BELT_RPM[1] * 40:
                 self.assertEqual(y.belt((home + move) % 60 * 3), kind)
         self.assertEqual({k for _, _, k in p.BELT_RUNS}, {None, t.BELT_LATE, t.BELT_EARLY})
+        # format 20 (the audit's A036.2): our fault's record read off page 6 of the bus, against the memory's
+        rec = bytes((t.BELT_ENTRY, 0x51, 0x51, 0, 6, 0x44, 0x28, 1, 20, 30, 0x34, 0x12, 0xFE, 0xFE, 0xFE, 0xFE))
+        told = dict(bytes=rec, fault_code=0x0016, fault_state=0x51, fault_obd=0x51, fault_count=1, first_a=20, first_b=30,
+                    first_time=0x1234, last_a=0xFE, last_b=0xFE, last_time=0xFEFE, fault_entry=t.BELT_ENTRY)
+        self.assertEqual(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30)), [])
+        for name in told.keys() - {"bytes"}:
+            self.assertTrue(p.unlike(dict(told, **{name: told[name] ^ 1}), t.BELT_ENTRY, t.BELT_LATE, True, (20.5, 30)), name)
+        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, False))           # present, and not
+        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_EARLY, True))
+        self.assertTrue(p.unlike(told, t.BELT_ENTRY, t.BELT_LATE, True, (68, 30)))  # the filing's engine speed
+        self.assertTrue(p.unlike(None, t.BELT_ENTRY, t.BELT_LATE, True))
         # format 18 (the audit's A035): the counts at three moments, the cut again, a pass by the mean of four
         self.assertEqual(p.KNOCK_LATE[0], 0.0)
         self.assertEqual((len(p.KNOCK_LATE), len(p.PASS_PHASES)), (3, 4))
@@ -1003,7 +1014,7 @@ class TheImage(unittest.TestCase):
             self.assertIn((name, f, arg), p.CHECKS)
         for f in (p.fallen, p.pulsed, p.in_time_held):
             self.assertIn(f, p.SLOW)
-        self.assertEqual(p.FORMAT, 19)
+        self.assertEqual(p.FORMAT, 20)
         # the fall's moments reach through the four passes version 7 made the bytes in
         self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)

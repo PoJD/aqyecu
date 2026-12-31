@@ -1264,10 +1264,12 @@ python3 lab/beside.py run IMAGE_IN_THE_CAR NEW_IMAGE 166 --expect "3 full 5880-6
 ```
 
 - **Same foot, same gears, same burns.** Both images get the same pieces of the drive and the
-  same draw of the scatter, so what the hills, the clutch and the learnt engine get wrong is
+  same start, every burn the mean one, so what the hills, the clutch and the learnt engine get wrong is
   in both and falls out.
 - **What two runs differ by for nothing is measured, not assumed**: the image before is run a
-  second time on another draw. The rule (B1 to B6, in the tool's docstring) reads the new one
+  second time on another draw — **another start, no scatter of the burns** (the audit's A036.7: the
+  meter's noise at the idle a piece begins from, and from there the slow loops, the controller and the
+  crank a little elsewhere). What a burn's own scatter would do is not asked. The rule (B0 to B6, in the tool's docstring) reads the new one
   against that.
 - **`--expect` is written before the run**, from the image's changelog. A difference foretold is
   no fault; one nobody foretold is named, and so is one foretold and not there.
@@ -1276,8 +1278,12 @@ python3 lab/beside.py run IMAGE_IN_THE_CAR NEW_IMAGE 166 --expect "3 full 5880-6
   part of `ecu/`.
 
 **A band B3 names is asked again**: `python3 lab/beside.py again BEFORE AFTER "19 20 166 1/3+1"`
-runs the three pieces it comes from most on six more draws of both images, some ten minutes,
-and says whether it stands.
+runs every piece it comes from on eight more draws of both images and makes B3's own figure of
+each: the same engine speeds against each other, what was foretold left out, the two images of a
+draw paired. **It stands, it is level, or it is not told, and only level passes** (the audit's
+A036.8; to 31/12/2026 the mean of the whole band on three pieces, and "does not stand" passed).
+**Fifty burns all three runs have in common** are wanted of every band and of what is foretold,
+each 80 rpm weighed by the fewest any of them has there (A036.9).
 
 ### Release 20 beside release 19, on `166` (31/12/2026): nothing moved but cylinder 3's spark
 

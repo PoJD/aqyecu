@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 19                         # raised when a check is added or made harder: an older
+FORMAT = 20                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -2885,9 +2885,55 @@ BELT_RUNS = ((6, 820, t.BELT_LATE), (-6, 820, t.BELT_EARLY), (5, 820, t.BELT_LAT
 BELT_S = {820: 2.4, 1500: 3.2, 2600: 5.6}
 
 
+def on_page(e, entry, wait=2.4):
+    """The record of the fault table's `entry` **as the bus says it**: the
+    three parts of 0x6B6's page 6 put together, `m59bus.decode`'s names,
+    with the record's own sixteen bytes in the memory (`bytes`) and the
+    camshaft's edge of every page 11 heard meanwhile (`edges`, degCA); None
+    where no whole one came. The page is set to the record first: with
+    the desk's own company in the memory its turn is some 15 s away."""
+    at = filed(e).get(entry)
+    if at is None:
+        return None
+    n, since, end = (at - t.FAULTS) // 16, e.time, e.time + wait
+    e.can.r[t.SHOWN & 0xFF] = n - 1 | 0x80 if n else 0xFF     # the cell is a message object's
+    while e.time < end:
+        e.run(0.12)
+        got, parts, edges = {}, set(), []
+        for d in frames(e, since)[m59bus.REST]:
+            v = m59bus.decode(m59bus.REST, d)
+            if v["page"] == m59bus.FAULT_PAGE and v.get("fault_i") == n and v.get("fault_part", 3) < 3:
+                got.update(v)
+                parts.add(v["fault_part"])
+            elif v["page"] == m59bus.KNOCK_PAGE:
+                edges.append(v["cam_edge"] % 60 * 3)
+        if len(parts) == 3 and edges:
+            return dict(got, bytes=bytes(e.m[at:at + 16]), edges=edges)
+    return None
+
+
+def unlike(told, entry, kind, present, cells=None):
+    """What is wrong with `on_page()`'s record: our code, `kind`, whether
+    `present`, filed once, its number -- and every byte of it the memory's;
+    `cells`: what the first two stored cells have to be about, (the engine
+    speed's byte, the load), each to within four."""
+    if told is None:
+        return ["no whole record on page 6"]
+    r, bad = told["bytes"], []
+    said = dict(fault_code=int(t.BELT_CODE[1:], 16), fault_entry=entry, fault_count=1)
+    mem = dict(fault_state=r[1], fault_obd=r[2], fault_count=r[7], first_a=r[8], first_b=r[9], first_time=r[10] | r[11] << 8,
+               last_a=r[12], last_b=r[13], last_time=r[14] | r[15] << 8, fault_entry=r[0])
+    bad += [f"{k} {told[k]:02X} for {v:02X}" for want in (said, mem) for k, v in want.items() if told[k] != v]
+    if told["fault_state"] & 0x0F != kind or bool(told["fault_state"] & 0x40) != present or not told["fault_obd"]:
+        bad.append(f"its state {told['fault_state']:02X}, {told['fault_obd']:02X}")
+    if cells and any(abs(told[k] - v) > 4 for k, v in zip(("first_a", "first_b"), cells)):
+        bad.append(f"its cells {told['first_a']}, {told['first_b']} for {cells}")
+    return bad
+
+
 def moved(image, before, arg):
     """**A camshaft out of its place files our own fault** (format 19; was
-    docs/proposals.md C85), on the whole ECU with every other test of its
+    docs/proposals.md C85; what the bus says of it, format 20), on the whole ECU with every other test of its
     own running: the pin at the car's place, then jumped with the engine
     running.
 
@@ -2906,10 +2952,17 @@ def moved(image, before, arg):
       the start is over; a sender whose level stands files the ECU's own
       P0341 and not ours; an engine stopped and started with the belt
       right files nothing.
-    - The bus's page shows the record (`t.CODES`)."""
+    - **The bus says it** (format 20; the audit's A036.2): 0x6B6's page 6,
+      its three parts decoded (`on_page()`), is the record in the memory
+      byte for byte -- our code, the side, present or not, filed once, the
+      engine speed and the load of the filing (the cells the entry names)
+      --, beside a page 11 with the edge out of its place; with the edge
+      home the same record, a sporadic one, **beside an edge in its
+      place**; and after the ignition off and on, the memory kept and the
+      crank still, the record as it was, page 11 with no edge yet."""
     if not image.sends or not belts(image):
         return nothing_for("the image files no fault of our own for the camshaft's place")
-    bad, said, mine = [], [], t.BELT_ENTRY
+    bad, said, mine, pages = [], [], t.BELT_ENTRY, 0
     home = m59ecu.Ecu.CAM
 
     def began(rpm, cam_=home, wait=3.4):         # the factory's own lamp test is 3.1 s of the engine running
@@ -2957,10 +3010,26 @@ def moved(image, before, arg):
                        f"{got - at:.2f} s behind the jump")
         if not lamp(e):
             bad.append(f"the pin {move:+d} at {rpm} rpm: filed, and no lamp")
+        told, off = [], abs(move) == 6
+        if off:
+            told.append(("out", on_page(e, mine), True, lambda x: y.belt(x) == kind))
+            f = engine(image.img, 0, kept=e.ram())      # the ignition off and on, the memory kept
+            told.append(("out, the ignition off and on", on_page(f, mine), True, lambda x: x == 0))
         e.CAM = home
         e.run(1.0)
         if mine not in filed(e) or e.m[filed(e)[mine] + 1] & 0x40:
             bad.append(f"the pin back from {move:+d}: the record {e.m[a + 1]:02X}, a present one still")
+        if off:
+            told.append(("home again", on_page(e, mine), False, lambda x: y.belt(x) is None))
+            f = engine(image.img, 0, kept=e.ram())
+            told.append(("home again, the ignition off and on", on_page(f, mine), False, lambda x: x == 0))
+        for when, was, present, fits in told:
+            wrong = unlike(was, mine, kind, present, (rpm / 40, e.load))
+            if was and not all(fits(x) for x in was["edges"]):
+                wrong.append(f"page 11's edge {sorted(set(was['edges']))} degCA")
+            if wrong:
+                bad.append(f"the pin {move:+d} at {rpm} rpm, {when}: " + ", ".join(wrong))
+        pages += len(told)
         said.append(f"{move:+d} at {rpm:,} rpm in {got - at:.1f} s")
     e = began(3400)                                 # what jumped over the speeds, found under them
     e.CAM = (home + 6) % 120
@@ -2988,7 +3057,9 @@ def moved(image, before, arg):
     return not bad, "; ".join(bad[:4]) if bad else (
         f"the camshaft's edge at the car's place ({t.BELT_LEAST}-{t.BELT_MOST} degCA are the belt's own): nothing "
         f"filed, running, stopped and started again; {t.BELT_CODE} filed once, confirmed at once and the lamp on, "
-        f"for {', '.join(said)}, half teeth of 3 degCA, sporadic as soon as the edge is home; nothing at +4 and -3, "
+        f"for {', '.join(said)}, half teeth of 3 degCA, sporadic as soon as the edge is home; page 6 says it as the "
+        f"memory has it, {pages} times read: the code, the side, present or not, the engine speed and the load, with the "
+        f"edge out, home again beside a page 11 in its place, and after the ignition off and on; nothing at +4 and -3, "
         f"nor over {t.BELT_RPM[1] * 40:,} rpm until the engine is back under it; at a start with the belt out "
         f"{0 if got is None else got:.1f} s from the power on; the sender dead is P0341 alone; no reset, the engine "
         f"firing on"), {"filed": said}
