@@ -856,18 +856,54 @@ class TheKnockControlsOwnCounts(unittest.TestCase):
         two = (*e(0, 3, 30, 20), *e(1, 3, 33, 22), 2)                # the count turns over: 256, 257, one waits
         last = (*e(1, 3, 33, 22), *e(2, 1, 24, 25), 2)               # shown again, and the third by the level
         rows = self.heard(before, before, two, last, last)
+        # the time is the page's whose count has the knock, not the page's that brings its record
         self.assertEqual(ecuframe.loudness(rows), [(1.0, False, 2, 30, 20), (1.0, False, 2, 33, 22),
-                                                   (1.5, False, 3, 24, 25)])
+                                                   (1.0, False, 3, 24, 25)])
         # the rise of the retard says when; a stored one put back is no knock's
         found = [(0.1, 2, 9.0, "put back"), (0.7, 2, 3.0, "knock"), (0.8, 2, 3.0, "knock"), (1.45, 1, 3.0, "knock")]
         self.assertEqual([k[:3] for k in ecuframe.loudness(rows, found)],
-                         [(0.7, True, 2), (0.8, True, 2), (1.5, False, 3)])
+                         [(0.7, True, 2), (0.8, True, 2), (1.0, False, 3)])
         out = io.StringIO()
         ecuframe.report_loudness(rows, found, out)
         text = out.getvalue()
-        self.assertIn("3 knocks;", text)
-        self.assertRegex(text, r"0\.7 s   2   1\.50 \(30 / 20\), 1\.50 \(33 / 22\)\n")
-        self.assertRegex(text, r"1\.5 s   3   0\.96 \(24 / 25\) by the level outright   \(the page's time\)")
+        self.assertIn("went on by 3, 3 records came;", text)
+        self.assertRegex(text, r" 0\.7 s   2   1\.50 \(30 / 20\), 1\.50 \(33 / 22\)\n")
+        self.assertRegex(text, r" 0\.5-1\.0 s   3   0\.96 \(24 / 25\) by the level outright   \(decided in that stretch by "
+                               r"the count, 0 rises of the retard in it; 0 of 1 with one known for its own\)")
+
+    def test_a_lost_page_moves_no_knock_to_an_earlier_rise(self):
+        # the audit's A036.5: four of cylinder 1's, 0.52 s a page, the count 0 1 1 3 4 4
+        def page(i, n):
+            e = lambda j: ((j & 63) << 2, 30 + j, 25) if j > 0 else (0, 0, 0)     # noqa: E731
+            return ecuframe.Row(i * 0.52, 0, 0, ecuframe.busframes.fields_of(
+                ecuframe.busframes.m59bus.REST, bytes([0xD3 + 4 * (i % 4), *e(n - 1), *e(n), n]))[3])
+        rows = [page(i, n) for i, n in enumerate((0, 1, 1, 3, 4, 4))]
+        rises = (0.25, 1.2, 1.4, 1.8)
+        found = [(t, 1, 3.0, "knock") for t in rises]
+        self.assertEqual([k[:2] for k in ecuframe.loudness(rows, found)], [(t, True) for t in rises])
+        # begun behind the first knock: its rise is nobody's
+        self.assertEqual([(k.loud, k.rise) for k in ecuframe.heard_knocks(rows[1:], found)[0]],
+                         [(32, 1.2), (33, 1.4), (34, 1.8)])
+        # a page lost: one record never comes, and whose the three rises are is not said
+        got, lost, silent = ecuframe.heard_knocks(rows[:3] + rows[4:], found)
+        self.assertEqual([(k.loud, k.rise) for k in got], [(31, 0.25), (33, None), (34, None)])
+        self.assertEqual([tuple(round(t, 2) for t in s) for s in lost], [(1.04, 2.08)])
+        self.assertEqual(silent, [])
+        out = io.StringIO()
+        ecuframe.report_loudness(rows[:3] + rows[4:], found, out)
+        self.assertIn("went on by 4, 3 records came, 1 never did (between 1.0 and 2.1 s)", out.getvalue())
+        self.assertIn("3 rises of the retard in it; 0 of 2 with one known", out.getvalue())
+        # one rise for the two knocks of a stretch: not said whose (A036.6)
+        self.assertEqual([k.rise for k in ecuframe.heard_knocks(rows[2:], [found[1], found[3]])[0]], [None, None, 1.8])
+
+    def test_a_silence_of_the_page_begins_the_count_anew(self):
+        e = lambda n, loud: ((n & 63) << 2 | 1, loud, 20)     # noqa: E731
+        rows = self.heard((*e(39, 30), *e(40, 31), 40), (0, 0, 0, 0, 0, 0, 0), (0, 0, 0, *e(1, 25), 1))
+        rows[1:] = [r._replace(t=r.t + 60.0) for r in rows[1:]]
+        got, lost, silent = ecuframe.heard_knocks(rows)
+        self.assertEqual(([(k.cylinder, k.loud) for k in got], lost, len(silent)), ([(3, 25)], [], 1))
+        rows[1] = rows[0]._replace(t=rows[1].t)               # the same count behind it: nothing decided
+        self.assertEqual(ecuframe.heard_knocks(rows[:2]), ([], [], []))
 
     def test_the_edge_with_the_engine_stopped_is_kept_apart(self):
         at = lambda slot: (119 - 78) << 2 | slot     # noqa: E731

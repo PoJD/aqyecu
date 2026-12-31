@@ -3206,12 +3206,15 @@ knocks or the exhaust's resonance in the sensor's window (`docs/engine-health/re
   ECU loads both anew (`0x0F829`, `0x0F844`, `0x0F865`).
 - **On the bus**: 0x6B6's page 13 (`frames.md`), two knocks a page of 520 ms, on from the last shown: sixteen in a row
   are out in some four seconds. `m59bus.heard()` takes a page apart; `tools/ecuframe.py --knocks` prints them, a run
-  of one cylinder's a line, each at its retard's rise.
+  of one cylinder's a line, each at its retard's rise **where that rise can be only its own**: the count says in
+  which stretch between two pages a knock was decided, and a rise outside it is none of its (the audit's A036.5); a
+  run with one not known so is given its stretch and how many are (A036.6).
 - **What it tells** (*reasoned*): a knock is loud once and ends with the step later it brings; a sound of the
   exhaust or the body keeps its level from cycle to cycle whatever the spark. **What it does not**: a stroke not
   decided a knock is not in it, and the level is the sensor's, in no unit of pressure.
-- **On the car** (`167`): cylinder 2's at a light to middling pull, 33 / 32 / 33 and 31 / 32 / 31 / 34 in consecutive
-  cycles while the spark went up to 9° later — a sound (`docs/engine-health/refuted.md` D21, *Release 20's drive*).
+- **On the car** (`167`): cylinder 2's at a light to middling pull, 33 / 32 / 33 and 31 / 32 / 31 / 34, the decisions one
+  to three cycles apart (the four of the second within 0.16 s: the retard is read every 40 ms, a cycle is 51), while the spark went up to 9° later — a sound (*reasoned*: page 13 gives the order
+  and the level, not the cycle nor what made the noise; `docs/engine-health/refuted.md` D21, *Release 20's drive*).
   Cylinder 3's at the rev limiter it does not settle.
 - **At the desk**: the gate's *the knock control's decisions counted* holds every knock's number, cylinder, level and
   limit on the page to the registers of the decision.
@@ -3276,12 +3279,14 @@ has jumped. **`m59try.py`'s `belt` routine, 24 looks and the 25th files** (`m59t
 
 - **The rule is a fixed window, no reference learnt**: `C4F2`, the place in °CA the factory's own code makes of
   the edge at every turn, at any speed. Under 94 is EARLY (kind 2), over 119 LATE (kind 1). The car stands at 105
-  or 108, so 12 to 15° either way is let be and a tooth of the belt, 15 to 18° (*general*), is out on either
-  side. A learnt reference, as it was first meant, would have wanted kept RAM and forgotten a belt already out
-  behind a battery off.
+  or 108, and **how far it may move goes by the side** (A036.3): from 105 −9° is let be and −12° is out, +12° is
+  let be and +15° out; from 108 −12° is let be, +12° is out. A tooth of the belt, 15 to 18° (*general*, this
+  engine's sprockets not counted), is out on either side from either. A learnt reference, as it was first meant,
+  would have wanted kept RAM and forgotten a belt already out behind a battery off.
 - **When it looks**: 520 to under 3,000 rpm, the start over (`88` bit 2), the ECU's own two verdicts on the
   senders clear (`C0F8` bits 0 and 1), the level turning over (`A9` `55` or `AA`) — else the count begins anew.
-  25 looks running out of the window file it. A look comes with the ECU's own round of diagnoses: every 80 ms at
+  25 looks running out of the window file it, **on whichever side each is**: 12 early and 13 late are 25, and the
+  kind filed is the last look's (A036.3). A look comes with the ECU's own round of diagnoses: every 80 ms at
   the idle, 95 at 1,500 rpm, 170 at 2,600 — two seconds, two and a half, four.
 - **Where it hangs**: at `0x1CF54` the factory, with the camshaft adjuster's diagnosis switched off
   (`055D[24]`), heals the fault table's entry `0x56` on every such round — `LD E0,#0056` / `LCALL 03601`, seven
@@ -3289,10 +3294,18 @@ has jumped. **`m59try.py`'s `belt` routine, 24 looks and the 25th files** (`m59t
   bits of `C119`, is as it was.
 - **How it is filed**: the ECU's own routine (`0x033A0`) with entry `0x56` and the kind; and once the edge is
   in the window again its own healing (`0x03601`), so the record is sporadic then and leaves as every other. The
-  entry is filled in: **P0016 for every kind** (`0x79EE`'s table and its twin at `0x7460`), and class, lamp and
-  the two cells it keeps as P0321's — the crank sender's —, **confirmed at the first filing, the engine lamp at
+  entry is filled in: **P0016 for every kind** (`0x79EE`'s table and its twin at `0x7460`), class and lamp as
+  P0321's, the crank sender's; **the two cells it keeps are its entry's own in the factory's tables, the engine speed and the load**
+  (`0x7838`, `0x7914`; P0321 keeps the supply and the coolant: "as P0321's" was written here to 31/12 and is not so,
+  the audit's A036.2). **Confirmed at the first filing, the engine lamp at
   once**. VCDS words it 16400 / P0016. `tools/faultwords.py` has it beside the 99 codes of the original's table
   (`OURS`).
+- **What the record says, and what not** (A036.1): that the edge stood out of its window for 25 looks while the ECU
+  could judge it — a belt that has jumped, a wheel or a sender moved, no telling which. **A record is what was, page 11
+  what the edge's last turn was**: a present record is taken back at the first look with the edge home *that is
+  judged* (520 to under 3,000 rpm, the start over), so an edge at 105 beside it is a moment's and no fault of
+  the program's; a sporadic one beside it is the usual sight afterwards. The page has no word that an edge came: with
+  the sender silent the last place stays.
 - **What it does not do**: no spark, no injection, no substitute value; the ECU still learns the edge's new
   place by itself.
 - **On the car** (`167`, `168`, two hours): never filed, the edge at 105 or 108 throughout.

@@ -61,7 +61,8 @@ class Words(unittest.TestCase):
     def test_the_code_our_own_images_file(self):
         self.assertEqual(set(faultwords.OURS), {0x0016})
         self.assertFalse(set(faultwords.OURS) & set(faultwords.WORDS))
-        self.assertIn("belt has jumped", faultwords.words(0x0016))
+        # what the ECU saw, and the belt as the first thing to look at, not as found (A036.1)
+        self.assertRegex(faultwords.words(0x0016), "out of its place against the crank .*belt may have jumped, or .* look at the belt")
         self.assertEqual(faultwords.vag_number(0x0016), 16400)
         # an image of ours holds it, the original does not: the list fits both
         self.assertEqual(faultwords.against_table(image({*faultwords.WORDS, 0x0016})), ([], []))

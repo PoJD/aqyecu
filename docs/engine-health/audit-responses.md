@@ -163,6 +163,15 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A035.9 | accepted | 30/12/2026 | `lab/bus.py`, `lab/dyno.py` (`slip`, `_compare`), `lab/README.md` |
 | A035.10 | accepted | 30/12/2026 | `lab/bus.py` (`use`), `lab/dyno.py`, `lab/test_dyno.py`, `lab/README.md` |
 | A035.11 | accepted | 30/12/2026 | `tools/revmatch.py`, `lab/dyno.py` (`shift`), their tests |
+| A036.1 | accepted | 31/12/2026 | `tools/faultwords.py`, `tools/test_faultwords.py`; `plan.md` Part 1 *If P0016 ever comes*, Part 2 *Release 20*; `ecu/README.md`, *A fault for a moved camshaft*; `ecu/changelog.md`; `open.md` |
+| A036.2 | accepted; the "as P0321's" was wrong | 31/12/2026 | `ecu/preflash.py` (`on_page`, `unlike`, `moved`), format 20, release 20 through it again; `ecu/README.md` |
+| A036.3 | accepted | 31/12/2026 | `ecu/README.md`, *A fault for a moved camshaft*; `plan.md` Part 2 *Release 20* |
+| A036.4 | accepted | 31/12/2026 | `plan.md` Part 2 *Release 20* |
+| A036.5 | accepted | 31/12/2026 | `tools/ecuframe.py` (`heard_knocks`, `_placed`, `loudness`), `tools/test_ecuframe.py` |
+| A036.6 | accepted | 31/12/2026 | `tools/ecuframe.py` (`report_loudness`); `refuted.md` D21, D22; `evidence.md` S17; `open.md`; `plan.md`; `docs/proposals.md` C87; `ecu/README.md` |
+| A036.7 | accepted; the scatter left out, on purpose | 31/12/2026 | `lab/beside.py` (B0), `lab/drive.py` (`scattered`), `lab/test_beside.py`; `lab/README.md` |
+| A036.8 | accepted | 31/12/2026 | `lab/beside.py` (`again`, `one_draw`, `answer`, `passed`, `named`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
+| A036.9 | accepted | 31/12/2026 | `lab/beside.py` (`_apart`, `Band`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
 
 ---
 
@@ -4726,3 +4735,76 @@ Test: ten minutes already running at 3,200 rpm and 30 °C.
 *Applied*: a shift with more than 0.12 s between two frames about it is not graded, and the miss is read only off a sample before the lock;
 his two masked cases come out ungraded, and the 57 shifts of `159` and `164` as they were. `dyno.py shift` says its last line shift by shift
 from the band; on the captures it still says the lower gear pulls harder to 5,800 rpm.
+
+## A036 — release 20, after its write (the audit's [`A036-R20.md`](../audit/engine-health/A036-R20.md): the [belt](../audit/engine-health/A036-belt.md), the [knocks' loudness](../audit/engine-health/A036-knock.md), the [two images on one drive](../audit/engine-health/A036-beside.md); reviewed at `850f945`; answered 31/12/2026)
+
+Its three scripts run read-only at `173500f`: every figure as printed. Nothing in it asks for a new image, and none was
+built; the image in the ECU is release 20 as written.
+
+### A036.1 — A normal edge can accompany a fault record: **accepted**
+
+Read in the code (`m59try.py`'s `belt`): a record stands until a look *that is judged* finds the edge home, page 11 is
+the last edge's place without a time. So "P0016 beside 105 is the program's fault" does not follow. *Applied*: the code's words
+say what the ECU saw, and the belt as the first thing to look at; `plan.md` reads record, its times, the edges of that
+minute and whether the engine was at a judged speed apart, and says which picture would point at the program; Part 1's
+step — engine off, the belt looked at — stands whatever the edge reads.
+
+### A036.2 — The filing check misses the transmitted record: **accepted, and a wrong sentence found by it**
+
+The entries' pointers, off the original and the image alike: `0x54` (P0321) keeps the supply and the coolant, `0x56`
+(ours) **the engine speed and the load**. "The two cells it keeps as P0321's" was wrong; what it does keep serves better.
+Class and lamp are P0321's as written. The reader names the cells by the entry, so it never told it wrong.
+*Applied*: the check reads the bus. With the edge out, home again, and after the ignition off and on with the memory kept from
+either, page 6's three parts are put together and held to our code, the side, present or sporadic, filed once, the engine speed
+and load of the filing, and to the sixteen bytes in the memory; page 11 of the same second beside them — his seeded
+picture, a sporadic P0016 beside 105 degCA, is one of the four, made by the ECU itself this time. Format 20.
+*Running as this is written*: release 20 through the gate at format 20; its answer goes here.
+
+### A036.3 — The tolerance depends on direction: **accepted**
+
+His table is the window's arithmetic, and a count of 25 takes either side. Written so; the tooth is said to be general
+knowledge. The window stays: a tooth is out from either place, and nothing the car has shown moves it 9°.
+
+### A036.4 — Capture counts and the startup lamp: **accepted**
+
+Counted again: 9,474 of 10,127 frames at 105 degCA from 500 to 6,000 rpm on `165` and `166`, 93.6 %; the 98 % had no selection
+that gives it. On `167` the lamp is lit from the first 520 rpm for 2.4 s, the ECU's own test of it. Both corrected.
+
+### A036.5 — A missing record can shift later rise times: **accepted**
+
+Both of his streams as he has them. *Applied*: a knock lies in the stretch between the last page without it and the first page
+whose count has it, and only a rise of its cylinder in that stretch, with the retard's own 40 ms about it, can be its. A rise is
+given a knock only where every way of pairing them, in order, gives it the same; otherwise the knock has no time of its own, and the stretch is
+printed. The count's advance, the records that came and those that never did are said, and a silence of the page over
+which the count moved. The pairing was held to every possible one on 6,000 small random cases: none differs. **On `167`
+all 39 records come, 13 with a time known for their own; the tool had given 19.** Two whole turns of the count, or a restart the count hides, it cannot tell, as he says.
+
+### A036.6 — Mixed groups mislabel a rise as a page time: **accepted, and the prose with it**
+
+*Applied*: a run with a knock not known for its own is printed by its stretch, with how many rises lie in it and how many knocks are
+known. **"In consecutive cycles" is withdrawn**: the retard is read every 40 ms, a cycle is some 50, and the four of `166` at 2,651 s
+are 4 to 6 cycles for three steps, so not one a cycle; the others are one to three apart. What the argument rests on is kept: the level
+within a fifth while the spark went 9° later, now on the four of 3,364.9 s alone, each with a rise of its own. That it is a sound, and the
+exhaust's, stays *reasoned* wherever it is said. Cylinder 3's bursts are 8 and 14 within 1.2 s each, by the count.
+
+### A036.7 — Drive seeds do not vary burn scatter: **accepted; the scatter left out, on purpose**
+
+Reproduced on the class itself: quiet, 0 of 100; let go, every one. The sentence was wrong: a draw is another start — the
+meter's noise at the idle the drive begins from —, and from there the slow loops, the controller and the crank stand a little
+elsewhere. *Applied*: said so; the burns with a scatter counted in every run; a rule B0, that the yardstick exists — the older
+image's two runs have to differ in nine pieces of ten. *Not done*: the scatter switched on. The two images are to meet the same burns, and
+no scatter fitted to a warm idle is worth much at 5,000 rpm; what a burn's own scatter would do is said to be not asked.
+
+### A036.8 — B3 switches from matched bins to a pooled mean on repeat: **accepted**
+
+His +3° in both bins passed as nought: reproduced, now a test. *Applied*: `again` makes B3's own figure of each draw — the same
+engine speeds, what was foretold left out, unrounded —, of every piece the band comes from for the three, the two images of a draw
+against each other. Three answers: it stands, level, not told; **only level passes**, for the very band that was named; too few draws or burns
+are not told. By this the kept answer for the second third fell: "it did not stand" was not "level".
+*Running as this is written*, by the rule committed before it (`851e773`): the third of `166` no run had touched, then both others anew; the answer goes here.
+
+### A036.9 — One shared candidate burn can satisfy B6: **accepted**
+
+Both of his cases reproduced, now tests. *Applied*: each 80 rpm is weighed by the fewest burns any of the three runs has there, and fifty in
+common are wanted, for B3 and B6; each run's burns before the matching and speed by speed are kept for every band.
+That the labels are the desk's 10 ms rows and not what the program decided by is said in the rule; not changed.

@@ -108,8 +108,8 @@ original; **through the gate at its format 19, 77 of 77**, against release 19 wi
 No map moves; the idle, the trim, the fuel, the frames and what the tuning begins on are release 19's.
 **The converter stays 9.1.** Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
 
-- **P0016 where the toothed belt has jumped** (was `docs/proposals.md` C85): the factory's program files
-  nothing for a camshaft out of its place — it learns the new place and goes on. `165` and `166` showed
+- **P0016 where the camshaft stands out of step with the crank — a toothed belt that has jumped, first of
+  all** (was `docs/proposals.md` C85): the factory's program files nothing for a camshaft out of its place — it learns the new place and goes on. `165` and `166` showed
   where this car's edge stands: **105 to 108 °CA behind the crank wheel's gap, at every engine speed and
   temperature, and nowhere else in 85 minutes**; the factory's own figure is 108. The ECU now files a
   fault where the edge stands at **93° and under or at 120° and over for two seconds** of the engine

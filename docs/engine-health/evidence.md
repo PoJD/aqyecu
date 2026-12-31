@@ -5499,11 +5499,11 @@ probes (H2); a part vibrating near the engine reaches a knock sensor through the
 block (`refuted.md` C42, D22; S5's field is on G61 by the code), and S5's field-4-over-1 peak sat at 2,000–2,700 rpm on 26/11, the
 band S17 was heard in. 014 counts about 2.3 times as often at
 2,000–2,400 rpm on the road (p about 0.005, 6/11) — a candidate link,
-not shown. **30/12** (`166`): cylinder 2's knock control twice took 12.75° in consecutive cycles at
+not shown. **30/12** (`166`): cylinder 2's knock control twice took 12.75°, four decisions within a quarter of a second, at
 2,540–2,640 rpm pulling away in 2nd, and less spark did not end it; *the owner*: "it may be only the
 exhaust's resonance, it is heard somewhere in this range" (`refuted.md` D21, *Release 19's drive*;
 *reasoned*: a noise at the sensor, no knock). **31/12** (`167`): fifteen more, most at 2,000–2,500 rpm in 1st to 3rd, and now
-their loudness: in runs of consecutive cycles it stays within a fifth while the spark goes up to 9° later (*measured*; D21,
+their loudness: in runs one to three cycles apart it stays within a fifth while the spark goes up to 9° later (*measured*; D21,
 *Release 20's drive*) — a sound, and this one the first suspect.
 
 ### S22. A tick once per engine cycle — reopened 11/11 night

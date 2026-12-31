@@ -146,10 +146,12 @@ WORDS = {
 #: The codes whose words no source for this ECU gave: P1560 by public
 #: lists of VW's codes alone, P1660 by one for later control units.
 #: the codes our own images file beside the ECU's (the original's table does not hold
-#: them; `m59try.fault_tables()`): from release 20, a belt that has jumped
+#: them; `m59try.fault_tables()`): from release 20, the camshaft out of step with the crank (the audit's A036.1: no
+#: code says of what)
 OURS = {
-    0x0016: "the camshaft (G40) out of its place against the crank (G28): the toothed belt "
-            "has jumped -- this project's own fault, release 20 on",
+    0x0016: "the camshaft (G40) out of its place against the crank (G28): the toothed belt may "
+            "have jumped, or a wheel or a sender moved -- look at the belt before driving on "
+            "(this project's own fault, release 20 on)",
 }
 UNSURE = frozenset((0x1560, 0x1660))
 UNSURE_NOTE = "by public lists, not verified for this ECU"

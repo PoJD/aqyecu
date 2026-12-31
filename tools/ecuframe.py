@@ -2332,59 +2332,129 @@ def report_own_counts(second, out=sys.stdout, found=None, bursts=None):
           "repeats is the camshaft staying or the sensor silent, and the fault page says which)", file=out)
 
 
-#: How long before the page that brings it a knock's rise is looked for: two knocks a page,
-#: a page every 520 ms, so the last of eight in a row comes two seconds late.
-HEARD_LATE = 4.0
+#: A rise of the retard may be heard so long after the page whose count has its knock (a
+#: cylinder's retard comes every 40 ms), and so little before the page that did not have it yet.
+HEARD_LATE, HEARD_EARLY = 0.1, 0.05
+#: A silence of page 13 longer than this with another count behind it: how far the count went is
+#: not known (it may have turned over, or the ECU begun anew), and it is taken up afresh.
+HEARD_GAP = 2.6
+
+#: One knock the ECU decided: `at` its number from the capture's first page on, decided after
+#: `since` (the last page whose count had not got to it) and by `until` (the first whose had);
+#: `rise` the time of its own rise of the retard, None where that is not certain.
+Heard = collections.namedtuple("Heard", "at cylinder loud limit since until rise")
 
 
-def loudness(second, found=()):
-    """How loud each knock was that the ECU decided, from 0x6B6's page 13
-    (release 20 on): [(when -- its rise among `found`, `knocks()`'s, else
-    the page's time --, whether that is the rise's, the cylinder, how
-    loud, what it was held to)], or None for a capture without the page.
-    **A knock decided before the capture's first page is not in it**: the
-    page goes on showing the last two for as long as no other comes."""
+def _placed(windows, rises):
+    """{index of a window: its rise}: `windows` [(from, to)] and `rises`, both in time's order,
+    set on each other in order, as many as can be, and **only those that come out the same from
+    either end** -- where there are more knocks than rises, or more rises, which is whose is not
+    known, and is not said."""
+    first, k = {}, 0
+    for i, (a, b) in enumerate(windows):
+        while k < len(rises) and rises[k] < a:
+            k += 1
+        if k < len(rises) and rises[k] <= b:
+            first[i], k = rises[k], k + 1
+    last, k = {}, len(rises) - 1
+    for i in range(len(windows) - 1, -1, -1):
+        a, b = windows[i]
+        while k >= 0 and rises[k] > b:
+            k -= 1
+        if k >= 0 and rises[k] >= a:
+            last[i], k = rises[k], k - 1
+    return {i: t for i, t in first.items() if last.get(i) == t}
+
+
+def heard_knocks(second, found=()):
+    """0x6B6's page 13 (release 20 on) knock by knock: ([Heard], [(since, until)] of every knock
+    the count went on by whose record never came, the silences [(from, to)]), or None for a
+    capture without the page. **The count says when a knock was decided, between two pages; the
+    page that brings its record may be seconds later** (the audit's A036.5). A rise among `found`
+    (`knocks()`'s) is a knock's only inside that stretch, in order, and only where no other
+    reading of the two rows is as good; a record that never came may have been any cylinder's,
+    so it is tried as this one's and as another's. A knock decided before the first page, or in
+    a silence, is not in it."""
     pages = [r for r in second if "heard_n" in r.fields]
     if not pages:
         return None
-    n = first = 0
-    was, seen, out = None, set(), []
-    left = {c: [k[0] for k in found if k[1] == c and k[3] == "knock"] for c in CYLINDERS}
+    n = base = 0
+    was, spans, got, silent = None, {}, {}, []
     for r in pages:
         now = r.fields["heard_n"]
-        n += (now - was) & 0xFF if was is not None else 0
-        was = now
+        if was is not None and r.t - was.t > HEARD_GAP and now != was.fields["heard_n"]:
+            silent.append((was.t, r.t))
+            base = n = n + 256
+        elif was is not None:
+            for _ in range((now - was.fields["heard_n"]) & 0xFF):
+                n += 1
+                spans[n] = (was.t, r.t)
+        was = r
         for number, c, loud, limit in busframes.m59bus.heard(r.fields):
             at = n - ((now - number) & 0xFF)
-            if at <= first or at in seen:
-                continue
-            seen.add(at)
-            near = [t for t in left[c] if r.t - HEARD_LATE <= t <= r.t + 0.1]
-            if near:
-                left[c].remove(near[0])
-            out.append((near[0] if near else r.t, bool(near), c, loud, limit))
-    return out
+            if at > base:
+                got.setdefault(at, (c, loud, limit))
+    rise = {}
+    for c in CYLINDERS:
+        times = [k[0] for k in found if k[1] == c and k[3] == "knock"]
+        ways = []
+        for lost in (False, True):
+            of = [at for at in sorted(spans) if (got[at][0] == c if at in got else lost)]
+            placed = _placed([(spans[at][0] - HEARD_EARLY, spans[at][1] + HEARD_LATE) for at in of], times)
+            ways.append({of[i]: t for i, t in placed.items()})
+        rise.update({at: t for at, t in ways[0].items() if ways[1].get(at) == t})
+    return ([Heard(at, *got[at], *spans[at], rise.get(at)) for at in sorted(got)],
+            [spans[at] for at in sorted(spans) if at not in got], silent)
+
+
+def loudness(second, found=()):
+    """`heard_knocks()`'s records as [(when -- its own rise of the retard, else the first page
+    whose count has it --, whether that is the rise's, the cylinder, how loud, what it was held
+    to)], or None for a capture without the page."""
+    heard = heard_knocks(second, found)
+    if heard is None:
+        return None
+    return [(k.until if k.rise is None else k.rise, k.rise is not None, k.cylinder, k.loud, k.limit)
+            for k in heard[0]]
+
+
+def _rises(run, found):
+    """How many of `found`'s knocks lie in the stretch `run` ([Heard]) was decided in."""
+    return sum(1 for t, c, _, kind in found if c == run[0].cylinder and kind == "knock"
+               and run[0].since - HEARD_EARLY <= t <= run[-1].until + HEARD_LATE)
 
 
 def report_loudness(second, found=(), out=sys.stdout):
-    """Prints `loudness()`, a knock a line, those of one cylinder that
-    follow each other within a second as one run."""
-    heard = loudness(second, found)
+    """Prints `heard_knocks()`, those of one cylinder that follow each other within a second as
+    one run: a knock whose own rise is known by that second, else the stretch it was decided in,
+    and how many of a run have theirs."""
+    heard = heard_knocks(second, found)
     if heard is None:
         return
-    print(f"  how loud each was (0x6B6's page 13): the window's level over what the ECU held it to, {len(heard)} "
-          "knocks; a knock ends with the step later it brings, a sound that is none stays as loud", file=out)
+    records, lost, silent = heard
+    print(f"  how loud each was (0x6B6's page 13): the window's level over what the ECU held it to; the count went "
+          f"on by {len(records) + len(lost)}, {len(records)} records came"
+          + (f", {len(lost)} never did (between " + ", ".join(f"{a:.1f} and {b:.1f} s" for a, b in sorted(set(lost))) + ")"
+             if lost else "")
+          + "; a knock ends with the step later it brings, a sound that is none stays as loud", file=out)
+    for a, b in silent:
+        print(f"     no page from {a:.1f} to {b:.1f} s: what was decided in it is not known", file=out)
     runs = []
-    for k in heard:
-        if runs and runs[-1][-1][2] == k[2] and k[0] - runs[-1][-1][0] < 1.0:
-            runs[-1].append(k)
+    for k in records:
+        t = k.until if k.rise is None else k.rise
+        if runs and runs[-1][1][-1].cylinder == k.cylinder and t - runs[-1][0] < 1.0:
+            runs[-1][1].append(k)
+            runs[-1][0] = t
         else:
-            runs.append([k])
-    for run in runs:
-        print(f"{run[0][0]:10.1f} s   {run[0][2]}   " + ", ".join(
-            f"{loud / limit:.2f} ({loud} / {limit})" + ("" if limit < loud else " by the level outright")
-            if limit else f"{loud} / 0" for _, _, _, loud, limit in run)
-            + ("" if all(k[1] for k in run) else "   (the page's time)"), file=out)
+            runs.append([t, [k]])
+    for _, run in runs:
+        k, own = run[0], sum(1 for x in run if x.rise is not None)
+        when = f"{k.since:.1f}-{run[-1].until:.1f}" if own < len(run) else f"{k.rise:.1f}"
+        print(f"{when:>15} s   {k.cylinder}   " + ", ".join(
+            f"{x.loud / x.limit:.2f} ({x.loud} / {x.limit})" + ("" if x.limit < x.loud else " by the level outright")
+            if x.limit else f"{x.loud} / 0" for x in run)
+            + ("" if own == len(run) else f"   (decided in that stretch by the count, {_rises(run, found)} rises of the "
+               f"retard in it; {own} of {len(run)} with one known for its own)"), file=out)
 
 
 def report_knocks(path, out=sys.stdout):

@@ -45,7 +45,7 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 (`816bfd38…8f62`; what is in it and in those before it: `../../ecu/changelog.md`), nothing kept over CAN
 beside it: the full-throttle spark is release 15's with 2 and 3 later, **cylinders 1 / 2 / 3 / 4
 at 0 / −2 / −2 / 0 steps of 0.75°**, cylinder 3 two more from 5,880 rpm; it files a fault of our own, P0016, where
-the toothed belt has jumped, and sends how loud each decided knock was, the camshaft's edge and the crank's
+the camshaft stands out of step with the crank (a jumped belt first of all), and sends how loud each decided knock was, the camshaft's edge and the crank's
 teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
@@ -135,7 +135,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21). **Cylinder 2's retard at a light to middling pull away in 2nd, 1,400 to 4,000 rpm, on every
 image since release 10, reached 12.75° on `166` and 10.5° on `167`: a sound the sensor hears there and no knock** —
-in runs of consecutive cycles its level stays within a fifth while the spark goes 9° later (release 20's
+in runs of decisions one to three cycles apart its level stays within a fifth while the spark goes 9° later (release 20's
 page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
 away. No symptom (*the owner*, 29/12): **the exhaust's resonance is put right first**, and the
 knock looked at again only if 2 still knocks then (*the owner*, 30/12).
