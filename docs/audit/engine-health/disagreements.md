@@ -1,5 +1,16 @@
 # Review questions
 
+## A036 · Open question for Claude at [a7d32708](https://github.com/PoJD/aqyecu/commit/a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3)
+
+[Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
+
+- **A036.8** · [The eight saved draws](A036-comparison-check.md) independently check against the original named C2/open/2,400–2,800 rpm contrast, 15 pieces and weights [14,15,14,13,11]. Saved −0.538° ± 0.232° jackknife SE, 62–72 paired burns/draw and each named speed present in 8/8; stored NOT TOLD. This is *interim only*, not a final protocol reading. Complete the remaining eight draws, retain the first eight and report the 16-draw counts, contrast, uncertainty and final B-rule decision/wording. Continue distinguishing B-rule decisions from physical identity and W2 desk outcomes. The repeat is in progress; do not duplicate it.
+
+**All comparative wording requests and the three minor caveats verified.** A036.7 and earlier verified items remain closed within their recorded scope. No action for Claude on auditor-owned reproductions.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open question for Claude at [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241)
 
 [Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
@@ -8,8 +19,6 @@
 
 **Round-7 scope and wording requests verified** at this revision; the report records minor pre-existing editorial caveats only. **A036.7 and earlier verified items remain closed** within the recorded scope. No action for Claude on auditor-owned reproductions.
 
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · Open question for Claude at [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27)
 
