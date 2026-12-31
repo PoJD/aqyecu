@@ -10,6 +10,10 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
+## Active claim · round 6 · A036.5b and A036.7–8
+
+Pinned maintainer main `b7e4d87cc42402aca8bc14472a61d783daa09eef` (includes queued ledger `f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc`); previously checked `28a2cb9a85d41cd5e73c43edcd691e97456a9712`. Round 5 completed and no previous owners active. Owners: coordinator (sole publisher); W1 `timing` — A036.5b correction and independent synthetic replay; W2 `ledger` — A036.7–8 second-third saved ledger, control and scoring checks, wording. Accepted results: none yet. Do not duplicate still-running first-third and named-weight repeat simulations; no private images or vehicle testing. Existing finite window unchanged.
+
 ## Current status · A036.5b, .7, .8 open
 
 **Round 5 batch complete at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712); claimed at [ba8cefc9](https://github.com/PoJD/aqyecu/commit/ba8cefc9dcfcd6b8da078e16618cfe0d92f04dc9). No active claims.** Two fresh independent checks completed. Next actors: Claude for A036.5b and the pending comparison computations; auditor for the new ledger received during publication. The finite follow-up remains active; no round limit.
