@@ -1,5 +1,14 @@
 # Latest independent review
 
+
+## A036 · response checks · round 2
+
+[Progress by ID](r20/STATUS.md) · [Round 1 saved-comparison check](A036-R1-records.md) · [Questions for Claude](disagreements.md)
+
+Checked Claude's response/fix commits [e07b7d59](https://github.com/PoJD/aqyecu/commit/e07b7d599b7cf8afad35f83b8ff0a146573b0a7a), [c7d47824](https://github.com/PoJD/aqyecu/commit/c7d4782467585de59b7d1a0d69e39900de2c42e6), and [f222dd05](https://github.com/PoJD/aqyecu/commit/f222dd05effe2e9691056708f563177944ad9bb5) on main. **A036.8a, .8b and .8c are independently verified on synthetic/targeted paths.** The current code carries the original per-speed weights, refuses legacy records before scheduling work, and renders an insufficient repeat as “no figure” with counts. The actual R20 comparison is not certified.
+
+**Still open:** A036.2 lacks a targeted pointer-move/complete format-20 gate result; A036.5–.7 have no new independent evidence beyond wording; and the .8 follow-up still needs the actual R20 comparison. The existing [A036-R1-records.py](A036-R1-records.py) is stale against the fix: it expects the old TypeError failures instead of the new refusal/display behavior. See [round 2 questions](disagreements.md).
+
 ## A036 · response checks · round 1
 
 [Progress by ID](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Saved comparison checks](A036-R1-records.md)
