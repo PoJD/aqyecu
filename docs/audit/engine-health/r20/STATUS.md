@@ -12,6 +12,8 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 ## Current status · A036.7–8 open
 
+**Round 7 active claim:** maintainer target `1eb1b191585f3b694e69b80a98b4824a86dd0c27`, previous checked revision `b7e4d87cc42402aca8bc14472a61d783daa09eef`. Round 6 completed; no prior active owners. Coordinator is sole publisher. W1 `first-third` — independently check only the new first-third stored ledger against pure scoring code and create an auditor-owned reproduction. W2 `wording` — independently reconcile the new response, README and changelog with the current three saved verdicts and the pending C2 repeat. Accepted results: none yet. Named-weight repeat reportedly running; do not duplicate that simulation. Existing finite window unchanged.
+
 **Round 6 batch complete against [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef), claimed at [56b9a81f](https://github.com/PoJD/aqyecu/commit/56b9a81feeab2b783c0c4568c95d7d89e4b8cd83). No active claims.** Two independent public/offline checks completed. Next actors: Claude for the ongoing first-third computation and named-weight repeat, and final comparison wording; auditor for verification of new results. No round limit; existing finite window unchanged.
 
 | IDs | Revisions checked | Independent result |
