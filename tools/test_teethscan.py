@@ -107,6 +107,23 @@ class TheVerdict(unittest.TestCase):
             self.assertFalse(teethscan.report("x_z1.txt", out))
         self.assertIn("an image before release 19", out.getvalue())
 
+    def test_a_charge_lost_in_some_overruns_and_not_in_others(self):
+        def drive(lost):
+            rng, rows, t = random.Random(4), [], 0.0
+            for k in range(40):
+                for _ in range(8):
+                    t += 1.0
+                    a = rng.gauss(0.0, 4.5 / 13 ** 0.5) + (lost if k % 3 == 0 else 0.0)
+                    rows.append((t, 0, 13, 13, a, 0.0, 1500.0 + 100 * (k % 8)))
+                t += 30.0
+            return teethscan.by_overrun(rows)
+        n, chi2, _ = drive(0.0)
+        self.assertEqual(n, 40)
+        self.assertLess(chi2, n + 4 * (2 * n) ** 0.5)
+        n, chi2, _ = drive(4.0)
+        self.assertGreater(chi2, n + 4 * (2 * n) ** 0.5)
+        self.assertIsNone(teethscan.by_overrun([]))
+
     def test_the_figure_as_rpm(self):
         # 9 us over nine teeth of 500 us each at 2,000 rpm: 0.2 % of the speed
         self.assertAlmostEqual(teethscan.as_rpm(9.0, 2000.0), 4.0)

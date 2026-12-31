@@ -113,7 +113,11 @@ hold what their recipes say and nothing else, and the car fires what their maps 
 - **A relative compression, read on the fuel cut on three captures alike: 3 is not weaker than 2** — +0.031 ± 0.005 rpm,
   if anything the other way —, **and 4 gives back a little less than 1**, −0.112 ± 0.006, the same on each
   drive and in each third of one, but nothing under 1,600 rpm, where a leak would be plainest: a standing
-  trait of the wheel or the charge and no seal (*reasoned*).
+  trait of the wheel or the charge and no seal (*reasoned*). **Neither comes and goes from one overrun to the next**, and with nothing
+  burning 4 and 3 lack a twentieth of what they lack under a light load: the compression is not what makes 3 weak or 4 misfire (H1).
+- **Cylinder 4 at a light pedal misfires by its fuel, and the lambda did not move when it got some back**: 2.0 counts a
+  minute on releases 11 and 12, 0.46 since release 13, 0.27 on the fuel of releases 1 to 10 (`refuted.md` D21, *Cylinder 4 at
+  a light pedal*). Three steps more to it alone are a proposal (`../proposals.md` C90), no symptom.
 - **What the car takes to roll is measured**: four coast-downs, both ways over one stretch, 474 ± 5 N at 90
   km/h for the published shape's 471, and within some 15 N of it from 50 to 130. **The engine weighed by the road on the same
   stretch gives 148 to 150 Nm at 2,700 to 4,650 rpm in 3rd**, the learnt curve's 147 to 148 (`../../lab/README.md`, *The drag*).
@@ -146,8 +150,8 @@ minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
 1. **The converter's 10.0 and the display's file**, when he chooses; then the tyres' check.
-2. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): whether the
-   compression comes and goes, and release 20 beside 19 and 18 on the road.
+2. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
+   compression rules out in bar, and release 20 beside 19 and 18 on the road.
 3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
 4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
@@ -369,8 +373,8 @@ that would tell.
   inlet seat ring and up to its exhaust seat's edge; the mixture's reading fits a
   diluted charge and a lost one alike.
 - **Against**: compression 12 bar even on all four; **on the overrun's fuel cut 3 gives back no less than 2**
-  (`166` to `168`; a seal of 3's that leaks all the time and as much as the idle asks would have shown, one that comes and
-  goes not yet looked for); the vacuum gauge steady; no tick at
+  (`166` to `168`; a seal of 3's that leaks all the time and as much as the idle asks would have shown, nor does it
+  come and go over 125 overruns; under 1,280 rpm it is not read); the vacuum gauge steady; no tick at
   3's place at the idle. A burnt or worn seat face is unlikely: such a fault stands
   still.
 - **Next**: the warm leak-down with 3 twice, at the tester's lowest pressure first, the

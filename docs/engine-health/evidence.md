@@ -6034,13 +6034,21 @@ spring; the lifter only removes the gap.
   rpm, +0.061 ± 0.009 at 1,600–2,000, −0.061 ± 0.012 at 2,000–2,560. **1 against 4: −0.108 ± 0.008, 4 gives back
   less**, −0.12 / −0.10 / −0.10 by thirds of the drive, nothing at 1,280–1,600 rpm (+0.010 ± 0.019), −0.119 and
   −0.172 over it: a leak would be plainest at the low speeds (*general*), so it may be the wheel's teeth or the
-  charge and not a seal (*reasoned*). A seal of 3's that lost charge steadily would have shown; one that comes and
-  goes has not been looked for yet but by thirds of a drive, which agree (`plan.md`, *What `166` to `168` have left to give*).
+  charge and not a seal (*reasoned*). A seal of 3's that lost charge steadily would have shown.
   **A second and a third capture say the same** (31/12, release 20, some 510 and 110 s of the cut; `167` / `168`): 3 less 2
   +0.043 ± 0.009 / −0.005 ± 0.018, 1 less 4 −0.114 ± 0.010 / −0.125 ± 0.020; the three together +0.031 ± 0.005 and
   −0.112 ± 0.006, and by engine speed the shape of `166`: 1 less 4 +0.019 ± 0.016, −0.125 ± 0.008, −0.158 ± 0.009, 3 less 2
   +0.115, +0.062, −0.050. **4's small lack stands still and is not there at the low speeds: a trait of the wheel or the charge,
-  no seal** (*reasoned*). Compression **13 bar in 2018 and 12 bar even on all four
+  no seal** (*reasoned*). **Nor does either pair's figure come and go** (31/12, *the owner*'s question; `teethscan.py`'s
+  *overrun by overrun*, the engine speed's part taken out): 3 less 2 differs between 64, 43 and 18 overruns by no more than the segments' own
+  scatter (χ² 69, 30 and 12), 1 less 4 between 62, 42 and 18 (43, 28 and 20); the first 1.5 s behind the cut read as the rest;
+  and 3 less 2 scatters no more a segment than 1 less 4 does (0.69 / 0.72 / 0.79 rpm for 0.76 / 0.82 / 0.82), where strokes of 3
+  lost singly would have widened it. **What it says of the symptoms** (*measured* against *measured*): with the fuel cut the ECU's
+  own roughness has 1 less 4 at −0.07 and 3 less 2 at +0.04 of a unit at 1,600–2,500 rpm, under a light load −1.1 and +0.8 to +1.1 (`enginemap.py`):
+  **what is there with nothing burning is a twentieth of what 4 and 3 lack when they burn**. And it stood still from `166` to
+  `168` while 4's misfires at a light pedal went from one to six. So the compression explains neither the weak 3 nor 4's
+  light pedal; both are the burn's or the charge's. *Not reached*: under 1,280 rpm, so a valve that
+  seats late at the idle alone is not excluded. Compression **13 bar in 2018 and 12 bar even on all four
   in 2026**; the vacuum gauge steady, no flick (H3); no ticking before
   18/10 or since (`refuted.md` D10); the idle never worst hot; **phone
   recordings 24/10 part-warm and 26/10 hot** (oil 100 °C): no

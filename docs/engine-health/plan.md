@@ -149,11 +149,8 @@ that has jumped; Part 2, *Release 20*).
 ## What `166` to `168` have left to give — a cloud session's, nothing at the car
 
 1. **The compression's model held to the car** (`lab/compress.py`): the car's own scatter of a
-   segment by engine speed in the place of the assumed one, and what a null then rules out in bar;
-   **and whether the figure stands still** (*A compression that comes and goes*, below): overrun by
-   overrun, by the seconds since the cut and since the last high revs, by the oil (by thirds of `166` and
-   `167` it does); the scatter of 3
-   less 2 from frame to frame beside 1 less 4's.
+   segment by engine speed in the place of the assumed one, and what a null then rules out in bar.
+   Of *A compression that comes and goes*, below, the seconds since the last high revs and the oil are left.
 2. **The road as a dynamometer**: `lab/dyno.py` taken from a study to a tool — releases 18, 19 and 20
    in the same gear over the same speeds, with the drive's own scatter beside the difference.
 
@@ -867,7 +864,8 @@ compression; `165`, its first idle):
 - **The idle: all seven as predicted** (`check 166 --before 159`), the grade 30 for 25.
 - Faults none, the converter's test at 560 s, no reopening carried lean of 28.
 
-**A compression that comes and goes** (*the owner*, 30/12/2026: he suspects one that is right most of
+**A compression that comes and goes — read 31/12: it does not**, overrun by overrun, behind the cut or by strokes lost
+singly, on `166` to `168` (`evidence.md` H1; `teethscan.py` prints it with every drive). Why it was asked (*the owner*, 30/12/2026: he suspects one that is right most of
 the time and now and then not; H1's form, a valve that seats late or not cleanly — the garage's 12 bar
 on all four does not speak against it, a tester holds the best of its strokes, *general*). `166` is
 enough for it, all at the desk (Part 1, *What `166` to `168` have left to give*); the page sends sums of some 13
@@ -2289,7 +2287,8 @@ drive*):
 - **cylinder 4 at a light load: the counts as predicted, the roughness not.** At `A6`
   22–48, a steady open pedal from 1,800 rpm, 239 s: one count on 4, 0.25 a minute, for
   `136`'s 2.05; its mean roughness 1.00 units for 1.02, where 0.8 to 0.9 was predicted.
-  Four minutes; a second drive says whether the counts stay down.
+  Four minutes. **Over the 30 minutes to `168` both came as predicted**: 0.85 and 0.46 a minute (`refuted.md` D21, *Cylinder 4 at a
+  light pedal*).
 - **the mixture: as built.** In 5th at 65–85 km/h 1 less 4 −0.4 ± 0.3 and 2 less 3 −0.4 ±
   0.3 of a step, level (`tunestep.py`: DONE). At a light load the ripple between 1 and 4
   is there where the cells were moved (3.6 mV at `A6` 30–40 for 0.7 on `136`) and gone

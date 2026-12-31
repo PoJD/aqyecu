@@ -6225,7 +6225,8 @@ nothing added over CAN). *Measured*:
   0.4 s of a closing, five of them in five seconds of the flag's chatter at about
   2,235 rpm and `A6` 32–35; two at a steady pedal. And over ten drives 4's mean
   roughness follows the fuel it is given (r −0.83, about 0.1 of a unit a step)
-  but its counts do not: 1.1 a minute before, 1.0 on four steps less.
+  but its counts do not: 1.1 a minute before, 1.0 on four steps less *(ten drives; on 45 the weak strokes do follow it:
+  *Cylinder 4 at a light pedal, by the fuel it is given*, below)*.
 - **The spark** at the pull in 2nd within a step of the map less the intake
   air's from 4,200 to 6,100 rpm, no knock (4.7 s, 14 °C). **Two knocks on 1**, 4.5
   °CA each, 0.3 and 0.5 s into a pull in 3rd (4,077 and 4,105 rpm, `A6` 148 and
@@ -7049,6 +7050,61 @@ the rev limiter.**
   while the spark goes up to 9° later**; a knock would have died (*reasoned*). It is what was foretold; the exhaust's resonance is the first
   suspect (S17). Ten times pulling away in 2nd on purpose, 01:11–01:21, had none.
 - The ECU's own count 0 / 16 / 23 / 0, 3's bursts in it whole, beside the retard's rises 0 / 15 / 5 / 0; none by the level outright.
+
+**Cylinder 4 at a light pedal, by the fuel it is given** (31/12, *the owner* asked it after `168`'s six
+misfires there; `lab/light.py` on the captures `97` to `168`, `closedflag.py`, `enginemap.py`, `probedrive.py`;
+a steady open pedal, 1,800–2,700 rpm, `A6` 28–48; cylinders 1 / 2 / 3 / 4). *Measured*:
+
+| 4's fuel there, steps of 0.78 % | min | 4's roughness | its evaluations at 4 units and over, a 1,000 | the ECU's counts on 4, a minute | on the pedal's release, every 10 min of driving | the lambda controller there, less the next load's (`A6` 52–75) |
+|---|---|---|---|---|---|---|
+| +3, releases 1–10 | 18.4 | 0.68 | 1.6 | 0.27 (5) | 1.9 (39) | 0.00 ± 0.39 % |
+| 0, the search over CAN | 12.5 | 1.00 | 3.8 | 0.24 (3) | 1.6 (10) | −0.09 ± 0.06 |
+| −1, releases 11–12 | 11.0 | 1.08 | 8.2 | **2.00 (22)** | 3.5 (30) | −0.38 ± 0.24 |
+| +1 at 36 falling to −1 at 50, release 13 on | 30.7 | 0.85 | 4.2 | 0.46 (14) | 0.9 (40) | −0.25 ± 0.14 |
+
+- **The lambda did not move with what 4 was given back**, and was not to: the steps were taken from 1, the four's mean
+  fuel stands at 1.4 to 1.5 steps on every image. −0.25 for −0.38 % is inside the errors. The front probe's mean is 0.44 to
+  0.45 V throughout. **What moved is the four against each other**, as built: the ripple between 1 and 4 at 1,900–2,200 rpm and `A6`
+  30–40 is 3.6, 2.9 and 2.1 mV on `140`, `167` and `168` for `136`'s 0.7.
+- **What 4 got back did calm it, by about half of what the taking had cost**: 0.85 of a unit between 1.08 and 0.68.
+  `140` alone read 1.03 and was taken for no answer; it was the roughest of its kind. Every figure of a cylinder's roughness follows its
+  own fuel by −0.10 ± 0.01 of a unit a step, the four alike.
+- **4 was the roughest before any fuel was taken**, and most of a bare figure is the wheel: with the fuel
+  cut, nothing burning, 1 and 4 read +0.6 to +0.8 at these speeds and 2 and 3 as much under nought. What the wheel cannot
+  make is 1 less 4: −0.07 with the fuel cut, −0.8 on releases 1–10, −1.5 on 11 and 12, −1.1 since.
+  **4 gave less work from the start; the fuel nearly doubled it, and half of that is back.** At a tenth of a unit a step no fuel levels it.
+- **The weak strokes follow it more steeply than the mean**: 4's evaluations at 4 units and over fall by a third a step of its fuel
+  less the four's mean (−0.46 in the logarithm). This replaces *its counts do not follow the fuel* of 24/12: ten drives
+  with a few counts each could not show it.
+- **`168`'s six are more than its kind** (1.8 expected at the others' rate, one chance in some ninety), five of
+  them in 80 s at 2,070–2,120 rpm and `A6` 34–37, where 4 already has its step back. The counts come in
+  bunches on every image: one drive's say little.
+- **Where 4 misfires while driving, release 13 on**: 40 within 1.2 s of the pedal's release, 15 at a light pedal, nothing at a
+  steady pedal from `A6` 50 up (35 min). The releases are at 2,000–2,500 rpm and `A6` 30–45, the same cells of its map; their fall from 3.5 to 0.9 goes with the fuel (the row of releases 1–10
+  is not set beside it: 7 to 9 changed the closed pedal's spark and fuel cut).
+  Of 31 with the engine at some 800 rpm, 22 are `167`'s, rolling out of gear at its idle, the coast-downs among them.
+
+**4 alone given more, asked of a small network** (`light.py ask`; four networks of ten neurons on 5,300 s of 45
+captures; a capture it never saw missed by 0.07 of a unit for the 0.17 of 4's own mean, a line's 0.075; release 13 on told from the
+images before it as 0.88, the car 0.84). *Modelled*:
+
+| steps more on 4 alone | 4's roughness | at 4 units and over, a 1,000 | counts, a minute | the lambda controller there |
+|---|---|---|---|---|
+| none | 0.85 | 4.2 | 0.46 | — |
+| +1 | −0.07 | 3.0 (2.7–3.3) | 0.26 (0.20–0.39) | −0.2 % |
+| +2 | −0.13 | 2.1 (1.7–2.6) | 0.15 (0.08–0.33) | −0.4 % |
+| **+3** | **−0.17** | **1.5 (1.1–2.0)** | **0.09 (0.04–0.28)** | **−0.6 %** |
+| +4, more than it was ever fed there | −0.21 | 1.1 (0.7–1.5) | 0.05 (0.02–0.23) | −0.8 % |
+
+- **+3 is back at releases 1 to 10's fuel**, and there the car itself counted 0.27 a minute, five in 18 minutes: that, and
+  not 0.09, is the safe thing to expect. **None at all is not to be had by fuel.**
+- **The lambda's shift is arithmetic**: the loop holds the four's mean, so three quarters of a step reach 4 and a
+  quarter is taken from each. Under what one drive shows, and the exhaust's mean stays at one. By the level found over CAN
+  (+3 / +2 / +2 / −1) 4 would burn some 3 % rich and 1 some 2 % lean at `A6` 36, as on every image to release 10.
+- **1 is not to pay again**: it had 29 counts at the pedal's release in 201 min on nought and 20 in 447 since release 13.
+- *Not known*: the 3 % beyond what was driven; and whether 4 or 1 did it where the releases moved both at once — each
+  cylinder's own fuel with one law for the four is what the network was shown, and the four were moved differently.
+- What it would be in an image: `../proposals.md` C90. **No symptom, no step** until the owner names one.
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —

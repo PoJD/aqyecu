@@ -85,6 +85,7 @@ python lab/target.py 140 141 142 144 145 --target 1=-0.4 2=-0.2 3=-0.1    # the 
 python lab/compress.py pass | reach | segments | gauge   # a relative compression on the overrun's fuel cut, asked of a synthetic crank (no network, no capture)
 python lab/bus.py [CAPTURE...]              # every `_z1` capture from the car's own four frames: the drive in half seconds, the use
 python lab/dyno.py images | retard | shift | slip | use   # the images beside each other on the road, where to shift, the clutch, the recorded use (no network)
+python lab/light.py lam | dose | ask        # cylinder 4 at a light steady pedal by its fuel: the lambda there, its weak firings, 1 to 4 steps more asked of a small network
 cd lab && for t in test_*.py; do python3 -m unittest ${t%.py}; done
 ```
 
@@ -2073,6 +2074,26 @@ in 20 s of overrun, a leak in cylinder 3 —
 With the stretches right at the dead centre (72° each side) the four stamps
 kept half of this; the 36° about the dead centre carry the timer's noise and
 little else. `tools/teethscan.py` reads the car's.
+
+## Cylinder 4 at a light pedal, and more fuel for it (`light.py`)
+
+31/12/2026 (*the owner*: did the lambda move when 4 got a little back, and what if 4 alone had more?). 4's fuel off
+the idle is one of the few things ever varied on purpose, so this could be learnt. What it
+found is `docs/engine-health/refuted.md` D21, *Cylinder 4 at a light pedal, by the fuel it is given*; here is how.
+
+- **The rows**: every evaluation of the ECU's roughness at a steady open pedal, 1,800–2,700 rpm, `A6` 28–75, warm, with
+  the state beside it and what each cylinder was fed — off the bus from `117`, by the image's maps before.
+- **A cylinder's fuel less the four's mean** is what it burns: the lambda loop holds the mean. A step to 4 alone is
+  ¾ to 4 and −¼ to each other.
+- **A model shown all four fuels at once was wrong**: the releases moved 1 against 4 every time, and a line put
+  4's roughness on 1's fuel (+0.15 a step of 1's, −0.02 of 4's own). So each cylinder is shown its own fuel alone, with one law
+  for the four, which were moved differently. The first is kept here as the lesson.
+- **The network adds little to the line** here (a capture's mean of 4 never seen: 0.066 for 0.075): it bends, so at +3 it says
+  −0.17 where the line says −0.23. That the two disagree by so little is the answer's strength.
+- **The rare strokes are a rate** (`rates()`): a Poisson line in the fuel, the speed and the load; every error by drawing whole
+  captures again, for the counts come in bunches.
+
+`test_light.py` makes drives with a known price of a step and holds the lambda, the dose, the rate and the network to it.
 
 ## Every capture's own frames — the images on the road, the shift, the clutch, the use (`bus.py`, `dyno.py`)
 
