@@ -147,7 +147,7 @@ as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pull
 
 **Driven beside release 19 at the desk** (31/12/2026, `166` on the learnt engine; `../lab/README.md`, *Release 20
 beside release 19*): **by the rule as it stands now all three thirds are told, 141 pieces of half a minute: two passed, one did not**, the one band named being cylinder 2's
-spark with the driveline open, in a shift, which is being asked again; until then the drive as a whole is not said to have passed (the audit's A036.8). On all three: no reset, no
+spark with the driveline open, in a shift — asked again on sixteen draws −0.46 ± 0.21° for the −3.1° it was named by, which is told neither level nor standing: **by the rule the drive as a whole has not passed** (the audit's A036.8). It refuses no write; the image was in the car already, and nothing at the car asks for another. On all three: no reset, no
 fault release 19 does not file as often, the load and the controller within the rule of release 19's — within it, not the same; the spark within it but for that band, not settled, a standing idle in one third 1.5 to 1.9° earlier
 on all four, not named and not seen in the other two, and cylinder 3's at full throttle over 5,880 rpm, 1.3° later for the 1.5° foretold. The first image so tried; under a load of 117
 cylinder 3 has no more than release 19 gave it (`docs/proposals.md` C89).

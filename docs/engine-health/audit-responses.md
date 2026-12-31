@@ -4878,8 +4878,13 @@ and the spark within the rule of release 19's and not the same, with the standin
 cylinders do in it, and that standing idle. W2, the drive's own rule beside the car, was said of the whole and is not so: read out of the ledger it holds for neither image in `1/3` (4.228, 4.217) and `1/3+1` (4.154, 4.160), and
 for both in `1/3+2`; it is now told by third and apart from B0 to B6, and corrected in release 19's paragraph of the changelog too. "On other burns" is "on another start"; 141 pieces, not the whole capture.
 
-**Round 8, accepted**: the three small ones too — `again`'s eight draws by default in the README's list, "from another start" in `tell`'s docstring, "within `drive.py`'s rules" in release 19's paragraph. *Of the sixteen draws four are kept
-as this is written, −0.30 ± 0.34° on 66 to 72 burns in common, and are no answer*: the number was fixed before the first of them, and it is read at sixteen.
+**Round 8, accepted**: the three small ones too — `again`'s eight draws by default in the README's list, "from another start" in `tell`'s docstring, "within `drive.py`'s rules" in release 19's paragraph. 
+
+**The sixteen draws, the last of A036.8**: `again` on `1/3+1`'s band by its own weights (14, 15, 14, 13, 11 on 2,400 to 2,720 rpm), 15 pieces, 60 to 72 burns in common a draw and every engine speed in all sixteen:
+**−0.46 ± 0.21°, NOT TOLD** (his `A036-named-repeat.py --expect-draws 16`: −0.4597, 0.2120, the same answer; on the way it read −0.30, −0.54 and −0.50° at four, eight and twelve, none of them an answer). Two errors either side it reaches
+from 0.04 to 0.88°: under the rule's 0.4° at one end, over it at the other. So `1/3+1` stays NOT PASSED, and with it the drive as a whole. *Said of it, and no more*: the −3.13° it was named by does not come back; a few tenths of
+a degree in the moment of a shift, no torque on the wheels, are not ruled out. *Not done*: more draws until it passes — the number was fixed before the first of them. Release 20 moves nothing of cylinder 2's; that is no evidence here, only
+why nothing is asked of the car for it. The desk's shift is also where the learnt engine is furthest from the car's (4 to 7° of spark, `drive.py`), and its knock sensors are fed one quiet level, so no knock is in it. `../../lab/README.md`, `../../ecu/changelog.md`.
 
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 
