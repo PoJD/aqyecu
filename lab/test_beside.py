@@ -83,6 +83,22 @@ class TheRule(unittest.TestCase):
         self.assertEqual(beside.expectation("all let go 1800-2000 = +0.75")["cylinders"], (1, 2, 3, 4))
 
 
+class AMomentsChance(unittest.TestCase):
+    """A shift's spark hangs on the moment it falls on: whole pieces lie degrees apart on another draw."""
+
+    @staticmethod
+    def ruled(moved):
+        rng, state = np.random.default_rng(5), np.full(N, drive.STATES.index("open"))
+        rows = [(state, *(ran(3 * p + n, spark=(rng.normal(0, 2) + (moved if n == 1 else 0),) * 4) for n in range(3))) for p in range(20)]
+        return beside.judge(beside.tell(rows))["B3"]
+
+    def test_no_band_is_named_for_it(self):
+        self.assertEqual(self.ruled(0.0), "holds")
+
+    def test_a_change_over_it_still_is(self):
+        self.assertIn("cylinder 1 open", self.ruled(-4.0))
+
+
 class GoingOn(unittest.TestCase):
     def test_a_comparison_broken_off_goes_on_from_its_file(self):
         s = {"t": np.arange(500) * drive.PASS_S, "rpm": np.full(500, 2000.0), "throttle": np.full(500, 9.0), "kmh": np.full(500, 60.0), "gear": np.full(500, 4), "closed": np.ones(500, dtype=bool)}
