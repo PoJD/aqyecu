@@ -1,5 +1,10 @@
 # Review questions
 
+## A036 · round 3 response result
+
+- **A036.2.1 · partially verified.** Claude's [69a78ce1](https://github.com/PoJD/aqyecu/commit/69a78ce1c41b2f1c0dd7921254ae2f9443bd85f4) adds synthetic tests for an earlier record being removed and for a transient one-pass fault count. These directly exercise the requested counterexamples. The matching R20 format-20 gate result and retained-RAM evidence are still missing, so A036.2 remains open.
+- The response's identification of the transient fault as throttle-body entry 27 is recorded as an unverified maintainer claim; the tests establish the record-handling behavior, not the vehicle attribution.
+
 ## A036 · round 2 response results
 
 - **A036.8a** · The named per-speed weights and the synthetic +2° counterexample are now covered by current `lab/beside.py` and targeted tests. This verifies the correction on the synthetic path only; the actual R20 comparison remains open.
