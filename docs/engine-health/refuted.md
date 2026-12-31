@@ -7051,8 +7051,8 @@ the rev limiter.**
   suspect (S17). Ten times pulling away in 2nd on purpose, 01:11–01:21, had none.
 - **The first drive on the display behind it** (31/12, 04:56, no capture, 68.6 km, the converter's 10.0): 6 knocks in its
   pulls, 1 / 4 / 1 / 0, by *the owner* 2's at some 5,000 to 5,500 rpm, 3's near 5,800, **1's near 5,000 with the
-  drive's largest retard, 4.5°**, the others 3.0°. Some seven minutes
-  of full throttle in 4th and 5th by his estimate, no longer held on the limiter: **about 0.14 a 10 s**, under his limit of 0.3.
+  drive's largest retard, 4.5°**, the others 3.0°. Some ten minutes
+  of full throttle in 4th and 5th by his estimate, no longer held on the limiter: **about 0.10 a 10 s**, under his limit of 0.3.
   One knock of 1's, its first at this spark. Not again and again: D21 stays as it is, the next drives' Knock1 is looked at.
 - The ECU's own count 0 / 16 / 23 / 0, 3's bursts in it whole, beside the retard's rises 0 / 15 / 5 / 0; none by the level outright.
 

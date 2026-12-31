@@ -145,7 +145,7 @@ knock looked at again only if 2 still knocks then (*the owner*, 30/12).
 6 H2 a leak ahead of the converter, 7 H18 the stem seals.
 
 **D21 (the knock) stays closed**: 1 and 4, whose knocks would have reopened it, had none at full throttle on
-`162`, `164`, `166`, `167` and `168`; 1 had one on the display's drive of 31/12, 04:56, at 4.5° (six in all, 1 / 4 / 1 / 0, in some seven minutes of full throttle by his estimate: 0.14 a 10 s). The unease felt at the idle behind pulls stays S1's: the first
+`162`, `164`, `166`, `167` and `168`; 1 had one on the display's drive of 31/12, 04:56, at 4.5° (six in all, 1 / 4 / 1 / 0, in some ten minutes of full throttle by his estimate: 0.10 a 10 s). The unease felt at the idle behind pulls stays S1's: the first
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
