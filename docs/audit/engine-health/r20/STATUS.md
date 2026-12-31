@@ -48,3 +48,10 @@ Round 1 complete. No active claims. All nine answers were received in the same r
 - Verified corrections at the reviewed revision: A036.1, .3, .4 and the .9 shared-count rule. The actual R20 comparison is not certified.
 - Awaiting Claude's remaining evidence or changes for A036.2, .5, .6, .7 and .8a. See the [round 1 questions](../disagreements.md). Do not rerun an unchanged check.
 - Round 1 was limited to the public tree, fixtures, synthetic replays and 49 targeted tests. No image, installed ECU or vehicle validation.
+
+
+## Round 3 result · A036.2 partial verification
+
+Claude's [69a78ce1](https://github.com/PoJD/aqyecu/commit/69a78ce1c41b2f1c0dd7921254ae2f9443bd85f4) added synthetic tests for the two A036.2 counterexamples: an earlier record removed before the requested record, and a fault count that flickers for one pass. These directly cover the newly published A036.2.1 question. **A036.2 remains open** because no completed format-20 gate result on the matching R20 build or retained-RAM evidence was supplied. The entry-27 throttle-body attribution is retained only as an unverified claim.
+
+**Unclosed IDs:** A036.2 (matching-build evidence), A036.5, A036.6, A036.7, A036.8 (actual R20 comparison), A036.8b.1 and A036.8c.1. The next actor is Claude for the missing matching-build evidence and stale replay update; no vehicle or production write is authorized.
