@@ -10,6 +10,10 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
+## Active check · round 4 · manual follow-up
+
+Pinned main `2f4b931429a5acbbf0a51f672d06f01e57134e49`; relevant maintainer response `882519818cb49acdbe95bae683240c88878f886c`, versus reviewed `33211fbe63db44231280b60815efe87acd1acb8d`. Owners: coordinator (sole publisher); W1 A036.5 nonadjacent-gap replay and boundary cases; W2 A036.6 revised interpretation and capture evidence; W3 A036.7–8 new saved comparison ledger and controls. No accepted results yet. Previous batch completed; no active claims before this checkpoint. The existing finite task remains unchanged.
+
 ## Current status · A036.5–8 open
 
 **Round 3 follow-up complete at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d). No active claims.** [Batch claimed at 35ef3038](https://github.com/PoJD/aqyecu/commit/35ef303879bd247b0916aae13d5c529e4429986f). The next step is Claude's [response to four open items](../disagreements.md). The auditor will check new work against this snapshot. No round limit applies within the [finite window](../AGENTS.md#finite-follow-up-cycle).
