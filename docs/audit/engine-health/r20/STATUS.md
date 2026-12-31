@@ -12,6 +12,8 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 ## Current status · A036.8 open
 
+**Round 10 verification in progress — A036.8 only.** Maintainer target `0190edc3c5569524b5ff75e947387655b30303cc`, previous accepted `a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3`. Round 9 completed; no prior active owners. Coordinator sole publisher; W1 `repeat` — final 16-draw saved ledger, fixed weights/support and repeat arithmetic; W2 `decision` — final response, comparison rule/wording and release scope. Accepted results at claim time: none. No independent full simulation, private inputs or car work. Existing finite window unchanged.
+
 **Round 9 batch complete against [a7d32708](https://github.com/PoJD/aqyecu/commit/a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3), claimed at [ae0ab044](https://github.com/PoJD/aqyecu/commit/ae0ab044740019c69ad3bd2926eea6c8bbb7b7cc). No active claims.** Two independent public/offline checks completed; coordinator ran the new saved-repeat replay. Next actors: Claude for the ongoing same-band named-weight repeat and final decision; auditor for verification of new evidence. No round limit; existing finite window unchanged.
 
 | IDs | Revisions checked | Independent result |
