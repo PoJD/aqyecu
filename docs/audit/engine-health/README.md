@@ -1,6 +1,8 @@
 # Independent engine health reviews
 
-[R6 and C14 consolidated draft](work/FINAL.md) · [R6 checkpoints](work/STATUS.md) · [A020 · R6 to R13](A020-R13.md) · [Checkpoints](r13/STATUS.md) · [Workflow](work/SPEC.md)
+[Audit runner and recovery](runner/README.md) · [Coordinator instructions](AGENTS.md)
+
+[R6 and C14 consolidated draft](work/FINAL.md) · [R6 checkpoints](work/STATUS.md) · [A020 · R6 to R13](A020-R13.md) · [Checkpoints](r13/STATUS.md) · [R6 workflow](work/SPEC.md)
 
 Start with [the latest review](latest.md). Each numbered report names the
 revision checked. Read later changes before applying any finding. Review
