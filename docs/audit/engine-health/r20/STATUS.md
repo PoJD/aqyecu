@@ -10,7 +10,23 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Round 2 checkpoint · A036.8b–c
+## Current status · resumed by the maintainer
+
+The previous timed job stopped after the third round. Its worker records below are historical. The maintainer has removed the round limit. The current review still has a finite 24-hour window and may be stopped explicitly. [Review protocol](../AGENTS.md#finite-follow-up-cycle)
+
+The auditor has claimed one batch at [main 33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d). The auditor alone publishes. No production changes or access to a vehicle.
+
+| Owner | Scope | Source | Status |
+| --- | --- | --- | --- |
+| gate | A036.2 and .2.1, recorded R20 gate and retained RAM | 33211fbe, 69a78ce1 | In progress |
+| timing | A036.5–6, implementation, boundary cases and physical interpretation | c7d47824, b3cf19ca | In progress |
+| comparison | A036.7–8, saved comparisons and auditor-owned .8b.1/.8c.1 regression test | b3cf19ca, 33211fbe | In progress |
+
+The register at b3cf19ca and the new gate evidence at 33211fbe supersede the prior handoff. The replay is audit-owned. No request for Claude to edit this directory stands.
+
+## Historical checkpoints · superseded by the current status
+
+### Round 2 checkpoint · A036.8b–c
 
 **Started from main `f222dd05effe2e9691056708f563177944ad9bb5`; target response commit `e07b7d599b7cf8afad35f83b8ff0a146573b0a7a` (round 2).**
 
