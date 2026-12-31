@@ -4885,6 +4885,7 @@ for both in `1/3+2`; it is now told by third and apart from B0 to B6, and correc
 from 0.04 to 0.88°: under the rule's 0.4° at one end, over it at the other. So `1/3+1` stays NOT PASSED, and with it the drive as a whole. *Said of it, and no more*: the −3.13° it was named by does not come back; a few tenths of
 a degree in the moment of a shift, no torque on the wheels, are not ruled out. *Not done*: more draws until it passes — the number was fixed before the first of them. Release 20 moves nothing of cylinder 2's; that is no evidence here, only
 why nothing is asked of the car for it. The desk's shift is also where the learnt engine is furthest from the car's (4 to 7° of spark, `drive.py`), and its knock sensors are fed one quiet level, so no knock is in it. `../../lab/README.md`, `../../ecu/changelog.md`.
+**Round 10 (on `0190edc`): A036 closed by the auditor**, every ID; the comparison itself not passed, as written here. Its one precision accepted: level is *at or under* 0.4° (`lab/README.md`).
 
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 

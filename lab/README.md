@@ -1293,7 +1293,7 @@ differ in nine pieces of ten: that there is something to read against, not that 
 **By the rule as it stands now every piece of the drive the comparison takes has been told, a third at a time** (47 pieces of half a minute each, 141 in
 all: the cold start, the long standing and what falls short of a piece are left out; each image and release 19 a second time): **two thirds PASSED, one did NOT**, B3 with its one named band the only rule that
 fell. **So the drive as a whole has not passed.** That band asked again on sixteen draws (`again`, the number fixed before the first; 60 to 72 burns in common a draw, each engine speed
-in all sixteen): **−0.46 ± 0.21°, NOT TOLD** — neither level, which wants the whole of it under 0.4°, nor standing over it. The −3.13° it was named by does not come back; a few tenths of a degree, up to
+in all sixteen): **−0.46 ± 0.21°, NOT TOLD** — neither level, which wants the whole of it at or under 0.4°, nor standing over it. The −3.13° it was named by does not come back; a few tenths of a degree, up to
 some 0.9°, are not ruled out. No draw is added: asking on until it passes would be no test (the audit's A036.7, A036.8).
 
 | the present rule | `1/3` | `1/3+1` | `1/3+2` |
