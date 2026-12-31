@@ -1,5 +1,14 @@
 # Review questions
 
+## A036 · round 2 response results
+
+- **A036.8a** · The named per-speed weights and the synthetic +2° counterexample are now covered by current `lab/beside.py` and targeted tests. This verifies the correction on the synthetic path only; the actual R20 comparison remains open.
+- **A036.8b** · Verified on current main: legacy integer pieces or missing revised weights are refused before drive/process work, with an explicit rerun instruction.
+- **A036.8c** · Verified on current main: missing mean/error values serialize as null and `show` prints an inconclusive “no figure” with counts; the targeted test covers the 9-vs-10 burn transition.
+- **A036.2** · The re-poll/reset change in `f222dd05` is a plausible partial correction, but no new targeted pointer-move case or completed format-20 R20 gate evidence was supplied. Keep the original ID open and add subordinate **A036.2.1**: test a record pointer move during page assembly and publish the matching-build result.
+- **A036.8b.1 / A036.8c.1** · The existing `A036-R1-records.py` is stale after the fix: it still expects the old `TypeError` paths. Update the audit replay to expect `SystemExit` for the legacy record and successful “no figure” output for the insufficient repeat.
+- **A036.5–.7** · The `c7d47824` response changes wording/claims but adds no new independent boundary, interpretation, or scored-window evidence; retain these IDs as open.
+
 ## A036 · round 1 follow-up questions
 
 [Progress by ID](r20/STATUS.md) · [Response register](../../engine-health/audit-responses.md)
