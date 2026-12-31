@@ -1293,8 +1293,9 @@ differ in nine pieces of ten: that there is something to read against, not that 
 **By the rule as it stands now one third of the drive has been told so far**, the one no run had touched before it
 (47 pieces): **PASSED, B0 to B6** — release 19's two runs differ in all 47, 144 bands and none named, cylinder 3
 −1.32° for −1.5°, 279 burns in common. The two thirds below are the older rule's; the second of them is NOT PASSED in
-`lab/beside.json`, since an answer to a named band that is not *level* no longer passes. Both are being run anew
-(the audit's A036.7, A036.8).
+`lab/beside.json`, since an answer to a named band that is not *level* no longer passes. **Run anew, that second third is NOT PASSED again**,
+on the same one band of B3 (cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.13°, 67 burns in common) and on nothing
+else; the band is being asked again, and the first third run (the audit's A036.7, A036.8).
 
 Two thirds of the drive, 94 pieces of half a minute, each image and release 19 a second time:
 

@@ -147,7 +147,7 @@ as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pull
 
 **Driven beside release 19 at the desk** (31/12/2026, `166` on the learnt engine; `../lab/README.md`, *Release 20
 beside release 19*): **by the rule as it stands now one third of the drive is told, the third no run had touched, and
-it passed**; the first two were read by the older rule and are being run anew (the audit's A036.8). On all three: no reset, no new fault, the load, the controller and every cylinder's spark release 19's, but
+it passed**; the second, run anew, did not, on one band of cylinder 2's spark in a shift, which is being asked again, and the first is being run (the audit's A036.8). On all three: no reset, no new fault, the load, the controller and every cylinder's spark release 19's, but
 cylinder 3's at full throttle over 5,880 rpm, 1.3° later for the 1.5° foretold. The first image so tried; under a load of 117
 cylinder 3 has no more than release 19 gave it (`docs/proposals.md` C89).
 

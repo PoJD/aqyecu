@@ -4858,6 +4858,10 @@ burn had a scatter; 144 bands, none named; cylinder 3's −1.32° for the −1.5
 new image's spark lies 1.5 to 1.9° earlier on each of the four, some two of its own errors. The two other thirds are being run by the same rule; **until they are told the release's summary
 claims this third alone** (`../../lab/README.md`, `../../ecu/changelog.md`): the table of the first two is said to be the older rule's, whose second third stands in the ledger as NOT PASSED.
 
+**The second of the three**, `1/3+1` by the present rule (47 pieces): **NOT PASSED, on B3 alone** — cylinder 2, driveline open at 2,400 to 2,800 rpm, −3.13°, 67 burns in common; the other three
+cylinders lie the same way there, −1.3 to −2.6°. B0 (47 of 47), B1, B2, B4 to B6 hold; cylinder 3 −1.26° for −1.5°, 610 burns in common. The band is being asked again by its own weights on sixteen draws,
+and `1/3` is being run.
+
 #### A036.8a — Removing the third run changes the weights (round 1, [`A036-R1-pairs.md`](../audit/engine-health/A036-R1-pairs.md)): **accepted**
 
 Reproduced on his own traces, +2° named and 0° on the repeat. *Applied*: a named band keeps what each engine speed weighed, and the repeat is
