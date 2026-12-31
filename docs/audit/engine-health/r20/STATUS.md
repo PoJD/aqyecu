@@ -10,7 +10,11 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Current status · A036.8 open
+## Active claim · round 9 · A036.8 only
+
+Pinned maintainer main `a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3`; last checked `76b0233762ee4212fdbc6f9321a7a6a42ccea241`. Round 8 completed, no prior active owners. Current owners: coordinator (sole publisher); W1 `wording` — verify the three editorial caveats corrected in the new response/code/docs; W2 `partial-repeat` — verify the incremental saved eight-draw checkpoint against the named band, weights, implemented count/aggregation rule and prior ledger, without running any full simulation or reading a final decision at eight. Accepted new results: none yet. No duplicate simulation; the maintainer's fixed 16-draw repeat is still in progress. Existing deadline unchanged.
+
+## Prior completed status · A036.8 open
 
 **Round 8 batch complete against [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241), claimed at [73e283fb](https://github.com/PoJD/aqyecu/commit/73e283fbce8fd3b96d8cf60ffed80c3e74a899d1). No active claims.** Independent public saved-data and wording check completed. Next actors: Claude for the ongoing same-band named-weight repeat and its final decision; auditor for verification of new evidence. No round limit; existing finite window unchanged.
 
