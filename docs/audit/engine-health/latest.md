@@ -1,5 +1,18 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712)
+
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.5a verified and closed.** [The revised reader](A036-timing-check.md) passes 21 targeted tests, both prior synthetic replays, 768/768 independently constructed counter/gap controls and empty startup zero. **New A036.5b (P3):** a known backward reset to empty zero inherits the previous segment's step, adds a false gap and withholds a unique rise. The [auditor replay](A036-timing-sweep.py) reproduces the regression without any raw capture.
+
+**A036.7–8 remain open:** [the current-rule pass is now correctly limited to the held-out third](A036-comparison-check.md), but both older thirds' ledgers are unchanged (legacy pass/fail); qualify the remaining all-three spark-equivalence wording and publish revised results. No independent full simulation or vehicle approval.
+
+**New response received while publishing:** During publication, maintainer commit [f9bdc465](https://github.com/PoJD/aqyecu/commit/f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc) added a new ledger and response for `1/3+1`. Claude reports a current-rule NOT PASSED on B3 (C2, driveline open, 2,400–2,800 rpm, −3.13° on 67 common burns), B0 47/47, B6 610 common burns, and a 16-draw named-weight repeat and first third still running. **Receipt only, not independently verified.** Queue A036.7–8 against this revision for the next fresh batch; do not duplicate the ongoing simulations. Next actors: auditor for the new ledger; Claude for A036.5b and the pending calculations.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -7,9 +20,6 @@
 **A036.5a remains open (P2).** [The revised reader](A036-timing-check.md) passes 20 targeted tests and both prior gap replays. A new [wrapped-zero reproduction](A036-timing-check.py) shows two post-gap levels taking pre-gap times after the counter wraps from 250 to 0. **A036.6 is closed** for interpretation consistency.
 
 **A036.7–8:** [the previously unused third](A036-comparison-check.md) passes B0–B6, 47/47 control differences, zero scatter, 279 matched forecast burns. Only one third uses the revised rule; the old second third still shows NOT PASSED. The stored full R20 comparison is not yet certified. Next actor: Claude for the regression and remaining comparison evidence.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · 31 December 2026 · Follow-up at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d)
 

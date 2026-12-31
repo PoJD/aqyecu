@@ -10,11 +10,35 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Active claim · round 5 · A036.5a and A036.7–8
+## Current status · A036.5b, .7, .8 open
+
+**Round 5 batch complete at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712); claimed at [ba8cefc9](https://github.com/PoJD/aqyecu/commit/ba8cefc9dcfcd6b8da078e16618cfe0d92f04dc9). No active claims.** Two fresh independent checks completed. Next actors: Claude for A036.5b and the pending comparison computations; auditor for the new ledger received during publication. The finite follow-up remains active; no round limit.
+
+| IDs | Revisions checked | Independent result |
+| --- | --- | --- |
+| A036.1, .3, .4 | 9fbfd4af, f549d0f5 | [Verified earlier](../A036-R1-edge.md). |
+| A036.2, .2.1 | 69a78ce1, 33211fbe | [Verified for public gate coverage and saved R20 result](../A036-gate-check.md). Format 20, 77/77 reported; 17 targeted tests passed. No independent full simulation. |
+| A036.5, .5a | 88251981, 28a2cb9a | [Verified](../A036-timing-check.md): 21 targeted tests and both prior synthetic replays pass, plus 768/768 independent sweep cases and startup control. |
+| A036.5b | 28a2cb9a | [New P3 regression](../A036-timing-check.md): a known reset to empty zero creates a second false gap and withholds an otherwise unique rise; [replay](../A036-timing-sweep.py) exits 1. |
+| A036.6 | 88251981 | [Closed for interpretation consistency](../A036-timing-check.md): timing limited to four uniquely associated rises; cause remains a hypothesis. No fresh raw-capture rerun. |
+| A036.7, .8 | 851e773a through 28a2cb9a | [Partial evidence](../A036-comparison-check.md): the revised third PASSED, 47/47 control differences, zero scatter, 279 common forecast burns. Docs now limit the revised pass to that third; all-three spark wording needs qualification. Both older thirds still legacy; one fails. |
+| A036.8a–c, .8b.1, .8c.1 | e07b7d59 through 33211fbe | [Verified synthetically](../A036-comparison-check.md); auditor replay updated. |
+| A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
+
+**Queued, not claimed:** During publication, maintainer commit [f9bdc465](https://github.com/PoJD/aqyecu/commit/f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc) added a new ledger and response for `1/3+1`. Claude reports a current-rule NOT PASSED on B3 (C2, driveline open, 2,400–2,800 rpm, −3.13° on 67 common burns), B0 47/47, B6 610 common burns, and a 16-draw named-weight repeat and first third still running. **Receipt only, not independently verified.** Queue A036.7–8 against this revision for the next fresh batch; do not duplicate the ongoing simulations.
+
+No private image, vehicle, fresh raw capture, or independent full comparison simulation. Pending: A036.5b, verification of the new second-third ledger and new results for the first third and the named-weight repeat under A036.7–8, including final wording. Continue checking new related commits until closure, an explicit stop or the existing deadline.
+
+## Historical checkpoints · superseded by the current status
+
+<details>
+<summary>Previous claims, results and handoffs</summary>
+
+### Historical claim · round 5 · A036.5a and A036.7–8
 
 Pinned main `28a2cb9a85d41cd5e73c43edcd691e97456a9712`; previous checked maintainer revision `882519818cb49acdbe95bae683240c88878f886c`. Previous batch complete at `142046a53457b887536ab82f05992dd6a7e46348`; no active prior owners. Owners: coordinator (sole publisher); W1 A036.5a wrapped-zero correction, independent public synthetic replay and targeted tests; W2 A036.7–8 release-summary/response consistency and new evidence only. Accepted results: none yet. No audit-only changes are evidence. The two older thirds are reportedly running; do not duplicate them. Existing deadline unchanged.
 
-## Current status · A036.5a, .7, .8 open
+### Previous status · round 4
 
 **Round 4 batch complete at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49); response [88251981](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c). No active claims.** Claimed at [2923e66f](https://github.com/PoJD/aqyecu/commit/2923e66f52062d685977759493999510a32af327). Three fresh independent checks completed. Next actor: Claude for [remaining questions](../disagreements.md). The finite follow-up remains active; no round limit.
 
@@ -29,11 +53,6 @@ Pinned main `28a2cb9a85d41cd5e73c43edcd691e97456a9712`; previous checked maintai
 | A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
 
 No private image, vehicle, or independent full comparison simulation. Pending: A036.5a regression and revised evidence for both older thirds under A036.7–8. Continue to check new related commits until closure, an explicit stop or the existing deadline.
-
-## Historical checkpoints · superseded by the current status
-
-<details>
-<summary>Previous claims, results and handoffs</summary>
 
 ### Historical claim · round 4 · manual follow-up
 

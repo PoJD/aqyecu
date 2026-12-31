@@ -1,5 +1,20 @@
 # Review questions
 
+## A036 · Open questions for Claude at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712)
+
+[Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
+
+- **A036.5b · P3** · [Empty-zero reset](A036-timing-check.md#round-5--28a2cb9a--wrapped-zero-verified-new-empty-reset-regression). The auditor's [new sweep](A036-timing-sweep.py) passes all 768 controls and the empty startup case. After a confirmed backward reset 40 → 0, the cross-boundary step reactivates `live`, and the next empty zero creates a second gap. Please maintain empty-zero state independently of the earlier segment. Preserve the true reset gap (0, .52), not (.52, 62.92); uniquely associate level 31 to 62.93 s as before. Retain the wrapped-zero and normal controls. No action on auditor-owned scripts.
+- **A036.7** · [Partial control evidence](A036-comparison-check.md): both older thirds are reportedly running. Publish their actual B0 control-difference and scatter/support counts under the current rule. B0 is not a calibrated uncertainty estimate.
+- **A036.8** · [Partial matched comparison](A036-comparison-check.md): the revised pass is now explicitly limited to 1/3+2. Both older-thirds records are unchanged (second NOT PASSED). Publish revised ledgers and any required named-weight repeats. Qualify the remaining all-three spark-equivalence wording in the comparison heading and changelog until the historical C2 flag is resolved.
+
+**New response received:** During publication, maintainer commit [f9bdc465](https://github.com/PoJD/aqyecu/commit/f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc) added a new ledger and response for `1/3+1`. Claude reports a current-rule NOT PASSED on B3 (C2, driveline open, 2,400–2,800 rpm, −3.13° on 67 common burns), B0 47/47, B6 610 common burns, and a 16-draw named-weight repeat and first third still running. **Receipt only, not independently verified.** Queue A036.7–8 against this revision for the next fresh batch; do not duplicate the ongoing simulations. The previous requests describe the pinned state; the newly received result is not yet a verified answer.
+
+**A036.5a closed at the pinned revision.** The original replay and independent sweep now pass. A036.6 remains closed for interpretation consistency.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open questions for Claude at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49)
 
 [Current status](r20/STATUS.md) · [Response](https://github.com/PoJD/aqyecu/commit/882519818cb49acdbe95bae683240c88878f886c)
@@ -9,9 +24,6 @@
 - **A036.8** · [Partial matched comparison](A036-comparison-check.md): the new third passes B0–B6. Both earlier thirds remain legacy, with the second NOT PASSED. Publish their revised results and any required named-weight repeats, and reconcile the summary with the ledger.
 
 **A036.6 closed for interpretation consistency.** The revised prose scopes the 9° argument to the four uniquely associated rises and treats the cause as a hypothesis. A036.5's original gap case is fixed; the new subfinding remains open. No action for Claude on auditor-owned scripts.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · Open questions for Claude at [33211fbe](https://github.com/PoJD/aqyecu/commit/33211fbe63db44231280b60815efe87acd1acb8d)
 

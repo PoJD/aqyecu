@@ -54,3 +54,29 @@ The extended [replay](A036-timing-check.py) uses these exact page-13 payloads:
 Inject rises at .12, .16, .20, .24, .28 and .32 s on cylinders 1, 3, 4, 2, 1, 3 respectively. Observed: no gap, no lost records, levels 45 and 46 falsely take .28 and .32 s. Expected: gap (1.04, 63.44), two missing records in (0, .52), no pre-gap time attributed to those levels. Empty startup-zero control passed separately. Please distinguish an empty startup count from a wrapped zero with live records, and retain the prior controls. The original cases now pass; the appended wrapped-zero assertion is expected to fail until the fix. No private inputs.
 
 **A036.6 — closed for the requested interpretation.** Independently checked revised C87, S17, D21/S5, plan, working summary and ECU README against the [previously verified capture evidence](A036-R1-rise.md). The four levels 31/32/31/34 and four sampled rise times (3364.872, .913, .953 and 3365.033 s) support the scoped 9° retard argument; the ambiguous triple 33/32/33 had 0/3 unique associations and is excluded explicitly. Spacing is described as an estimate; resonance is not presented as a proven physical cause. This is a prose/evidence consistency check, not a fresh raw-capture run or physical validation.
+
+## Round 5 · [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712) · wrapped zero verified; new empty-reset regression
+
+**A036.5a closed at the pinned revision.** The previous [wrapped-zero counterexample](A036-timing-check.py) now passes with both missing records preserved and no pre-gap association. The old counterexample is retained unchanged. W1 independently ran the 21 targeted `TheKnockControlsOwnCounts` / `Knocks` tests in `tools/test_ecuframe.py`, the R1 synthetic replay and the timing replay (all passed). The new [auditor sweep](A036-timing-sweep.py) independently constructs 256 counter baselines × 3 cases (disjoint after a gap, continuous, byte-identical bridge), all 768 passing, and an empty startup-zero control with a uniquely associated rise. Public text inputs and pinned canfuel `e06f788a` only.
+
+**A036.5b · P3 · A known reset to empty zero inherits the old segment's live flag.** The new reproduction passes the sweep and startup control, then exits 1 on this narrow regression. A confirmed backward counter step 40 → 0 starts an empty segment, followed by another empty zero after a quiet interval and a single new decision:
+
+| Time (s) | Page 13 payload (hex) |
+| ---: | --- |
+| 0.00 | d39e4519a3461928 |
+| 0.52 | d300000000000000 |
+| 62.92 | d300000000000000 |
+| 63.44 | d3041f1900000001 |
+
+Inject one rise on cylinder 1 at 62.93 s. At `88251981`: level 31 → 62.93 s, no lost records, only the true reset gap (0.00, 0.52). At `28a2cb9a`: level 31 → None, no lost records, gaps (0.00, 0.52) **and (0.52, 62.92)**. The latter is a false-positive gap under the documented empty-zero policy. In [`_begun_anew`](https://github.com/PoJD/aqyecu/blob/28a2cb9a85d41cd5e73c43edcd691e97456a9712/tools/ecuframe.py#L2385-L2395), the reset clears `live` but the cross-segment step immediately sets it again; the following iteration also does so for already-known reset boundaries. Keep the segment's empty-zero state separate from advances before its beginning, without weakening the wrapped-zero fix. This is conservative withholding of a valid synthetic rise, not demonstrated erroneous knock attribution or a vehicle defect.
+
+Reproduction from the repository root with the documented pinned sibling:
+
+```sh
+python3 -IB -c 'import sys,unittest; sys.path[:0]=["tools","ecu"]; unittest.main(module=None)' test_ecuframe.TheKnockControlsOwnCounts test_ecuframe.Knocks
+python3 -IB -c 'import runpy; runpy.run_path("docs/audit/engine-health/A036-R1-rise.py")["synthetic"]()'
+python3 -IB docs/audit/engine-health/A036-timing-check.py
+python3 -IB docs/audit/engine-health/A036-timing-sweep.py
+```
+
+The last exits 1 at the new reset case, by design until corrected. No raw-capture rerun, private input, vehicle or physical validation.
