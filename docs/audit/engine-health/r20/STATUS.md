@@ -10,6 +10,12 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
+## Round 2 checkpoint · A036.8b–c
+
+**Started from main `f222dd05effe2e9691056708f563177944ad9bb5`; target response commit `e07b7d599b7cf8afad35f83b8ff0a146573b0a7a` (round 2).**
+
+Bounded tasks: W1 independently check the legacy-band refusal in `lab/beside.py` against `A036-R1-records.md`; W2 independently check the inconclusive `show` formatting and end-to-end synthetic replay; W3 inspect only the new atomic cache-write change in `lab/tables.py` and its targeted evidence. Active owners: auditor (publisher) plus W1–W3. Accepted results: none yet. No audit-only or unrelated changes are in scope.
+
 ## A036 response checks
 
 The three checks above cover the original report. The table below tracks independent verification of the maintainer's responses. [Follow-up protocol](../AGENTS.md#finite-follow-up-cycle) · [Questions by ID](../disagreements.md)
