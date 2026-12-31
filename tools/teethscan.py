@@ -59,6 +59,7 @@ GAP = 6.0                            # s between two frames of a pair, the most 
 MOST = 63                            # segments a cylinder in one step: each figure is under 512 us, the sum a signed word
 ENOUGH = 300                         # segments a cylinder before a verdict
 ERRORS = 5.0
+OVERRUN_GAP, OVERRUN_LEAST = 3.0, 40    # s without a step ends an overrun; the segments one is judged on
 
 
 def _signed(v):
@@ -158,6 +159,38 @@ def figure(rows):
     return us, mean, err, thirds, sum(r[2] for r in rows), sum(r[3] for r in rows)
 
 
+def by_overrun(rows):
+    """Whether a pair's figure stands still: (the overruns with `OVERRUN_LEAST`
+    segments and more, chi2 of their figures about the capture's own, a
+    segment's scatter in rpm) or None under three of them -- what the engine
+    speed's bands make of the figure taken out first. About as large as the
+    number of overruns: one figure all through; three times it: a charge
+    lost in some of them and not in others."""
+    if len(rows) < 6:
+        return None
+    base = {band: figure([r for r in rows if band[0] <= r[6] < band[1]]) for band in BANDS}
+    off = []
+    for r in rows:
+        own = next((base[b] for b in BANDS if b[0] <= r[6] < b[1]), None)
+        off.append((r[0], min(r[2], r[3]), as_rpm(r[4] - r[5], r[6]) - (own[1] if own else 0.0)))
+    free = len(off) - sum(1 for v in base.values() if v)
+    if free < 3:
+        return None
+    var = sum(w * d * d for _, w, d in off) / free               # a segment's
+    runs = [[off[0]]]
+    for a, b in zip(off, off[1:]):
+        if b[0] - a[0] > OVERRUN_GAP:
+            runs.append([])
+        runs[-1].append(b)
+    chi2, n = 0.0, 0
+    for run in runs:
+        w = sum(x[1] for x in run)
+        if w >= OVERRUN_LEAST and var > 0:
+            chi2 += (sum(x[1] * x[2] for x in run) / w) ** 2 * w / var
+            n += 1
+    return (n, chi2, math.sqrt(var)) if n >= 3 else None
+
+
 def judge(fig):
     """'first', 'second' (the weaker of the pair), 'none' or 'not enough'."""
     if not fig or fig[2] is None or min(fig[4], fig[5]) < ENOUGH:
@@ -201,6 +234,11 @@ def report(path, out=sys.stdout, each=False):
                 print(f"      {lo:,}-{hi - 1:,} rpm: {part[0]:+.2f} us, {part[1]:+.3f} rpm"
                       + (f" +- {part[2]:.3f}" if part[2] is not None else "")
                       + f"  ({part[4]} and {part[5]} segments)", file=out)
+        still = by_overrun(rows)
+        if still:
+            print(f"      overrun by overrun: chi2 {still[1]:.0f} of {still[0]}, a segment's scatter {still[2]:.2f} rpm "
+                  + ("-- NOT THE SAME IN EACH" if still[1] > still[0] + 4 * math.sqrt(2 * still[0])
+                     else "-- the same in each"), file=out)
         verdict = judge(fig)
         print("      " + {
             "not enough": f"NOT ENOUGH YET: {ENOUGH} segments a cylinder are wanted",

@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C88, D3, E16, F31.
+- **A new number follows the highest ever used**: A8, C90, D3, E16, F31.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -47,6 +47,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 |---|---|---|
 | C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` to `168` read further (`plan.md`, *What `166` to `168` have left to give*); an image |
 | C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | **likely never**: the resonance is put right first; only if 2 knocks on after it; an image |
+| C90 | cylinder 4 three steps richer at a light load, from no other cylinder | an image; with the next one written for another reason |
 
 ## D. A record of every drive
 
@@ -277,6 +278,24 @@ the second leaves one 6° to end in.** What it costs as it is: a second of some 
 pull away. **The owner, 30/12: kept, most likely never made** — the cause is put right, the exhaust's
 resonance, and the knock looked at again only if 2 still knocks after it. **Release 20's page 13 says which of the two it is: a
 sound** — as loud in consecutive cycles while the spark goes 9° later (`167`, `refuted.md` D21, *Release 20's drive*).
+
+### C90. Cylinder 4 richer at a light load
+
+*The owner*, 31/12/2026: as few misfires while driving as can be, and the lambda by cylinder may stand uneven for it.
+What it rests on is `engine-health/refuted.md` D21, *Cylinder 4 at a light pedal, by the fuel it is given*
+(`lab/light.py`).
+
+- **What**: in 4's fuel map the rows at 2,000, 3,000 and 4,000 rpm: **+3 at the loads 36 and 43, +1 at 50**, nothing from 60
+  up; 1, 2 and 3 untouched. Nine bytes, no code. 4 then stands at +4 at 2,000 rpm, as its row at 1,480 rpm
+  always has, at +3 at 3,000, and falls to today's at 60. 5th at 65–85 km/h (`A6` 40–75) loses a part of its level mixture under `A6` 60.
+- **What to expect** (*modelled*): 4's misfires at a light pedal from 0.46 to 0.1–0.3 a minute, its weak strokes to a third, its
+  roughness 0.85 → 0.6–0.7; those at the pedal's release fewer too, the same cells (*reasoned*). The lambda controller there
+  −0.6 %. Not none: the car had 0.27 a minute on that fuel.
+- **Why not more**: +4 and up was never driven there, and buys a twentieth of a count a minute.
+- **How it would be read**: `light.py dose`, two or three drives; one drive's counts come in bunches.
+- **Against**: a write for some three small misfires fewer in ten minutes at a light pedal, which nobody feels; the converter does not mind them.
+  So with the next image, not for its own sake. It cannot be tried over CAN: since release 16 the tuning has no fuel cell
+  for a light load alone, and `fuel 4 part` reaches 5th.
 
 ## D. A record of every drive — why
 
