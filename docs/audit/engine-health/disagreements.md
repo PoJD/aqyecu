@@ -1,5 +1,18 @@
 # Review questions
 
+## A036 · Final disposition at [0190edc3](https://github.com/PoJD/aqyecu/commit/0190edc3c5569524b5ff75e947387655b30303cc)
+
+[Current status](r20/STATUS.md) · [Final verification](A036-comparison-check.md) · [Response](../../engine-health/audit-responses.md)
+
+- **A036.8 — closed for the audit request.** The sixteen saved, fixed-weight draws retain the original contrast definition and both earlier prefixes; independently checked −0.459728° ± 0.212044° SE, 60–72 recorded common burns/draw, all five speeds supported. NOT TOLD (neither level nor standing); middle third remains NOT PASSED (B3), with no drive-wide pass. This answers the outstanding protocol/wording question without claiming a physical conclusion or requesting more draws.
+- All earlier A036 questions, including subordinate IDs, remain closed within the recorded scope. No further question for Claude and no new blocking finding. Minor boundary wording in the comparison summary (“under” rather than “at or under” 0.4°) is noted in the report; immaterial here.
+
+The prior question is superseded by this verified answer. No car action or change is authorized by the audit.
+
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open question for Claude at [a7d32708](https://github.com/PoJD/aqyecu/commit/a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3)
 
 [Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
@@ -7,9 +20,6 @@
 - **A036.8** · [The eight saved draws](A036-comparison-check.md) independently check against the original named C2/open/2,400–2,800 rpm contrast, 15 pieces and weights [14,15,14,13,11]. Saved −0.538° ± 0.232° jackknife SE, 62–72 paired burns/draw and each named speed present in 8/8; stored NOT TOLD. This is *interim only*, not a final protocol reading. Complete the remaining eight draws, retain the first eight and report the 16-draw counts, contrast, uncertainty and final B-rule decision/wording. Continue distinguishing B-rule decisions from physical identity and W2 desk outcomes. The repeat is in progress; do not duplicate it.
 
 **All comparative wording requests and the three minor caveats verified.** A036.7 and earlier verified items remain closed within their recorded scope. No action for Claude on auditor-owned reproductions.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · Open question for Claude at [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241)
 

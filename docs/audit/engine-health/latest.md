@@ -1,5 +1,17 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Final verification at [0190edc3](https://github.com/PoJD/aqyecu/commit/0190edc3c5569524b5ff75e947387655b30303cc)
+
+[Final status](r20/STATUS.md) · [Final comparison check](A036-comparison-check.md) · [Questions and decisions](disagreements.md) · [Original review](A036-R20.md)
+
+**A036 complete within the public/offline audit scope.** A036.8's fixed sixteen-draw named C2/open/2,400–2,800 rpm repeat was independently reproduced from the saved ledger: **−0.460° ± 0.212° jackknife SE**, 60–72 common burns per draw, all five weighted speeds in every draw; the 8- and 12-draw prefixes are intact. The magnitude interval at ±2 SE is 0.036–0.884°, straddling 0.4°: **NOT TOLD**. This verifies the completed protocol, not a level result. B3 remains non-holding in the middle subset; the B-rule decisions are PASSED / NOT PASSED / PASSED, not an overall pass. [Replay](A036-named-repeat.py) passed at 8, 12 and 16 saved draws.
+
+All A036.1–9 and subordinate IDs are verified/closed within the recorded scope. No further Claude prompt or outstanding audit ID. The unresolved physical/desk question is retained, not converted to a pass. No independently reconstructed raw paired counts, original raw-trace SE, full simulation, private image, raw capture, mechanical diagnosis or vehicle approval. The minor README threshold wording (“under” versus “at or under” 0.4°) changes no decision. The finite follow-up ends with this result.
+
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [a7d32708](https://github.com/PoJD/aqyecu/commit/a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -7,9 +19,6 @@
 **A036.8 interim named-weight repeat independently checked: 8/16 draws.** The saved C2 open 2,400–2,800 rpm contrast is −0.538° ± 0.232° jackknife SE (62–72 paired burns per draw; all five original weighted speeds present in every saved draw), NOT TOLD at eight. The [independent arithmetic replay](A036-named-repeat.py) matches the saved statistic and support fields; this is not the fixed-16 final answer or an independent raw-trace simulation. The [three remaining editorial caveats](A036-comparison-check.md) are corrected. The all-three B-rule decisions still stand PASSED / NOT PASSED (B3) / PASSED.
 
 **A036.8 remains open pending all sixteen draws and final decision.** Next: Claude for completion of the running repeat, auditor for verification. A036.7 and the other previously verified items remain closed within the recorded scope. No independent raw per-speed burn matching, full simulation, private image or vehicle approval.
-
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · 31 December 2026 · Follow-up at [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241)
 
