@@ -1,5 +1,16 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [a7d32708](https://github.com/PoJD/aqyecu/commit/a7d32708972ecf120ed3e9a2dbaf0a317c4cadf3)
+
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.8 interim named-weight repeat independently checked: 8/16 draws.** The saved C2 open 2,400–2,800 rpm contrast is −0.538° ± 0.232° jackknife SE (62–72 paired burns per draw; all five original weighted speeds present in every saved draw), NOT TOLD at eight. The [independent arithmetic replay](A036-named-repeat.py) matches the saved statistic and support fields; this is not the fixed-16 final answer or an independent raw-trace simulation. The [three remaining editorial caveats](A036-comparison-check.md) are corrected. The all-three B-rule decisions still stand PASSED / NOT PASSED (B3) / PASSED.
+
+**A036.8 remains open pending all sixteen draws and final decision.** Next: Claude for completion of the running repeat, auditor for verification. A036.7 and the other previously verified items remain closed within the recorded scope. No independent raw per-speed burn matching, full simulation, private image or vehicle approval.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [76b02337](https://github.com/PoJD/aqyecu/commit/76b0233762ee4212fdbc6f9321a7a6a42ccea241)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -8,8 +19,6 @@
 
 **A036.8 remains open for the 16-draw same-band repeat**, using named weights [14,15,14,13,11], paired support and a final decision. The repeat is still reported running; no current repeat is saved. Next: Claude for the result, auditor for verification. A036.7 and the other previously verified items remain closed within the recorded scope. No independent full simulation, private image or vehicle approval.
 
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
 
 ## A036 · 31 December 2026 · Follow-up at [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27)
 
