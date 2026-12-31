@@ -25,7 +25,7 @@ count today. Empty: not read.
 
 | Release | Recipe | SHA-256 | In the car | First capture | ECU's count |
 |---|---|---|---|---|---|
-| **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `816bfd38…8f62` | not yet (built 30/12/2026) | | |
+| **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `816bfd38…8f62` | 31/12/2026, 00:41 (the write 00:24–00:41; built 30/12/2026), with the converter's 9.1 | `167` (its first idle and its first drive; the look before the start is on `raw-captures` alone) | 42 / 39 |
 | **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | `165` (its first idle; the look before the start is on `raw-captures` alone), `166` (its first drive; read 30/12) | 41 / 38 |
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) | |
 | **17** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each2-tel9` | `0c3e0858…3b32` | 29/12/2026, 02:29 (the write 02:12–02:29; built that day), with the converter's 9.1 | `155` (the write's own look and its first idle), `156` (its first drive; read, with `157`, 29/12) | |
@@ -95,13 +95,12 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 19 is the image in the car** since 30/12/2026, 21:04, nothing kept over CAN beside it. **Release 20
-is built and waits for its write** (below): a fault of our own for a toothed belt that has jumped,
-cylinder 3's spark later at the top, and how loud each decided knock was. Until it is in the car anything new joins it under the same number.
+**Release 20 is the image in the car** since 31/12/2026, 00:41, nothing kept over CAN beside it. Nothing is
+waiting for the next one.
 
 ---
 
-## Release 20 — built 30/12/2026, not written
+## Release 20 — built 30/12/2026, written 31/12/2026, 00:41
 
 SHA-256 `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`; 10,842 bytes from the
 original; **through the gate at its format 19, 77 of 77**, against release 19 with `--changes maps`.
@@ -140,6 +139,10 @@ No map moves; the idle, the trim, the fuel, the frames and what the tuning begin
   what is allowed, at the idle and 2,600 rpm, over the speeds, at a start, with the sender dead, the lamp —,
   and cylinder 3's spark at the top. The desk's camshaft pin stands where this car's does (105°; 171 to
   format 18, which would have been a fault).
+
+**Read on `167` and `168`** (31/12/2026; `docs/engine-health/plan.md`, *Release 20*): no P0016 and no other fault, the edge at 105 or
+108°; the idle as release 19's; no knock at full throttle from 3,800 to 6,300 rpm on `167`, five of cylinder 3's over it, four of them
+as the rev limiter leaves injections out; page 13 shows cylinder 2's knocks pulling away as loud whatever the spark, a sound and no knock.
 
 ---
 

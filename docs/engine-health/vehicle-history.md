@@ -118,6 +118,7 @@ symptom in `docs/` is dated after it, with a working lamp.
 | At 29 Dec 2026, 04:49–05:58 | **159,005 → 159,069 km**, release 18's write, its first drive and the way home (the bus, 0x520, captures `158`–`161`) |
 | At 29 Dec 2026, 22:30–23:48 | **159,194 → 159,298 km**, the pulls on the spark kept over CAN (the bus, 0x520, captures `162`–`164`); 125 km since `161`, on the MFD |
 | At 30 Dec 2026, 21:09–22:36 | **159,318 → 159,409 km**, release 19's first idle and its first drive (the bus, 0x520, captures `165`, `166`) |
+| At 31 Dec 2026, 00:47–02:46 | **159,420 → 159,524 km**, release 20's first drive and the tyres' (the bus, 0x520, captures `167`, `168`) |
 | **Covered in ownership** | **29,800 km over 9.1 years** (to 12 Nov 2026), about 3,300 km a year *(derived)* |
 
 Odometer at the start of each year, from the owner's expense sheet
@@ -296,6 +297,7 @@ Owner-supplied from service records or from his own work.
 | **The spark at full throttle kept over CAN on release 18** (each request on the owner's word): the common spark two steps of 0.75° later at 4,000 rpm and one at 4,600 and 5,000, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0 — release 15's with 2 and 3 later; it stands until a battery off or the next write | **29/12/2026**, 22:29 and 23:16 (cylinder 3's last step), by the owner with Claude; 159,194 and 159,257 km (the bus, `162`, `163`) | 0 |
 | **The ECU reflashed over OBD by the owner, `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9`, release 19** (release 18 with the full-throttle spark kept over CAN made its own, cylinders 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0; the knock's decisions, the camshaft's edge and a relative compression on the bus; SHA-256 `7396aec8…5987`; the black cable, `--slow`; a first write the same evening stopped on purpose at 15 %; every adaptation reset). Then the look before the first start and the stand after a write. **Release 19 in the ECU**, the converter on 9.1 | **30/12/2026**, 20:47–21:04, by the owner with Claude; 159,318 km (the bus, `165`) | 0 |
 | **All four tyres let down to their pressures**: every one had been over (the figures not told) | the night of **30–31/12/2026**, by the owner; behind `166` | 0 |
+| **The ECU reflashed over OBD by the owner, `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`, release 20** (release 19 with a fault of our own, P0016, where the toothed belt has jumped; cylinder 3's spark two steps of 0.75° later still from 5,880 rpm at full load; how loud each decided knock was on the bus; SHA-256 `816bfd38…8f62`; the black cable, `--slow`, the checksum matched, the first try; every adaptation reset). Then the look before the first start and the stand after a write. **Release 20 in the ECU**, the converter on 9.1 | **31/12/2026**, 00:24–00:41, by the owner with Claude; 159,420 km (the bus, `167`) | 0 |
 
 ### Notes to the table
 

@@ -62,6 +62,7 @@ python lab/road.py --spark                  # what a degree of spark would seem 
 python lab/pulls.py [CAPTURE...] [--fuel]   # the drive in half seconds from `90` on: its pulls, what each cylinder was fed at full throttle
 python lab/pull.py teach | curve | weigh CAPTURE... | go CAPTURE   # the torque at full throttle learnt on the road, a pull let go on it
 python lab/slope.py PHONE_DIR... --captures NN... [--each]   # the road's slope under a pull from a phone's GPS and barometer, and the pulls weighed with it; the recording is the owner's, in no repository
+python lab/coast.py PHONE_DIR --capture NN [--air C --hpa P]   # the car's drag from coast-downs driven both ways over one stretch with the phone beside them, the wind and the slope fitted; and the full throttle beside the phone by the road
 python lab/knock.py rows | teach             # the knock at full throttle as a rate: the seconds and knocks there are, the models
 python lab/knock.py limit [--intake C...]   # the spark at his limit through a pull, each cylinder's own limit beside it
 python lab/knock.py ask --rpm 5000 --spark 22 --intake 15   # the knocks a 10 s there and the retard they are, and whether the rows hold it
@@ -1550,9 +1551,7 @@ road — and there, on 313 s that no step was taught on:
   (step 3) or the day (step 5), and the twin's reasoned figure is the better.
 
 **What would make the road a scale under full throttle too**: the slope.
-Coast-downs out of gear from 90 to 40 km/h, both ways over one stretch and in calm
-air, are in the plan (`docs/engine-health/plan.md`, *Release 16*, step 8; what the
-wind leaves of them is in its Part 2).
+*The road's slope from a phone* and *The drag*, below, gave both.
 
 `test_road.py` holds the rows and the torque to a drive made up.
 
@@ -1613,11 +1612,54 @@ on the mean and **1.7 % about it, −4.2 to +4.3 %: 18 Nm at the crank**.
   off their engine speed's level, in no order of the spark's steps (`151`, the most
   spark on cylinder 4, the highest; `153`, a fill of the tank behind it, the lowest)
   — as foretold: four steps on a cylinder are under half a per cent of the engine's.
-- **What is still the published shape's**: the drag. The slope and the wind are the
-  road's; the drag by speed is what the coast-downs give, and they stay in the plan.
+- **What was still the published shape's**: the drag. The slope and the wind are the
+  road's; the drag by speed is what the coast-downs gave (*The drag*, below).
 
 `test_slope.py` holds the cabin's fall, the slope, the clocks, the wind and the
 weighing to a drive made up.
+
+## The drag, from coast-downs beside a phone (`coast.py`)
+
+31/12/2026, on `167`: the car let roll out of gear, neither pedal touched, from 92 to 38
+km/h, twice each way over one straight stretch, the owner's phone recording beside the
+capture (his, in no repository). `road.py` weighs the engine by the car's acceleration
+and took what the car needs to roll from a published shape; this is the car's own.
+
+**How it is read.** What slows the car is a rolling part, a part with the square of the
+speed through the air, and the road's slope, the same at each metre from both ends:
+- **the coasts are found on the bus** — from 80 km/h and over down to 42 and under, half
+  a minute at least, the engine at its idle and no brake (`coasts()`);
+- **the place on the stretch is the phone's, in metres along one line** and never as a
+  place: `clocks()` sets the two clocks and the scale of the road speed by it, all runs
+  at one shift — a shift a run turned with the scale into nonsense;
+- **one fit over every run** (`fit()`): the two parts of the drag, the wind along the
+  stretch, the height at a knot every so many metres, and the cabin's pressure falling with
+  the speed squared, the barometer held to the height.
+
+**What it gave** (3 °C and 970 hPa taken for the air; the coast's mass with the wheels'
+turning, as in `road.py`):
+
+| km/h | N, this car | the two pairs | the published shape | in 4th at the crank |
+|---|---|---|---|---|
+| 50 | 269 ± 5 | 268 / 270 | 255 | +1.0 Nm |
+| 70 | 357 ± 3 | 359 / 355 | 347 | +0.7 |
+| **90** | **474 ± 5** | 481 / 467 | **471** | +0.2 |
+| 110 | 620 ± 11 | 634 / 608 | 625 | −0.3 |
+| 130 | 796 ± 18 | 817 / 778 | 809 | −0.9 |
+
+Over 92 km/h it is drawn on by the square. Rolling 1.34 % of the weight; the air's part
+0.77 m² (the shape's drag times its area), at the air taken: only the newtons are measured. The
+wind 0.7 m/s along the stretch, the height over it 2.3 m, the cabin 8.3 m high at 144
+km/h as on 28/12. **A newton metre at the most: `road.ROAD` stays, and with it every
+kept weight that was taught on it.**
+
+**The engine on the same stretch**: full throttle in 3rd just before each coast, 2,700 to
+4,650 rpm, the slope under it known: **148 / 150 / 148 / 149 Nm at the crank by the road, the
+kept curve's 148 / 148 / 147 / 148** (`pull.py`, learnt on roads taken as level); the
+ECU's own figure 158 to 159, some 7 % over.
+
+`test_coast.py` lets a car roll over a road made up and holds the drag, the wind, the
+clocks, the cabin's fall and the finding of a coast to it.
 
 ## Step 7 — the engine in a pull, and the knock as a rate (`pulls.py`, `pull.py`, `knock.py`)
 

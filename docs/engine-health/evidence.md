@@ -2005,6 +2005,11 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   predicted figures inside, 2.2 of the ECU's counts a minute, the weak strokes 10 / 4 / 0 / 7. The learnt air came
   right with no touch of the accelerator, −1.11 to −1.28 g/s, about 14 minutes after the first start.
 
+- **Release 20's one stand** (`167`, 31/12, 7.4 minutes behind the write, no pull before it): the grade 28, the steps from
+  stroke to stroke 2.69 rpm, all seven predicted figures inside; 1.3 of the ECU's counts a minute for `166`'s 2.2, the weak strokes
+  5 / 13 / 3 / 3, the trim's four at 132 / 125 / 136 / 131 at its end. The learnt air −0.83 to −1.30 g/s behind one touch, the regulator
+  at −0.01. `168`'s three minutes standing: 32, 2.9 counts a minute.
+
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first
@@ -5497,7 +5502,9 @@ band S17 was heard in. 014 counts about 2.3 times as often at
 not shown. **30/12** (`166`): cylinder 2's knock control twice took 12.75° in consecutive cycles at
 2,540–2,640 rpm pulling away in 2nd, and less spark did not end it; *the owner*: "it may be only the
 exhaust's resonance, it is heard somewhere in this range" (`refuted.md` D21, *Release 19's drive*;
-*reasoned*: a noise at the sensor, no knock).
+*reasoned*: a noise at the sensor, no knock). **31/12** (`167`): fifteen more, most at 2,000–2,500 rpm in 1st to 3rd, and now
+their loudness: in runs of consecutive cycles it stays within a fifth while the spark goes up to 9° later (*measured*; D21,
+*Release 20's drive*) — a sound, and this one the first suspect.
 
 ### S22. A tick once per engine cycle — reopened 11/11 night
 
@@ -6028,7 +6035,12 @@ spring; the lifter only removes the gap.
   less**, −0.12 / −0.10 / −0.10 by thirds of the drive, nothing at 1,280–1,600 rpm (+0.010 ± 0.019), −0.119 and
   −0.172 over it: a leak would be plainest at the low speeds (*general*), so it may be the wheel's teeth or the
   charge and not a seal (*reasoned*). A seal of 3's that lost charge steadily would have shown; one that comes and
-  goes has not been looked for yet (`plan.md`, *What `166` has left to give*). One drive. Compression **13 bar in 2018 and 12 bar even on all four
+  goes has not been looked for yet but by thirds of a drive, which agree (`plan.md`, *What `166` to `168` have left to give*).
+  **A second and a third capture say the same** (31/12, release 20, some 510 and 110 s of the cut; `167` / `168`): 3 less 2
+  +0.043 ± 0.009 / −0.005 ± 0.018, 1 less 4 −0.114 ± 0.010 / −0.125 ± 0.020; the three together +0.031 ± 0.005 and
+  −0.112 ± 0.006, and by engine speed the shape of `166`: 1 less 4 +0.019 ± 0.016, −0.125 ± 0.008, −0.158 ± 0.009, 3 less 2
+  +0.115, +0.062, −0.050. **4's small lack stands still and is not there at the low speeds: a trait of the wheel or the charge,
+  no seal** (*reasoned*). Compression **13 bar in 2018 and 12 bar even on all four
   in 2026**; the vacuum gauge steady, no flick (H3); no ticking before
   18/10 or since (`refuted.md` D10); the idle never worst hot; **phone
   recordings 24/10 part-warm and 26/10 hot** (oil 100 °C): no
@@ -7151,8 +7163,8 @@ out 3 (H0). New:
   camshaft where it belongs**: 105 to 108 °CA behind the gap at every
   engine speed through `166`, the factory's nominal 108 (*measured*,
   30/12; `../../ecu/README.md`, *The camshaft's edge on the crank
-  wheel*). **No tooth of the belt is out.** Release 20 files a fault of
-  ours, P0016, should it ever move.
+  wheel*). **No tooth of the belt is out.** Release 20, in the ECU since 31/12, files a fault of
+  ours, P0016, should it ever move; none on `167` and `168`, the edge where it was.
 - **What a tooth does at idle**, the direction only (Jankovic and
   Magner, IFAC 2002): retarded, more residual and a worse idle; advanced,
   exhaust back into the inlet. **No measured idle figure for a whole cam

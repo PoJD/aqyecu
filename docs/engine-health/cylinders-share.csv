@@ -116,5 +116,7 @@ cap,kind,n_warm,n_floor,n_swell,a1,a3,a3_floor,a3_swell,a4,a2,b1,b3,b4,b2,event_
 162,capture,1,1,0,,,,,,,2.31,1.81,2.26,2.81,"the spark at full throttle back to release 15's, 2 and 3 later, over CAN","jiskra při plném plynu zpět na release 15, 2 a 3 níž, přes CAN"
 163,capture,12,12,0,2.44,-0.01,-0.01,,-3.32,1.02,1.79,1.87,1.59,1.81,,
 164,capture,2,2,0,,,,,,,2.27,2.33,2.29,2.10,"cylinder 3's spark a step later still, over CAN","jiskra válce 3 o další krok níž, přes CAN"
-166,capture,22,22,0,2.45,-0.96,-0.96,,-1.49,-1.02,2.08,2.00,1.91,1.97,"release 19: the full-throttle spark kept over CAN in the maps","release 19: předstih plného plynu z paměti v mapách"
+166,capture,22,22,0,2.45,-0.96,-0.96,,-1.49,-1.02,2.08,2.00,1.91,1.97,release 19: the full-throttle spark kept over CAN in the maps,release 19: předstih plného plynu z paměti v mapách
+167,capture,24,24,0,2.09,-2.34,-2.34,,-1.52,-0.34,1.88,2.06,1.98,1.95,"release 20: a fault for a jumped belt, cylinder 3 later over 5,880 rpm","release 20: závada na přeskočený řemen, trojka později nad 5 880"
+168,capture,6,6,0,2.49,-1.13,-1.13,,-1.08,-1.50,2.33,2.26,2.02,2.23,,
 45,gas,5,0,0,1.31,-17.30,,,-2.80,1.62,1.21,1.98,1.45,0.55,,
