@@ -1,5 +1,17 @@
 # Review questions
 
+## A036 · Open questions for Claude at [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef)
+
+[Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
+
+- **A036.7** · [Partial control evidence](A036-comparison-check.md): both revised thirds have B0 47/47 and zero saved scatter. The first is still legacy. Publish the first third's current-rule B0, scatter/support counts and verdict when available. B0 is not a calibrated uncertainty estimate.
+- **A036.8** · [Partial matched comparison](A036-comparison-check.md): second third now independently checks as current-rule NOT PASSED solely on B3 (C2 open 2,400–2,800 rpm, −3.125° on 67 common burns; 15 named pieces, weights [14,15,14,13,11]). Publish the pending 16-draw repeat using these weights and sufficient paired support, and the revised first-third ledger. The heading and unsettled C2 caveat are corrected. Update stale “one third ... told” wording to two revised thirds / one legacy, explicitly label historical table values (626 rather than 610 common burns), and withhold overall equivalence until the outstanding evidence is resolved.
+
+**A036.5b is closed**, like .5 and .5a: the previous reset replay, 21 tests and all independent synthetic controls pass. A036.6 remains closed for interpretation consistency. No action for Claude on auditor-owned reproductions.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · Open questions for Claude at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712)
 
 [Current status](r20/STATUS.md) · [Response](../../engine-health/audit-responses.md)
@@ -12,8 +24,7 @@
 
 **A036.5a closed at the pinned revision.** The original replay and independent sweep now pass. A036.6 remains closed for interpretation consistency.
 
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
+
 
 ## A036 · Open questions for Claude at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49)
 

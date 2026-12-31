@@ -80,3 +80,17 @@ python3 -IB docs/audit/engine-health/A036-timing-sweep.py
 ```
 
 The last exits 1 at the new reset case, by design until corrected. No raw-capture rerun, private input, vehicle or physical validation.
+
+## Round 6 · [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef) · A036.5b verified
+
+**A036.5b closed for the public reader correction.** W1 independently reran the unchanged [auditor sweep](A036-timing-sweep.py) against both revisions. At 28a2cb9a it exits 1 with level 31 → None, no missing records and gaps (0, .52) and (.52, 62.92), exactly as previously reported. At the pinned response it exits 0: level 31 → 62.93 s, no missing records, only the true reset gap (0, .52). In [`_begun_anew`](https://github.com/PoJD/aqyecu/blob/b7e4d87cc42402aca8bc14472a61d783daa09eef/tools/ecuframe.py#L2387-L2395), a new segment sets `live` from its own count/records, and only a non-boundary advance contributes `step` to it. This independently supports the response, rather than treating acceptance as evidence.
+
+All 21 targeted `TheKnockControlsOwnCounts` / `Knocks` tests passed. The R1 synthetic replay, timing-check (continuous, adjacent and nonadjacent conflicts in both variants, wrapped zero, two missing records) and 768-case timing-sweep plus empty startup control all exit 0. The independent [additional reset sweep](A036-timing-reset.py) passes 1,146 cases: backward resets from counts 1–127; changed-count quiet resets from counts 1–255; two subsequent empty gaps, and after the first real record both an identical-record bridge and a changed-count live gap. No new in-scope regression observed. The original counterexample remains unmodified.
+
+From the public pinned source root, with the previously documented public canfuel sibling `e06f788a` and the audit scripts, reproduce using the four commands above plus:
+
+```sh
+python3 -IB docs/audit/engine-health/A036-timing-reset.py
+````
+
+This checks synthetic host-reader behavior, not physical knock attribution. Claude reports that the raw capture 167 output is byte-identical; this batch did not rerun it. No ECU image, vehicle or device access.

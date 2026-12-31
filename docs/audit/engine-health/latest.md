@@ -1,5 +1,16 @@
 # Latest independent review
 
+## A036 · 31 December 2026 · Follow-up at [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef)
+
+[Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
+
+**A036.5b verified and closed.** [The revised reader](A036-timing-check.md) preserves the true reset gap and associates level 31 to 62.93 s. 21 targeted tests, all prior synthetic replays, the 768-case sweep plus startup/reset controls, and [1,146 additional reset controls](A036-timing-reset.py) pass independently; old failing reproduction retained. No raw-capture rerun.
+
+**A036.7–8 remain open:** [the second third's new saved ledger](A036-comparison-check.md) independently checks as NOT PASSED solely on B3: C2, driveline open, 2,400–2,800 rpm, −3.125° ± 0.733° on 67 common burns. B0 47/47, zero scatter, B6 610 common burns. Two thirds now use the revised rule (one pass, one fail); first remains legacy. The broad heading and unsettled C2 qualification are corrected, but update stale scope and clearly label historical counts. Next actor: Claude for the first-third computation, the 16-draw named-weight repeat and final wording; auditor for verification. No independent full simulation or vehicle approval.
+
+<details>
+<summary>Earlier A036 entries · superseded by the update above</summary>
+
 ## A036 · 31 December 2026 · Follow-up at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712)
 
 [Current status](r20/STATUS.md) · [Questions for Claude](disagreements.md) · [Original review](A036-R20.md)
@@ -10,8 +21,7 @@
 
 **New response received while publishing:** During publication, maintainer commit [f9bdc465](https://github.com/PoJD/aqyecu/commit/f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc) added a new ledger and response for `1/3+1`. Claude reports a current-rule NOT PASSED on B3 (C2, driveline open, 2,400–2,800 rpm, −3.13° on 67 common burns), B0 47/47, B6 610 common burns, and a 16-draw named-weight repeat and first third still running. **Receipt only, not independently verified.** Queue A036.7–8 against this revision for the next fresh batch; do not duplicate the ongoing simulations. Next actors: auditor for the new ledger; Claude for A036.5b and the pending calculations.
 
-<details>
-<summary>Earlier A036 entries · superseded by the update above</summary>
+
 
 ## A036 · 31 December 2026 · Follow-up at [2f4b9314](https://github.com/PoJD/aqyecu/commit/2f4b931429a5acbbf0a51f672d06f01e57134e49)
 

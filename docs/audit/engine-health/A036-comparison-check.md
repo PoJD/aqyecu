@@ -50,3 +50,22 @@ The [release comparison](https://github.com/PoJD/aqyecu/blob/28a2cb9a85d41cd5e73
 ### New response received during publication
 
 During publication, maintainer commit [f9bdc465](https://github.com/PoJD/aqyecu/commit/f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc) added a new ledger and response for `1/3+1`. Claude reports a current-rule NOT PASSED on B3 (C2, driveline open, 2,400–2,800 rpm, −3.13° on 67 common burns), B0 47/47, B6 610 common burns, and a 16-draw named-weight repeat and first third still running. **Receipt only, not independently verified.** Queue A036.7–8 against this revision for the next fresh batch; do not duplicate the ongoing simulations.
+
+## Round 6 · [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef) · second third independently checked against the saved ledger
+
+W2 examined the [new ledger](https://github.com/PoJD/aqyecu/blob/b7e4d87cc42402aca8bc14472a61d783daa09eef/lab/beside.json) received at f9bdc465 and the scoring rules at the pinned revision. Both image hashes match the release registry. Only `1/3+1` was replaced; the first and previously unused third are unchanged. **94/141 eligible pieces (2,820 s) now use the current rule**, with these independently checked stored verdicts:
+
+| Subset | Pieces | B0 | Scattered burns | Verdict |
+| --- | ---: | --- | --- | --- |
+| 1/3 | 47 | absent (legacy) | absent | PASSED (legacy) |
+| 1/3+1 | 47 | 47/47 | 0/0/0 | NOT PASSED (B3) |
+| 1/3+2 | 47 | 47/47 | 0/0/0 | PASSED (B0–B6; previous check) |
+
+- **B3**: all 151 second-third saved bands checked; 51–2,839 matched burns. Using the implemented `off_it` and saved estimates, exactly one flag: C2, driveline open 2,400–2,800 rpm, −3.125° ± 0.733°, threshold 2.599° (0.526° over); nearest nonflag margin 0.083° (C4). Independently summed minimum three-run bin counts: 67 common burns, named weights [14,15,14,13,11] at 2,400–2,720 rpm, 15 distinct named pieces. Weighted rounded-bin difference −3.136°. No repeat in the record. The current `passed` rule returns false.
+- **Other rules**: B0 47/47 differing control pieces, zero scatter reported; B1 no new fault/reset; all 20 B2 state/cell rows pass (minimum margin 0.0235); B4 0.175 ≤ 0.4205; B5 holes 0/0/0. B6 −1.263° for −1.5°, 610 common burns out of 626/628/628; rounded-bin reconstruction −1.260°, within tolerance. The separate desk W2 check fails for both images (full-load error 4.154/4.160), as the README acknowledges; it is not the paired B-rule verdict.
+
+The [new offline check](A036-second-third.py) extracts the pure scoring definitions from the public pinned `lab/beside.py`, checks each saved band and minimum bin count, support and the named weights, and independently evaluates the stored rule decision. From that source root with the audit script available, run `python3 -IB docs/audit/engine-health/A036-second-third.py`. The inputs are rounded summaries; this does not recompute the raw traces or the paired SE, and is not an independent full comparison simulation. B0 demonstrates nonidentity, not calibrated uncertainty.
+
+The [comparison heading](https://github.com/PoJD/aqyecu/blob/b7e4d87cc42402aca8bc14472a61d783daa09eef/lab/README.md#L1293-L1314) no longer claims only cylinder 3 moved. The [changelog](https://github.com/PoJD/aqyecu/blob/b7e4d87cc42402aca8bc14472a61d783daa09eef/ecu/changelog.md#L148-L152) now excepts the unsettled C2 band. Both improvements are verified. Both still say only one third is told by the current rule, and the README table describes two historical runs (including historical 626 burns, rather than current 610 shared burns). The changelog's all-three equivalence remains provisional with the first third legacy. Explicitly label the legacy table and distinguish two current-rule verdicts (one pass, one fail) and the remaining legacy third; do not imply overall equivalence yet.
+
+**A036.7–8 remain open.** The current-rule second-third failure corroborates the saved result, not a physical defect. Await the first third's revised controls/ledger, the 16-draw same-band named-weight repeat, and consistent final scope/wording. These computations are reported underway, not independently reproduced or received in this batch. No private inputs or vehicle validation.

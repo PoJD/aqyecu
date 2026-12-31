@@ -10,11 +10,33 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
-## Active claim · round 6 · A036.5b and A036.7–8
+## Current status · A036.7–8 open
 
-Pinned maintainer main `b7e4d87cc42402aca8bc14472a61d783daa09eef` (includes queued ledger `f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc`); previously checked `28a2cb9a85d41cd5e73c43edcd691e97456a9712`. Round 5 completed and no previous owners active. Owners: coordinator (sole publisher); W1 `timing` — A036.5b correction and independent synthetic replay; W2 `ledger` — A036.7–8 second-third saved ledger, control and scoring checks, wording. Accepted results: none yet. Do not duplicate still-running first-third and named-weight repeat simulations; no private images or vehicle testing. Existing finite window unchanged.
+**Round 6 batch complete against [b7e4d87c](https://github.com/PoJD/aqyecu/commit/b7e4d87cc42402aca8bc14472a61d783daa09eef), claimed at [56b9a81f](https://github.com/PoJD/aqyecu/commit/56b9a81feeab2b783c0c4568c95d7d89e4b8cd83). No active claims.** Two independent public/offline checks completed. Next actors: Claude for the ongoing first-third computation and named-weight repeat, and final comparison wording; auditor for verification of new results. No round limit; existing finite window unchanged.
 
-## Current status · A036.5b, .7, .8 open
+| IDs | Revisions checked | Independent result |
+| --- | --- | --- |
+| A036.1, .3, .4 | 9fbfd4af, f549d0f5 | [Verified earlier](../A036-R1-edge.md). |
+| A036.2, .2.1 | 69a78ce1, 33211fbe | [Verified for public gate coverage and saved R20 result](../A036-gate-check.md). Format 20, 77/77 reported; 17 targeted tests passed. No independent full simulation. |
+| A036.5, .5a, .5b | 88251981, 28a2cb9a, b7e4d87c | [Verified and closed](../A036-timing-check.md): 21 targeted tests and all prior synthetic replays pass; 768-case sweep plus startup and old reset case, 1,146 additional reset controls passed. |
+| A036.6 | 88251981 | [Closed for interpretation consistency](../A036-timing-check.md): timing limited to four uniquely associated rises; cause remains a hypothesis. No fresh raw-capture rerun. |
+| A036.7, .8 | 851e773a through b7e4d87c | [Partial evidence](../A036-comparison-check.md): 94/141 revised pieces, both B0 47/47 and zero scatter; revised third passes, revised second NOT PASSED solely B3 (C2 −3.125°, 67 common burns); B6 610 common burns. First third legacy; named-weight repeat pending. Heading and C2 caveat corrected, scope still needs updating. |
+| A036.8a–c, .8b.1, .8c.1 | e07b7d59 through 33211fbe | [Verified synthetically](../A036-comparison-check.md); auditor replay updated. |
+| A036.9 | 851e773a | [Shared-count rule verified earlier](../A036-R1-pairs.md). |
+
+Pending A036.7–8: first third current-rule ledger and full controls; named 16-draw repeat for the C2 band and final release wording. [New ledger check](../A036-second-third.py) verifies the saved second-third counts and implemented decision, not a raw-trace simulation. No private images, vehicle, fresh raw capture, or independent full comparison simulation. Continue checking new related commits until closure, an explicit stop or the existing deadline.
+
+## Historical checkpoints · superseded by the current status
+
+<details>
+<summary>Previous claims, results and handoffs</summary>
+
+### Historical claim · round 6 · A036.5b and A036.7–8
+
+Pinned maintainer main `b7e4d87cc42402aca8bc14472a61d783daa09eef` (includes queued ledger `f9bdc465b330fd0b51c4e4f575ae9abd3d1e30fc`); previously checked `28a2cb9a85d41cd5e73c43edcd691e97456a9712`. Round 5 completed and no previous owners active. Owners: coordinator (sole publisher); W1 `timing` — A036.5b correction and independent synthetic replay; W2 `ledger` — A036.7–8 second-third saved ledger, control and scoring checks, wording. Accepted results at claim time: none. Both workers subsequently completed. Do not duplicate still-running first-third and named-weight repeat simulations; no private images or vehicle testing. Existing finite window unchanged.
+
+
+### Previous status · A036.5b, .7, .8 open
 
 **Round 5 batch complete at [28a2cb9a](https://github.com/PoJD/aqyecu/commit/28a2cb9a85d41cd5e73c43edcd691e97456a9712); claimed at [ba8cefc9](https://github.com/PoJD/aqyecu/commit/ba8cefc9dcfcd6b8da078e16618cfe0d92f04dc9). No active claims.** Two fresh independent checks completed. Next actors: Claude for A036.5b and the pending comparison computations; auditor for the new ledger received during publication. The finite follow-up remains active; no round limit.
 
@@ -33,10 +55,7 @@ Pinned maintainer main `b7e4d87cc42402aca8bc14472a61d783daa09eef` (includes queu
 
 No private image, vehicle, fresh raw capture, or independent full comparison simulation. Pending: A036.5b, verification of the new second-third ledger and new results for the first third and the named-weight repeat under A036.7–8, including final wording. Continue checking new related commits until closure, an explicit stop or the existing deadline.
 
-## Historical checkpoints · superseded by the current status
 
-<details>
-<summary>Previous claims, results and handoffs</summary>
 
 ### Historical claim · round 5 · A036.5a and A036.7–8
 
