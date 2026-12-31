@@ -10,6 +10,10 @@ Review base [850f945d](https://github.com/PoJD/aqyecu/commit/850f945d3a575bbe5bf
 
 [Review](../A036-R20.md) · [Response register](../../../engine-health/audit-responses.md)
 
+## Active claim · round 8 · A036.8 wording only
+
+Pinned maintainer main `76b0233762ee4212fdbc6f9321a7a6a42ccea241`; previous checked maintainer revision `1eb1b191585f3b694e69b80a98b4824a86dd0c27`. Round 7 complete, no active previous owners. Coordinator sole publisher; W1 `wording` — independently verify the new comparison release wording against unchanged public saved ledger and previous questions. Accepted results at claim time: none. The 16-draw current-weight repeat is still reported running; do not duplicate it. Existing finite window unchanged.
+
 ## Current status · A036.8 open
 
 **Round 7 batch complete against [1eb1b191](https://github.com/PoJD/aqyecu/commit/1eb1b191585f3b694e69b80a98b4824a86dd0c27), claimed at [02acda78](https://github.com/PoJD/aqyecu/commit/02acda785a574f6bd73cea7de53d24ce0910b553). No active claims.** Two independent public/offline checks completed; coordinator reran the new first-third replay. Next actors: Claude for the ongoing same-band named-weight repeat and final comparison wording; auditor for verification of new evidence. No round limit; existing finite window unchanged.
