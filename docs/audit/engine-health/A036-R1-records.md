@@ -26,3 +26,8 @@ python3 -IB docs/audit/engine-health/A036-R1-records.py
 ```
 
 The second command substitutes synthetic run outputs, the pool and in-memory ledger for the display case. It uses the real matching, repeat, verdict and display functions. No production writes, private images or vehicle access.
+
+
+## Round 2 response check · current main
+
+The response commits [e07b7d59](https://github.com/PoJD/aqyecu/commit/e07b7d599b7cf8afad35f83b8ff0a146573b0a7a), [c7d47824](https://github.com/PoJD/aqyecu/commit/c7d4782467585de59b7d1a0d69e39900de2c42e6), and [f222dd05](https://github.com/PoJD/aqyecu/commit/f222dd05effe2e9691056708f563177944ad9bb5) were checked independently. The current implementation now refuses the legacy integer-piece record before scheduling work and displays an inadequate repeat as `no figure` with counts; the targeted test covers both the refusal and the 9-vs-10 burn transition. The existing replay above is intentionally retained as the original reproduction, but it is stale after the correction: it still expects the old `TypeError` paths. The actual R20 comparison is not certified.
