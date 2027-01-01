@@ -693,12 +693,14 @@ failed once (D28). So one image, three paces, one evening.
 
 **Cylinder 2's sound** (was C87). Every knock decided at 2,000 to 3,000 rpm on `120`–`168` was 2's; where the
 plate was looked up (`146`, `156`, `166`, `167`) never past 112 of its counts, 49°, where the full-load flag comes up at 65 to 70°; page 13's thirteen on
-`167` at 1.03 to 1.18 of the limit. **A quarter more there, for 2 alone, with the flag down**, is over all of them and leaves a real
-knock, which is louder or comes at full throttle, to be decided. Behind it one cylinder alone is held back no more than 6°.
+`167` at 1.03 to 1.18 of the limit. **A quarter more there, for 2 alone, with the flag down**, is over all of them.
+**How loud it is does not tell a knock from a sound** (page 13 on `167` and `168`): at full throttle 2's one at 4,465 rpm stood at 1.13 of its
+limit, 3's twenty-three at 6,350 to 6,385 at 1.05 to 1.26, and those are not settled as knocks either. What speaks for a sound is that
+9° less spark did not end it, and that 1, 3 and 4 have none there. So **a real knock of 2's under the quarter is left out with it**. Behind it one cylinder alone is held back no more than 6°.
 - **Predicted**: on the pull-aways of the three rounds **no knock of 2's at 2,000 to 3,000 rpm at part throttle** (`167` had thirteen), page 11
   counting none; at full throttle and over 3,000 rpm as before.
 - **One or two still**: louder than any seen; page 13's level says by how much. **A knock he hears there**: told at once, and the quarter goes out again.
-- **What it costs if it is a knock after all**: a mild one of 2's at part throttle there is no longer answered.
+- **What it costs if it is a knock after all**: one of 2's within a quarter of the limit there is no longer answered — and the load can be high with the flag down, `A6` 95 to 125 for most of them in 2nd and 3rd.
 
 **Cylinder 4 at a light pedal** (was C90). **Predicted**: its counts at a light steady pedal (`closedflag.py`; `enginemap.py`'s `map_d14`)
 0.1 to 0.3 a minute for 0.46; the lambda controller there −0.6 %. Two or three drives' worth: one drive's counts come in bunches.
