@@ -412,7 +412,7 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   most likely a sound; **every line at the car carries `--release 20`**; `ecu/README.md`, *Release 20*, *A fault for a moved
                   camshaft*, `docs/engine-health/plan.md`, *Release 20*); **release 21,
                   `cyli-…-hold-each6-idleair-belt-pace-knock6-tel9`, built
-                  1/1/2027, anew the same day on the audit's A037.1, its gate running, not written** (*the maintainer*, 1/1/2027: the car to
+                  1/1/2027, anew the same day on the audit's A037.1, through the gate, not written** (*the maintainer*, 1/1/2027: the car to
                   jerk less at a release of the pedal, S33, and every open
                   proposal for the ECU with it): **the dashpot's pace a cell of
                   the tuning over CAN, `pace`** — 0 the factory's and by itself, 1

@@ -4922,7 +4922,7 @@ That the labels are the desk's 10 ms rows and not what the program decided by is
 
 Its three scripts run read-only at `d569179` in a tree of its own: exit 0, every counterexample as he has it. **The image was built anew on A037.1a**, under the same
 number, for it had been in no car, and with a fault of ours found beside the audit (*Not in the review*, below): SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0` for
-`811ec009…d6a6`, the whole gate being run again on it as this is committed.
+`811ec009…d6a6`, through the whole gate again, 83 of 83 (80 of 80 before round 1's checks).
 
 ### A037.1a — The full-throttle exception, and the shared retard table: **accepted; the exception mended in the image, the shared row kept on the owner's word**
 
@@ -5018,7 +5018,7 @@ His four scripts run in a tree of its own at that commit: exit 0, each observati
 - **A037.2a, one gear alone: accepted.** Both are wanted: three releases in 3rd and three in 4th at each pace, else "not enough yet" (`ratio(…, PLAN_GEARS)`); the plan says the same. His 2 / 3 against 3 / 3 is a test.
 - **A037.2c, a stretch of damaged records bridged: meant, and now said.** The ECU takes a step only with the car standing, so none comes and goes in a drive between two whole records that say the same; on `168`, release 20, the
   whole ones were up to 5.2 s apart. The bound is four seconds a side, tested on both sides of it, his case (3.72 and 3.56 s) inside; what it means stands at `FRESH_S`.
-- **A037.3d, the gate's own record**: the verdict now stored has `top` with every slot's own read.
+- **A037.3d, the gate's own record**: the verdict now stored, 83 of 83 on `44c4f586…` with release 20 (`816bfd38…`) before it, has `top` with every slot's own read, and the held-back check's evidence.
 - **A037.3e, the build's commit: accepted**, a slip of mine: the entry kept the first build's. `236b0bcb…` has the recipe and the frozen code that make `44c4f586…`.
 - **The fuel's cut** (his `fuel.py`): accepted, both remarks. The plan sets the three paces against each other on this image and never against release 20's drives, the wait being another at 0 too; the releases are asked for at two seconds and a little over; and
   `liftscan.py` says beside the median the latest cut and how many were let go under 2.2 s without one, which say nothing. The desk's times for the rebuilt image are in the verdict's words (`the dashpot's pace at a release`).

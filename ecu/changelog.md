@@ -103,7 +103,7 @@ waiting for the next one.
 
 ## Release 21 — built 1/1/2027, not written
 
-SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; its gate running (1/1/2027 evening), **not to be written before it has passed**. **Built anew the same day under the
+SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; through the gate, 83 of 83, format 21 (1/1/2027 evening). **Built anew the same day under the
 same number**, before any write, on the independent audit's A037.1: cylinder 2's quarter goes by the throttle plate itself and no more by the ECU's full-load
 flag, which just after a start stays down for seconds at a floored pedal. And once more that evening, for the fuel's cut at the pace of 2, found by replaying the
 car's own releases (earlier builds: `811ec009…d6a6`, `8a120ff9…cf5e`, never in the car).

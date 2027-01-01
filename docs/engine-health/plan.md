@@ -123,7 +123,7 @@ below, and in `refuted.md` D21.
 ## Next — release 21 written, then three rounds of one road
 
 1. **The write**, as *The protocol after every change* and *After every write* have it:
-   `cyli-…-pace-knock6-tel9`, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; `python ecu/preflash.py --verdict` of it has to say *may be written* (**the gate is running, no write before it**). The
+   `cyli-…-pace-knock6-tel9`, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; `python ecu/preflash.py --verdict` of it has to say *may be written* (it does since 1/1/2027, 83 of 83). The
    converter stays 10.0.
 2. **Before the first start**: twenty seconds with the ignition on, the accelerator once to the floor as the
    positioner is quiet: `python tools/firstlook.py CAPTURE --release 21`, GO; then `python tools/ecutune.py --expect own
@@ -675,7 +675,7 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 1/1/2027: the jerk at a release of the pedal softened as far as the ECU can, the engine braking and the
 fuel's cut kept (S33), and with it every open proposal for the ECU; the same day, as it was being built: cylinder 2's sound at 2,000
 to 3,000 rpm to be got rid of altogether — only there, and not at full throttle. **Built 1/1/2027** (`../../ecu/README.md`, *Release 21*;
-`../../ecu/changelog.md`), the code version 11, **anew the same day** on the audit's A037.1a (cylinder 2's quarter by the plate, no more by the full-load flag) and for the fuel's cut, its gate running (1/1/2027 evening), **not to be written before it has passed**. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+`../../ecu/changelog.md`), the code version 11, **anew the same day** on the audit's A037.1a (cylinder 2's quarter by the plate, no more by the full-load flag) and for the fuel's cut, through the gate, 83 of 83, format 21 (1/1/2027 evening). Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
 
 **The pace, and why it is tried over CAN** (was C91; what sets the kick: `refuted.md` D28, *Read again 1/1/2027*). The
 engine falls through the driveline's play as fast as the idle positioner lets the air go; slower, the play is met more

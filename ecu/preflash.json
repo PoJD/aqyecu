@@ -6919,36 +6919,1204 @@
     "words": "the pedal let go in gear, the idle positioner's way let go a pass of 20 ms by: 2,500 in 4 at 0: 18 of 256 a pass, the cut at 1.31 s; 2,500 in 4 at 1: 12 of 256 a pass, the cut at 1.46 s; 2,500 in 4 at 2: 9 of 256 a pass, the cut at 1.63 s; 1,600 in 4 at 0: 14 of 256 a pass; 1,600 in 4 at 2: 7 of 256 a pass; 4,400 in 4 at 0: 30 of 256 a pass, the cut at 1.11 s; 4,400 in 4 at 2: 30 of 256 a pass, the cut at 1.11 s; 2,050 in 3 at 0: 16 of 256 a pass, the cut at 1.37 s; 2,050 in 3 at 1: 11 of 256 a pass, the cut at 1.56 s; 2,050 in 3 at 2: 8 of 256 a pass, the cut at 1.73 s; 2,050 in 4 at 2: 8 of 256 a pass, the cut at 1.73 s; 2,050 in 5 at 2: 8 of 256 a pass, the cut at 1.73 s; 2,500 in 2 at 2: 9 of 256 a pass, the cut at 1.63 s -- with nothing asked as the original's own"
    },
    {
-    "check": "how far one cylinder alone is held back",
+    "check": "how far one cylinder alone is held back at 2,200 rpm",
     "passed": true,
     "run": true,
-    "words": "one cylinder alone knocking at full throttle, 1 / 2 / 3 / 4 in turn, is held back at the most 5.25 / 5.25 / 5.25 / 5.25 deg at 2,200 rpm, 5.25 / 5.25 / 5.25 / 5.25 deg at 2,700 rpm, 13.5 / 13.5 / 13.5 / 13.5 deg at 3,030 rpm, 13.5 / 13.5 / 13.5 / 13.5 deg at 3,400 rpm, the others not at all at any decision",
-    "evidence": {
-     "2200": [
-      7,
-      7,
-      7,
-      7
-     ],
-     "2700": [
-      7,
-      7,
-      7,
-      7
-     ],
-     "3030": [
-      18,
-      18,
-      18,
-      18
-     ],
-     "3400": [
-      18,
-      18,
-      18,
-      18
-     ]
-    }
+    "words": "one cylinder alone knocking at full throttle at 2,200 rpm, 1 / 2 / 3 / 4 in turn, is held back at the most 5.25 / 5.25 / 5.25 / 5.25 deg (the image, just started), 5.25 / 5.25 / 5.25 / 5.25 deg (the image, established), 11.25 / 11.25 / 11.25 / 11.25 deg (the image before, just started), 11.25 / 11.25 / 11.25 / 11.25 deg (the image before, established), the others not at all at any decision",
+    "evidence": [
+     {
+      "of": "the image",
+      "start": "just started",
+      "most": [
+       7,
+       7,
+       7,
+       7
+      ],
+      "knocks": [
+       27,
+       27,
+       27,
+       27
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image",
+      "start": "established",
+      "most": [
+       7,
+       7,
+       7,
+       7
+      ],
+      "knocks": [
+       27,
+       27,
+       27,
+       27
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "just started",
+      "most": [
+       15,
+       15,
+       15,
+       15
+      ],
+      "knocks": [
+       27,
+       27,
+       27,
+       27
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "established",
+      "most": [
+       15,
+       15,
+       15,
+       15
+      ],
+      "knocks": [
+       27,
+       27,
+       27,
+       27
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ],
+       [
+        55,
+        55
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "check": "how far one cylinder alone is held back at 2,700 rpm",
+    "passed": true,
+    "run": true,
+    "words": "one cylinder alone knocking at full throttle at 2,700 rpm, 1 / 2 / 3 / 4 in turn, is held back at the most 5.25 / 5.25 / 5.25 / 5.25 deg (the image, just started), 5.25 / 5.25 / 5.25 / 5.25 deg (the image, established), 13.5 / 13.5 / 13.5 / 13.5 deg (the image before, just started), 13.5 / 13.5 / 13.5 / 13.5 deg (the image before, established), the others not at all at any decision",
+    "evidence": [
+     {
+      "of": "the image",
+      "start": "just started",
+      "most": [
+       7,
+       7,
+       7,
+       7
+      ],
+      "knocks": [
+       32,
+       30,
+       31,
+       31
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image",
+      "start": "established",
+      "most": [
+       7,
+       7,
+       7,
+       7
+      ],
+      "knocks": [
+       32,
+       30,
+       31,
+       31
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "just started",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       32,
+       30,
+       31,
+       31
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "established",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       32,
+       30,
+       31,
+       31
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ],
+       [
+        67,
+        67
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "check": "how far one cylinder alone is held back at 3,030 rpm",
+    "passed": true,
+    "run": true,
+    "words": "one cylinder alone knocking at full throttle at 3,030 rpm, 1 / 2 / 3 / 4 in turn, is held back at the most 13.5 / 13.5 / 13.5 / 13.5 deg (the image, just started), 13.5 / 13.5 / 13.5 / 13.5 deg (the image, established), 13.5 / 13.5 / 13.5 / 13.5 deg (the image before, just started), 13.5 / 13.5 / 13.5 / 13.5 deg (the image before, established), the others not at all at any decision",
+    "evidence": [
+     {
+      "of": "the image",
+      "start": "just started",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       35,
+       36,
+       34,
+       34
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image",
+      "start": "established",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       35,
+       36,
+       34,
+       34
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "just started",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       35,
+       36,
+       34,
+       34
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "established",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       35,
+       36,
+       34,
+       34
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ],
+       [
+        75,
+        75
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "check": "how far one cylinder alone is held back at 3,400 rpm",
+    "passed": true,
+    "run": true,
+    "words": "one cylinder alone knocking at full throttle at 3,400 rpm, 1 / 2 / 3 / 4 in turn, is held back at the most 13.5 / 13.5 / 13.5 / 13.5 deg (the image, just started), 13.5 / 13.5 / 13.5 / 13.5 deg (the image, established), 13.5 / 13.5 / 13.5 / 13.5 deg (the image before, just started), 13.5 / 13.5 / 13.5 / 13.5 deg (the image before, established), the others not at all at any decision",
+    "evidence": [
+     {
+      "of": "the image",
+      "start": "just started",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       40,
+       41,
+       39,
+       33
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image",
+      "start": "established",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       40,
+       41,
+       39,
+       33
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "just started",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       40,
+       41,
+       39,
+       33
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ],
+       [
+        0
+       ]
+      ]
+     },
+     {
+      "of": "the image before",
+      "start": "established",
+      "most": [
+       18,
+       18,
+       18,
+       18
+      ],
+      "knocks": [
+       40,
+       41,
+       39,
+       33
+      ],
+      "others": 0,
+      "stroke": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "A4": [
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ],
+       [
+        85,
+        85
+       ]
+      ],
+      "plate": [
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ],
+       [
+        187,
+        187
+       ]
+      ],
+      "flag": [
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ],
+       [
+        1
+       ]
+      ]
+     }
+    ]
    },
    {
     "check": "cylinder 2's sound at 2,000 to 3,000 rpm",

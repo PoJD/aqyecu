@@ -1457,7 +1457,7 @@ change of gear: `docs/engine-health/refuted.md` D28, *Read again 1/1/2027*.
 - **So with the factory's wait the pace of 2 cut too late for the owner's 2 s**: by the car's own load (11 and 37 times the dashpot's share, to 1.4 at the median of
   91 releases over 2,000 rpm), 1.98 s in 3rd at the median and over 2 s in 12 of the 91. The desk's check had let the load fall at once and read 1.57 s: it was the check's fault.
   **The wait is now 5th gear's 0.8 s in 2nd, 3rd and 4th as well** (`0xADF4`, the two warm columns, 60 / 60 / 50 to 40; a recipe's `cut_wait`, `m59img.cut_wait_cells`).
-  The desk with the car's load: **1.29 / 1.48 / 1.63 s behind the pedal at 0 / 1 / 2 from 2,500 rpm in 4th, 1.39 / 1.56 / 1.73 from 2,050 in 3rd, 1.73 the latest met**; with the factory's wait the same check fails at 2.13.
+  The desk with the car's load: **1.31 / 1.46 / 1.63 s behind the pedal at 0 / 1 / 2 from 2,500 rpm in 4th, 1.37 / 1.56 / 1.73 from 2,050 in 3rd, 1.73 the latest met**; with the factory's wait the same check fails at 2.13.
   At the pace of 0 the cut so comes 0.4 s sooner than release 20's in 2nd and 3rd, 0.2 in 4th; some one release in 25 in those gears, the pedal back within that time, gets a cut it did not get before.
   **Under some 2,000 rpm the factory's own cut comes as late as 2.1 to 2.5 s** (four of `164`–`168`'s), near the speed it needs; that is as it was.
 - **The desk driven by eight recorded releases** (`m59replay.py`'s way, the three paces over CAN): at 0 the cut within 0.03 s of the car's own in six; the other two began at 1,846 and 1,892 rpm, at that speed's edge.
@@ -8828,7 +8828,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
 ### Release 21 — the dashpot's pace over CAN, cylinder 2's sound no knock, 4 richer at a light pedal; built 1/1/2027
 
 *The owner*, 1/1/2027 (`docs/engine-health/plan.md`, *Release 21*). **`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`**,
-**release 21**, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; 11,176 bytes from the original; **built anew the same day**, before any write, on the audit's A037.1a and for the fuel's cut (*The dashpot's pace over CAN*); its gate running (1/1/2027 evening), **not to be written before it has passed**.
+**release 21**, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; 11,176 bytes from the original; **built anew the same day**, before any write, on the audit's A037.1a and for the fuel's cut (*The dashpot's pace over CAN*); through the gate, 83 of 83, format 21 (1/1/2027 evening).
 
 - **The pace and the sound**: *The dashpot's pace over CAN*, *Cylinder 2's sound at 2,000 to 3,000 rpm*, above.
 - **Cylinder 4's fuel**: 2,000 rpm 133 / 132 / 129 at the loads 36 / 43 / 50 for 130 / 129 / 128, 3,000 rpm 131 / 130 / 127 for 128 / 127 /

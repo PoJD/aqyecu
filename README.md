@@ -80,9 +80,9 @@ holds each to a limit:
 
 |  | the original | release 19 | release 20 | release 21 | the limit the gate holds |
 |---|---|---|---|---|---|
-| **Program memory** — flash in use, of 262,144 bytes | 169,753 | 179,993 | 180,192 | 180,516 |  |
-| … erased flash left | 92,391 | 82,151 | 81,952 | 81,628 |  |
-| … bytes that differ from the original, maps and code | — | 10,620 | 10,842 | 11,169 | the recipe's and no other |
+| **Program memory** — flash in use, of 262,144 bytes | 169,753 | 179,993 | 180,192 | 180,517 |  |
+| … erased flash left | 92,391 | 82,151 | 81,952 | 81,627 |  |
+| … bytes that differ from the original, maps and code | — | 10,620 | 10,842 | 11,176 | the recipe's and no other |
 | … the least room left under a bank's bound, bytes | — | 0 in bank 8, 19 in bank 7 | 0 in bank 8, 19 in bank 7 | 0 in bank 8, 67 in bank 7 | none at or past the bound |
 | **RAM** — the kept window's bytes laid out for our cells, of 128 | 0 | 71 | 71 | 71 | no other byte of it given a value |
 | … the stack at its deepest, bytes | 28 | 40 | 36 | 34 | 99 |
@@ -93,7 +93,7 @@ holds each to a limit:
 | **Bus** — the ECU's frames a second, at the idle | 400 | 657 | 656 | 656 |  |
 | … their share of the bus's 500 kbit/s | 9.6 % | 15.7 % | 15.7 % | 15.7 % | the original's and 8 % |
 
-Weighed by the gate at the desk, each image beside the original, among its 80 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
+Weighed by the gate at the desk, each image beside the original, among its 83 checks ([`ecu/preflash.py`](ecu/preflash.py)): the whole ECU on an emulator at the car's own pace. **An image over a limit gets no verdict and is not written.**
 
 - **The processor is the budget nearest its limit.** All of our code runs in the main loop, which starts a pass every 10 ms while the interrupts leave it the time; from some 4,500 rpm they do not, in the original either, and a pass grows by what ours takes. Release 21's nearest stands 0.05 ms under what it may be. Spark and injection are the interrupts' and wait for no pass.
 - **The bus**: every bit on the wire is counted, the stuffed ones too; release 21's own frames a second: 0x6B2 6, 0x6B4 100, 0x6B5 100, 0x6B6 50. The car's other units take 12.2 % beside the ECU's, so with release 21 the bus stands at about 28 %. Ours have higher identifiers than any frame the car's units send, and so the lowest priority.
