@@ -8816,7 +8816,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
 ### Release 21 — the dashpot's pace over CAN, cylinder 2's sound no knock, 4 richer at a light pedal; built 1/1/2027
 
 *The owner*, 1/1/2027 (`docs/engine-health/plan.md`, *Release 21*). **`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`**,
-**release 21**, SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; 11,169 bytes from the original. **The gate running, no verdict yet.**
+**release 21**, SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; 11,169 bytes from the original. Through the gate at its format 21, 80 of 80.
 
 - **The pace and the sound**: *The dashpot's pace over CAN*, *Cylinder 2's sound at 2,000 to 3,000 rpm*, above.
 - **Cylinder 4's fuel**: 2,000 rpm 133 / 132 / 129 at the loads 36 / 43 / 50 for 130 / 129 / 128, 3,000 rpm 131 / 130 / 127 for 128 / 127 /

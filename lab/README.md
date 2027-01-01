@@ -1316,7 +1316,7 @@ was named the other three cylinders lie the same way, −1.3 to −2.6°. Standi
 start. Cylinder 3's
 is under 1.5° for the burns at the band's edge, where the engine is under the rule's speed or
 load a pass before; under a load of 117 it does not have the two steps at all
-(`docs/proposals.md` C89). **Beside the car itself**, which is `drive.py`'s question and no part of B0 to B6, both read alike: W1, W3, W4 and
+(release 21 gives them from 110 on). **Beside the car itself**, which is `drive.py`'s question and no part of B0 to B6, both read alike: W1, W3, W4 and
 W5 hold in every third; W2, the load at full throttle within 4.0 of the car's, holds for neither in `1/3` (4.23 and
 4.22 off, release 19 and 20) and in `1/3+1` (4.15, 4.16), and for both in `1/3+2` (3.62, 3.61).
 

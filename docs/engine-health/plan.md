@@ -675,7 +675,7 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 1/1/2027: the jerk at a release of the pedal softened as far as the ECU can, the engine braking and the
 fuel's cut kept (S33), and with it every open proposal for the ECU; the same day, as it was being built: cylinder 2's sound at 2,000
 to 3,000 rpm to be got rid of altogether — only there, and not at full throttle. **Built 1/1/2027** (`../../ecu/README.md`, *Release 21*;
-`../../ecu/changelog.md`), the code version 11, **the gate running, no verdict yet: not to be written before it has passed**. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+`../../ecu/changelog.md`), the code version 11, through the gate at its format 21, 80 of 80. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
 
 **The pace, and why it is tried over CAN** (was C91; what sets the kick: `refuted.md` D28, *Read again 1/1/2027*). The
 engine falls through the driveline's play as fast as the idle positioner lets the air go; slower, the play is met more
@@ -703,7 +703,7 @@ knock, which is louder or comes at full throttle, to be decided. Behind it one c
 **Cylinder 4 at a light pedal** (was C90). **Predicted**: its counts at a light steady pedal (`closedflag.py`; `enginemap.py`'s `map_d14`)
 0.1 to 0.3 a minute for 0.46; the lambda controller there −0.6 %. Two or three drives' worth: one drive's counts come in bunches.
 
-**Cylinder 3 at the top** (was C89). Nothing to be seen in this air: 3 to 7 % of `166`'s seconds up there. It is for the summer.
+**Cylinder 3 at the top** (was C89). Nothing to be seen in this air: 86 of its 3,147 firings up there on `166` lay at a load of 110 to 116, 3 of 4,771 on `167`. It is for the summer.
 
 **The idle is release 20's**: `changecheck.py check NN --before 167 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=
 --record release21`, where the drive holds a standing idle of four minutes; none is asked for.
