@@ -2263,7 +2263,8 @@ def slowed(image, before, arg):
 
 KNOCK_BACK = m96dis.logical(y.KNOCK_BACK)
 PUT_AT = m96dis.logical(y.PUT_HOOK)
-KNOCKS = ((QUIET, 0.6), (300, 0.25), (QUIET, 0.8), (500, 0.15), (QUIET, 1.2))   # the sensor's level, for so long
+KNOCKS = ((QUIET, 0.6), (300, 0.252), (QUIET, 0.798), (500, 0.15), (QUIET, 1.2))    # the sensor's level, for so long:
+#   whole ignitions of 6 ms each, so that no change falls inside a window (format 21; 0.25 and 0.8 s to it: one did)
 
 
 def counts(image):
@@ -2307,7 +2308,14 @@ def _knocked(img, cam=None, late=0.0):
     # end one falls within some tens of us, and fifteen instructions more moved it over the line: one ignition
     # more in one run than in the other, every slot beside its neighbour) **and before the next one's window opens**:
     # the level is raised whole ignitions behind this moment, and 3 ms on it would be raised inside a window
-    e.run(0.001)
+    # -- and, format 21, **so far behind a decision, not behind a moment of the clock**: a decision, the spark 0.7 ms
+    # on, the next window over 3 ms on. By the clock release 21's record began within some tens of us of a spark,
+    # which the one run then had and the other had not: every spark beside its neighbour again, the same decisions
+    # (of one cylinder's: the run-up may end between the two runs' turns at the same decision)
+    while e.run(0.02, stop=(KNOCK_BACK,)) != KNOCK_BACK or e.bank != 3 or e.m[e.cpu.reg(0xE0)]:
+        if e.time > 5:
+            raise OffThePoint("no decision of the knock control's at 5,000 rpm")
+    e.run(0.0013)
     e.since = len(e.sent)
     e.begun = e.time
     judged, put, trace = [], [], []
