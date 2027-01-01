@@ -7,12 +7,12 @@ pedal: did the lambda move there when 4 was given a little fuel back
 (release 13), and what would its small misfires and the lambda do if 4
 alone were given more? 4's fuel there is one of the few things that was
 varied on purpose: three steps of 0.78 % over nought to release 10, one
-under it on releases 11 and 12, one over it at a load of 36 since release
-13. So the captures can be asked.
+under it on releases 11 and 12, one over it at a load of 36 on releases 13
+to 20, three again since 21. So the captures can be asked.
 
 **The stretch** (`ZONE`): the closed throttle's flag clear a second and
 more, no fuel cut, the coolant at 80 °C, 1,800 to 2,700 rpm, `A6` 28 to 48.
-Release 13 moved the fuel under `A6` 50 alone, so `NEXT` (52 to 75) is the
+Releases 13 and 21 moved the fuel under `A6` 50 alone, so `NEXT` (52 to 75) is the
 same drive on fuel that no image since 11 has changed: the control of
 `lam()`.
 
@@ -59,7 +59,8 @@ STATE = ("rpm", "a6", "intake", "spark", "lam", "mul", "loop", "since", "still",
 KINDS = {"grid": ("t",), "evals": ("t", "cylinder", "rough"), "counts": ("t", "cylinder")}
 #: 4's fuel off the idle, by capture; the search's are read in the fits alone.
 GROUPS = (("releases 1-10", lambda n: n <= 120 or n == 122), ("the search over CAN", lambda n: n <= 130),
-          ("releases 11-12", lambda n: n <= 138), ("release 13 on", lambda n: True))
+          ("releases 11-12", lambda n: n <= 138), ("releases 13-20", lambda n: n <= 168),
+          ("release 21 on", lambda n: True))
 NOW = GROUPS[-1][0]
 SEEDS, HIDDEN, PASSES = 4, 10, 25
 

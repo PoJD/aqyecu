@@ -15,11 +15,12 @@ except ImportError:                                  # the lab's own dependency
 if np is not None:
     import light
 
-FED = {"releases 1-10": (0, 0, 3, 3), "releases 11-12": (3, 2, 2, -1), "release 13 on": (1, 2, 2, 1)}
+FED = {"releases 1-10": (0, 0, 3, 3), "releases 11-12": (3, 2, 2, -1), "releases 13-20": (1, 2, 2, 1),
+       "release 21 on": (1, 2, 2, 4)}
 LEAN, RATE = -0.12, -0.45            # 4's roughness and the log of its counts, a step of its fuel less the mean
 
 
-def _drives(captures=(97, 98, 99, 101, 132, 136, 137, 138, 140, 144, 166, 168), minutes=6, seed=3):
+def _drives(captures=(97, 98, 99, 101, 132, 136, 137, 138, 140, 144, 166, 168, 169, 170, 171, 172), minutes=6, seed=3):
     rng = np.random.default_rng(seed)
     parts = {k: [] for k in light.KINDS}
     for n in captures:
@@ -62,9 +63,9 @@ class TestLight(unittest.TestCase):
         cls.got = _drives()
 
     def test_the_groups(self):
-        self.assertEqual([light.group(n) for n in (97, 120, 121, 122, 130, 131, 138, 139, 168)],
+        self.assertEqual([light.group(n) for n in (97, 120, 121, 122, 130, 131, 138, 139, 168, 169)],
                          ["releases 1-10"] * 2 + ["the search over CAN", "releases 1-10", "the search over CAN"]
-                         + ["releases 11-12"] * 2 + ["release 13 on"] * 2)
+                         + ["releases 11-12"] * 2 + ["releases 13-20"] * 2 + ["release 21 on"])
 
     def test_what_the_loop_leaves_of_a_step(self):
         self.assertAlmostEqual(light.given(2).sum(), 0.0)
@@ -78,14 +79,14 @@ class TestLight(unittest.TestCase):
             self.assertEqual(n, 4)
             self.assertLess(abs(d), 0.1, name)
             self.assertLess(error, 0.1)
-            self.assertAlmostEqual(mean, 1.5)
+            self.assertAlmostEqual(mean, 2.25 if name == "release 21 on" else 1.5)
 
     def test_the_dose_by_group(self):
         rows = {r[0]: r for r in light.dose(self.got)}
         self.assertAlmostEqual(rows["releases 11-12"][3], -2.5)
         self.assertAlmostEqual(rows["releases 11-12"][4], 0.95 - 2.5 * LEAN, delta=0.03)
         self.assertGreater(rows["releases 11-12"][6][3], rows["releases 1-10"][6][3])
-        self.assertEqual(rows["release 13 on"][6][:3], [0, 0, 0])
+        self.assertEqual(rows["release 21 on"][6][:3], [0, 0, 0])
 
     def test_the_rate_of_the_counts(self):
         _, slope, drawn = light.rates(self.got, draws=8)["counted by the ECU, a minute"]
@@ -95,7 +96,7 @@ class TestLight(unittest.TestCase):
 
     def test_the_line_and_the_network_find_the_price_of_a_step(self):
         x, y, cap, cyl = light.seconds(self.got)
-        now = np.array([light.group(c) == light.NOW for c in cap])
+        now = np.array([light.group(c) == "releases 13-20" for c in cap])      # two steps more stay inside what was driven
         line = light.Line(x, y)
         self.assertAlmostEqual(line.slope, LEAN, delta=0.01)
         for model in (line, light.Several(x, y, 2)):
@@ -112,7 +113,7 @@ class TestLight(unittest.TestCase):
         out = io.StringIO()
         light.report_lam(self.got, out)
         light.report_dose(self.got, out)
-        self.assertIn("release 13 on", out.getvalue())
+        self.assertIn("release 21 on", out.getvalue())
 
 
 if __name__ == "__main__":
