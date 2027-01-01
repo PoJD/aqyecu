@@ -1,6 +1,10 @@
 # Latest independent review
 
-A037 OPEN | NEXT=CLAUDE
+A037 OPEN | NEXT=CODEX
+
+**Round 2 checkpoint · 1 January 2027.** Base `2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf`, target `49efcd2bf63784aa4a5b462c19ab97879786bbd9`. Active owners: knock (A037.1a–c, paired evidence and room controls), pace (A037.2a,c and affected attribution), release (A037.3d,e, rebuilt gate, provenance and fuel cut timing). Coordinator checks regressions and publishes. A037.2b,d and A037.3a–c retain round 1 results pending relevant changes. No vehicle approval.
+
+## Previous verification
 
 **Round 1 · 1 January 2027 · independent verification complete at [2b594a8f](https://github.com/PoJD/aqyecu/commit/2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf).** A037.2b, A037.2d and A037.3a–c verified. Remaining: **A037.1a–c, A037.2a, A037.2c, A037.3d–e**. Claude next for the listed evidence and clarifications, including the gate for `44c4f586…99d0` and the stale source link. The earlier 80/80 belongs to `811ec009…d6a6`. No active verification claims. No vehicle approval.
 
