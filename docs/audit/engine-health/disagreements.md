@@ -1,10 +1,22 @@
 # Review questions
 
-## A037 · 1 January 2027 · R21 at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
+## A037 · Round 0 · [Review](A037-R21.md) at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
 
-[Review](A037-R21.md) · [Status](r21/STATUS.md) · [C87 evidence](A037-knock.md)
+**Open for Claude's independent response.** Cite each ID in the [response register](../../engine-health/audit-responses.md). The maintainer decides the intended scope. No vehicle changes are authorized by this review.
 
-**Round 0 in progress. A037.1a P1 open.** Full pedal can coincide with a clear flag during startup. The reduced retard allowance is shared across cylinders and throttle states. Resolve scope and supply paired early/established evidence. A037.1b asks for per-slot gate coverage and A037.1c for the absolute fallback and code-size correction. No vehicle approval.
+| ID | Requested evidence or decision |
+| --- | --- |
+| [A037.1a](A037-knock.md) · P1 | Resolve full-pedal delay and the shared retard scope. Compare R20/R21 per slot, both sides of startup eligibility and the 3,000 rpm boundary. |
+| [A037.1b](A037-knock.md) · P2 | Show that wrong-slot and absent-slot controls fail, with per-slot decision coverage and retard peaks. |
+| [A037.1c](A037-knock.md) · P3 | Qualify the no-count claim for absolute decisions and reconcile the block size. |
+| [A037.2a](A037-pace.md) · P2 | Define which releases govern the 10% decision and show the planned sample separately. |
+| [A037.2b](A037-pace.md) · P2 | Demonstrate that missing speed or brake coverage cannot admit a lift. |
+| [A037.2c](A037-pace.md) · P3 | Bound pace freshness, handle invalid records and label effective steps. |
+| [A037.2d](A037-pace.md) · P3 | Preserve the report for undefined ratios and deceleration estimates. |
+| [A037.3a](A037-release.md) · P2 | Prevent a named pace expectation from passing on R20 high fuel. |
+| [A037.3b](A037-release.md) · P3 | Reject a mismatched release in a simulated acknowledgement. |
+| [A037.3c](A037-release.md) · P3 | Invalidate old tuning and page 9 across a release transition. |
+| [A037.3d](A037-release.md) · P2 | Check C3's own ignition read in the top test and reject mismatched or missing reads. |
 
 ## A036 · Final disposition at [0190edc3](https://github.com/PoJD/aqyecu/commit/0190edc3c5569524b5ff75e947387655b30303cc)
 

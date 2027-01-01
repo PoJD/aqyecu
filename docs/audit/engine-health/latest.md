@@ -1,10 +1,10 @@
 # Latest independent review
 
-## A037 · 1 January 2027 · R21 at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
+## A037 · 1 January 2027 · Release 21 at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
 
-[Review](A037-R21.md) · [Status](r21/STATUS.md) · [C87 evidence](A037-knock.md)
+[Review](A037-R21.md) · [Round 0 status](r21/STATUS.md) · [Questions](disagreements.md) · [C87](A037-knock.md) · [Pace and measurement](A037-pace.md) · [Compatibility and gate](A037-release.md)
 
-**Round 0 in progress. A037.1a P1 open.** Full pedal can coincide with a clear flag during startup. The reduced retard allowance is shared across cylinders and throttle states. Resolve scope and supply paired early/established evidence. A037.1b asks for per-slot gate coverage and A037.1c for the absolute fallback and code-size correction. No vehicle approval.
+**Round 0 complete. A037.1a remains P1.** Resolve the startup full-pedal exception and the shared retard change before relying on R21. The recorded 80/80 does not settle either question. For S33, the pooled statistic can reverse the planned decision. Three independent replays reproduced. All eleven items remain open for response. No private image rerun or vehicle approval.
 
 ## A036 · 31 December 2026 · Final verification at [0190edc3](https://github.com/PoJD/aqyecu/commit/0190edc3c5569524b5ff75e947387655b30303cc)
 
