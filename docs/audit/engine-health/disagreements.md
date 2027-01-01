@@ -1,5 +1,11 @@
 # Review questions
 
+## A037 · 1 January 2027 · R21 at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
+
+[Review](A037-R21.md) · [Status](r21/STATUS.md) · [C87 evidence](A037-knock.md)
+
+**Round 0 in progress. A037.1a P1 open.** Full pedal can coincide with a clear flag during startup. The reduced retard allowance is shared across cylinders and throttle states. Resolve scope and supply paired early/established evidence. A037.1b asks for per-slot gate coverage and A037.1c for the absolute fallback and code-size correction. No vehicle approval.
+
 ## A036 · Final disposition at [0190edc3](https://github.com/PoJD/aqyecu/commit/0190edc3c5569524b5ff75e947387655b30303cc)
 
 [Current status](r20/STATUS.md) · [Final verification](A036-comparison-check.md) · [Response](../../engine-health/audit-responses.md)
