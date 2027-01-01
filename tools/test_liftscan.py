@@ -76,7 +76,7 @@ class TheReleases(unittest.TestCase):
         self.assertEqual(n, 6)
         self.assertIsNone(liftscan.ratio(new[:2], old))
         out = io.StringIO()
-        liftscan.report(new + old, [(0, 350.0), (2, 600.0)], out)
+        liftscan.report(new + old + [dict(x, gear=3) for x in new + old], [(0, 350.0), (2, 600.0)], out)
         self.assertIn("what the pace is judged on: the kick x 0.81", out.getvalue())
 
     def test_the_plans_releases_alone_judge_the_pace(self):
@@ -84,16 +84,38 @@ class TheReleases(unittest.TestCase):
         r = liftscan.releases(*drive())[0]
         made = lambda gear, rpm, kicks, pace: [dict(r, gear=gear, rpm=rpm, kick=k, pace=pace, held=3.0)  # noqa: E731
                                                for k in kicks]
-        got = (made(4, 2200.0, (94, 95, 96), 2) + made(4, 2200.0, (99, 100, 101), 0)
-               + made(5, 2400.0, (24, 25, 26), 2) + made(5, 2400.0, (99, 100, 101), 0))
+        got = (made(5, 2400.0, (24, 25, 26), 2) + made(5, 2400.0, (99, 100, 101), 0)
+               + [x for g in (3, 4) for x in made(g, 2200.0, (94, 95, 96), 2) + made(g, 2200.0, (99, 100, 101), 0)])
         out = io.StringIO()
         liftscan.report(got, [(0, 350.0), (2, 600.0)], out)
         judged, broad = [line for line in out.getvalue().splitlines() if "kick x" in line]
-        self.assertIn("0 / 3 at 2, 0 / 3 at 0", judged)
+        self.assertIn("3 / 3 at 2, 3 / 3 at 0", judged)
         self.assertIn("the kick x 0.95", judged)
         self.assertNotIn("the kick x 0.95", broad)
-        self.assertEqual(len(liftscan.planned(got)), 6)
-        self.assertEqual(liftscan.planned([dict(got[0], held=1.0)]), [])
+        self.assertEqual(len(liftscan.planned(got)), 12)
+        self.assertEqual(liftscan.planned([dict(got[-1], held=1.0)]), [])
+
+    def test_both_of_the_plans_gears_have_to_answer(self):
+        """A037.2a, round 1: two lifts in 3rd and three in 4th gave 4th's ratio for the answer."""
+        r = liftscan.releases(*drive())[0]
+        made = lambda gear, kicks, pace: [dict(r, gear=gear, rpm=2200.0, kick=k, pace=pace, held=3.0)  # noqa: E731
+                                          for k in kicks]
+        old = made(3, (99, 100, 101), 0) + made(4, (99, 100, 101), 0)
+        new = made(3, (99, 100), 1) + made(4, (74, 75, 76), 1)
+        out = io.StringIO()
+        liftscan.report(new + old, [], out)
+        judged = next(line for line in out.getvalue().splitlines() if "judged on" in line)
+        self.assertIn("2 / 3 at 1, 3 / 3 at 0", judged)
+        self.assertIn("not enough yet (three releases in each of the two gears", judged)
+        out = io.StringIO()
+        liftscan.report(new + made(3, (101,), 1) + old, [], out)
+        self.assertIn("judged on: the kick x", out.getvalue())
+
+    def test_a_release_too_short_for_the_cut_is_counted_apart(self):
+        r = liftscan.releases(*drive())[0]
+        said = liftscan._cuts([dict(r, cut=1.3, held=3.0), dict(r, cut=1.7, held=3.0), dict(r, cut=None, held=1.6),
+                               dict(r, cut=None, held=3.0)])
+        self.assertIn("cut at 1.50 s (2, the latest 1.70; 1 let go under 2.2 s without one, which says nothing; 1 longer", said)
 
     def test_a_pace_is_known_between_two_records_that_say_it(self):
         """A037.2c: a step heard once stood for the rest of the capture, and a step of 5 was a pace."""
@@ -103,6 +125,10 @@ class TheReleases(unittest.TestCase):
         self.assertIsNone(liftscan.pace_at([(0.0, 1), (60.0, 1)], 30.0))         # a minute unheard
         self.assertIsNone(liftscan.pace_at([(0.0, 5), (0.5, 5)], 0.2))           # no step of the image's
         self.assertIsNone(liftscan.pace_at([], 0.2))
+        # a stretch without a whole record is bridged up to FRESH_S a side, and no further
+        self.assertEqual(liftscan.pace_at([(1.28, 1), (8.56, 1)], 5.0), 1)
+        self.assertIsNone(liftscan.pace_at([(0.9, 1), (8.56, 1)], 5.0))
+        self.assertIsNone(liftscan.pace_at([(1.28, 1), (9.1, 1)], 5.0))
 
     def test_no_speed_frame_no_release(self):
         """A037.2b: with 0x1A0 gone the last speed and brake heard were read for the release's."""

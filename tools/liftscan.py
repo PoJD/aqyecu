@@ -68,7 +68,11 @@ PLAN_GEARS, PLAN_RPM, PLAN_S = (3, 4), (2000.0, 2800.0), 1.5     # the releases 
 #                               (docs/engine-health/plan.md, *Next*): **a pace is judged on these alone** (the audit's
 #                               A037.2a: three releases in 5th, off the plan, turned x 0.95 into x 0.64)
 SPEED_S = 1.5 + revmatch.LAG_S                  # the road speed and the brake (0x1A0) are read this far behind the flag
-FRESH_S = 4.0                 # a pace is known where a whole record (every half second) says it this near on both sides
+FRESH_S = 4.0                 # a pace is known where a whole record (every half second) says it this near on both sides.
+#                               **Records lost or damaged between the two are bridged, on purpose** (A037.2c, round 1): the ECU takes a
+#                               step only with the car standing (`m59tune.py`), so none changes in a drive between two records that
+#                               say the same; on `168` the whole ones came up to 5.2 s apart. Further than this: not known.
+SEEN_S = 2.2                  # a pedal let go for less may end before the fuel's cut: its missing cut says nothing of when it would come
 
 
 def read(path):
@@ -234,18 +238,24 @@ def mean(v):
     return sum(v) / len(v), statistics.stdev(v) / math.sqrt(len(v))
 
 
-def ratio(new, old):
+def ratio(new, old, gears=None):
     """A step's kick over today's, each gear against itself and the gears
     weighed by their errors: (ratio, error, releases), or None -- three of a
-    gear at each are wanted, and a scatter to weigh them by (A037.2d)."""
+    gear at each are wanted, and a scatter to weigh them by (A037.2d).
+    `gears`: each of them has to have that, or there is no ratio (A037.2a,
+    round 1: two lifts in 3rd and three in 4th gave 4th's alone)."""
     num = den = 0.0
     n = 0
     for g in GEARS:
         a, b = [r["kick"] for r in new if r["gear"] == g], [r["kick"] for r in old if r["gear"] == g]
         if len(a) < 3 or len(b) < 3:
+            if g in (gears or ()):
+                return None
             continue
         (ma, ea), (mb, eb) = mean(a), mean(b)
         if ma <= 0 or mb <= 0 or not ea + eb:
+            if g in (gears or ()):
+                return None
             continue
         q = ma / mb
         e = q * math.hypot(ea / ma, eb / mb)
@@ -271,7 +281,7 @@ def block(got, out):
               + " rpm" + (f"  push {p:.1f}" + (f" +- {pe:.1f}" if pe else "") + " Nm" if p is not None else "")
               + f"  crossing {_med([r['crossing'] for r in s], '{:.2f}')} s"
               + (f"  half the deceleration at {h:.2f} s of {a:+.2f} m/s2" if h is not None else "")
-              + f"  cut at {_med([r['cut'] for r in s], '{:.2f}')} s ({sum(r['cut'] is not None for r in s)})", file=out)
+              + _cuts(s), file=out)
     c = [r for r in got if r["kind"] == "clutch" and r["before"] < LIGHT_NM and r["rpm"] < 4000]
     if c:
         print(f"    into the clutch: {len(c)} at a light pedal  open at {_med([r['open'] for r in c], '{:.2f}')} s  "
@@ -306,13 +316,24 @@ def report(got, ups, out=sys.stdout):
             new, old = planned(part), planned(base)
             print(f"  step {s} against the factory's pace, **the plan's releases** ({PLAN_GEARS[0]}rd and "
                   f"{PLAN_GEARS[1]}th, {PLAN_RPM[0]:,.0f} to {PLAN_RPM[1]:,.0f} rpm, {PLAN_S:g} s and more: {by(new)} at "
-                  f"{s}, {by(old)} at 0), what the pace is judged on: " + _times(ratio(new, old)), file=out)
+                  f"{s}, {by(old)} at 0), what the pace is judged on: " + _times(ratio(new, old, PLAN_GEARS), "in each of the two gears"), file=out)
             print("    every release at a light pedal, for the record: " + _times(ratio(light(part), light(base))), file=out)
 
 
-def _times(q):
+def _cuts(s):
+    """The fuel's cut in those releases: its median and its latest, of how
+    many -- and how many were let go too briefly to show one, or longer and had none."""
+    seen = [r["cut"] for r in s if r["cut"] is not None]
+    short = sum(r["cut"] is None and r["held"] < SEEN_S for r in s)
+    none = len(s) - len(seen) - short
+    return (f"  cut at {_med(seen, '{:.2f}')} s ({len(seen)}" + (f", the latest {max(seen):.2f}" if seen else "")
+            + (f"; {short} let go under {SEEN_S:g} s without one, which says nothing" if short else "")
+            + (f"; {none} longer and none" if none else "") + ")")
+
+
+def _times(q, where="of a gear"):
     return (f"the kick x {q[0]:.2f} +- {q[1]:.2f} ({q[2]} releases)" if q else
-            "not enough yet (three releases of a gear at each, and a scatter to weigh them by)")
+            f"not enough yet (three releases {where} at each pace, and a scatter to weigh them by)")
 
 
 def _quart(v):

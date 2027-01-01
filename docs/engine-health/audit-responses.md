@@ -5005,3 +5005,20 @@ The cut's count runs from the load's fall to 22 (release 9), and the load falls 
 of the car's: on 97 recorded releases the load is at 22 only 0.4 s behind the pedal, the pace of 2 makes that some 0.8, and with the factory's wait the cut came to 1.98 s in 3rd at the median, over the owner's
 2 s in 12 of 91. *Applied*: the wait in 2nd, 3rd and 4th is 5th's 0.8 s (`m59img.cut_wait_cells`), six bytes; the gate's load goes with the dashpot's cell (`LET_GO`), in four gears, and refuses the build before at 2.13 s; the
 latest now 1.73. At the pace of 0 the cut is 0.2 to 0.4 s sooner than release 20's in those gears: the owner is told. `ecu/README.md`, *The dashpot's pace over CAN*.
+
+### A037, round 1 (the audit's [`r21/round-1.md`](../audit/engine-health/r21/round-1.md), on `2b594a8`; answered 1/1/2027)
+
+His four scripts run in a tree of its own at that commit: exit 0, each observation as he has it. He closed .2b, .2d and .3a to .3c. The image is not touched by any of what follows.
+
+- **A037.1a, the paired conditions: accepted.** `room` now runs the image **and the one before it**, each at both ages of the start, each cylinder in turn, at each of its four engine speeds (`preflash.py`, `alone`, `AGES`), and the
+  verdict keeps by cylinder the most it was held back, the knocks decided, `A4`, the plate and the flag at those decisions.
+- **A037.1b, one decision a stroke, and who the right responder is: accepted.** Both of his mappings passed, right. *Applied*: **the original says which slot a stroke is** — its own program, run first under the same sound, holds exactly one back for
+  each stroke, and the four are a permutation or the check stops; the image has to answer on that slot and no other, with eight knocks and more in the second and a half. His swapped and his single decision are tests, seven knocks too.
+- **A037.1c, the registry's words: accepted**, the outright level's exception put in (`ecu/tel_releases.json`).
+- **A037.2a, one gear alone: accepted.** Both are wanted: three releases in 3rd and three in 4th at each pace, else "not enough yet" (`ratio(…, PLAN_GEARS)`); the plan says the same. His 2 / 3 against 3 / 3 is a test.
+- **A037.2c, a stretch of damaged records bridged: meant, and now said.** The ECU takes a step only with the car standing, so none comes and goes in a drive between two whole records that say the same; on `168`, release 20, the
+  whole ones were up to 5.2 s apart. The bound is four seconds a side, tested on both sides of it, his case (3.72 and 3.56 s) inside; what it means stands at `FRESH_S`.
+- **A037.3d, the gate's own record**: the verdict now stored has `top` with every slot's own read.
+- **A037.3e, the build's commit: accepted**, a slip of mine: the entry kept the first build's. `236b0bcb…` has the recipe and the frozen code that make `44c4f586…`.
+- **The fuel's cut** (his `fuel.py`): accepted, both remarks. The plan sets the three paces against each other on this image and never against release 20's drives, the wait being another at 0 too; the releases are asked for at two seconds and a little over; and
+  `liftscan.py` says beside the median the latest cut and how many were let go under 2.2 s without one, which say nothing. The desk's times for the rebuilt image are in the verdict's words (`the dashpot's pace at a release`).
