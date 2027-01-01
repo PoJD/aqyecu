@@ -4922,7 +4922,7 @@ That the labels are the desk's 10 ms rows and not what the program decided by is
 
 Its three scripts run read-only at `d569179` in a tree of its own: exit 0, every counterexample as he has it. **The image was built anew on A037.1a**, under the same
 number, for it had been in no car, and with a fault of ours found beside the audit (*Not in the review*, below): SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0` for
-`811ec009…d6a6`, the whole gate being run again on it as this is committed; the paired figures of A037.1a and the baseline of A037.2b come with its verdict.
+`811ec009…d6a6`, the whole gate being run again on it as this is committed.
 
 ### A037.1a — The full-throttle exception, and the shared retard table: **accepted; the exception mended in the image, the shared row kept on the owner's word**
 
@@ -4937,7 +4937,13 @@ every cylinder and at full throttle, and took it (1/1/2027). What he had asked t
 to 3,000 rpm; the table's column for two and more knocking together is the factory's. What speaks against: a real knock of one cylinder there, at full throttle, gets 6° and no more. The
 documents said it of cylinder 2's rows alone and now say it of any cylinder at any pedal. **Paired**, one cylinder alone over its limit at full throttle, 1 / 2 / 3 / 4 in turn, held at the most:
 
-*The table comes with the gate's verdict.*
+| at full throttle | release 20 | release 21 |
+|---|---|---|
+| 2,200 rpm | 11.25 / 11.25 / 11.25 / 11.25° | 5.25 / 5.25 / 5.25 / 5.25° |
+| 2,700 rpm | 13.5 / 13.5 / 13.5 / 13.5° | 5.25 / 5.25 / 5.25 / 5.25° |
+| 3,030 rpm | 13.5 / 13.5 / 13.5 / 13.5° | 13.5 / 13.5 / 13.5 / 13.5° |
+
+The same to the step just behind a start and with a hundred seconds and more behind it (`CD56` held at 1,100), the other three at nought at every decision (`room`, a pair of images run side by side).
 
 **3,000 rpm**: `A4` = 75 (3,000 to 3,039 rpm) is in the quarter and has the table's own row at 3,000, the factory's 14; the 6 ends under it, for the lower row holds between two. Not changed: at
 part throttle a level there wants the quarter as at 2,500, and one that passes it gets the factory's room.
@@ -4964,7 +4970,7 @@ on them; every release at a light pedal stays in a line of its own, "for the rec
 ### A037.2b — A road speed and a brake that were not heard: **accepted**
 
 *Applied*: a release is read only where 0x1A0 came without a gap over 0.12 s from before it to 1.5 s and the speed's own lag behind it, and out to the edges of that; else it is left out. His masked stretch leaves the release out (a test).
-*On `166` to `168` no release falls out by it; the whole of `116`–`168` comes with the verdict.*
+On the 53 captures `116`–`168` the releases compared are the same ones after it: 71 / 32 / 66 at a light pedal in 3rd / 4th / 5th, 95 ± 4 / 91 ± 6 / 90 ± 3 rpm, 146 into the clutch, 689 upshifts.
 
 ### A037.2c — A stale pace, and the steps 3 to 7: **accepted**
 
