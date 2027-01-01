@@ -1109,7 +1109,7 @@ class TheImage(unittest.TestCase):
             self.assertIn((name, f, arg), p.CHECKS)
         for f in (p.fallen, p.pulsed, p.in_time_held):
             self.assertIn(f, p.SLOW)
-        self.assertEqual(p.FORMAT, 21)
+        self.assertEqual(p.FORMAT, 22)
         # the fall's moments reach through the four passes version 7 made the bytes in
         self.assertGreater(p.FALL_MOMENTS * p.FALL_S, 4 * p.PASS_S)
         self.assertIn(("each cylinder's own spark at the coils", p.each, None), p.CHECKS)

@@ -38,23 +38,25 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ---
 
-## Where it stands — 1 January 2027
+## Where it stands — 2 January 2027
 
-**The car.** **Release 20 is in the ECU since 31/12, 00:41**,
-`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`
-(`816bfd38…8f62`; what is in it and in those before it: `../../ecu/changelog.md`), nothing kept over CAN
-beside it: the full-throttle spark is release 15's with 2 and 3 later, **cylinders 1 / 2 / 3 / 4
-at 0 / −2 / −2 / 0 steps of 0.75°**, cylinder 3 two more from 5,880 rpm; it files a fault of our own, P0016, where
+**The car.** **Release 21 is in the ECU since 1/1, 22:01**,
+`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`
+(`44c4f586…99d0`; what is in it and in those before it: `../../ecu/changelog.md`), **and one thing kept over CAN
+beside it, the dashpot's pace at 1**: the air is let go one and a half times as slowly at a release of the pedal (S33, closed: `refuted.md` D30). The
+full-throttle spark is release 15's with 2 and 3 later, **cylinders 1 / 2 / 3 / 4
+at 0 / −2 / −2 / 0 steps of 0.75°**, cylinder 3 two more from 5,880 rpm; 4 has three steps of fuel more at a light pedal; cylinder 2's
+sound at 2,000 to 3,000 rpm is no knock to it; it files a fault of our own, P0016, where
 the camshaft stands out of step with the crank (a jumped belt first of all), and sends how loud each decided knock was, the camshaft's edge and the crank's
 teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-**Its first drive found no fault, no P0016, and the idle as release 19's** (`167`: the grade 28, every
+**Its first evening found no fault, no P0016, and the idle as release 20's** (`169`, `171`: the grade 24 and 26, every
 predicted figure inside).
 The converter is on **10.0** since 31/12 (the knocks by cylinder, a soft tyre), the display in order and the tyres
 taught, Tire 0 (`plan.md`, *The converter's 10.0*). The write reset every adaptation.
-**Release 21 is built and not written** (1/1; `plan.md`, *Next*): the air let go more slowly at a release, its pace
-chosen over CAN (S33), cylinder 2's sound no knock, 4 richer at a light pedal. **The images of releases 15 to 18
+**Release 22 is built and not written** (2/1, `90c96af8…45ea`; `plan.md`, *Next*): release 21 with the pace of 1 its own, so that it outlives
+the battery. **The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
 (29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
 
@@ -106,27 +108,31 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   there, and none of 54 reopenings in 3rd and up was carried lean.
 - **The spark at full throttle, 0 / −2 / −2 / 0 on 1 / 2 / 3 / 4, holds on a fourth drive**
   (`167`, `refuted.md` D21, *Release 20's drive*): **no knock in 192 s at 3,800 to 5,900 rpm**; with `162`,
-  `164`, `166` and `168` 15 in 1,736 s, 0.09 a 10 s, none of them 1's or 4's. **Cylinder 3's two more steps
+  `164`, `166` and `168` 15 in 1,736 s, 0.09 a 10 s, none of them 1's or 4's; none in the 70 s of `169`. **Cylinder 3's two more steps
   from 5,880 rpm clear 5,900 to 6,300 rpm** — none in 60 s for four in 38 —; what is left of its knocks, five
   in 29 s, lies over 6,300, four of the five as the rev limiter cuts in and the mixture goes lean. Nothing more to be
   done in the ECU; the top is not a place to stay. *Not known*: warm intake air on it.
 - **The camshaft stands where it should against the crank**: its edge at 105 to 108 °CA at every engine speed
   through three hours of driving, the factory's own figure 108. No tooth of the belt is out, as H24 was settled (`refuted.md` C34).
-- **A relative compression, read on the fuel cut on three captures alike: 3 is not weaker than 2** — +0.031 ± 0.005 rpm,
+- **A relative compression, read on the fuel cut on six captures alike, band for band: 3 is not weaker than 2** — +0.031 ± 0.005 rpm,
   if anything the other way —, **and 4 gives back a little less than 1**, −0.112 ± 0.006, the same on each
   drive and in each third of one, but nothing under 1,600 rpm, where a leak would be plainest: a standing
   trait of the wheel or the charge and no seal (*reasoned*). **Neither comes and goes from one overrun to the next**, and with nothing
   burning 4 and 3 lack a twentieth of what they lack under a light load: the compression is not what makes 3 weak or 4 misfire (H1).
 - **Cylinder 4 at a light pedal misfires by its fuel, and the lambda did not move when it got some back**: 2.0 counts a
   minute on releases 11 and 12, 0.46 since release 13, 0.27 on the fuel of releases 1 to 10 (`refuted.md` D21, *Cylinder 4 at
-  a light pedal*). Three steps more to it alone are in release 21; no symptom.
+  a light pedal*). **With three steps more to it alone, release 21, none in 3.9 minutes, for some two at the old rate**, its roughness 0.71 for 0.85; what 4 still misfires lies
+  within a second of the pedal's release. The price, as foretold: 1 and 4 stand as far apart there as before the tuning (4 some 4 % the richer); from a middling load up they stay level. No symptom.
+- **One stroke is lost behind two in three quick releases** on release 21's evening, for one in three before; not the pace's and not the image's
+  (S3, *A stroke lost at a quick closing*). Its cause is not known. Watched.
+- **The engine's air holds to what was learnt of it**, the last ten captures −1.3 to −1.8 % against a limit of 2; **`169` alone read −4.3 % in every region alike**, `170` −2 to −3.6: the meter or the evening's weather, not told apart. The next ten are due with `180`.
 - **What the car takes to roll is measured**: four coast-downs, both ways over one stretch, 474 ± 5 N at 90
   km/h for the published shape's 471, and within some 15 N of it from 50 to 130. **The engine weighed by the road on the same
   stretch gives 148 to 150 Nm at 2,700 to 4,650 rpm in 3rd**, the learnt curve's 147 to 148 (`../../lab/README.md`, *The drag*).
-- **The converter's test passed on the first drive after each of the last five writes**
+- **The converter's test passed on the first drive after each of the last six writes**
   (9 to 16 minutes in, 149 to 187 s in its window), **its own figure 0.00 to 0.02 at
-  the report, 0.00 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
-  not come back**: Fault 0 after both drives of 28/12 on the display and through twenty-two
+  that report, 0.10 at a second one on `169`, 0.00 to 0.14 at the trip's end against the limit's 0.45.** **P0422 has
+  not come back**: Fault 0 after both drives of 28/12 on the display and through twenty-five
   captures. So
   the P0422 of 28/12 night stands as read — a test met on a converter not yet lit
   again behind half an hour of idling (*reasoned*; *Other* in `evidence.md`) —, **not
@@ -143,6 +149,8 @@ away, and more than the moment: the ECU keeps the value and puts it back at late
 `166` and 2.4 s of `167`, on none of twelve drives beside them. No symptom (*the owner*, 29/12). **The
 resonance's source is not found, so release 21 leaves it out of the knocks** (*the owner*, 1/1): at 2,000 to 3,000 rpm, cylinder 2
 alone and not at full throttle, a knock has to be a quarter louder, and one cylinder alone is held back 6° at the most (`plan.md`, *Release 21*).
+**It has booked none to 2 there since** (`169` to `171`); two of 2's lay under it, at 1,588 and 1,714 rpm. **Cylinder 1 had one event at part throttle, 2,616 rpm in 1st** (`171`): three decisions in half a second, as loud as
+the spark went later, 4.5°, put back at later presses for half a minute. Most likely a sound too (*reasoned*), 1's first of its kind: again and again it would be told him and the quarter asked of 1 as well.
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
@@ -153,12 +161,13 @@ alone and not at full throttle, a knock has to be a quarter louder, and one cyli
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
-2. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
+1. **Release 22 written**, when he chooses: nothing presses while the battery stays on.
+2. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
+3. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
    compression rules out in bar, and release 20 beside 19 and 18 on the road.
-3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
+4. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
-4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
+5. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
 Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
@@ -167,7 +176,7 @@ below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not.
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
 (D4), S10 (D5), S11 (D23), S12 (D6, D18, D19), S13 (D7), S15 (D8), S16 (D15), S18 (D10),
 S19 (D24), S21 (D14), S23 (D13), S24 (D12), S25 (D16), S29 (D26), S30
-(D27), S31 (D28). S32 (D20 for the load's cap, D29 for the lambda controller).
+(D27), S31 (D28), S33 (D30). S32 (D20 for the load's cap, D29 for the lambda controller).
 
 **Hypotheses settled** (`refuted.md` §C, H9 §A): H3 (C28), H5 (C42), H6 (C41), H8 (C43),
 H9 (A15), H10 (C19), H11 (C32), H14 (C23, C33), H15 (C24), H16 (C25, C30), H17 (C21), H19
@@ -178,9 +187,8 @@ settled at the owner's word and not by a measurement says so there.
 
 ## The symptoms
 
-Nine are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
-exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none, and
-S33 is the ECU's, in driving.
+Eight are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
+exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none.
 
 ### S1. Unsettled idle — engine speed fluctuates
 
@@ -310,22 +318,6 @@ useless as a measure of oil burnt** (H18). Not to be done for now (*the owner*, 
 watched by the dipstick (*Routine*).
 **Evidence**: [S28](evidence.md#s28-oil-leaking-from-a-hose-at-the-sump-under-an-old-makeshift-repair).
 
-### S33. The engine's work let go too abruptly at a release — the ECU's part of the jerk
-
-**What is seen.** The whole car jerks as the pedal is let go, and before the clutch in a
-change of gear; far less so in a new Superb (*owner*, 1/1/2027). **Split off S31 at his word
-the same day**: the driveline's play stays closed as accepted (`refuted.md` D28), **this is
-what the ECU adds to it, how hard the play is met.**
-
-**Now.** The engine falls 40 to 65 rpm under the gear's speed within 0.6 s and swings back,
-95 / 91 / 90 rpm in 3rd / 4th / 5th; it goes with the torque just behind nought, and that
-with how fast the positioner lets the air go. Not the fuel's cut, which comes later and moves nothing.
-
-**Cause named, so no hypothesis**: the dashpot's pace (`../../ecu/README.md`, *The dashpot*).
-**Next**: release 21, built and not written: three paces chosen over CAN, one evening's three rounds (`plan.md`, *Next*). **Closes** when that is driven and he keeps
-a pace, or finds that none is worth its price in the changes of gear.
-**Evidence**: [S33](evidence.md#s33-the-engines-work-let-go-too-abruptly-at-a-release--the-ecus-part-of-the-jerk).
-
 ---
 
 ## The idle's candidates, ranked
@@ -350,8 +342,7 @@ cylinder. How the order came about, re-reading by re-reading:
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing. S1s is S1's rough start of a warm
 stop after a hot drive, no symptom of its own; S28 is left out, since nothing here makes
-an outside leak, S26, a sound of an accessory and not of the burn, and S33, a rule of the
-ECU's in driving.
+an outside leak, and S26, a sound of an accessory and not of the burn.
 
 | | S1 | S1s | S2 | S3 | S14 | S17 | S22 |
 |---|---|---|---|---|---|---|---|
@@ -503,8 +494,8 @@ under its number.
 - **The engine's air with every tenth capture** (*the owner*, 30/12): what it
   drew in the last ten against the air learnt from it, at the idle, a light
   plate and an open one (`tools/aftercapture.py`'s step `air`, `air-trend.csv`;
-  `../../lab/README.md`, *The engine's air*). `151` to `160`: +0.0, −0.2 and
-  −1.4 %, held within 2. The next with `170`. Air let in behind the throttle
+  `../../lab/README.md`, *The engine's air*). `161` to `170`: −1.8, −1.3 and
+  −1.4 %, held within 2 (`151` to `160`: +0.0, −0.2, −1.4). The next with `180`. Air let in behind the throttle
   does not show in it.
 - **Idle as the day brings it**: minutes are fine, hours are not — tens
   of kelvin on the converter at most (S3, *What it costs the

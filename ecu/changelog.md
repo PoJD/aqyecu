@@ -25,6 +25,7 @@ count today. Empty: not read.
 
 | Release | Recipe | SHA-256 | In the car | First capture | ECU's count |
 |---|---|---|---|---|---|
+| **22** | `cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9` | `90c96af8…45ea` | not written (built 2/1/2027) | | |
 | **21** | `cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9` | `44c4f586…99d0` | 1/1/2027, 22:01 (the write 21:44–22:01; built 1/1/2027), with the converter's 10.0 | `169` (its first idle and its first drive; the look before the start is on `raw-captures` alone) | 43 / 40 |
 | **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `816bfd38…8f62` | 31/12/2026, 00:41 (the write 00:24–00:41; built 30/12/2026), with the converter's 9.1 | `167` (its first idle and its first drive; the look before the start is on `raw-captures` alone) | 42 / 39 |
 | **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | `165` (its first idle; the look before the start is on `raw-captures` alone), `166` (its first drive; read 30/12) | 41 / 38 |
@@ -96,12 +97,27 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 20 is the image in the car** since 31/12/2026, 00:41, nothing kept over CAN beside it. Nothing is
-waiting for the next one.
+**Release 21 is the image in the car** since 1/1/2027, 22:01, **the pace of 1 kept over CAN beside it** since 23:51. Release 22 waits
+for its write; until then everything new joins it.
 
 ---
 
-## Release 21 — built 1/1/2027, not written
+## Release 22 — built 2/1/2027, not written
+
+SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; 11,176 bytes from the original, **three from release 21**; **the gate at its
+format 22 not finished, no verdict yet**, against release 21. *The owner*, the night of 1–2/1/2027, behind release 21's three rounds
+(`docs/engine-health/plan.md`, *Release 22*). **The converter stays 10.0.**
+
+- **The pace of 1 is the image's own**: at a release of the pedal the air is let go one and a half times as slowly as by the factory's rule, from the first start,
+  behind a write and **behind a battery taken off**, where until now it was kept over CAN and went with either. In the numbered set 1, the default, beside cylinders 2
+  and 3 at −2: byte `0x6C63`, 1 for 0, the set's check and the image's sum.
+- **Nothing else**: every map, the code (version 11), the idle, the trim, the spark, the frames and the learnt idle air are release 21's.
+- **Over CAN as before**: `ecutune.py --cell "pace=0"` is the factory's, 2 twice as slow; `--load 0`, the maps alone, takes the pace to 0 too, `--load 1` brings it back.
+- **The gate's format 22**: the dashpot's check runs an image's own pace with nothing asked besides the three asked for; to 21 it refused an image that began on one.
+
+---
+
+## Release 21 — built 1/1/2027, written 1/1/2027, 22:01
 
 SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; through the gate, 83 of 83, format 21 (1/1/2027 evening). **Built anew the same day under the
 same number**, before any write, on the independent audit's A037.1: cylinder 2's quarter goes by the throttle plate itself and no more by the ECU's full-load
@@ -109,7 +125,8 @@ flag, which just after a start stays down for seconds at a floored pedal. And on
 car's own releases (earlier builds: `811ec009…d6a6`, `8a120ff9…cf5e`, never in the car).
 *The owner*, 1/1/2027 (`docs/engine-health/plan.md`, *Release 21*): the car to jerk less at a release of the pedal
 and in a change of gear (S33), and every open proposal for the ECU with it. The idle, the trim, the spark and what the
-tuning begins on are release 20's. **The converter stays 10.0.** Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+tuning begins on are release 20's. **The converter stays 10.0.** Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA. **Read on `169` to `171`**: the pace of 1 takes a fifth off the kick, 2 no more; cylinder 2 booked no knock at 2,000 to 3,000 rpm; 4
+did not misfire at a light pedal in four minutes.
 
 - **How slowly the air is let go at a release, chosen over CAN** (was `docs/proposals.md` C91): a cell of the tuning,
   `pace` — **0 as ever, and by itself and after a write; 1 one and a half times as slow; 2 twice** — under 3,000 rpm,

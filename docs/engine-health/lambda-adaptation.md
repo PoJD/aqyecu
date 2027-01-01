@@ -23,7 +23,7 @@ row here says where it went. Marks as in `open.md`: *owner*, *general*
 
 ---
 
-## Where it stands — 29 December 2026
+## Where it stands — 2 January 2027
 
 *Each reading is in *The readings*, its drive in `idle-log.md`. (The
 full text before 18/12: [lambda-adaptation.md at b511687](https://github.com/PoJD/aqyecu/blob/b511687/docs/engine-health/lambda-adaptation.md).)*
@@ -141,7 +141,7 @@ the way. As after every write; no cause's rank moved. **Release 17, written 29/1
 same: 0 / 0 → **−4.69 / +4.69** at the end of its first drive (`156`) and −4.69 / +3.91
 after the next (`157`); no cause's rank moved. **Release 18, written 29/12, 04:45**: 0 / 0 → **−2.34 /
 +3.12** at the end of its first drive (`159`), −3.12 / +3.12 by the night's end (`161`); no cause's rank moved, and
-the cells unlearnt behind a write make no knock at full throttle (`refuted.md` D21). **On the display behind the day's two motorway drives**: −3.91 / +3.13 and −2.34 / +2.34, **and −4.69 / +6.25 at the end of the night's pulls behind them** (`164`); no cause's rank moved. **Release 19, written 30/12, 21:04**: 0 / 0 → **−3.91 / +3.12** at the end of its first drive of 85 minutes (`166`); no cause's rank moved. **Release 20, written 31/12, 00:41**: 0 / 0 → **−4.69 / +7.03** at the end of its first drive of 89 minutes (`167`), −4.69 / +3.12 half an hour later (`168`); the engine's need of fuel +0.5 % at the idle and +4.8 % at part load, both inside; no cause's rank moved. **The rear probe follows the front from some six to
+the cells unlearnt behind a write make no knock at full throttle (`refuted.md` D21). **On the display behind the day's two motorway drives**: −3.91 / +3.13 and −2.34 / +2.34, **and −4.69 / +6.25 at the end of the night's pulls behind them** (`164`); no cause's rank moved. **Release 19, written 30/12, 21:04**: 0 / 0 → **−3.91 / +3.12** at the end of its first drive of 85 minutes (`166`); no cause's rank moved. **Release 20, written 31/12, 00:41**: 0 / 0 → **−4.69 / +7.03** at the end of its first drive of 89 minutes (`167`), −4.69 / +3.12 half an hour later (`168`); the engine's need of fuel +0.5 % at the idle and +4.8 % at part load, both inside; no cause's rank moved. **Release 21, written 1/1/2027, 22:01**: 0 / 0 → **−5.47 / +6.25** at the end of its first drive of 58 minutes (`169`), −5.47 / +7.03 an hour later (`171`); no cause's rank moved. **The rear probe follows the front from some six to
 thirteen minutes into every long idle on file** (`evidence.md`, *Other*, 28/12): the
 converter is out there, and what the rear loop steers by in a long stop is the raw
 exhaust's mean, not a converter's. No reading here is changed by it and no cause's
@@ -962,6 +962,7 @@ date; the files `test/fixtures/vcds/vcds-*-032*.csv`):
 | 29/12, 22:30–23:48 | **−3.12 / +2.34 → −3.12 / +3.91** (`162`) **→ −3.91 / +3.91** (`163`) **→ −4.69 / +6.25** (`164`; the frame) | Nothing written; the spark at full throttle moved over CAN, no fuel. `162`: 37 minutes, a cool start, 24 pulls, the part-load cell to +8.59 on the way; `163`: 6.4 minutes standing; `164`: 26 minutes, 15 pulls. The tank 23 to 10 l. |
 | 30/12, 21:09–22:36 | **0 / 0 → −3.91 / +3.12** (`166`; the frame) | **Release 19 written** 20:47–21:04 (no fuel the cells learn in touched). A stand of 9.9 minutes, 37 pulls, some ten minutes of overrun. The tank 51 to 45 l. As after every write. |
 | 31/12, 00:47–02:46 | **0 / 0 → −4.69 / +7.03** (`167`) **→ −4.69 / +3.12** (`168`; the frame) | **Release 20 written** 00:24–00:41 (no fuel the cells learn in touched), −3.91 / +3.12 at `166`'s end before it. `167`: 89 minutes, the stand after the write, 24 pulls, the overrun, four coast-downs; `168`: 30 minutes of road and motorway for the tyres, two short pulls. The tank 41 to 31 l. As after every write. |
+| 1/1/2027, 22:07–23:50 | **0 / 0 → −5.47 / +6.25** (`169`) **→ −5.47 / +7.03** (`171`; the frame) | **Release 21 written** 21:44–22:01 (4 three steps richer at a light pedal, nothing else the cells learn in); the last before it `168`'s −4.69 / +3.12. `169`: 58 minutes, the stand after the write, two pulls; `170` and `171` the same road again, eleven minutes at the idle at the end. 3 °C, rain. The tank 22 to 15 l |
 
 ## What the data say
 

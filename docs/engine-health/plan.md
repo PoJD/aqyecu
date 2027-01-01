@@ -120,24 +120,18 @@ below, and in `refuted.md` D21.
 
 # Part 1 — what to do
 
-## Next — release 21 written, then three rounds of one road
+## Next — release 22 written, when he chooses, and one ordinary drive
 
+The pace of 1 is kept over CAN in release 21 until the battery is off or the ECU is written: nothing presses.
 1. **The write**, as *The protocol after every change* and *After every write* have it:
-   `cyli-…-pace-knock6-tel9`, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; `python ecu/preflash.py --verdict` of it has to say *may be written* (it does since 1/1/2027, 83 of 83). The
+   `cyli-…-pace1-knock6-tel9`, SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; `python ecu/preflash.py --verdict` of it has to say *may be written*. The
    converter stays 10.0.
 2. **Before the first start**: twenty seconds with the ignition on, the accelerator once to the floor as the
-   positioner is quiet: `python tools/firstlook.py CAPTURE --release 21`, GO; then `python tools/ecutune.py --expect own
-   --release 21`.
-3. Driven warm, the stand after the write at `standready.py`'s GO. On the way to it, or behind it, **once from low to the top of
-   3rd** at full throttle, as he would anyway.
-4. **Three rounds of the same road**, some ten minutes each, at the pace 0, then 1, then 2. In each: **some thirty
-   releases of a light pedal in 3rd and 4th at 2,000 to 2,800 rpm**, the clutch left alone, two seconds and a little over each (the fuel's cut comes inside them); **ten changes up as he always
-   makes them**; **five pull-aways in 2nd and 3rd through 2,000 to 3,000 rpm**, the pedal at half to three quarters.
-5. Between the rounds, standing at the idle, the capture stopped, **each on his word**:
-   `python tools/ecutune.py --cell "pace=1" --confirm --running --release 21`, then a new capture; for the third
-   `"pace=2"` the same way.
-6. **At the end the pace he liked best**: standing there, or back by `"pace=1"`, then `"pace=0"` (one step a request); and if it is not 0,
-   kept: `python tools/ecutune.py --keep --confirm --persistent --running --release 21`.
+   positioner is quiet: `python tools/firstlook.py CAPTURE --release 22`, GO; then `python tools/ecutune.py --expect own
+   --release 22`. **No pace is asked for and nothing is kept.**
+3. Driven warm, the stand after the write at `standready.py`'s GO.
+4. On the way, as the road gives them, **ten releases of a light pedal in each of 3rd and 4th at 2,000 to 2,800 rpm**, the clutch left alone, two seconds
+   and a little over each. No pulls and no warm stop: it can move neither.
 
 ## The tyres' check — once, when he chooses
 
@@ -232,44 +226,46 @@ within seven seconds**, released between; **Learn goes from 222 to 212** (from t
 converter's 9.0 on from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 20 --fix --confirm --persistent --out
+tools/ecufuel.py --release 21 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`,
-**release 20** (written 31/12, 00:24–00:41, SHA-256 `816bfd38…8f62`; `167`, `168`): release 19
-with a fault of our own where the toothed belt has jumped (P0016), cylinder 3's spark two steps later still from
-5,880 rpm at full load, and how loud each decided knock was on page 13. The spark is release 19's: **cylinders
-1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, set 1 and the default; the
+`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`,
+**release 21** (written 1/1/2027, 21:44–22:01, SHA-256 `44c4f586…99d0`; `169` to `171`): release 20
+with the dashpot's pace at a release of the pedal a cell of the tuning, cylinder 2's sound at 2,000 to 3,000 rpm no knock, 4 three steps
+richer at a light pedal. The spark is release 19's: **cylinders
+1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, 3 two more from 5,880 rpm, set 1 and the default; the
 knock control's decisions and the camshaft's edge on page 11, the crank's teeth on the fuel cut
-on page 12. The idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4
+on page 12, how loud each knock was on page 13. The idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4
 of a unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130,
 **`tooth48+early30`** by itself.
-**Nothing is kept over CAN**: `python tools/ecutune.py --expect own --release 20`. `--load 0` is
-the maps without the cylinders' four — on his word.
+**One thing is kept over CAN, the pace at 1** (1/1, 23:51): `python tools/ecutune.py --expect "cyl 2=-2, cyl 3=-2, pace=1" --release 21`. The battery
+off, or a write, and it is 0 again: then `--cell "pace=1"` and `--keep`, on his word, or release 22. `--load 0` is
+the maps without the cylinders' four and the pace of 0 — on his word.
 **No setting of the idle kept**: the image's own is in force. The front probe's
 threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
 the image's own and no byte past 124 to 140; 0x6B2 says which.
-**Every line at the car carries `--release 20`.**
+**Every line at the car carries `--release 21`.**
 **The way back**:
 - **Release 12's idle at once, without a write** (each request on the owner's word):
-  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 20`, with the
+  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 21`, with the
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 20`. **Without a laptop, on the converter's 10.0** (flashed 31/12; its
+  --release 21`. **Without a laptop, on the converter's 10.0** (flashed 31/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
-  says so (`ecutry.py --expect tooth48+early30 --release 20`). **Before any work on the
+  says so (`ecutry.py --expect tooth48+early30 --release 21`). **Before any work on the
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 21 since 1/1:
-  **every release before 21, 20 too, is run anew in the cloud
-  first** and is refused until then; **release 19**, SHA-256
+  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 22 since 2/1:
+  **every release before 22, 21 too, is run anew in the cloud
+  first** and is refused until then; **release 20**, SHA-256
+  `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`, the factory's pace, 2's sound a knock again; **release 19**, SHA-256
   `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`, the same spark and idle, nothing over CAN behind
   it; **release 18**, SHA-256
   `b45f7c414c3bcd46d2f6077bb7c04fc27dbf575d17a7d6bf537cb50cc52f53c7`, begins on +2 / −2 / −1 / +2, and today's
@@ -670,12 +666,40 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
-## Release 21 — why, and how it is read
+## Release 22 — why, and how it is read
+
+*The owner*, 1–2/1/2027, behind release 21's three rounds: the pace of 1 kept, and made the image's own so that it outlives
+the battery; if nothing else in the evening's captures wanted mending, built at once. **Nothing did** (*Release 21*, *Read*, below). **Built
+2/1/2027** (`../../ecu/README.md`, *Release 22*; `../../ecu/changelog.md`): release 21 with `pace` at 1 in its numbered set 1, **one byte and its two sums**;
+the code version 11, every map, the idle, the trim and the spark release 21's.
+
+- **What the car does with it is what it does today**, release 21 with the pace kept over CAN. So it is written when he chooses, and not for its own sake alone.
+- **Predicted**: `firstlook.py --release 22` GO with the pace at +1 and nothing kept; `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
+  the kick at `170`'s, 111 ± 10 and 72 ± 6 rpm, and under `169`'s 137 and 102; the fuel's cut 1.1 to 1.5 s behind the pedal, none over 2 s. The idle, the knock and 4 at a light pedal as on `169` to `171`.
+- **Driven beside release 21 at the desk on `169`, foretold before the run: nothing named, in any state.** The desk takes the throttle body's way at a release from the recording, so the slower pace has only the ECU's own
+  count of it to act on, and the fuel's cut waits for the load and not for that; the spark, the cap and the controller have no part in it.
+- **After the battery is off**: the pace stays at 1. `--load 0` (the maps alone) takes it to 0, `--load 1` brings it back.
+- **Only if the drive holds a standing idle of four minutes**: `changecheck.py check NN --before 169,171 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda= --record release22`; none is asked for.
+- **The way back**: `python tools/ecutune.py --cell "pace=0" --confirm --running --release 22` and a KEEP, or release 21 by a write.
+
+## Release 21 — why, and how it was read
 
 *The owner*, 1/1/2027: the jerk at a release of the pedal softened as far as the ECU can, the engine braking and the
 fuel's cut kept (S33), and with it every open proposal for the ECU; the same day, as it was being built: cylinder 2's sound at 2,000
 to 3,000 rpm to be got rid of altogether — only there, and not at full throttle. **Built 1/1/2027** (`../../ecu/README.md`, *Release 21*;
-`../../ecu/changelog.md`), the code version 11, **anew the same day** on the audit's A037.1a (cylinder 2's quarter by the plate, no more by the full-load flag) and for the fuel's cut, through the gate, 83 of 83, format 21 (1/1/2027 evening). Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+`../../ecu/changelog.md`), the code version 11, **anew the same day** on the audit's A037.1a (cylinder 2's quarter by the plate, no more by the full-load flag) and for the fuel's cut, through the gate, 83 of 83, format 21 (1/1/2027 evening); **written 1/1/2027, 21:44–22:01**. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+
+**Read** (`169`, `170`, `171`: the same road at the pace 0, 1 and 2, 1/1 from 22:07 to 23:50, rain, the intake 10 to 22 °C), each beside what is written below:
+- **The pace is kept at 1** (*the owner*): of the plan's releases the kick is **× 0.79 ± 0.05 at 1 and × 0.81 ± 0.04 at 2** (80 of them, 33 at 0), 0.86–0.89 and 0.79–0.83 predicted. In 4th
+  the releases at 1 were made slower; set right for the engine speed and the torque let go it is × 0.85 ± 0.05 and × 0.89 ± 0.06. **A tenth and more at 1, and nothing more to be had at 2.** He felt hardly a difference between the
+  three, but at 2 the revs hanging in a change of gear: 2 is out. `refuted.md` D30, *The three paces*.
+- **The cut: as predicted or sooner**, 1.1 / 1.2 / 1.2 s behind the pedal at the median, 1.34 / 1.49 / 1.61 the latest, none over 2 s.
+- **Into the clutch: missed, both**. At 1 the play was met before the clutch's opening as often as at 0 (six of six, eight of eight), and the engine was no higher over the new gear at its closing in a change up: +88 / −13 / −2 rpm for the
+  340 and 670 foretold on top of 150. The model let the engine hang on the air alone; the foot and the clutch are quicker. To the good.
+- **Cylinder 2's sound: as predicted**, no knock of 2's at 2,000 to 3,000 rpm at part throttle on the three captures. **Cylinder 1 had its first one there**, one event in 1st gear on `171` (`refuted.md` D21, *Release 21's drive*): watched.
+- **Cylinder 4 at a light pedal: as predicted**, no count in some four minutes (two expected at release 20's rate), its roughness 0.71 for the 0.68 foretold, the lambda controller −0.8 ± 0.3 % for −0.6.
+- **The idle: as predicted**, all seven figures inside on `169` and on `171`, the grade 24 and 26 for 28.
+- **Nobody asked for and seen**: one stroke lost behind two in three quick releases, for one in three before. Not the pace's and not the image's (`evidence.md` S3, *A stroke lost at a quick closing*).
 
 **The pace, and why it is tried over CAN** (was C91; what sets the kick: `refuted.md` D28, *Read again 1/1/2027*). The
 engine falls through the driveline's play as fast as the idle positioner lets the air go; slower, the play is met more

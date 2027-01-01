@@ -1376,11 +1376,13 @@ later drives, longer at high revs, read 2 to 4 % low at full throttle and up to 
 | one capture of the base against the rest: standard deviation, the largest | 1.1, 3.1 | 0.6, 1.8 | 1.3, 2.3 |
 | the middle of ten of them, the largest | 0.7 | 0.1 | 0.5 |
 | **`151` to `160`** | **+0.0** | **−0.2** | **−1.4** |
+| **`161` to `170`** | **−1.8** | **−1.3** | **−1.4** |
 
 **The limit is 2 % on the middle of ten**, three times what such a middle strays by. `151` to
-`160` hold. One capture alone says little: the days' pressure is in it, and no frame carries
+`160` hold, and so do `161` to `170`, nearer it: `169` alone lies −4.3 / −4.0 / −4.4, every region alike, which is the
+meter's or the weather's way and not a leak's or a valve's (*reasoned*). One capture alone says little: the days' pressure is in it, and no frame carries
 that. What a move could be, and that **air let in behind the throttle does not show here at
-all**, is in the tool's docstring. The next is read with `170`.
+all**, is in the tool's docstring. The next is read with `180`.
 
 ## The two other ways of teaching the cell, tried (`causes.py`; 30/12/2026)
 
@@ -2134,6 +2136,8 @@ found is `docs/engine-health/refuted.md` D21, *Cylinder 4 at a light pedal, by t
   −0.17 where the line says −0.23. That the two disagree by so little is the answer's strength.
 - **The rare strokes are a rate** (`rates()`): a Poisson line in the fuel, the speed and the load; every error by drawing whole
   captures again, for the counts come in bunches.
+
+**Read on the car** (2/1/2027, release 21, `169` to `171`, 3.9 minutes there): 4 on +3 reads 0.71 for the network's 0.68, no count.
 
 `test_light.py` makes drives with a known price of a step and holds the lambda, the dose, the rate and the network to it.
 

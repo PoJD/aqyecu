@@ -7057,6 +7057,14 @@ the rev limiter.**
   One knock of 1's, its first at this spark. Not again and again: D21 stays as it is, the next drives' Knock1 is looked at.
 - The ECU's own count 0 / 16 / 23 / 0, 3's bursts in it whole, beside the retard's rises 0 / 15 / 5 / 0; none by the level outright.
 
+**Release 21's drive** (1/1/2027 night, `169`, `170`, `171`, the intake 10 to 22 °C, 3 °C and rain outside; `ecuframe.py --knocks`, page 13; cylinders 1 / 2 / 3 / 4; *measured*).
+
+- **Full throttle: no knock in some 70 s**, all of it on `169`; too few to weigh, and nothing against release 20's.
+- **Cylinder 2's sound: none booked at 2,000 to 3,000 rpm**, as foretold. Two single decisions under it, at 1,714 rpm out of gear (`169`) and at 1,588 rpm, `A6` 71, in 1st (`171`); 3.0° put back once.
+- **Cylinder 1, its first at part throttle**: on `171` at 92 s, pulling away in 1st at 2,616 rpm and `A6` 60, three decisions in half a second, 1.27, 1.10 and 1.12 of what the sensor is held to, **as loud while the spark went 4.5° later**: most likely
+  a sound, as 2's is (*reasoned*). One rise of the retard, and **the stored value put back seven times by 121 s, at 2.25° and then 1.5°** — what the session at the car counted as eight rises. Alone it is nothing to change; `ecuframe.py --knocks` is looked at for more of them.
+- 3 and 4 none anywhere.
+
 **Cylinder 4 at a light pedal, by the fuel it is given** (31/12, *the owner* asked it after `168`'s six
 misfires there; `lab/light.py` on the captures `97` to `168`, `closedflag.py`, `enginemap.py`, `probedrive.py`;
 a steady open pedal, 1,800–2,700 rpm, `A6` 28–48; cylinders 1 / 2 / 3 / 4). *Measured*:
@@ -7124,6 +7132,17 @@ images before it as 0.88, the car 0.84). *Modelled*:
 - *Not known*: the 3 % beyond what was driven; and whether 4 or 1 did it where the releases moved both at once — each
   cylinder's own fuel with one law for the four is what the network was shown, and the four were moved differently.
 - **In release 21, on his word of 1/1/2027**: +3 on 4 alone at the loads 36 and 43, +1 at 50 (`plan.md`). No symptom.
+
+**Read on the car** (release 21, +3 at 4 alone under `A6` 50; `169`–`171`, `light.py dose` and `lam`, `tunestep.py`'s law; *measured*):
+
+| | min | 4's roughness | at 4 units and over, a 1,000 | counts on 4 | the controller there, less the next load's | 1 less 4 by the probe, steps, `A6` 30–48 | from `A6` 50 up |
+|---|---|---|---|---|---|---|---|
+| foretold | | 0.68 | 1.5 | 0.09 a minute | −0.6 % | | |
+| **release 21** | 3.9 | **0.71** | **2.3** | **none** | −0.77 ± 0.30 % | −4.8 ± 0.6, −5.9 ± 1.3, −6.5 ± 1.3 | +0.2, +0.2, −0.3 |
+
+- **As foretold**, on four minutes: at release 20's rate some two counts were due, so none is a sign and no proof.
+- **At a light pedal 1 and 4 stand again where they stood before the tuning** (−6.1 on releases 1 to 10), 4 some 4 % the richer; from `A6` 50 up they stay level. That is what was bought, and nothing else moved: the four's mean by the loop is at one.
+- **What is left of 4's misfires is behind the pedal's release**: of 55 counts on the three drives with the car moving (6 / 15 / 9 / 25), 52 within 1.2 s of it, two with the engine drawn down under 950 rpm, and one of 4's at 2,052 rpm in 5th, `A6` 47, as the pedal went down — at the edge of the stretch and outside the table.
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
@@ -7735,7 +7754,7 @@ the same play taken up from the other side as the net torque goes through nought
 change of the ECU is planned for it (the ECU's own part is in release 21 since 1/1/2027, at his
 question: `plan.md`; *Read again 1/1/2027*, below). **What would revive it**: the
 jerk grown. **The ECU's part of it, how hard the play is met, is a symptom of its own
-since 1/1/2027, S33 (`open.md`), at his word**; this one is the play and stays closed.
+since 1/1/2027, S33 (D30, closed 2/1/2027), at his word**; this one is the play and stays closed.
 
 **S31 as it stood** (moved here whole; a symptom or a hypothesis named below
 without a file is `open.md`'s unless it has been settled since, in *Hypotheses
@@ -7832,8 +7851,8 @@ What is known beside it:
     0.4 to 0.8 s, as the load goes through 26 to 22; the fuel is cut at 1.0 to 1.6 s.
     The car's deceleration is half there at 0.24–0.34 s and nine tenths at 0.62–0.78.
   - **The kick's size** (the twist from its lowest to its swing back, 1,800–3,200 rpm,
-    release 7 on): **95 ± 4 rpm in 3rd, 91 ± 6 in 4th, 90 ± 3 in 5th** (71, 32 and 66
-    releases of `116`–`168`; `tools/liftscan.py`, 1/1/2027 night — the scratch reading of the
+    release 7 on): **95 ± 4 rpm in 3rd, 91 ± 5 in 4th, 90 ± 2 in 5th** (84, 36 and 68
+    releases of `116`–`168`; `tools/liftscan.py` by its rule of 2/1/2027 — the scratch reading of the
     same day had 63 ± 6, 80 ± 6 and 90 ± 2, its band for "in gear" narrower than the hardest
     kicks in 3rd, which it left out); by that older band, before release 7 69 ± 7, 83 ± 7 and 84 ± 3 (16, 8, 16) — in the engine's
     speed release 7's table is told in 5th alone, 7 ± 4 % more.
@@ -7978,6 +7997,51 @@ hesitation again, for about a second, not as strong, then it went normally". `14
   them from 4,200 rpm, the loop called closed into the pull in four, **the controller at
   nought in each of those**, none slow in 3rd and up. By the five in 68 of before, three
   would have been expected.
+
+### D30. S33 — the engine's work let go too abruptly at a release, the ECU's part of the jerk — closed 2/1/2027
+
+**Closed by its own rule**: three paces driven on one evening, and *the owner* kept one, 1. Kept over CAN in release 21 since 1/1, 23:51, and release 22's own. The driveline's play,
+the larger part of the jerk, stays closed as accepted (D28). **What would revive it**: the jerk grown, or the revs hanging in a change of gear; `tools/liftscan.py` goes on being read on every captured drive.
+
+**What it was**: the whole car jerks as the pedal is let go, and before the clutch in a change of gear; far less so in a new Superb (*owner*, 1/1/2027). The engine falls 40 to 65 rpm under the gear's speed within 0.6 s and
+swings back; it goes with the torque just behind nought, and that with how fast the idle positioner lets the air go.
+
+**The three paces** (`169` at 0, `170` at 1, `171` at 2; 1/1/2027, 22:07–23:50, one road, rain, 3 °C; `liftscan.py` on the plan's releases — 3rd and 4th, 2,000–2,800 rpm, a light pedal, a second and a half; *measured*):
+
+| pace | releases, 3rd / 4th | the kick, rpm, 3rd / 4th | against 0 | set right for the engine speed and the torque let go | the fuel's cut, median / latest | the engine over the new gear in a change up |
+|---|---|---|---|---|---|---|
+| 0, the factory's | 18 / 15 | 137 / 102 | — | — | 1.1 / 1.34 s | +88 rpm |
+| **1, one and a half times as slow** | 12 / 10 | 111 / 72 | **× 0.79 ± 0.05** | × 0.85 ± 0.05 | 1.2 / 1.49 s | −13 |
+| 2, twice | 15 / 10 | 109 / 87 | × 0.81 ± 0.04 | × 0.89 ± 0.06 | 1.2 / 1.61 s | −2 |
+
+- **A tenth and more at 1, and nothing more at 2**: 0.86–0.89 and 0.79–0.83 were foretold. The play is crossed under less torque, and at 2 the clutch or the next thing is there first (*reasoned*).
+- *The owner*: hardly a difference to be felt between the three; at 2 the revs hang a little in a change of gear, so 2 is out, and between 0 and 1 the bus was to decide. The bus shows no hang at any pace: the engine no higher over the new gear at the clutch's closing.
+- **Into the clutch the play is met before it opens at every pace** (8 of 8, 6 of 6, 3 of 3): what was hoped of the changes of gear did not come.
+- **One correction of the tool on the way**: `liftscan.py` left the hardest kicks out of "in gear", still ringing as it judged them (two on `169`). It now takes the mean over the judged stretch.
+
+**The evidence as it stood in `evidence.md`:**
+
+*Added 1/1/2027 at the owner's word*, out of S31: after a drive in a new Škoda Superb he
+asked what the ECU could do about the jerk at a release and in a change of gear, and split
+it in two — the driveline's play, accepted and closed (`refuted.md` D28), and the ECU's part,
+open until it is put right.
+
+- **What it rests on is D28's *Read again 1/1/2027*** (1,411 releases on `94`–`168`): the
+  kick's size by gear, its law by the torque in the quarter second behind nought, the cut
+  and its wait that have no part in it, where the clutch opens. Not repeated here; new
+  readings go here. **`tools/liftscan.py` reads it from every drive**: on the 53 captures `116`–`168`
+  the kick is 95 ± 4 / 91 ± 5 / 90 ± 2 rpm in 3rd / 4th / 5th at a light pedal and 1,800–3,200 rpm, the
+  torque behind nought 8.7 / 9.3 / 9.0 Nm; into the clutch, open 0.55 s behind the pedal, the play is met
+  before it in 130 of 141, 58 rpm at the median; the engine is 303 rpm down at 0.8 s, and 150 over
+  the new gear as the clutch closes in an upshift (689; 351 on `166`).
+- **The cause**: the idle positioner's dashpot, a share of what is left every 20 ms by a
+  curve on the engine speed (`../../ecu/README.md`, *The dashpot*).
+- **What was tried on it before**: release 7's spark, which did not soften it, and release
+  9's later cut (D28). The dashpot's pace never was before release 21.
+- **Release 21 has it as a cell of the tuning** (built and written 1/1/2027): 0 the factory's, 1 one and a half times as slow, 2 twice.
+  On the whole ECU at the desk, a release from 2,500 rpm: of the positioner's way let go 0.8 s on 7, 17 and 25 % are left. **The fuel's cut
+  counts from the load's fall to 22**, on 97 releases of `160`–`168` 0.42 / 0.45 / 0.39 s behind the pedal in 3rd / 4th / 5th, so a slower pace would put it off to some 2 s in 3rd;
+  the image has the wait shorter for it, 0.8 s in every gear from 2nd, and the cut by 1.73 s at the latest at the desk (`../../ecu/README.md`, *The dashpot's pace over CAN*).
 
 ### D9. "A higher idle quiets the misfires" — measured, 12/10/2026
 The specified idle raised from 780 to 830 rpm, the ECU's limit (VW's

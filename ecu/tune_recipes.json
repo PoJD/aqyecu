@@ -1351,5 +1351,21 @@
     ]
    }
   }
+ },
+ "cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9": {
+  "from": "cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9",
+  "release": 22,
+  "code": 11,
+  "sets": [
+   {
+    "why": "the spark of each cylinder as releases 19 to 21 have it, and the dashpot's pace he kept",
+    "cyl 2": -2,
+    "cyl 3": -2,
+    "pace": 1
+   }
+  ],
+  "default": 1,
+  "why": "release 22: release 21 with the dashpot's pace its own -- at a release of the pedal the air let go one and a half times as slowly to 3,000 rpm, fading out to 4,000, by itself behind a write and with the battery off, as it was chosen over CAN on 1/1/2027 (S33); nothing else moved",
+  "stands": "tooth48+early30"
  }
 }

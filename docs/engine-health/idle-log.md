@@ -5185,3 +5185,20 @@ ways twice, the phone's GPS and barometer beside them**; then half an hour witho
   passed 15 minutes in; 48 misfire counts while moving, 31 of them cylinder 4's, most rolling out of gear in the coast-downs;
 - *felt*: nothing reported;
 - *not known*: cylinder 4's counts at a light steady pedal, 6 in 380 s on `168` for one or so in as long on `167`; warm intake air on this spark.
+
+## 1 January 2027, night — release 21 written, three rounds at three paces
+
+**Repairs**: release 21 written, 21:44–22:01 (`44c4f586…99d0`): how slowly the air is let go at a release a cell of the tuning over CAN,
+cylinder 2's sound at 2,000 to 3,000 rpm no knock, three steps more fuel to 4 at a light pedal. Every adaptation reset by the write. **The pace of 1 kept over CAN**, 23:51.
+
+**Tests**: the look before the first start, GO; one road three times, at the pace 0 (`169`, 58 minutes, the stand after the write and two pulls in it), 1 (`170`) and 2 (`171`, eleven minutes at the idle
+at its end); 3 °C and rain.
+
+**Changes after**:
+- *measured*: **the kick at a release × 0.79 at 1 and × 0.81 at 2** (`refuted.md` D30), the fuel's cut 1.61 s behind the pedal at the latest; the idle 24 and 26, every predicted figure inside; no knock in 70 s of
+  full throttle, none of cylinder 2's at 2,000 to 3,000 rpm, one event of 1's at part throttle in 1st (`refuted.md` D21, *Release 21's drive*); **4 without a misfire at a light steady pedal**; one stroke lost behind two in three quick
+  releases, for one in three before (`evidence.md` S3); the fault memory empty, no P0016, the converter's test passed 11.7 minutes in; 032 −5.5 / +7.0 at the end;
+- *felt* (*the owner*): hardly a difference between the paces; at 2 the revs hang a little in a change of gear;
+- *not known*: why more strokes are lost; whether cylinder 1's event comes again; why the engine's air read 4 % under on `169`.
+
+The same night **release 22 built**, not written: release 21 with the pace of 1 its own.

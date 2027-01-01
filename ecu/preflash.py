@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 21                         # raised when a check is added or made harder: an older
+FORMAT = 22                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -3205,7 +3205,8 @@ def paced(image):
 DASH, GOAL, LEARNT = 0xCF58, 128, 0xC4C4     # the dashpot's cell; what it falls to, half a count; the throttle body's adaptation, its bit 6 done and no other:
 #                                     the desk's EEPROM is empty, and without it the dashpot stands at nought
 PACE_RUNS = ((2500, 0, 4), (2500, 1, 4), (2500, 2, 4), (1600, 0, 4), (1600, 2, 4), (4400, 0, 4), (4400, 2, 4),
-             (2050, 0, 3), (2050, 1, 3), (2050, 2, 3), (2050, 2, 4), (2050, 2, 5), (2500, 2, 2))    # rpm, pace, gear
+             (2050, 0, 3), (2050, 1, 3), (2050, 2, 3), (2050, 2, 4), (2050, 2, 5), (2500, 2, 2),    # rpm, pace, gear; None:
+             (2500, None, 4), (2050, None, 3))                                  # nothing asked, as the image begins (format 22)
 RATIOS = {2: 76.2, 3: 49.55, 4: 37.7, 5: 30.66}        # rpm a km/h (`tools/revmatch.py`)
 LET_GO = (11, 37)                   # the load behind a release as the car has it: what is left of it, and what goes with the dashpot's
 #                                     cell (91 releases of `160`-`168`, 0x6B6's load, to 1.4 at the median)
@@ -3218,9 +3219,10 @@ def let_go(img, rpm, pace, seconds=2.3, gear=4):
     load falls with the dashpot's air** (`LET_GO`), as in the car: the
     cut's wait runs from the load under the cut's limit. To 1/1/2027
     evening it fell at once, and a pace of 2 read 1.57 s where the car's
-    own load gives up to 2.1."""
-    e = on_maps(img)
-    for s in range(1, pace + 1):
+    own load gives up to 2.1. `pace` None: nothing asked for at all, the
+    image's own set in force as behind a write."""
+    e = on_maps(img, own=pace is None)
+    for s in range(1, (pace or 0) + 1):
         ask(e, tune.request(tune.OP_CELL, number(e), tune.PACE_CELL, s))
         e.run(0.25)
     e.hold(LEARNT, 0x40)
@@ -3246,15 +3248,19 @@ def dashpot(image, before, arg):
     docs/proposals.md's C91): the pedal let go in gear at 1,600 to
     4,400 rpm (`PACE_RUNS`), the pace asked for over CAN. Every pass of the routine the
     cell falls by the rule's share (`m59try.pace_share`) of what is left
-    to its target, to the count; with nothing asked it is the original's, at 4,400
-    with the pace at 2 as well; the fuel's cut comes, and by `CUT_BY`."""
+    to its target, to the count; at the pace of 0 it is the original's, at 4,400
+    with the pace at 2 as well; the fuel's cut comes, and by `CUT_BY`. **And
+    with nothing asked at all it is the pace the image's own set says**
+    (format 22, release 22: 1; to format 21 an image that began on one was
+    refused)."""
     if not paced(image):
         return nothing_for("the image has no pace of the dashpot's")
-    bad, said = [], []
-    if own_cells(image).get(tune.PACE_CELL):
-        bad.append("the image begins on a pace of its own")
-    for rpm, pace, gear in PACE_RUNS:
-        cells, cut, e = let_go(image.img, rpm, pace, gear=gear)
+    bad, said, begins = [], [], own_cells(image).get(tune.PACE_CELL, 0)
+    if not 0 <= begins <= tune.PACE_MOST:
+        bad.append(f"the image begins on a pace of {begins}")
+    for rpm, asked_for, gear in PACE_RUNS:
+        cells, cut, e = let_go(image.img, rpm, asked_for, gear=gear)
+        pace = begins if asked_for is None else asked_for
         share = y.pace_share(pace, e.m[0xA4])
         high = [(a, b) for a, b in zip(cells, cells[1:]) if b >= 0x0800 and b < a - 1]  # (one: the stand before it)
         off = [(a, b) for a, b in high if a - b != (a - GOAL) * share >> 8]
@@ -3264,15 +3270,16 @@ def dashpot(image, before, arg):
             bad.append(f"{rpm:,} rpm in {gear}, pace {pace}: the fuel's cut at {cut} s")
         if e.resets:
             bad.append(f"resets {e.resets[:2]}")
-        said.append(f"{rpm:,} in {gear} at {pace}: {share} of 256 a pass" + (f", the cut at {cut:.2f} s" if cut else ""))
-        if not pace and gear == 4:                                # and the original's own, by the same rule
+        said.append(f"{rpm:,} in {gear} at {pace}: {share} of 256 a pass"
+                    + (", nothing asked" if asked_for is None else "") + (f", the cut at {cut:.2f} s" if cut else ""))
+        if asked_for == 0 and gear == 4:                             # and the original's own, by the same rule
             own, _, e = let_go(image.orig, rpm, 0, 0.6)
             falls = [(a, b) for a, b in zip(own, own[1:]) if b >= 0x0800 and b < a - 1]
             if len(falls) < 8 or any(a - b != (a - GOAL) * share >> 8 for a, b in falls):
                 bad.append(f"{rpm:,} rpm: the original's fall is not {share} of 256")
     return not bad, "; ".join(bad[:3]) if bad else (
-        f"the pedal let go in gear, the idle positioner's way let go a pass of 20 ms by: {'; '.join(said)} -- with "
-        f"nothing asked as the original's own"), {}
+        f"the pedal let go in gear, the idle positioner's way let go a pass of 20 ms by: {'; '.join(said)} -- at "
+        f"the pace of 0 as the original's own, and with nothing asked at the image's own, {begins}"), {}
 
 
 ROOM = ((2200, 3), (2700, 4), (3030, 5), (3400, 5))    # rpm and the point of `m59img.RETARD_AT` it stands under

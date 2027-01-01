@@ -11,7 +11,7 @@ beside it. It ends when the investigation does.
 | part | what is in it |
 |---|---|
 | [*Where it stands*, drive by drive](#where-it-stands-drive-by-drive--to-27-december-2026) | history, closed 27/12: each image and drive as it left the picture |
-| [The symptoms](#the-symptoms) | S1, S2, S3, S14, S17, S22, S26, S28, S33 — **new readings go here** |
+| [The symptoms](#the-symptoms) | S1, S2, S3, S14, S17, S22, S26, S28 — **new readings go here** |
 | [How the symptoms relate](#how-the-symptoms-relate--what-is-measured) | the links between them |
 | [The open hypotheses](#the-open-hypotheses) | H0, H1, H2, H4, H7, H13, H18 — **new evidence goes here** |
 | [Naming the cylinder](#naming-the-cylinder) | how a stroke gets its cylinder, at the idle and off it |
@@ -36,7 +36,7 @@ before it: canfuel's [`7c69883:docs/engine-health.md`](https://github.com/PoJD/c
 ## Where it stands, drive by drive — to 27 December 2026
 
 *History: the state as each drive and image left it, the newest first, written until the
-split of 27/12/2026. **Today's is [`open.md`, *Where it stands*](open.md#where-it-stands--29-december-2026)**; nothing
+split of 27/12/2026. **Today's is [`open.md`, *Where it stands*](open.md#where-it-stands--2-january-2027)**; nothing
 is added here, and a new day's work goes to `idle-log.md` and under its symptom below.*
 
 *Only the current state. What was done and measured, day by day, is
@@ -2009,6 +2009,10 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   stroke to stroke 2.69 rpm, all seven predicted figures inside; 1.3 of the ECU's counts a minute for `166`'s 2.2, the weak strokes
   5 / 13 / 3 / 3, the trim's four at 132 / 125 / 136 / 131 at its end. The learnt air −0.83 to −1.30 g/s behind one touch, the regulator
   at −0.01. `168`'s three minutes standing: 32, 2.9 counts a minute.
+
+- **Release 21's two stands** (1/1/2027; `169`, 6.3 minutes behind the write, no pull before it, and `171`, 10.8 minutes, nothing touched): the grade 24 and 26, all seven
+  predicted figures inside on both; 1.1 and 1.2 of the ECU's counts a minute; the trim's four at 131 / 126 / 136 / 131 and 131 / 129 / 135 / 129 at
+  their ends. The idle is release 20's, as built. `171`'s rear probe begins to follow the front at 6.0 minutes, as in every long idle.
 
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
@@ -4996,6 +5000,11 @@ with the ECU's frame, `90`–`134`, 46 of them, 355 minutes with the car moving;
     such a closing.
   - The more torque is let go, the more often — of thirteen things looked at,
     none strong enough for that many. The cause is *not known*.
+  - **Two in three on release 21's evening** (`169`–`171`, 1/1/2027; *measured*): quick releases from 2,000–2,800 rpm lose
+    a stroke in 20 of 29, 15 of 30 and 21 of 29, 64 %, for 86 of 246, 35 %, on releases 13 to 20 (the same rule). At the pace 0, 1 and 2 alike, so not the pace; on all four, 15 / 29 / 13 / 28, as large
+    and as late as ever. **Not the image**: fifteen of these releases put on the board of releases 20 and 21 (`../../ecu/m59replay.py`) give the
+    same fuel a stroke within 1 % (−1.2 ± 1.0 and +0.8 ± 0.6 in the first 60 ms), the same spark through the first 0.1 s, no pulse short. What is left is the
+    evening — 3 °C, rain — and releases made on purpose, clutch left in; *not told apart*. Read again on the next drive.
 - **The events are the S1 dips** (`tools/s3align.py`): half of 014's rises
   sit on a dip in the 1.5 s before (22 % by chance). **Whether it counts
   is decided by the load** (`refuted.md` C19): the A/C silences it, partly
@@ -5747,32 +5756,6 @@ photograph when the car is next up. **The garage's view** (*the owner*,
 an independent review put it first for its safety). Watched by the
 dipstick as before.
 
-### S33. The engine's work let go too abruptly at a release — the ECU's part of the jerk
-
-*Today: [`open.md`, S33](open.md#s33-the-engines-work-let-go-too-abruptly-at-a-release--the-ecus-part-of-the-jerk).*
-
-*Added 1/1/2027 at the owner's word*, out of S31: after a drive in a new Škoda Superb he
-asked what the ECU could do about the jerk at a release and in a change of gear, and split
-it in two — the driveline's play, accepted and closed (`refuted.md` D28), and the ECU's part,
-open until it is put right.
-
-- **What it rests on is D28's *Read again 1/1/2027*** (1,411 releases on `94`–`168`): the
-  kick's size by gear, its law by the torque in the quarter second behind nought, the cut
-  and its wait that have no part in it, where the clutch opens. Not repeated here; new
-  readings go here. **`tools/liftscan.py` reads it from every drive**: on the 53 captures `116`–`168`
-  the kick is 95 ± 4 / 91 ± 6 / 90 ± 3 rpm in 3rd / 4th / 5th at a light pedal and 1,800–3,200 rpm, the
-  torque behind nought 8.6 / 9.4 / 9.1 Nm; into the clutch, open 0.55 s behind the pedal, the play is met
-  before it in 135 of 146, 58 rpm at the median; the engine is 299 rpm down at 0.8 s, and 150 over
-  the new gear as the clutch closes in an upshift (689; 351 on `166`).
-- **The cause**: the idle positioner's dashpot, a share of what is left every 20 ms by a
-  curve on the engine speed (`../../ecu/README.md`, *The dashpot*).
-- **What was tried on it before**: release 7's spark, which did not soften it, and release
-  9's later cut (D28). The dashpot's pace never was.
-- **Release 21 has it as a cell of the tuning** (built 1/1/2027, not written): 0 the factory's, 1 one and a half times as slow, 2 twice.
-  On the whole ECU at the desk, a release from 2,500 rpm: of the positioner's way let go 0.8 s on 7, 17 and 25 % are left. **The fuel's cut
-  counts from the load's fall to 22**, on 97 releases of `160`–`168` 0.42 / 0.45 / 0.39 s behind the pedal in 3rd / 4th / 5th, so a slower pace would put it off to some 2 s in 3rd;
-  the image has the wait shorter for it, 0.8 s in every gear from 2nd, and the cut by 1.73 s at the latest at the desk (`../../ecu/README.md`, *The dashpot's pace over CAN*).
-
 ## How the symptoms relate — what is measured
 
 | pair | link | evidence |
@@ -5791,7 +5774,7 @@ open until it is put right.
 exhaust. The second, the knock window of field 4 (S5, and the knock itself,
 S4), closed 27/12 (`refuted.md` D21, D22), and with it went S11, S19, S26 and
 S29 (D23 to D26); S26 was reopened the same evening. S32, reopened
-28/12 and closed 29/12 (`refuted.md` D29), stood outside every cluster.
+28/12 and closed 29/12 (`refuted.md` D29), and S33, closed 2/1/2027 (D30), stood outside every cluster.
 
 ---
 
@@ -6074,7 +6057,8 @@ spring; the lifter only removes the gap.
   own roughness has 1 less 4 at −0.07 and 3 less 2 at +0.04 of a unit at 1,600–2,500 rpm, under a light load −1.1 and +0.8 to +1.1 (`enginemap.py`):
   **what is there with nothing burning is a twentieth of what 4 and 3 lack when they burn**. And it stood still from `166` to
   `168` while 4's misfires at a light pedal went from one to six. So the compression explains neither the weak 3 nor 4's
-  light pedal; both are the burn's or the charge's. *Not reached*: under 1,280 rpm, so a valve that
+  light pedal; both are the burn's or the charge's. **A fourth to a sixth** (1/1/2027, `169` / `170` / `171`): 1 less 4 −0.151 / −0.191 / −0.136, 3 less 2 −0.032 / 0.000 / −0.059, lower than the three before only
+  because these overruns lie at 2,000 to 2,559 rpm; **band for band the same** (there 1 less 4 −0.172 / −0.161 / −0.124 on `166` to `168` and −0.151 / −0.192 / −0.127 now). *Not reached*: under 1,280 rpm, so a valve that
   seats late at the idle alone is not excluded. Compression **13 bar in 2018 and 12 bar even on all four
   in 2026**; the vacuum gauge steady, no flick (H3); no ticking before
   18/10 or since (`refuted.md` D10); the idle never worst hot; **phone
