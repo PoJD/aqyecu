@@ -5022,3 +5022,12 @@ His four scripts run in a tree of its own at that commit: exit 0, each observati
 - **A037.3e, the build's commit: accepted**, a slip of mine: the entry kept the first build's. `236b0bcb…` has the recipe and the frozen code that make `44c4f586…`.
 - **The fuel's cut** (his `fuel.py`): accepted, both remarks. The plan sets the three paces against each other on this image and never against release 20's drives, the wait being another at 0 too; the releases are asked for at two seconds and a little over; and
   `liftscan.py` says beside the median the latest cut and how many were let go under 2.2 s without one, which say nothing. The desk's times for the rebuilt image are in the verdict's words (`the dashpot's pace at a release`).
+
+### A037, round 2 (the audit's [`r21/round-2.md`](../audit/engine-health/r21/round-2.md), on `49efcd2`; answered 1/1/2027)
+
+Everything but one is closed by him; his `pace2.py` reproduced, exit 0. Neither the image nor the gate is touched.
+
+- **A037.2e, a bound that hung on where in the capture a release lay: accepted.** 8.03 less 6.53 is 1.4999999999999991 s in floats, so the same 1.5 s on the pedal counted at 5 s and not at 6.53 s. *Applied*: every span the reader holds to a
+  bound goes through `liftscan.span()`, to the millisecond the capture's clock has — his three (the plan's 1.5 s, the cut's 2.2 s, the records' 4 s a side) and the reader's others with them (the pedal open before, the frames' gaps, the
+  window's two ends). *Tested* at seven origins, both sides of each bound, a record at 4.001 s on either side refused, and 1,499 / 1,500 / 1,501 and 2,199 / 2,200 / 2,201 ms at every seventh millisecond from 1 to 9 s; the test fails on the code before.
+  His script with the wanted answers in its table passes whole. `164`, `167` and `168` read word for word as before.

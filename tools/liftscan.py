@@ -104,13 +104,20 @@ def paces(path, frames):
             if r["whole"]]
 
 
+def span(a, b):
+    """From `a` to `b` in seconds to the millisecond the capture's clock has: 8.03 - 6.53 is
+    1.4999999999999991 of floats, and a rule's bound is not to hang on where in the capture it
+    lies (the audit's A037.2e)."""
+    return round(b - a, 3)
+
+
 def pace_at(pace, t):
     """The step that stood at `t`: what the records before and behind it both
     say, each within `FRESH_S`; None where one is missing, they part, or the
     step is none of the image's (`m59tune.PACE_MOST`; the code takes it as
     the most, and no tool asks for one). The audit's A037.2c."""
     k = bisect.bisect_right(pace, (t, math.inf))
-    if not 0 < k < len(pace) or t - pace[k - 1][0] > FRESH_S or pace[k][0] - t > FRESH_S:
+    if not 0 < k < len(pace) or span(pace[k - 1][0], t) > FRESH_S or span(t, pace[k][0]) > FRESH_S:
         return None
     step = pace[k][1]
     return step if step == pace[k - 1][1] and 0 <= step <= busframes.m59tune.PACE_MOST else None
@@ -138,20 +145,21 @@ def releases(rows, loss, brake=None, pace=()):
         if not (shut and not was):
             continue
         at = t[i]
-        if opened is None or at - opened < CLEAR_S or rows[i][7] < SLOW or rows[i][1] < LEAST_RPM:
+        if opened is None or span(opened, at) < CLEAR_S or rows[i][7] < SLOW or rows[i][1] < LEAST_RPM:
             continue
-        lo, hi = bisect.bisect_left(t, at - BACK_S), bisect.bisect_right(t, at + ON_S)
-        if t[hi - 1] < at + ON_S - 0.1 or t[lo] > at - BACK_S + 0.1:
+        begin, end = span(BACK_S, at), round(at + ON_S, 3)
+        lo, hi = bisect.bisect_left(t, begin), bisect.bisect_right(t, end)
+        if span(t[hi - 1], end) > 0.1 or span(begin, t[lo]) > 0.1:
             continue
-        if max(b - a for a, b in zip(t[lo:hi], t[lo + 1:hi])) > WHOLE_S:
+        if max(span(a, b) for a, b in zip(t[lo:hi], t[lo + 1:hi])) > WHOLE_S:
             continue
         if brake is not None:
-            a, b = bisect.bisect_left(bt, at - BACK_S), bisect.bisect_right(bt, at + SPEED_S)
-            edges = [at - BACK_S, *bt[a:b], at + SPEED_S]
-            if max(y - x for x, y in zip(edges, edges[1:])) > WHOLE_S:
+            last = round(at + SPEED_S, 3)
+            edges = [begin, *bt[bisect.bisect_left(bt, begin):bisect.bisect_right(bt, last)], last]
+            if max(span(x, y) for x, y in zip(edges, edges[1:])) > WHOLE_S:
                 continue
-        again = next((t[k] for k in range(i, hi) if rows[k][2] > floor), at + ON_S)
-        if again - at < HELD_S:
+        again = next((t[k] for k in range(i, hi) if rows[k][2] > floor), end)
+        if span(at, again) < HELD_S:
             continue
         n0 = round(BACK_S / STEP_S)
         grid = [at + (k - n0) * STEP_S for k in range(n0 + round(ON_S / STEP_S))]
@@ -176,7 +184,7 @@ def releases(rows, loss, brake=None, pace=()):
             gear = 0
         off = _smooth([r - ratio * v for r, v in zip(rpm, kmh)])
         braked = any(b for _, b in (brake or ())[bisect.bisect_left(bt, at - 0.1):bisect.bisect_right(bt, at + 1.5)])
-        r = {"t": at, "rpm": rpm[n0], "kmh": kmh[n0], "gear": gear, "held": again - at, "brake": braked,
+        r = {"t": at, "rpm": rpm[n0], "kmh": kmh[n0], "gear": gear, "held": span(at, again), "brake": braked,
              "before": sum(net[n0 - 30:n0 - 5]) / 25, "pace": pace_at(pace, at), "kind": None}
         if gear and not braked:
             stays = all(abs(off[n0 + k]) <= (IN_GEAR if k < 120 else BACK) * ratio * max(kmh[n0 + k], 1.0)

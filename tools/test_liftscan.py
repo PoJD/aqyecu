@@ -95,6 +95,31 @@ class TheReleases(unittest.TestCase):
         self.assertEqual(len(liftscan.planned(got)), 12)
         self.assertEqual(liftscan.planned([dict(got[-1], held=1.0)]), [])
 
+    def test_a_bound_does_not_hang_on_where_in_the_capture_it_lies(self):
+        """A037.2e: 6.53 to 8.03 was 1.4999999999999991 s, and the release the plan asks for was dropped."""
+        rows, loss = drive()
+        reads = lambda shift, hold, pace=(): liftscan.releases(  # noqa: E731
+            [(round(r[0] + shift, 3), r[1], 60 if r[0] >= round(2.0 + hold, 3) else r[2], *r[3:]) for r in rows], loss,
+            pace=pace)[0]
+        r = reads(0.0, 1.5)
+        self.assertEqual((r["kind"], r["held"]), ("gear", 1.5))
+        for shift in (3.0, 3.05, 4.0, 4.53, 3.27, 17.77, 1003.1):
+            at = round(2.0 + shift, 3)
+            for hold, seen in ((1.5, True), (1.49, False)):
+                x = dict(reads(shift, hold), kind="gear", gear=4, rpm=2200.0)
+                self.assertEqual((x["t"], x["held"]), (at, hold))
+                self.assertEqual(bool(liftscan.planned([x])), seen, (shift, hold))
+            for hold, short in ((2.19, True), (2.2, False), (2.21, False)):
+                self.assertEqual("let go under" in liftscan._cuts([dict(reads(shift, hold), cut=None)]), short, (shift, hold))
+            for before, behind, step in ((4.0, 4.0, 1), (4.001, 4.0, None), (4.0, 4.001, None), (3.999, 3.999, 1)):
+                near = [(round(at - before, 3), 1), (round(at + behind, 3), 1)]
+                self.assertEqual(liftscan.pace_at(near, at), step, (shift, before, behind))
+                self.assertEqual(reads(shift, 2.2, near)["pace"], step)
+        for ms in range(1000, 9000, 7):             # the neighbours a millisecond off, at every origin
+            at = ms / 1000
+            self.assertEqual([liftscan.span(at, (ms + h) / 1000) >= 1.5 for h in (1499, 1500, 1501)], [False, True, True])
+            self.assertEqual([liftscan.span(at, (ms + h) / 1000) < 2.2 for h in (2199, 2200, 2201)], [True, False, False])
+
     def test_both_of_the_plans_gears_have_to_answer(self):
         """A037.2a, round 1: two lifts in 3rd and three in 4th gave 4th's ratio for the answer."""
         r = liftscan.releases(*drive())[0]
