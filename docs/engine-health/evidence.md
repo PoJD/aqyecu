@@ -5769,9 +5769,9 @@ open until it is put right.
 - **What was tried on it before**: release 7's spark, which did not soften it, and release
   9's later cut (D28). The dashpot's pace never was.
 - **Release 21 has it as a cell of the tuning** (built 1/1/2027, not written): 0 the factory's, 1 one and a half times as slow, 2 twice.
-  On the whole ECU at the desk, a release from 2,500 rpm: of the positioner's way let go 0.8 s on 7, 17 and 25 % are left, and the fuel
-  is cut 1.2, 1.2 and 1.57 s behind the pedal — the factory waits for the air to have run down (`../../ecu/README.md`,
-  *The dashpot's pace over CAN*).
+  On the whole ECU at the desk, a release from 2,500 rpm: of the positioner's way let go 0.8 s on 7, 17 and 25 % are left. **The fuel's cut
+  counts from the load's fall to 22**, on 97 releases of `160`–`168` 0.42 / 0.45 / 0.39 s behind the pedal in 3rd / 4th / 5th, so a slower pace would put it off to some 2 s in 3rd;
+  the image has the wait shorter for it, 0.8 s in every gear from 2nd, and the cut by 1.73 s at the latest at the desk (`../../ecu/README.md`, *The dashpot's pace over CAN*).
 
 ## How the symptoms relate — what is measured
 

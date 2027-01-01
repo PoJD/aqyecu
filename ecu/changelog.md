@@ -25,7 +25,7 @@ count today. Empty: not read.
 
 | Release | Recipe | SHA-256 | In the car | First capture | ECU's count |
 |---|---|---|---|---|---|
-| **21** | `cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9` | `811ec009…d6a6` | not written (built 1/1/2027) | | |
+| **21** | `cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9` | `44c4f586…99d0` | not written (built 1/1/2027) | | |
 | **20** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9` | `816bfd38…8f62` | 31/12/2026, 00:41 (the write 00:24–00:41; built 30/12/2026), with the converter's 9.1 | `167` (its first idle and its first drive; the look before the start is on `raw-captures` alone) | 42 / 39 |
 | **19** | `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each4-idleair-tel9` | `7396aec8…5987` | 30/12/2026, 21:04 (the write 20:47–21:04; built that day; a first write that evening stopped on purpose at 15 %), with the converter's 9.1 | `165` (its first idle; the look before the start is on `raw-captures` alone), `166` (its first drive; read 30/12) | 41 / 38 |
 | **18** | `cylh-adv8-swing6-jump8-throttle-gate-wot8-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each3-idleair-tel9` | `b45f7c41…53c7` | 29/12/2026, 04:45 (the write 04:28–04:45; built that day), with the converter's 9.1 | `158` (the write's own look and its first idle), `159` (its first drive; read, with `160` and `161`, 29/12) | |
@@ -103,8 +103,10 @@ waiting for the next one.
 
 ## Release 21 — built 1/1/2027, not written
 
-SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; **through the gate, 80 of 80, format 21**, on its second whole run: the first failed
-one check of its own fault, mended (`preflash.py`, `_knocked`).
+SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; its gate running (1/1/2027 evening), **not to be written before it has passed**. **Built anew the same day under the
+same number**, before any write, on the independent audit's A037.1: cylinder 2's quarter goes by the throttle plate itself and no more by the ECU's full-load
+flag, which just after a start stays down for seconds at a floored pedal. And once more that evening, for the fuel's cut at the pace of 2, found by replaying the
+car's own releases (earlier builds: `811ec009…d6a6`, `8a120ff9…cf5e`, never in the car).
 *The owner*, 1/1/2027 (`docs/engine-health/plan.md`, *Release 21*): the car to jerk less at a release of the pedal
 and in a change of gear (S33), and every open proposal for the ECU with it. The idle, the trim, the spark and what the
 tuning begins on are release 20's. **The converter stays 10.0.** Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
@@ -112,26 +114,29 @@ tuning begins on are release 20's. **The converter stays 10.0.** Cylinders 1 / 2
 - **How slowly the air is let go at a release, chosen over CAN** (was `docs/proposals.md` C91): a cell of the tuning,
   `pace` — **0 as ever, and by itself and after a write; 1 one and a half times as slow; 2 twice** — under 3,000 rpm,
   fading out to 4,000, where all three are the factory's. `tools/ecutune.py --cell "pace=1"`, a KEEP for every later
-  start. With the A/C on the slower of its own curve and this one. **The fuel is still cut, and never later than 2 s**:
-  its wait is not touched, but the factory cuts only once the air has all but run out, so a slower pace carries the cut with it
-  — at 2,500 rpm 1.2 s behind the pedal at 0 and at 1, **1.57 s at 2**; the latest met at the desk 1.57.
-  The cell was `fuel 1 high`, cylinder 1's fuel at full throttle from 4,000 rpm; the other three of those are spare and act
+  start. With the A/C on the slower of its own curve and this one. **The fuel is still cut, and from 2,000 rpm up never later than 2 s**:
+  the cut counts from the moment the load is down, which a slower pace puts off.
+- **So the cut's wait is 0.8 s in 2nd, 3rd and 4th, as the factory has it in 5th** (1.2, 1.2 and 1.0 until now; warm). By the car's own load at the desk the fuel is cut
+  1.3 / 1.5 / 1.6 s behind the pedal at 0 / 1 / 2 from 2,500 rpm in 4th, 1.4 / 1.6 / 1.7 from 2,050 in 3rd; with the old wait a pace of 2 would have cut at 2.1. **At the pace
+  of 0 that is 0.4 s sooner than release 20 in 2nd and 3rd, 0.2 s in 4th.**
+- **The pace's cell** was `fuel 1 high`, cylinder 1's fuel at full throttle from 4,000 rpm; the other three of those are spare and act
   on nothing: full throttle has the maps' fuel alone, as since release 11.
 - **Cylinder 2's sound at 2,000 to 3,000 rpm no longer taken for a knock** (was C87; *the owner*: only there, and only at
   part throttle). Every knock the ECU decided there from `120` to `168` was cylinder 2's, at the most 18 % over
   the limit where the level is known, and not ended by a later spark — most likely the exhaust's resonance (*reasoned*). **There, for
-  cylinder 2 alone and with the full-load flag down, a knock now has to pass a quarter more.** One that does not is in no
-  count, on no page and on no display, and the cylinder keeps its spark. **Full throttle is as it was**, and so are the
-  other three and every other engine speed. The flag is up from a plate of 65 to 70° on; in the first hundred
-  seconds behind a start it is not yet under 4,200 rpm, and the quarter holds there at any pedal.
+  cylinder 2 alone and with the throttle plate less than 52° open, a knock now has to pass a quarter more.** One that does not is in no
+  count, on no page and on no display, and the cylinder keeps its spark — unless its level is over the ECU's outright one, which
+  counts as ever. **Which knocks count at full throttle is as it was**, from the first
+  moment behind a start; so are the other three cylinders and every other engine speed.
 - **And where one is decided there, one cylinder alone is held back 6° at the most** (12 and 14° until now): two
-  bytes of the knock control's table, 2,000 and 2,520 rpm.
+  bytes of the knock control's table, 2,000 and 2,520 rpm. **Of any cylinder, at any pedal, full throttle too**: the table has one
+  row for all four and knows no throttle.
 - **Cylinder 4 richer at a light steady pedal** (was C90): its fuel map at 2,000, 3,000 and 4,000 rpm three steps up at the
   loads 36 and 43, one at 50 — nine bytes, back to what releases 1 to 10 fed it there. It misfires at a light pedal by its fuel.
 - **Cylinder 3's two later steps from 5,880 rpm given from a load of 110 on** (was C89): until now only where its own cell
   rounded to a step at all, from 117 — a summer's air would have taken them away.
 - **The code is version 11** (`tel9_code.json`): the pace 24 bytes of the common area, which is full with it, and some
-  hundred and ninety of bank 9; the knock's decision 45 bytes longer; the injection's wrapper shorter.
+  hundred and ninety of bank 9; the knock's decision 51 bytes longer; the injection's wrapper shorter.
 - **The gate's format 21, three checks more**: the dashpot's pace at a release, how far one cylinder alone is held back,
   cylinder 2's sound at 2,000 to 3,000 rpm; the tuning's and cylinder 3's checks go by the release.
 

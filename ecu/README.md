@@ -1450,10 +1450,17 @@ change of gear: `docs/engine-health/refuted.md` D28, *Read again 1/1/2027*.
   from `0xC000` up is the RAM's whatever bank is named, and under it there was no room.
 - **The step is the tuning's cell 12**, `pace` (`m59tune.PACE_CELL`), to release 20 cylinder 1's fuel at full
   throttle from 4,000 rpm; cells 15, 18 and 21 are spare. Over 2 is taken as 2, and `ecutune.py` sends none.
-- **The fuel's cut waits for the air** (read for it): the cut's last gate wants `D262` bit 3, set at `0x184D6` while `CF59`,
-  the dashpot's high byte, is under 5 — or the load under `D384`. Its count of 1.2 s runs as it did and the cut then waits:
-  **at the desk 1.2 s behind the pedal at 0 and at 1, 1.57 s at 2 from 2,500 rpm; 1.57, 1.49, 1.39 and 1.13 s at 2 from 1,950,
-  2,200, 2,900 and 3,500.**
+- **The fuel's cut waits for the air twice** (read for it, and corrected 1/1/2027 evening). Its count runs from the moment the load is at
+  22 and under (release 9's rule, *The overrun's fuel cut*), and the load falls with the dashpot's air: *measured* on 97 releases in gear of `160`–`168`, the load there 0.42 /
+  0.45 / 0.39 s behind the pedal in 3rd / 4th / 5th and the cut 1.19 / 1.01 / 0.81 s behind that, the table's 1.2 / 1.0 / 0.8. And its last gate wants `D262` bit 3, set at
+  `0x184D6` while `CF59`, the dashpot's high byte, is under 5 — at the desk 0.75 / 1.1 / 1.5 s behind the pedal at 0 / 1 / 2 —, or the load under `D384`.
+- **So with the factory's wait the pace of 2 cut too late for the owner's 2 s**: by the car's own load (11 and 37 times the dashpot's share, to 1.4 at the median of
+  91 releases over 2,000 rpm), 1.98 s in 3rd at the median and over 2 s in 12 of the 91. The desk's check had let the load fall at once and read 1.57 s: it was the check's fault.
+  **The wait is now 5th gear's 0.8 s in 2nd, 3rd and 4th as well** (`0xADF4`, the two warm columns, 60 / 60 / 50 to 40; a recipe's `cut_wait`, `m59img.cut_wait_cells`).
+  The desk with the car's load: **1.29 / 1.48 / 1.63 s behind the pedal at 0 / 1 / 2 from 2,500 rpm in 4th, 1.39 / 1.56 / 1.73 from 2,050 in 3rd, 1.73 the latest met**; with the factory's wait the same check fails at 2.13.
+  At the pace of 0 the cut so comes 0.4 s sooner than release 20's in 2nd and 3rd, 0.2 in 4th; some one release in 25 in those gears, the pedal back within that time, gets a cut it did not get before.
+  **Under some 2,000 rpm the factory's own cut comes as late as 2.1 to 2.5 s** (four of `164`–`168`'s), near the speed it needs; that is as it was.
+- **The desk driven by eight recorded releases** (`m59replay.py`'s way, the three paces over CAN): at 0 the cut within 0.03 s of the car's own in six; the other two began at 1,846 and 1,892 rpm, at that speed's edge.
 
 ### Cylinder 2's sound at 2,000 to 3,000 rpm — release 21, built 1/1/2027
 
@@ -1461,16 +1468,21 @@ change of gear: `docs/engine-health/refuted.md` D28, *Read again 1/1/2027*.
 resonance; gone altogether if it can be, only there, and not at full throttle.
 
 - **The threshold table knows no throttle** (ten rows of engine speed by five of noise, a table a slot), so the condition is in the
-  decision's own code (`m59try.build_knock`, `hum_limit`): slot 3, `A4` 50 to 75 (2,000 to 3,039 rpm), the full-load
-  flag `88` bit 0 down — **a level over the ECU's own limit is then held to that and a quarter of it.** One that does not pass
+  decision's own code (`m59try.build_knock`, `hum_limit`): slot 3, `A4` 50 to 75 (2,000 to 3,039 rpm), **the plate `B9` under
+  120 counts, 52°** — **a level over the ECU's own limit is then held to that and a quarter of it.** One that does not pass
   is no knock: no retard, in no count, in no ring. It goes on with `F5` for `FA`, as a decided one does, so the slot's reference does not
   learn the sound. The level outright (`D296`, 179) counts as before.
 - **Why a quarter**: the thirteen of `167` with their level stood at 1.03 to 1.18 of the limit. The table's own highest anywhere is 6 %
   over cylinder 2's there, which would leave eight of the thirteen.
-- **The flag comes up** at a plate of 65 to 70°, at once from a hundred seconds behind the start; before that under 4,200 rpm
-  not for ten seconds (*above*, the lambda controller): there the quarter holds at any pedal.
-- **Behind it the retard's room** (`0xA1ED`, `m59img.RETARD_AT`; a recipe's `retard`): 12 and 14 at 2,000 and 2,520 rpm to 6. At the desk
-  one cylinder alone knocking is held at 11.25 and 13.5° at 2,200 and 2,700 rpm on release 20, 5.25° on 21.
+- **Why the plate and not the full-load flag** (the audit's A037.1a; the flag, `88` bit 0, in the image's first build): the flag comes up
+  at 65 to 70°, 149 to 161 counts, but in the first hundred seconds behind a start under 4,200 rpm only after ten seconds (*The
+  lambda controller*, below), and the quarter would have held at a floored pedal till then. The plate's count is there from the first pass. The car's sounds stood at
+  34 to 112 counts. At the desk, full throttle just started and the flag still down: every one of 2's levels within the quarter decided (`preflash.py`, `hum`).
+- **Behind it the retard's room, and it is not cylinder 2's alone** (`0xA1ED`, `m59img.RETARD_AT`; a recipe's `retard`): 12 and 14 at 2,000 and
+  2,520 rpm to 6. **The table has one row an engine speed for all four and knows no pedal: any one cylinder knocking by itself there, at full
+  throttle too, is held back 6° at the most** (two and more together have the table's other column, as ever). The row at 3,000 rpm is the
+  factory's 14; between two rows there is no step of the way, the lower one holds. At the desk, one cylinder alone knocking,
+  each of the four in turn: 5.25° at 2,200 and 2,700 rpm, 13.5° at 3,030 and 3,400; on release 20 11.25 and 13.5° at the first two.
 
 ## The lambda controller — read 16/12/2026
 
@@ -8816,7 +8828,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
 ### Release 21 — the dashpot's pace over CAN, cylinder 2's sound no knock, 4 richer at a light pedal; built 1/1/2027
 
 *The owner*, 1/1/2027 (`docs/engine-health/plan.md`, *Release 21*). **`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`**,
-**release 21**, SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; 11,169 bytes from the original. Through the gate at its format 21, 80 of 80.
+**release 21**, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; 11,176 bytes from the original; **built anew the same day**, before any write, on the audit's A037.1a and for the fuel's cut (*The dashpot's pace over CAN*); its gate running (1/1/2027 evening), **not to be written before it has passed**.
 
 - **The pace and the sound**: *The dashpot's pace over CAN*, *Cylinder 2's sound at 2,000 to 3,000 rpm*, above.
 - **Cylinder 4's fuel**: 2,000 rpm 133 / 132 / 129 at the loads 36 / 43 / 50 for 130 / 129 / 128, 3,000 rpm 131 / 130 / 127 for 128 / 127 /
@@ -9274,9 +9286,9 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | the camshaft's edge on its page (the same images; format 16) | the camshaft's pin 0, +5, −5 and +10 half teeth from its place at the start, and jumped five more at an 820 rpm idle: page 11's byte by one a half tooth, no fault filed — from release 20 none but our own (format 19) —, no reset, the sparks on |
 | a camshaft out of its place filed (an image that files it; format 19, from release 20; what the bus says of it format 20) | the engine at the idle, at 2,600 and at 3,400 rpm, the camshaft's pin at the car's place and jumped there: +6, +5, −4 and −6 half teeth file P0016 once, of the right side, confirmed at once with the engine lamp on (its bulb test of 3.1 s waited out), within 2.4 s at the idle and 5.6 at 2,600 rpm, sporadic a second behind the way home; **the record read off 0x6B6's page 6, its three parts, is what the memory held as each part was sent, cell by cell, the count of the records with it** (bytes 3, 5 and 6 of a record never travel) — our code, the side, present or sporadic, filed once, the engine speed and the load of the filing, the same in all four readings — with the edge out, home again beside a page 11 in its place (one of the same round of pages), and after the ignition off and on with the memory kept from either (the audit's A036.2); +4 and −3 file nothing; over 3,000 rpm nothing until the engine is back under it; the belt out before the start: filed; the sender's level standing: the ECU's own P0341 alone; stopped and started with the belt right: nothing; no reset, the sparks on |
 | cylinder 3's spark at the top (format 19, from release 20) | full throttle at 5,600, 6,000, 6,200 and 6,400 rpm at the loads the car has there: the ECU's four bytes the rule's, cylinder 3's two steps later than its cell gives over 5,880 rpm and as before under it, the other three's unmoved, the ignition reading them |
-| the dashpot's pace at a release (format 21, from release 21) | the pedal let go in gear at 1,600, 2,500 and 4,400 rpm at the paces asked for over CAN, the throttle body's adaptation given as done: the cell falls every pass by the rule's share, to the count; at 0 as the original's, at 4,400 rpm at 2 as well; the fuel's cut comes, by 2 s |
-| how far one cylinder alone is held back (format 21) | full throttle at 2,200, 2,700 and 3,400 rpm, the knock sensor's level raised for one cylinder alone: its retard comes to the image's own room over the four's mean and no further, the others' stay at nought |
-| cylinder 2's sound at 2,000 to 3,000 rpm (format 21, from release 21) | the sensor's level led up and down over every cylinder's limit for five seconds at 2,500 rpm and half throttle, 2,500 rpm and full throttle, 3,400 rpm and half throttle: every decision the rule's by the registers it was entered with; within a quarter over the limit cylinder 2's none at the first and every one at the other two, the other three's every one |
+| the dashpot's pace at a release (format 21, from release 21) | the pedal let go in gear at 1,600 to 4,400 rpm, 2nd to 5th, at the paces asked for over CAN, the throttle body's adaptation given as done, **the load falling with the dashpot's air as on the car's captures** (to 1/1/2027 evening at once: it passed an image that would have cut at 2.13 s): the cell falls every pass by the rule's share, to the count; at 0 as the original's, at 4,400 rpm at 2 as well; the fuel's cut comes, by 2 s |
+| how far one cylinder alone is held back (format 21) | full throttle at 2,200, 2,700, 3,030 and 3,400 rpm, **each of the four cylinders in turn** alone over its limit, every decision caught as it is made (`sounded()`): its retard comes to the image's own room over the four's mean and no further, the other three's stay at nought; **a cylinder that answers too seldom, or for another, fails it** (the audit's A037.1b), and what each was held at is kept in the verdict (`evidence`) |
+| cylinder 2's sound at 2,000 to 3,000 rpm (format 21, from release 21) | the sensor's level led up and down over every cylinder's limit: half throttle and full at 2,500 and 3,030 rpm, **full throttle just started, the full-load flag still down, at both**, half throttle at 3,400: every decision the rule's by the registers it was entered with; within a quarter over the limit cylinder 2's none at the first two and every one at the others, the other three's every one everywhere; **each cylinder wants three levels within the quarter in every row**, its counts kept in the verdict |
 | the crank's teeth on the fuel cut (an image that reads them; format 17, from release 19) | an overrun at 2,000 rpm with the fuel cut for four seconds, the crank uneven by cylinder (cylinder 3 slower behind its dead centre, 2 faster); the pedal let go at speed and pressed again; the idle, 2,000 rpm with the pedal held, the cut at 3,000 rpm; **the cut again (format 18, A035.2): once on the whole ECU, and 384 times on the routine by itself, 30 to 768 passes behind the last, on three speeds of an even ring, the cut away or the engine out of the speeds** | each figure added is what the ECU's own four stamps of that segment give, to the count, none twice, 85 % and more of the segments in; by the page's names 3 less 2 and 1 less 4 as given; page 12 a pair after the other; the first segment 0.3 s behind the cut's coming and none behind its end; a pass no more than 0.3 ms over the original's; the sums at nought everywhere else; no fault, no reset; the wait begun anew at every cut and no segment put together of two |
 | the learnt idle air at its reset (format 14) | the 54 bytes at `0x0C40E` the factory's or a recipe's; a power on with the RAM all `00`, all `FF` and noise: the working word, where an idle began and the two kept cells of the A/C off on the image's word, the A/C's two on `8000`, the remainders nought, the original beside; half a minute of a warm idle: the word within one step of it, no fault the original does not file |
 | the bus and the processor under their ceilings (format 8) | the image and the original each for two seconds at the warm idle, the trim's conditions met, and at 6,150 rpm and full throttle, half a second of each instruction by instruction: **the frames that are not the factory's four take no more than 8 % of the bus's bits** — every bit on the wire, the stuffed ones too, each frame at its own period — and **the processor spends no more than 4 % of its time in the image's own bytes**; no reset (*What an image costs*, below) |

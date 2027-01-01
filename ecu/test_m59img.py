@@ -211,6 +211,14 @@ class StageZ(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
+    def test_the_fuel_cuts_wait_by_gear(self):
+        """Release 21: 2nd to 4th wait as the factory has 5th, the two warm columns alone."""
+        got = m59img.cut_wait_cells({"2": [60, 40], "4": [50, 40]})
+        self.assertEqual(got, {0xAE01: (60, 40), 0xAE02: (60, 40), 0xAE0B: (50, 40), 0xAE0C: (50, 40)})
+        for bad in ({}, {"0": [60, 40]}, {"3": [50, 40]}, {"3": [60, 30]}, {"3": [60, 70]}, {"5": [40, 20]}):
+            with self.assertRaises(ValueError):
+                m59img.cut_wait_cells(bad)
+
     def test_keeps_every_sum(self):
         for steps in (1, 4, 8, 10):
             img, changes = m59img.stagez(self.orig, steps)

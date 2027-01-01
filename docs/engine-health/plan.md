@@ -123,7 +123,7 @@ below, and in `refuted.md` D21.
 ## Next — release 21 written, then three rounds of one road
 
 1. **The write**, as *The protocol after every change* and *After every write* have it:
-   `cyli-…-pace-knock6-tel9`, SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; `python ecu/preflash.py --verdict` of it: *may be written*. The
+   `cyli-…-pace-knock6-tel9`, SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`; `python ecu/preflash.py --verdict` of it has to say *may be written* (**the gate is running, no write before it**). The
    converter stays 10.0.
 2. **Before the first start**: twenty seconds with the ignition on, the accelerator once to the floor as the
    positioner is quiet: `python tools/firstlook.py CAPTURE --release 21`, GO; then `python tools/ecutune.py --expect own
@@ -131,7 +131,7 @@ below, and in `refuted.md` D21.
 3. Driven warm, the stand after the write at `standready.py`'s GO. On the way to it, or behind it, **once from low to the top of
    3rd** at full throttle, as he would anyway.
 4. **Three rounds of the same road**, some ten minutes each, at the pace 0, then 1, then 2. In each: **some thirty
-   releases of a light pedal in 3rd and 4th at 2,000 to 2,800 rpm**, the clutch left alone, a second and a half each; **ten changes up as he always
+   releases of a light pedal in 3rd and 4th at 2,000 to 2,800 rpm**, the clutch left alone, two seconds each; **ten changes up as he always
    makes them**; **five pull-aways in 2nd and 3rd through 2,000 to 3,000 rpm**, the pedal at half to three quarters.
 5. Between the rounds, standing at the idle, the capture stopped, **each on his word**:
    `python tools/ecutune.py --cell "pace=1" --confirm --running --release 21`, then a new capture; for the third
@@ -675,32 +675,37 @@ before a warm stop has always brought it first (`94` to `144`).
 *The owner*, 1/1/2027: the jerk at a release of the pedal softened as far as the ECU can, the engine braking and the
 fuel's cut kept (S33), and with it every open proposal for the ECU; the same day, as it was being built: cylinder 2's sound at 2,000
 to 3,000 rpm to be got rid of altogether — only there, and not at full throttle. **Built 1/1/2027** (`../../ecu/README.md`, *Release 21*;
-`../../ecu/changelog.md`), the code version 11, through the gate at its format 21, 80 of 80. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+`../../ecu/changelog.md`), the code version 11, **anew the same day** on the audit's A037.1a (cylinder 2's quarter by the plate, no more by the full-load flag) and for the fuel's cut, its gate running (1/1/2027 evening), **not to be written before it has passed**. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
 
 **The pace, and why it is tried over CAN** (was C91; what sets the kick: `refuted.md` D28, *Read again 1/1/2027*). The
 engine falls through the driveline's play as fast as the idle positioner lets the air go; slower, the play is met more
 softly and the engine hangs longer with the clutch open. Which of the two weighs more is his to feel, and a model of it
 failed once (D28). So one image, three paces, one evening.
-- **The fuel's cut comes later at the pace of 2, and that was not meant**: the factory cuts only once `CF59` is under 5, the air all
-  but run out (`D262` bit 3, `0x184C9`). At the desk, a release from 2,500 rpm in gear: 1.2 s behind the pedal at 0 and 1,
-  **1.57 s at 2**; 1.28 and 1.57 at 1,950 rpm; 1.12 and 1.13 at 3,500. Under his 2 s everywhere. In 4th and 5th, where the cut's own wait is 1.0 and 0.8 s, the pace
-  of 1 holds it to some 1.2 as well (*reasoned*).
+- **The fuel's cut goes by the air, so its wait is shorter in this image**: its count runs from the load's fall to 22, 0.4 s behind the pedal today, and a slower pace puts that off. With
+  the factory's wait the pace of 2 would have cut at 1.98 s in 3rd at the median, over his 2 s in 12 releases of 91 (`../../ecu/README.md`, *The dashpot's pace over CAN*; the
+  1.57 s this said until the evening of 1/1 was the desk's, whose load fell at once). **The wait in 2nd to 4th is 5th's 0.8 s now. Predicted**, 2,000 to 2,800 rpm, 0 / 1 / 2: the cut 1.2 / 1.4 / 1.6 s behind the pedal in 3rd and 4th, none over 2 s;
+  today 1.6 and 1.45.
 - **Predicted** (`liftscan.py`, its rows by the pace that stood; *modelled*): in gear the kick × 0.86–0.89 at 1 and × 0.79–0.83 at 2, from
   95 / 91 / 90 rpm in 3rd / 4th / 5th; into the clutch the play met before its opening in some 135 of 146 today, in under half at 1
   and in a few of a hundred at 2; the engine at the clutch's closing in a change up some 340 and 670 rpm higher than today's 150.
+- **Judged on the releases asked for and on no others** (the audit's A037.2a): 3rd and 4th, 2,000 to 2,800 rpm, a light pedal, held a second and a half —
+  `liftscan.py`'s line "the plan's releases", with their number a gear at each pace; its other line, every release at a light pedal, 5th among them, decides
+  nothing. Fewer than three a gear at either pace is no answer.
 - **It is kept** where the kick is a tenth down or more and he does not mind the hang; the pace he keeps is the next image's own,
   and S33 closes. **None of them worth it**: 0, and S33 closes all the same, on that.
 
 **Cylinder 2's sound** (was C87). Every knock decided at 2,000 to 3,000 rpm on `120`–`168` was 2's; where the
 plate was looked up (`146`, `156`, `166`, `167`) never past 112 of its counts, 49°, where the full-load flag comes up at 65 to 70°; page 13's thirteen on
-`167` at 1.03 to 1.18 of the limit. **A quarter more there, for 2 alone, with the flag down**, is over all of them.
+`167` at 1.03 to 1.18 of the limit. **A quarter more there, for 2 alone, with the plate under 120 counts, 52°**, is over all of them.
 **How loud it is does not tell a knock from a sound** (page 13 on `167` and `168`): at full throttle 2's one at 4,465 rpm stood at 1.13 of its
 limit, 3's twenty-three at 6,350 to 6,385 at 1.05 to 1.26, and those are not settled as knocks either. What speaks for a sound is that
-9° less spark did not end it, and that 1, 3 and 4 have none there. So **a real knock of 2's under the quarter is left out with it**. Behind it one cylinder alone is held back no more than 6°.
+9° less spark did not end it, and that 1, 3 and 4 have none there. So **a real knock of 2's under the quarter is left out with it**. Behind it one cylinder alone is held back no more than 6° at 2,000 and 2,520 rpm —
+**any of the four, and at full throttle as well**, the table having one row for all: he was told so and took it (1/1/2027). No knock of 1, 3 or 4
+is on file there, `120`–`168`.
 - **Predicted**: on the pull-aways of the three rounds **no knock of 2's at 2,000 to 3,000 rpm at part throttle** (`167` had thirteen), page 11
   counting none; at full throttle and over 3,000 rpm as before.
 - **One or two still**: louder than any seen; page 13's level says by how much. **A knock he hears there**: told at once, and the quarter goes out again.
-- **What it costs if it is a knock after all**: one of 2's within a quarter of the limit there is no longer answered — and the load can be high with the flag down, `A6` 95 to 125 for most of them in 2nd and 3rd.
+- **What it costs if it is a knock after all**: one of 2's within a quarter of the limit there is no longer answered — and the load can be high with the plate under 52°, `A6` 95 to 125 for most of them in 2nd and 3rd.
 
 **Cylinder 4 at a light pedal** (was C90). **Predicted**: its counts at a light steady pedal (`closedflag.py`; `enginemap.py`'s `map_d14`)
 0.1 to 0.3 a minute for 0.46; the lambda controller there −0.6 %. Two or three drives' worth: one drive's counts come in bunches.

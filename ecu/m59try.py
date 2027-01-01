@@ -668,14 +668,18 @@ def build_inject():
 #: **Cylinder 2's sound** (version 11; the owner, 1/1/2027): every knock decided at 2,000 to 3,000 rpm on
 #: the drives from `120` to `168` was cylinder 2's, the plate at half or less where it was looked up, its
 #: level at the most 1.18 of what it was held to and no less for a spark 9 degCA later -- the exhaust's resonance,
-#: most likely. There, for that slot alone and with the full-load flag down, a knock has to pass a quarter more.
+#: most likely. There, for that slot alone and with the throttle plate under `HUM_PLATE`, a knock has to pass a
+#: quarter more. **By the plate itself and not by the full-load flag** (the audit's A037.1a): in the first hundred
+#: seconds behind a start the flag stays down for up to ten seconds at a floored pedal under 4,200 rpm.
 HUM_SLOT, HUM_RPM = 3, (50, 75)      # slot 3 is cylinder 2; register A4, 40 rpm a count: 2,000 to 3,039 rpm
+HUM_PLATE = (0xB9, 120)              # the plate's register (003.3) and from where the ECU's own limit holds: 0.434 deg a
+#                                      count, 52 deg; the sounds lay at 34 to 112, the full-load flag's own curve at 149 to 161
 HUM_SHIFT = 2                        # what it is held to and a quarter of it
 
 
-def hum_limit(slot, a4, full, limit):
+def hum_limit(slot, a4, plate, limit):
     """What the decision holds the window's level to, `limit` the ECU's own."""
-    if slot != HUM_SLOT or full or not HUM_RPM[0] <= a4 <= HUM_RPM[1]:
+    if slot != HUM_SLOT or plate >= HUM_PLATE[1] or not HUM_RPM[0] <= a4 <= HUM_RPM[1]:
         return limit
     return min(limit + (limit >> HUM_SHIFT), 0xFF)
 
@@ -707,7 +711,8 @@ def build_knock():
     a.label("k_over")
     a.cmpb_imm(E0, 2 * HUM_SLOT)
     a.jne("k_ref")
-    a.jbs(*FULL_LOAD, "k_ref")
+    a.cmpb_imm(*HUM_PLATE)
+    a.jc("k_ref")
     a.cmpb_imm(0xA4, HUM_RPM[0])
     a.jnc("k_ref")
     a.cmpb_imm(0xA4, HUM_RPM[1])
@@ -2431,23 +2436,24 @@ def _pace_run(f, step, rpm, slot=0x3AE, ours=None, far=None):
 
 def _hum_checks():
     """The knock control's decision from its hook, by slot, engine speed,
-    the full-load flag and the level, against the rule in words."""
+    the plate and the level, against the rule in words."""
     import random
     E0, FA, FC, FD, F1, F5, F0_ = 0xE0, 0xFA, 0xFC, 0xFD, 0xF1, 0xF5, 0xF0
     rnd, f, good, held, most = random.Random(21), _parts(), True, 0, 0
     at, back = m96dis.logical(KNOCK_HOOK), m96dis.logical(KNOCK_BACK)
     for n in range(12000):
-        slot, flags = rnd.randrange(4), rnd.randrange(256)
+        slot, flags = rnd.randrange(4), rnd.randrange(256)         # (the full-load flag among them: nothing by it)
+        plate = rnd.choice((0, 34, 112, 119, 120, 121, 160, 255, rnd.randrange(256)))
         rpm = rnd.choice((0, 49, 50, 51, 62, 74, 75, 76, 125, rnd.randrange(256)))
         limit = rnd.choice((rnd.randrange(15, 60), rnd.randrange(256)))
         level = max(0, min(255, rnd.choice((limit, limit + 1, limit + limit // 4, limit + limit // 4 + 1,
                                            rnd.randrange(256)))))
         whole, cap, fc, number = rnd.randrange(256), rnd.choice((179, rnd.randrange(256))), rnd.randrange(128), n & 0xFF
-        far = {FC: fc, 0x88: flags, 0xA4: rpm, 0xD296: cap, t.HEARD_N: number, FA: whole, F5: level, F1: limit, FD: 0x77}
+        far = {FC: fc, 0x88: flags, HUM_PLATE[0]: plate, 0xA4: rpm, 0xD296: cap, t.HEARD_N: number, FA: whole, F5: level, F1: limit, FD: 0x77}
         was = {c: rnd.randrange(256) for c in range(t.K_COUNTS, t.K_COUNTS + 8)}
         cpu, count = _run(f, 3, at, (back,), {**far, **was}, ((E0, 2 * slot),))
         most = max(most, count)
-        to = hum_limit(slot, rpm, flags & 1, limit) if level > limit else limit
+        to = hum_limit(slot, rpm, plate, limit) if level > limit else limit
         sound, by = limit < level <= to, None
         if level > to:
             by = 0
@@ -2466,7 +2472,7 @@ def _hum_checks():
                  and cpu.rb(FA) == (level if by is not None or sound else whole) and cpu.rb(F5) == level
                  and cpu.rw(E0) == 2 * slot and cpu.sp == cpu.STACK)
     return [(f"a knock decided: the ECU's own rule in every slot; cylinder 2's at {40 * HUM_RPM[0]:,} to "
-             f"{40 * HUM_RPM[1]:,} rpm with the full-load flag down has to pass a quarter more, one that does not "
+             f"{40 * HUM_RPM[1]:,} rpm with the plate under {HUM_PLATE[1]} counts has to pass a quarter more, one that does not "
              f"({held} of 12,000) in no count and in no ring and its slot's reference led as by a knock, "
              f"{most} instructions at most", good and held > 100)]
 

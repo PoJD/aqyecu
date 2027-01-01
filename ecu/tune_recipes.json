@@ -1277,7 +1277,7 @@
    }
   ],
   "default": 1,
-  "why": "release 21: the dashpot's pace at a release of the pedal over CAN (C91), the knock retard's room at 2,000 to 3,000 rpm held to 6 degCA for one cylinder and cylinder 2's knock there, the full-load flag down, decided only from a level a quarter over the ECU's own limit (C87), cylinder 4 three steps of fuel more at a light steady pedal (C90), cylinder 3's later spark at the top from a load of 110 on (C89)",
+  "why": "release 21: the dashpot's pace at a release of the pedal over CAN (C91), the knock retard's room at 2,000 to 3,000 rpm held to 6 degCA for one cylinder and cylinder 2's knock there, the throttle plate under 52 degrees, decided only from a level a quarter over the ECU's own limit (C87), cylinder 4 three steps of fuel more at a light steady pedal (C90), cylinder 3's later spark at the top from a load of 110 on (C89), the fuel cut's wait in 2nd to 4th the 5th gear's 0.8 s so that the slowest pace still cuts inside 2 s",
   "stands": "tooth48+early30",
   "maps": {
    "retard": {
@@ -1335,6 +1335,20 @@
       ]
      }
     }
+   },
+   "cut_wait": {
+    "2": [
+     60,
+     40
+    ],
+    "3": [
+     60,
+     40
+    ],
+    "4": [
+     50,
+     40
+    ]
    }
   }
  }

@@ -3128,13 +3128,20 @@ def moved(image, before, arg):
 TOP_RUNS = ((5600, False), (6000, True), (6200, True), (6400, True))   # rpm, whether over `TOP_FROM`
 
 
+def read_as(read, want):
+    """Whether the ignition read each slot's own byte: `read` {slot: the
+    values read}, `want` the four."""
+    return all(read.get(k) == {v} for k, v in enumerate(want))
+
+
 def top(image, before, arg):
     """**Cylinder 3's own spark at the top** (format 19; release 20 on; the
     owner, 30/12/2026): at full throttle at the loads the car has there
     (`TOP_LOADS`), with nothing asked, the ECU's four bytes are the
     rule's, cylinder 3's `TOP_STEPS` later over `TOP_FROM` than its cell
     gives and the others' what their cells do; what the ignition reads is
-    that. With the tuning on set 0 the four are nought there."""
+    that, **each slot its own byte and no other, and every slot read**
+    (the audit's A037.3d: cylinder 3's value read in any slot passed). With the tuning on set 0 the four are nought there."""
     if not image.sends or not tunes(image) or not cyls(image) or image.release < tune.TOP_FIRST:
         return nothing_for("the image has no step of cylinder 3's own at the top")
     bad, said = [], []
@@ -3171,8 +3178,8 @@ def top(image, before, arg):
                     != [v for k, v in enumerate(plain) if k != slot]:
                 bad.append(f"{rpm} rpm, load {y_}: the four bytes {got.hex()}, the rule's {want.hex()}, "
                            f"{plain.hex()} without the top's step")
-            elif over and not any(want[slot] in v for v in read.values()):
-                bad.append(f"{rpm} rpm, load {y_}: the ignition read {read}, never cylinder 3's {want[slot]}")
+            elif not read_as(read, want):
+                bad.append(f"{rpm} rpm, load {y_}: the ignition read, by slot, {read} for {want.hex()}")
             else:
                 said.append(f"{rpm:,} at {y_} {-want[slot]:+d}")
     if e.resets:
@@ -3197,27 +3204,36 @@ def paced(image):
 
 DASH, GOAL, LEARNT = 0xCF58, 128, 0xC4C4     # the dashpot's cell; what it falls to, half a count; the throttle body's adaptation, its bit 6 done and no other:
 #                                     the desk's EEPROM is empty, and without it the dashpot stands at nought
-PACE_RUNS = ((2500, 0), (2500, 1), (2500, 2), (1600, 0), (1600, 2), (4400, 0), (4400, 2))
+PACE_RUNS = ((2500, 0, 4), (2500, 1, 4), (2500, 2, 4), (1600, 0, 4), (1600, 2, 4), (4400, 0, 4), (4400, 2, 4),
+             (2050, 0, 3), (2050, 1, 3), (2050, 2, 3), (2050, 2, 4), (2050, 2, 5), (2500, 2, 2))    # rpm, pace, gear
+RATIOS = {2: 76.2, 3: 49.55, 4: 37.7, 5: 30.66}        # rpm a km/h (`tools/revmatch.py`)
+LET_GO = (11, 37)                   # the load behind a release as the car has it: what is left of it, and what goes with the dashpot's
+#                                     cell (91 releases of `160`-`168`, 0x6B6's load, to 1.4 at the median)
 CUT_BY = 2.0                        # s behind the pedal the overrun's cut may come at the latest (the owner, 1/1/2027)
 
 
-def let_go(img, rpm, pace, seconds=2.3):
+def let_go(img, rpm, pace, seconds=2.3, gear=4):
     """The pedal let go in gear: ([the dashpot's cell at each of its
-    passes], the seconds to the fuel's cut or None, the engine)."""
+    passes], the seconds to the fuel's cut or None, the engine). **The
+    load falls with the dashpot's air** (`LET_GO`), as in the car: the
+    cut's wait runs from the load under the cut's limit. To 1/1/2027
+    evening it fell at once, and a pace of 2 read 1.57 s where the car's
+    own load gives up to 2.1."""
     e = on_maps(img)
     for s in range(1, pace + 1):
         ask(e, tune.request(tune.OP_CELL, number(e), tune.PACE_CELL, s))
         e.run(0.25)
     e.hold(LEARNT, 0x40)
-    e.load, e.analog[PLATE] = 50, HALF
-    e.drive(rpm / 40)
+    e.load, e.analog[PLATE] = sum(LET_GO), HALF
+    e.drive(rpm / RATIOS[gear])
     e.crank(centred(rpm))
     e.run(1.5)
     cells, since, cut = [word(e, DASH)], e.time, None
-    e.load, e.analog[PLATE] = 14, SHUT
+    e.analog[PLATE] = SHUT
     while e.time < since + seconds:
         e.run(0.005)
         v = word(e, DASH)
+        e.load = LET_GO[0] + LET_GO[1] * min(v / max(cells[0], 1), 1)
         if v != cells[-1]:
             cells.append(v)
         if cut is None and e.m[t.CUT[0]] >> t.CUT[1] & 1:
@@ -3227,8 +3243,8 @@ def let_go(img, rpm, pace, seconds=2.3):
 
 def dashpot(image, before, arg):
     """**The dashpot's pace** (format 21; release 21 on; was
-    docs/proposals.md's C91): the pedal let go in gear at 1,600, 2,500 and
-    4,400 rpm, the pace asked for over CAN. Every pass of the routine the
+    docs/proposals.md's C91): the pedal let go in gear at 1,600 to
+    4,400 rpm (`PACE_RUNS`), the pace asked for over CAN. Every pass of the routine the
     cell falls by the rule's share (`m59try.pace_share`) of what is left
     to its target, to the count; with nothing asked it is the original's, at 4,400
     with the pace at 2 as well; the fuel's cut comes, and by `CUT_BY`."""
@@ -3237,19 +3253,19 @@ def dashpot(image, before, arg):
     bad, said = [], []
     if own_cells(image).get(tune.PACE_CELL):
         bad.append("the image begins on a pace of its own")
-    for rpm, pace in PACE_RUNS:
-        cells, cut, e = let_go(image.img, rpm, pace)
+    for rpm, pace, gear in PACE_RUNS:
+        cells, cut, e = let_go(image.img, rpm, pace, gear=gear)
         share = y.pace_share(pace, e.m[0xA4])
         high = [(a, b) for a, b in zip(cells, cells[1:]) if b >= 0x0800 and b < a - 1]  # (one: the stand before it)
         off = [(a, b) for a, b in high if a - b != (a - GOAL) * share >> 8]
         if len(high) < 8 or off:
             bad.append(f"{rpm:,} rpm, pace {pace}: {len(high)} falls of the cell, not by {share} of 256: {off[:3]}")
         if rpm >= 1900 and (cut is None or cut > CUT_BY):
-            bad.append(f"{rpm:,} rpm, pace {pace}: the fuel's cut at {cut} s")
+            bad.append(f"{rpm:,} rpm in {gear}, pace {pace}: the fuel's cut at {cut} s")
         if e.resets:
             bad.append(f"resets {e.resets[:2]}")
-        said.append(f"{rpm:,} at {pace}: {share} of 256 a pass" + (f", the cut at {cut:.2f} s" if cut else ""))
-        if not pace:                                # and the original's own, by the same rule
+        said.append(f"{rpm:,} in {gear} at {pace}: {share} of 256 a pass" + (f", the cut at {cut:.2f} s" if cut else ""))
+        if not pace and gear == 4:                                # and the original's own, by the same rule
             own, _, e = let_go(image.orig, rpm, 0, 0.6)
             falls = [(a, b) for a, b in zip(own, own[1:]) if b >= 0x0800 and b < a - 1]
             if len(falls) < 8 or any(a - b != (a - GOAL) * share >> 8 for a, b in falls):
@@ -3259,37 +3275,73 @@ def dashpot(image, before, arg):
         f"nothing asked as the original's own"), {}
 
 
-ROOM = ((2200, 3), (2700, 4), (3400, 5))    # rpm and the point of `m59img.RETARD_AT` it stands under
+ROOM = ((2200, 3), (2700, 4), (3030, 5), (3400, 5))    # rpm and the point of `m59img.RETARD_AT` it stands under
+FIRST_S = 400                       # the tenths a start is old in a check's "early": under the hundred seconds before which the
+#                                     full-load flag waits for a pedal held down (`SINCE`)
+
+
+def sounded(e, seconds):
+    """`seconds` of the knock control's decisions: [(slot, the level, the
+    ECU's limit, the level outright, `A4`, the plate, the full-load flag,
+    the outright's limit, whether it decided a knock, the four retards
+    behind the one before)], each entered at the decision's hook and left
+    behind it. One the time cuts in two is left out."""
+    entry, out, came = m96dis.logical(y.KNOCK_HOOK), [], None
+    r_ = lambda a: e.m[e.cpu.reg(a)]  # noqa: E731
+    end = e.time + seconds
+    while end - e.time > 1e-5:
+        at = e.run(end - e.time, stop=(entry, KNOCK_BACK))
+        if e.bank != 3:
+            continue
+        if at == entry:
+            came = (r_(0xE0) >> 1, r_(0xF5), r_(0xF1), r_(0xFA), e.m[0xA4], e.m[y.HUM_PLATE[0]], e.m[0x88] & 1,
+                    e.m[0xD296])
+        elif at == KNOCK_BACK and came:
+            out.append(came + (bool(r_(0xFC) >> 7), tuple(e.m[c] for c in RETARD)))
+            came = None
+    return out
 
 
 def room(image, before, arg):
     """**How far one cylinder alone is held back** (format 21; was
     docs/proposals.md's C87): at full throttle the sensor's level raised
-    for one cylinder's stroke alone, two seconds. That one's retard never
-    stands a third over the image's own byte (`m59img.RETARD_AT`), and
-    comes to within a step and a half of it; the other three stay at
-    nought."""
-    bad, said = [], []
+    for one cylinder's stroke alone, a second and a half, **each of the
+    four in turn** (the audit's A037.1b: it was whichever answered, looked
+    at every 50 ms). At every decision but the first ones the knocks are
+    the one slot's; its retard never stands a third over the image's own
+    byte (`m59img.RETARD_AT`) and comes to within a step and a half of it;
+    the other three stand at nought at every one."""
+    bad, said, got = [], [], {}
     for rpm, i in ROOM:
-        e = engine(image.img, 1000)
-        e.drive(rpm / 40)
-        e.analog[PLATE] = OPEN
-        for r in (1700, 2000, rpm):
-            e.load = full(r)
-            e.crank(centred(r))
-            e.run(0.4)
-        e.analog[KNOCK] = lambda e: 600 if e.m[y.PLACE] == 3 else QUIET
-        most = [0] * 4
-        for _ in range(40):
-            e.run(0.05)
-            most = [max(a, e.m[c]) for a, c in zip(most, RETARD)]
-        byte = image.img[m59img.RETARD_AT + i]
-        one_ = max(most)
-        if sorted(most)[2] or not 4 * byte / 3 - 1.5 <= one_ <= 4 * byte / 3 or e.resets:
-            bad.append(f"{rpm:,} rpm: the four held {most} steps, the table's {byte}")
-        said.append(f"{0.75 * one_:g} deg at {rpm:,} rpm")
-    return not bad, "; ".join(bad) if bad else (
-        f"one cylinder alone knocking at full throttle is held back at the most {', '.join(said)}, the others not at all"), {}
+        byte, each_ = image.img[m59img.RETARD_AT + i], {}
+        for place in range(4):
+            e = engine(image.img, 1000)
+            e.drive(rpm / 40)
+            e.analog[PLATE] = OPEN
+            for r in (1700, 2000, rpm):
+                e.load = full(r)
+                e.crank(centred(r))
+                e.run(0.3)
+            e.analog[KNOCK] = lambda e, place=place: 600 if e.m[y.PLACE] == place else QUIET
+            rows = sounded(e, 1.5)
+            knocked = {r[0] for r in rows if r[8]}
+            if len(knocked) != 1 or e.resets:
+                bad.append(f"{rpm:,} rpm: one stroke's sound decided in slots {sorted(knocked)}, resets {e.resets[:2]}")
+                continue
+            slot = knocked.pop()
+            most = [max(r[9][k] for r in rows) for k in range(4)]
+            if any(most[k] for k in range(4) if k != slot) or not 4 * byte / 3 - 1.5 <= most[slot] <= 4 * byte / 3:
+                bad.append(f"{rpm:,} rpm: slot {slot} alone, the four held {most} steps, the table's {byte}")
+            each_[slot] = most[slot]
+        if sorted(each_) != [0, 1, 2, 3]:
+            bad.append(f"{rpm:,} rpm: slots {sorted(each_)} answered of the four")
+            continue
+        now = [each_[t.FIRING.index(c)] for c in (1, 2, 3, 4)]
+        got[str(rpm)] = now
+        said.append(" / ".join(f"{0.75 * n:g}" for n in now) + f" deg at {rpm:,} rpm")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"one cylinder alone knocking at full throttle, 1 / 2 / 3 / 4 in turn, is held back at the most "
+        f"{', '.join(said)}, the others not at all at any decision"), {"evidence": got}
 
 
 def hums(image):
@@ -3299,7 +3351,12 @@ def hums(image):
 
 
 SINCE = 0xCD56                      # the tenths of a second since the start, a word (`0x13813`)
-HUMS = ((2500, 60, HALF, True), (2500, full(2500), OPEN, False), (3400, 60, HALF, False))     # rpm, load, plate, held
+HUMS = (("half throttle", 2500, 60, HALF, 1100, True), ("half throttle", 3030, 60, HALF, 1100, True),
+        ("full throttle", 2500, full(2500), OPEN, 1100, False), ("full throttle", 3030, full(3030), OPEN, 1100, False),
+        ("full throttle, just started", 2500, full(2500), OPEN, FIRST_S, False),
+        ("full throttle, just started", 3030, full(3030), OPEN, FIRST_S, False),
+        ("half throttle", 3400, 60, HALF, 1100, False))     # rpm, load, plate, the start's age, cylinder 2's held
+HUM_SEEN = 3                        # of every slot, in every row: so many levels over its limit by no more than a quarter
 
 
 def hum(image, before, arg):
@@ -3307,53 +3364,51 @@ def hum(image, before, arg):
     1/1/2027): the sensor's level led up and down over every cylinder's
     limit, every decision on the whole ECU held to the rule
     (`m59try.hum_limit`) by what stood in the registers as it was entered
-    and as it was left: at 2,500 rpm and half throttle cylinder 2's within
-    a quarter of its limit is none and every other slot's is one; at full
-    throttle and at 3,400 rpm cylinder 2's as well."""
+    and as it was left. At 2,500 and 3,030 rpm and half throttle cylinder
+    2's within a quarter of its limit is none; **at full throttle every
+    one is, an engine just started too, the full-load flag still down**
+    (the audit's A037.1a), and at 3,400 rpm. Of each of the four slots, in
+    every row, `HUM_SEEN` such levels are wanted and some under the limit
+    and over the quarter, the other three's every one decided, and their
+    counts are kept (A037.1b)."""
     if not hums(image):
         return nothing_for("the image holds cylinder 2's knock to the ECU's own limit")
-    bad, said = [], []
-    entry = m96dis.logical(y.KNOCK_HOOK)
-    for rpm, load, plate, acts in HUMS:
+    bad, said, kept = [], [], []
+    for words, rpm, load, plate, age, acts in HUMS:
         e = engine(image.img, 1000)
-        e.hold(SINCE, 1100 & 0xFF), e.hold(SINCE + 1, 1100 >> 8)    # (a hundred seconds behind the start the flag
-        #                                       comes up with the plate at any engine speed, before it only from 4,200)
+        e.hold(SINCE, age & 0xFF), e.hold(SINCE + 1, age >> 8)
         e.drive(rpm / 40)
         e.analog[PLATE] = plate
         for x in (1700, 2000, rpm):
             e.load = load
-            e.crank(centred(x))
+            e.crank(x if x == 3030 else centred(x))
             e.run(0.3)
         begun = e.time
-        e.analog[KNOCK] = lambda e: QUIET + int(450 * abs((3.1 * (e.time - begun)) % 2 - 1))
-        r_ = lambda a: e.m[e.cpu.reg(a)]  # noqa: E731
-        end, came, seen, passed, others = e.time + 5.0, None, 0, 0, 0
-        while end - e.time > 1e-5:
-            at = e.run(end - e.time, stop=(entry, KNOCK_BACK))
-            if e.bank != 3:
-                continue
-            if at == entry:
-                came = (r_(0xE0) >> 1, r_(0xF5), r_(0xF1), r_(0xFA), e.m[0xA4], e.m[0x88] & 1, e.m[0xD296])
-            elif at == KNOCK_BACK and came:
-                slot, level, limit, whole, a4, flag, cap = came
-                want = level > (y.hum_limit(slot, a4, flag, limit) if level > limit else limit) or whole > cap
-                if want != bool(r_(0xFC) >> 7):
-                    bad.append(f"{rpm:,} rpm: slot {slot}, level {level} over {limit}: decided {not want}")
-                if limit < level <= limit + (limit >> 2) and whole <= cap:
-                    if slot == y.HUM_SLOT:
-                        seen += 1
-                        passed += want
-                    else:
-                        others += want
-                came = None
-        if e.resets or bool(e.m[0x88] & 1) != (plate == OPEN):
-            bad.append(f"{rpm:,} rpm: resets {e.resets[:2]}, the full-load flag {e.m[0x88] & 1}")
-        if seen < 2 or others < 2 or passed != (0 if acts else seen):
-            bad.append(f"{rpm:,} rpm: {passed} of cylinder 2's {seen} within the quarter decided, {others} of the others")
-        said.append(f"{passed} of {seen} at {rpm:,} rpm and {'full' if plate == OPEN else 'half'} throttle")
+        e.analog[KNOCK] = lambda e, begun=begun: QUIET + int(450 * abs((3.1 * (e.time - begun)) % 2 - 1))
+        rows, where = sounded(e, 6.5), f"{words} at {rpm:,} rpm"
+        under, within, decided, over = [0] * 4, [0] * 4, [0] * 4, [0] * 4
+        for slot, level, limit, whole, a4, b9, flag, cap, was, _ in rows:
+            if was != (level > (y.hum_limit(slot, a4, b9, limit) if level > limit else limit) or whole > cap):
+                bad.append(f"{where}: slot {slot}, level {level} over {limit}: decided {was}")
+            if whole <= cap:
+                under[slot] += level <= limit
+                over[slot] += level > limit + (limit >> 2)
+                if limit < level <= limit + (limit >> 2):
+                    within[slot] += 1
+                    decided[slot] += was
+        want = [0 if acts and k == y.HUM_SLOT else within[k] for k in range(4)]
+        if decided != want or min(within) < HUM_SEEN or not min(under) or not min(over):
+            bad.append(f"{where}: by slot {decided} of {within} within the quarter decided, {under} under, {over} over")
+        flags, plates, fours = ({r[6] for r in rows}, sorted({r[5] for r in rows}), sorted({r[4] for r in rows}))
+        if e.resets or flags != {int(plate == OPEN and age >= 1000)}:
+            bad.append(f"{where}: resets {e.resets[:2]}, the full-load flag {sorted(flags)}")
+        by = lambda v: [v[t.FIRING.index(c)] for c in (1, 2, 3, 4)]  # noqa: E731
+        kept.append({"at": where, "A4": [fours[0], fours[-1]], "plate": [plates[0], plates[-1]], "flag": sorted(flags),
+                     "under": by(under), "within": by(within), "decided": by(decided), "over": by(over)})
+        said.append(f"{decided[y.HUM_SLOT]} of {within[y.HUM_SLOT]} at {where}")
     return not bad, "; ".join(bad[:3]) if bad else (
-        f"of cylinder 2's levels up to a quarter over the ECU's own limit decided a knock: {', '.join(said)}; the other "
-        f"three's every one"), {}
+        f"of cylinder 2's levels up to a quarter over the ECU's own limit decided a knock: {'; '.join(said)}; the other "
+        f"three's every one in every row"), {"evidence": kept}
 
 
 def pulsed(image, before, arg):
@@ -4419,7 +4474,7 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("the bus and the processor under their ceilings", budget, None)]
           + [(f"an upshift, the altitude factor {f}", upshift, f) for f in ("reset", "learnt")])
 #: the slowest first, so that four processors end together
-SLOW = (upshift, dashpot, cells, order, richer, trimmed, fallen, pulsed, traced, law, lived, beside, warm, each, guarded,
+SLOW = (hum, room, upshift, dashpot, cells, order, richer, trimmed, fallen, pulsed, traced, law, lived, beside, warm, each, guarded,
         damaged, tuning, fullload, in_time_held,
         in_time, bus)
 
@@ -4550,7 +4605,9 @@ def main(argv=None):
                      "recipe": a.recipe, "before": before and hashlib.sha256(before).hexdigest(),
                      "changes": a.changes, "pace": m59ecu.CAR_WAIT, "budget": summary(figures),
                      "checks": [{"check": n, "passed": p, "run": not figures.get(n, {}).get("not_run", False),
-                                 "words": w} for n, p, w in got]}
+                                 "words": w, **({"evidence": figures[n]["evidence"]}      # what it counted, where
+                                                if "evidence" in figures.get(n, {}) else {})}     # a check keeps it
+                                for n, p, w in got]}
         with open(VERDICTS, "w", encoding="utf-8") as f:
             json.dump(all_, f, indent=1)
             f.write("\n")

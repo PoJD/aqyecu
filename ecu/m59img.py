@@ -1396,7 +1396,7 @@ def tel9_code(version, path=None):
 
 
 MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "jump", "warm",
-              "retard", "idle_air", "fuel")
+              "retard", "cut_wait", "idle_air", "fuel")
 
 
 def fuel_moved(maps, moved):
@@ -2111,6 +2111,33 @@ def retard_cells(moved):
     return out
 
 
+# ---- how long the overrun's fuel cut waits -----------------------------------
+# (README, *The overrun's fuel cut*). Six rows by the gear, 0 (none) to 5, of five columns by the
+# coolant, 20 ms a count, slot 0x0384; the two warm columns alone are moved, together. The wait runs from
+# the moment the load is down to the cut's limit, so a dashpot let go more slowly carries the cut with it.
+# A recipe's `cut_wait`: {"2": [60, 40], ...}, the original's and the new one.
+CUT_WAIT_AT = 0x0ADF4
+CUT_WAIT_OLD = (60, 60, 60, 60, 50, 40)
+CUT_WAIT_LEAST = 40                 # the shortest the factory has, 5th's: 0.8 s
+
+
+def cut_wait_cells(moved):
+    """{address: (the original's byte, the new one)} of a recipe's `cut_wait`."""
+    if not isinstance(moved, dict) or not moved:
+        raise ValueError("`cut_wait` is {gear: [the original's, the new one]}")
+    out = {}
+    for gear, pair in moved.items():
+        if str(gear) not in [str(g) for g in range(1, 6)]:
+            raise ValueError(f"`cut_wait` has no gear {gear!r} (1 to 5)")
+        old = CUT_WAIT_OLD[int(gear)]
+        if (not isinstance(pair, list) or len(pair) != 2 or pair[0] != old or isinstance(pair[1], bool)
+                or not isinstance(pair[1], int) or not CUT_WAIT_LEAST <= pair[1] <= old):
+            raise ValueError(f"`cut_wait` in gear {gear} is [{old}, {CUT_WAIT_LEAST} to {old}]")
+        for k in (3, 4):
+            out[CUT_WAIT_AT + 5 * int(gear) + k] = tuple(pair)
+    return out
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
@@ -2155,6 +2182,11 @@ def spark_recipe(entry, recipes):
         cells.update(warm_cells(entry["warm"]))
     if "retard" in entry:
         for a, (old, new) in retard_cells(entry["retard"]).items():
+            cells.pop(a, None)
+            if new != old:
+                cells[a] = (old, new)
+    if "cut_wait" in entry:
+        for a, (old, new) in cut_wait_cells(entry["cut_wait"]).items():
             cells.pop(a, None)
             if new != old:
                 cells[a] = (old, new)

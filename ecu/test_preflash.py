@@ -1117,6 +1117,40 @@ class TheImage(unittest.TestCase):
         self.assertIn(("the released pedal's spark by the intake air", p.warm, None), p.CHECKS)
         self.assertIn(p.warm, p.SLOW)
 
+    def test_a_slot_reads_its_own_byte(self):
+        """The audit's A037.3d: cylinder 3's two in cylinder 1's slot is no evidence of 3's."""
+        want = bytes((0, 2, 0, 0))
+        self.assertTrue(p.read_as({0: {0}, 1: {2}, 2: {0}, 3: {0}}, want))
+        self.assertFalse(p.read_as({0: {2}, 1: {0}, 2: {0}, 3: {0}}, want))
+        self.assertFalse(p.read_as({0: {0}, 1: {0, 2}, 2: {0}, 3: {0}}, want))
+        self.assertFalse(p.read_as({0: {0}, 1: {2}, 2: {0}}, want))
+
+    def test_a_check_of_the_knock_wants_every_slot(self):
+        """A037.1b: the sound heard of two slots alone, or one stroke's answered by the same slot every
+        time, was enough."""
+        image = mock.Mock(img=bytearray(0x40000), release=21)
+        image.img[p.m59img.RETARD_AT:p.m59img.RETARD_AT + 10] = bytes((6, 7, 8, 6, 6, 14, 13, 8, 6, 6))
+        board = mock.Mock(resets=[], time=0.0, analog={}, m=bytearray(65536))
+
+        def alone(e):                       # slot 0 whatever stroke is sounded
+            k = 7 if board.crank.call_args[0][0] < 2990 else 18
+            return [(0, 40, 32, 0, 62, 187, 1, 179, True, (k, 0, 0, 0))]
+        with mock.patch.object(p, "engine", return_value=board), mock.patch.object(p, "sounded", side_effect=lambda e, s: alone(e)):
+            ok, words, _ = p.room(image, None, None)
+        self.assertFalse(ok)
+        self.assertIn("slots [0] answered of the four", words)
+
+        def two(e):                         # slots 3 and 0 alone, every one decided as the rule has it
+            b9 = 187 if board.analog[p.PLATE] == p.OPEN else 62
+            a4 = board.drive.call_args[0][0]
+            return [(k, v, 32, 0, int(a4), b9, 0, 179, v > (p.y.hum_limit(k, int(a4), b9, 32) if v > 32 else 32),
+                     (0, 0, 0, 0)) for k in (3, 0) for v in (20, 33, 36, 40, 50)]
+        with mock.patch.object(p, "engine", return_value=board), mock.patch.object(p, "sounded", side_effect=lambda e, s: two(e)), \
+                mock.patch.object(p, "hums", return_value=True):
+            ok, words, _ = p.hum(image, None, None)
+        self.assertFalse(ok)
+        self.assertIn("by slot", words)
+
     def test_the_flash_it_leaves_erased_is_counted(self):
         self.assertEqual(p.erased(b"\x00" + b"\xff" * 16 + b"\x00" + b"\xff" * 15 + b"\x00" + b"\xff" * 40), 56)
         import m59tune

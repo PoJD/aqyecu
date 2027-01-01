@@ -175,6 +175,13 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A036.8b, A036.8c | accepted | 31/12/2026 | `lab/beside.py` (`again`, `figure`), `lab/test_beside.py` |
 | A036.8b.1, A036.8c.1 | accepted; the replay is the auditor's to change | 31/12/2026 | — |
 | A036.9 | accepted | 31/12/2026 | `lab/beside.py` (`_apart`, `Band`), `lab/test_beside.py`, `lab/beside.json`; `lab/README.md` |
+| A037.1a | accepted; **release 21 built anew**; the 6° room of all four, full throttle too, kept on the owner's word | 1/1/2027 | `ecu/m59try.py` (`HUM_PLATE`, `hum_limit`), `ecu/tel9_code.json`; `ecu/README.md`, *Cylinder 2's sound at 2,000 to 3,000 rpm*; `ecu/changelog.md`; `plan.md` Part 2 *Release 21* |
+| A037.1b | accepted | 1/1/2027 | `ecu/preflash.py` (`sounded`, `room`, `hum`), `ecu/test_preflash.py`, `ecu/preflash.json`; `ecu/README.md`, *The gate before a write* |
+| A037.1c | accepted | 1/1/2027 | `ecu/changelog.md` |
+| A037.2a to A037.2d | accepted | 1/1/2027 | `tools/liftscan.py` (`planned`, `pace_at`, `releases`, `ratio`, `half`), `tools/test_liftscan.py`; `plan.md` Part 2 *Release 21* |
+| A037.3a, A037.3b | accepted | 1/1/2027 | `tools/ecutune.py` (`session`, `verdict`), `tools/test_ecutune.py` |
+| A037.3c | accepted | 1/1/2027 | `tools/livepage.py`, `tools/test_livepage.py` |
+| A037.3d | accepted | 1/1/2027 | `ecu/preflash.py` (`read_as`, `top`), `ecu/test_preflash.py` |
 
 ---
 
@@ -4910,3 +4917,85 @@ two new behaviours are held on this side by `lab/test_beside.py`: `test_a_band_n
 Both of his cases reproduced, now tests. *Applied*: each 80 rpm is weighed by the fewest burns any of the three runs has there, and fifty in
 common are wanted, for B3 and B6; each run's burns before the matching and speed by speed are kept for every band.
 That the labels are the desk's 10 ms rows and not what the program decided by is said in the rule; not changed.
+
+## A037 — release 21, before its write (the audit's [`A037-R21.md`](../audit/engine-health/A037-R21.md): the [knock](../audit/engine-health/A037-knock.md), the [pace](../audit/engine-health/A037-pace.md), the [tools and the gate](../audit/engine-health/A037-release.md); reviewed at `d569179`; answered 1/1/2027)
+
+Its three scripts run read-only at `d569179` in a tree of its own: exit 0, every counterexample as he has it. **The image was built anew on A037.1a**, under the same
+number, for it had been in no car, and with a fault of ours found beside the audit (*Not in the review*, below): SHA-256 `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0` for
+`811ec009…d6a6`, the whole gate being run again on it as this is committed; the paired figures of A037.1a and the baseline of A037.2b come with its verdict.
+
+### A037.1a — The full-throttle exception, and the shared retard table: **accepted; the exception mended in the image, the shared row kept on the owner's word**
+
+**The flag.** Right, and against what the owner had asked for (not at full throttle). The full-load flag waits up to ten seconds of a floored pedal under 4,200 rpm
+in a start's first hundred seconds, and the notes said so beside "full throttle is as it was". *Applied*: the hook asks the plate itself, `B9` under 120
+counts (52°; the car's sounds stood at 34 to 112, the flag's curve is 149 to 161), in place of `88` bit 0 (`m59try.HUM_PLATE`, `hum_limit`; code 11 frozen anew). At
+the desk, `A4`, plate and flag kept with each row (`preflash.json`, `evidence`): **full throttle just started, the flag down in every decision, every level of cylinder 2's within the quarter is
+decided, at 2,500 and at 3,030 rpm**, as with the start behind it; at half throttle none.
+
+**The table.** Right too: two bytes of a row for all four cylinders, no pedal in it. That is kept as it is: the owner was told in so many words that the 6° hold for
+every cylinder and at full throttle, and took it (1/1/2027). What he had asked to leave alone at full throttle is the threshold. What speaks for it: `120`–`168` have no knock of 1, 3 or 4 at 2,000
+to 3,000 rpm; the table's column for two and more knocking together is the factory's. What speaks against: a real knock of one cylinder there, at full throttle, gets 6° and no more. The
+documents said it of cylinder 2's rows alone and now say it of any cylinder at any pedal. **Paired**, one cylinder alone over its limit at full throttle, 1 / 2 / 3 / 4 in turn, held at the most:
+
+*The table comes with the gate's verdict.*
+
+**3,000 rpm**: `A4` = 75 (3,000 to 3,039 rpm) is in the quarter and has the table's own row at 3,000, the factory's 14; the 6 ends under it, for the lower row holds between two. Not changed: at
+part throttle a level there wants the quarter as at 2,500, and one that passes it gets the factory's room.
+
+*Agreed besides*: a quiet counter does not tell a resonance from a knock. The plan says what it costs if it is one, and nothing in it reads the silence as a proof.
+
+### A037.1b — The two checks pass without the coverage they state: **accepted**
+
+Both of his made-up controls pass the old checks. *Applied* (`preflash.py`): every decision is caught where it is made, at the hook and behind it, with the slot, the level, both limits, `A4`, the plate, the flag and the four retards
+(`sounded()`); `room` sounds each of the four strokes in turn and wants exactly one slot for each, all four in the end, its retard at the
+image's byte and the other three at nought at every decision; `hum` judges each slot for itself and wants three levels within the quarter, and some under and over, of each in every row — cylinder 2's silence counts only with those three heard. The counts
+are kept in the verdict. His two controls are tests (`test_a_check_of_the_knock_wants_every_slot`). Whether the first run had been short: of the four, no — but at 2,500 rpm the first of the new runs had only two levels within the quarter in one slot, so the sound
+is led up and down for 6.5 s, not 4.
+
+### A037.1c — The release notes: **accepted**
+
+A level over the outright limit (`D296`) counts as ever, and the notes say so now. The decision's block is 175 bytes in the image as built anew, 124 in code 10: 51 longer; the 45 was wrong.
+
+### A037.2a — Which releases decide: **accepted**
+
+*Applied*: `liftscan.py` prints the plan's own releases first — 3rd and 4th, 2,000 to 2,800 rpm, a light pedal, held 1.5 s and more —, with their number a gear at each pace, and says that the pace is judged
+on them; every release at a light pedal stays in a line of its own, "for the record". `plan.md` Part 2 says the same. His control is a test: ×0.95 on the judged line whatever 5th does.
+
+### A037.2b — A road speed and a brake that were not heard: **accepted**
+
+*Applied*: a release is read only where 0x1A0 came without a gap over 0.12 s from before it to 1.5 s and the speed's own lag behind it, and out to the edges of that; else it is left out. His masked stretch leaves the release out (a test).
+*On `166` to `168` no release falls out by it; the whole of `116`–`168` comes with the verdict.*
+
+### A037.2c — A stale pace, and the steps 3 to 7: **accepted**
+
+*Applied*: a pace stands at a moment only where the whole record before it and the whole one behind it say the same step, each within four seconds (they come twice a second); a gap, a change between the two or a step over 2 is "not known" and in no comparison. The same
+for the upshifts.
+
+### A037.2d — The report can abort: **accepted**
+
+*Applied*: no deceleration, no half of it; a gear whose kick is nought or has no scatter on both sides is left out of the ratio, and the line says what is wanted. Tests for both.
+
+### A037.3a — "pace" on release 20: **accepted**
+
+Reproduced: exit 0 on release 20 with cylinder 1's fuel a step up. *Applied*: an expected cell whose name is not the heard release's own is NOT AS EXPECTED, by name; one that is the same in both goes on without `--release`. Every line of the
+plan carries `--release 21` as it is.
+
+### A037.3b — An answer of another release: **accepted**
+
+*Applied*: `verdict()` wants the release that was asked; another one is "odd", read the capture.
+
+### A037.3c — The live page across two images: **accepted**
+
+*Applied*: a whole 0x6B2 that names another release drops the tuning's record, its first half and page 9's own four; the page shows what the new image says, once it has. Until page 9 comes, the four of that release's recipe. A test turns 21 into 20.
+
+### A037.3d — The ignition's read, by slot: **accepted**
+
+*Applied*, before the gate was run again: `read_as()` wants every slot read, and each its own byte and no other (`preflash.py`, `top`); his [2, 0, 0, 0] for [0, 2, 0, 0] and a slot not read are tests. On the image all 16 points
+hold by it.
+
+### Not in the review — the fuel's cut at the pace of 2 came later than was said (found here while answering A037.2)
+
+The cut's count runs from the load's fall to 22 (release 9), and the load falls with the air the dashpot lets go. The gate's `dashpot` let the load fall at once with the pedal, so its 1.57 s was no figure
+of the car's: on 97 recorded releases the load is at 22 only 0.4 s behind the pedal, the pace of 2 makes that some 0.8, and with the factory's wait the cut came to 1.98 s in 3rd at the median, over the owner's
+2 s in 12 of 91. *Applied*: the wait in 2nd, 3rd and 4th is 5th's 0.8 s (`m59img.cut_wait_cells`), six bytes; the gate's load goes with the dashpot's cell (`LET_GO`), in four gears, and refuses the build before at 2.13 s; the
+latest now 1.73. At the pace of 0 the cut is 0.2 to 0.4 s sooner than release 20's in those gears: the owner is told. `ecu/README.md`, *The dashpot's pace over CAN*.

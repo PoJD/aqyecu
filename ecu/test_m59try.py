@@ -191,7 +191,8 @@ class ThePlaces(unittest.TestCase):
         f = y.hum_limit
         self.assertEqual([f(s, 62, 0, 32) for s in range(4)], [32, 32, 32, 40])
         self.assertEqual([f(3, a, 0, 32) for a in (49, 50, 75, 76)], [32, 40, 40, 32])
-        self.assertEqual((f(3, 62, 1, 32), f(3, 62, 0, 240)), (32, 255))
+        self.assertEqual([f(3, 62, p, 32) for p in (112, 119, 120, 149)], [40, 40, 32, 32])
+        self.assertEqual(f(3, 62, 0, 240), 255)
         self.assertEqual(t.FIRING[y.HUM_SLOT], 2)
 
     def test_the_dashpots_pace(self):
