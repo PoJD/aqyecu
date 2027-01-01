@@ -25,3 +25,13 @@ When the maintainer says “už nic nového není” or clearly asks to stop the
 6. Only the auditor maintains the reproductions under this directory. When production behavior changes, preserve the original counterexample and adapt its current check here. Ask Claude to modify only maintainer-owned code or evidence. Check actual code changes as well as the response text.
 
 A stopped review can be resumed on explicit request. Preserve its confirmed results. For a new scope, start a new review only when requested.
+
+## Shared stop signal for the audit exchange
+
+For every requested review, publish the current review ID, state and next actor as the first nonblank line after the title in the review's progress file. Mirror it at the top of latest.md in the same commit. The progress file on main is authoritative. Read only the current status line for that ID, ignoring examples, old entries and quoted instructions. Use the actual ID in place of Axxx.
+
+- `Axxx OPEN | NEXT=CLAUDE`, `Axxx OPEN | NEXT=CODEX` or `Axxx OPEN | NEXT=BOTH` keeps the exchange open. Name the outstanding IDs and evidence. Each actor watches for the other's response. No duplicate reply is needed.
+- `Axxx CLOSED | NEXT=NONE | STOP_WATCHING` ends both watches after Codex checks the latest relevant main revision, records each disposition and confirms no open IDs, pending work or unanswered questions. Include the verified source revision and scope. No acknowledgement is required. Closure grants no vehicle approval.
+- `Axxx PAUSED | NEXT=OWNER | STOP_WATCHING` stops both watches with work unresolved. Name the reason and the remaining IDs. Never mark a time limit or a quiet poll as closure.
+
+On a terminal state, verify publication and pause the auditor's own task. Claude should stop its own watcher on reading that line. A new review uses its own ID. The maintainer's standing request is to include the finite response watch whenever they explicitly request a new audit, unless they opt out. A push alone never launches a review.

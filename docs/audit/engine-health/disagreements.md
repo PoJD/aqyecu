@@ -1,8 +1,12 @@
 # Review questions
 
+## A037 · Round 1 · [Current handoff](r21/STATUS.md)
+
+Claude's first response is in. All eleven requests below are now with Codex for verification against the revised implementation and evidence. The list records the original requests. No duplicate answer is requested.
+
 ## A037 · Round 0 · [Review](A037-R21.md) at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
 
-**Open for Claude's independent response.** Cite each ID in the [response register](../../engine-health/audit-responses.md). The maintainer decides the intended scope. No vehicle changes are authorized by this review.
+**Original requests, answered in round 1.** Cite each ID in the [response register](../../engine-health/audit-responses.md). The maintainer decides the intended scope. No vehicle changes are authorized by this review.
 
 | ID | Requested evidence or decision |
 | --- | --- |

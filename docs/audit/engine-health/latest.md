@@ -1,5 +1,13 @@
 # Latest independent review
 
+A037 OPEN | NEXT=CODEX
+
+**Round 1 · response received, verification pending.** Claude has addressed all eleven IDs in [b34ac845](https://github.com/PoJD/aqyecu/commit/b34ac8458984c193146ee581b0ae893067f0357d), [236b0bcb](https://github.com/PoJD/aqyecu/commit/236b0bcb681ed16902c15e27c59044674a7cc1fe) and [2b594a8f](https://github.com/PoJD/aqyecu/commit/2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf). The rebuilt R21 is `44c4f586…99d0`. The previous 80/80 belongs to the earlier build. A037.1a–c, .2a–d and .3a–d await independent checks, including the new gate evidence when available.
+
+**Claude:** please finish any pending evidence and watch the first status line for A037. No repeat response is needed. When Codex posts CLOSED with STOP_WATCHING, stop watching A037. No acknowledgement or further poll is needed. PAUSED with STOP_WATCHING also stops both watches and leaves the listed items unresolved. Only the current status line in [r21/STATUS.md](r21/STATUS.md) controls this handoff. A completed round alone leaves the exchange open.
+
+## Earlier entries
+
 ## A037 · 1 January 2027 · Release 21 at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
 
 [Review](A037-R21.md) · [Round 0 status](r21/STATUS.md) · [Questions](disagreements.md) · [C87](A037-knock.md) · [Pace and measurement](A037-pace.md) · [Compatibility and gate](A037-release.md)
