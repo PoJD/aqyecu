@@ -162,7 +162,7 @@
   <span id="tests"></span>
   <span id="faults"></span>
   <span id="damage"></span>
-  <span id="catch" class="dim"></span>
+  <span id="pace" class="dim"></span><span id="catch" class="dim"></span>
   <span id="four" class="dim"></span>
   <span class="dim" id="age"></span>
   <span class="sw"><button data-v="auto" data-t="auto"></button><button data-v="idle" data-t="idle"></button><button data-v="drive" data-t="drive"></button><button data-v="tune" data-t="tune" id="b_tune" style="display:none"></button><button data-v="comp" data-t="comp" id="b_comp" style="display:none"></button></span>
@@ -816,6 +816,9 @@ function render(s) {
   $("tank").style.display = s.tank == null ? "none" : "block";
   if (s.tank != null) html("tank", `${T.tank} <b class="${s.reserve ? "bad" : "ok"}">${s.tank} l</b>${s.reserve ? ` · <span class="bad">${T.reserve}</span>` : ""}`);
   const got = s.catch == null ? null : Math.round(100 * s.catch);
+  // the dashpot's pace as the tuning's record has it (release 21 on); amber while that record is not heard
+  const rec = s.tune && s.tune.record, pace = rec ? rec.pace : null;
+  html("pace", pace == null ? "" : `pace <b class="${s.tune.lost ? "warn" : "ok"}" style="font-size:1.35em">${pace}</b>`);
   html("catch", got == null ? "" : `${T.caught} <b class="${got >= 90 ? "ok" : got >= 75 ? "warn" : "bad"}">${got} %</b>`);
   if (s.damage_first && !damageShown) {
     damageShown = true;
