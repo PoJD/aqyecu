@@ -71,7 +71,7 @@ import m96dis            # noqa: E402
 import m59img            # noqa: E402
 from m59img import ORIGINAL_SHA256  # noqa: E402
 
-FORMAT = 20                         # raised when a check is added or made harder: an older
+FORMAT = 21                         # raised when a check is added or made harder: an older
 #                                     verdict is then no verdict
 VERDICTS = os.path.join(HERE, "preflash.json")
 FACTORY = (0x280, 0x288, 0x480, 0x488)
@@ -693,8 +693,8 @@ def traced(image, before, arg):
         if arg == "driving":
             if image.sends and tunes(image):        # so that the correction's own way is run
                 for n, (cell, step) in enumerate((("full 4000", -1), ("part 3000", -1), ("fuel 2 part", 1),
-                                                  ("fuel 3 high", 1))):
-                    ask(e, tune.request(tune.OP_CELL, n + 1, tune.cell_names().index(cell), step))
+                                                  ("pace" if paced(image) else "fuel 3 high", 1))):
+                    ask(e, tune.request(tune.OP_CELL, n + 1, tune.cell_names(image.release).index(cell), step))
                     e.run(0.2)
                 if cyls(image):                     # and each cylinder's own spark's, bank 9's `cyl`:
                     for n, (c, step) in enumerate(((2, -1), (4, 1))):    # one later, one earlier (the guard's)
@@ -1801,7 +1801,7 @@ def tuning(image, before, arg):
     if not image.sends or not tunes(image):
         return nothing_for("the image has no tuning over CAN")
     points = [(3000, 138, OPEN), (2500, 50, HALF), (1500, 35, HALF + 150)]
-    names = tune.cell_names()
+    names = tune.cell_names(image.release)
 
     def run(cells):
         e = on_maps(image.img)
@@ -3143,7 +3143,7 @@ def top(image, before, arg):
         e.run(0.3)
     slot = t.FIRING.index(tune.TOP_CYL)
     for rpm, over in TOP_RUNS:
-        for load in TOP_LOADS:
+        for load in TOP_LOADS[image.release < tune.TOP_ANY:]:
             e.load = load
             e.crank(centred(rpm))
             e.drive(rpm / 40)
@@ -3157,7 +3157,8 @@ def top(image, before, arg):
             want = tune.cyl_bytes(cells, x, y_, release=image.release)
             plain = tune.cyl_bytes(cells, x, y_, release=tune.TOP_FIRST - 1)
             more = want[slot] - plain[slot]
-            later = tune.TOP_STEPS if over and plain[slot] else 0
+            cell = cells[tune.CYL_CELL[tune.TOP_CYL]]
+            later = tune.TOP_STEPS if over and (plain[slot] or cell < 0 and image.release >= tune.TOP_ANY) else 0
             if got != want or more != later or [v for k, v in enumerate(want) if k != slot] \
                     != [v for k, v in enumerate(plain) if k != slot]:
                 bad.append(f"{rpm} rpm, load {y_}: the four bytes {got.hex()}, the rule's {want.hex()}, "
@@ -3175,8 +3176,176 @@ def top(image, before, arg):
         f"ignition reading them"), {}
 
 
-TOP_LOADS = (110, 114, 118)         # the air given; `A6` comes out some eight over: at full throttle over 5,900
+TOP_LOADS = (105, 110, 114, 118)    # the air given (the first from format 21, where the cell alone rounds to
+#                                     nought: release 21's own; docs/proposals.md's C89); `A6` comes out some eight over: at full throttle over 5,900
 #                                     rpm on capture 166 it was 120 to 127
+
+
+def paced(image):
+    """Whether the image has the dashpot's pace in the tuning
+    (`m59try.build_pace`; release 21 on)."""
+    return bool(image.sends and tunes(image) and image.release >= tune.PACE_FIRST)
+
+
+DASH, GOAL, LEARNT = 0xCF58, 128, 0xC4C4     # the dashpot's cell; what it falls to, half a count; the throttle body's adaptation, its bit 6 done and no other:
+#                                     the desk's EEPROM is empty, and without it the dashpot stands at nought
+PACE_RUNS = ((2500, 0), (2500, 1), (2500, 2), (1600, 0), (1600, 2), (4400, 0), (4400, 2))
+CUT_BY = 2.0                        # s behind the pedal the overrun's cut may come at the latest (the owner, 1/1/2027)
+
+
+def let_go(img, rpm, pace, seconds=2.3):
+    """The pedal let go in gear: ([the dashpot's cell at each of its
+    passes], the seconds to the fuel's cut or None, the engine)."""
+    e = on_maps(img)
+    for s in range(1, pace + 1):
+        ask(e, tune.request(tune.OP_CELL, number(e), tune.PACE_CELL, s))
+        e.run(0.25)
+    e.hold(LEARNT, 0x40)
+    e.load, e.analog[PLATE] = 50, HALF
+    e.drive(rpm / 40)
+    e.crank(centred(rpm))
+    e.run(1.5)
+    cells, since, cut = [word(e, DASH)], e.time, None
+    e.load, e.analog[PLATE] = 14, SHUT
+    while e.time < since + seconds:
+        e.run(0.005)
+        v = word(e, DASH)
+        if v != cells[-1]:
+            cells.append(v)
+        if cut is None and e.m[t.CUT[0]] >> t.CUT[1] & 1:
+            cut = e.time - since
+    return cells, cut, e
+
+
+def dashpot(image, before, arg):
+    """**The dashpot's pace** (format 21; release 21 on; was
+    docs/proposals.md's C91): the pedal let go in gear at 1,600, 2,500 and
+    4,400 rpm, the pace asked for over CAN. Every pass of the routine the
+    cell falls by the rule's share (`m59try.pace_share`) of what is left
+    to its target, to the count; with nothing asked it is the original's, at 4,400
+    with the pace at 2 as well; the fuel's cut comes, and by `CUT_BY`."""
+    if not paced(image):
+        return nothing_for("the image has no pace of the dashpot's")
+    bad, said = [], []
+    if own_cells(image).get(tune.PACE_CELL):
+        bad.append("the image begins on a pace of its own")
+    for rpm, pace in PACE_RUNS:
+        cells, cut, e = let_go(image.img, rpm, pace)
+        share = y.pace_share(pace, e.m[0xA4])
+        high = [(a, b) for a, b in zip(cells, cells[1:]) if b >= 0x0800 and b < a - 1]  # (one: the stand before it)
+        off = [(a, b) for a, b in high if a - b != (a - GOAL) * share >> 8]
+        if len(high) < 8 or off:
+            bad.append(f"{rpm:,} rpm, pace {pace}: {len(high)} falls of the cell, not by {share} of 256: {off[:3]}")
+        if rpm >= 1900 and (cut is None or cut > CUT_BY):
+            bad.append(f"{rpm:,} rpm, pace {pace}: the fuel's cut at {cut} s")
+        if e.resets:
+            bad.append(f"resets {e.resets[:2]}")
+        said.append(f"{rpm:,} at {pace}: {share} of 256 a pass" + (f", the cut at {cut:.2f} s" if cut else ""))
+        if not pace:                                # and the original's own, by the same rule
+            own, _, e = let_go(image.orig, rpm, 0, 0.6)
+            falls = [(a, b) for a, b in zip(own, own[1:]) if b >= 0x0800 and b < a - 1]
+            if len(falls) < 8 or any(a - b != (a - GOAL) * share >> 8 for a, b in falls):
+                bad.append(f"{rpm:,} rpm: the original's fall is not {share} of 256")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"the pedal let go in gear, the idle positioner's way let go a pass of 20 ms by: {'; '.join(said)} -- with "
+        f"nothing asked as the original's own"), {}
+
+
+ROOM = ((2200, 3), (2700, 4), (3400, 5))    # rpm and the point of `m59img.RETARD_AT` it stands under
+
+
+def room(image, before, arg):
+    """**How far one cylinder alone is held back** (format 21; was
+    docs/proposals.md's C87): at full throttle the sensor's level raised
+    for one cylinder's stroke alone, two seconds. That one's retard never
+    stands a third over the image's own byte (`m59img.RETARD_AT`), and
+    comes to within a step and a half of it; the other three stay at
+    nought."""
+    bad, said = [], []
+    for rpm, i in ROOM:
+        e = engine(image.img, 1000)
+        e.drive(rpm / 40)
+        e.analog[PLATE] = OPEN
+        for r in (1700, 2000, rpm):
+            e.load = full(r)
+            e.crank(centred(r))
+            e.run(0.4)
+        e.analog[KNOCK] = lambda e: 600 if e.m[y.PLACE] == 3 else QUIET
+        most = [0] * 4
+        for _ in range(40):
+            e.run(0.05)
+            most = [max(a, e.m[c]) for a, c in zip(most, RETARD)]
+        byte = image.img[m59img.RETARD_AT + i]
+        one_ = max(most)
+        if sorted(most)[2] or not 4 * byte / 3 - 1.5 <= one_ <= 4 * byte / 3 or e.resets:
+            bad.append(f"{rpm:,} rpm: the four held {most} steps, the table's {byte}")
+        said.append(f"{0.75 * one_:g} deg at {rpm:,} rpm")
+    return not bad, "; ".join(bad) if bad else (
+        f"one cylinder alone knocking at full throttle is held back at the most {', '.join(said)}, the others not at all"), {}
+
+
+def hums(image):
+    """Whether cylinder 2's knock between 2,000 and 3,000 rpm has to pass
+    a quarter more (`m59try.hum_limit`; version 11, release 21)."""
+    return counts(image) and bytes((0x99, 2 * y.HUM_SLOT, 0xE0)) in bytes(image.img[y.KNOCK:y.KNOCK + 0x20])
+
+
+SINCE = 0xCD56                      # the tenths of a second since the start, a word (`0x13813`)
+HUMS = ((2500, 60, HALF, True), (2500, full(2500), OPEN, False), (3400, 60, HALF, False))     # rpm, load, plate, held
+
+
+def hum(image, before, arg):
+    """**Cylinder 2's sound at 2,000 to 3,000 rpm** (format 21; the owner,
+    1/1/2027): the sensor's level led up and down over every cylinder's
+    limit, every decision on the whole ECU held to the rule
+    (`m59try.hum_limit`) by what stood in the registers as it was entered
+    and as it was left: at 2,500 rpm and half throttle cylinder 2's within
+    a quarter of its limit is none and every other slot's is one; at full
+    throttle and at 3,400 rpm cylinder 2's as well."""
+    if not hums(image):
+        return nothing_for("the image holds cylinder 2's knock to the ECU's own limit")
+    bad, said = [], []
+    entry = m96dis.logical(y.KNOCK_HOOK)
+    for rpm, load, plate, acts in HUMS:
+        e = engine(image.img, 1000)
+        e.hold(SINCE, 1100 & 0xFF), e.hold(SINCE + 1, 1100 >> 8)    # (a hundred seconds behind the start the flag
+        #                                       comes up with the plate at any engine speed, before it only from 4,200)
+        e.drive(rpm / 40)
+        e.analog[PLATE] = plate
+        for x in (1700, 2000, rpm):
+            e.load = load
+            e.crank(centred(x))
+            e.run(0.3)
+        begun = e.time
+        e.analog[KNOCK] = lambda e: QUIET + int(450 * abs((3.1 * (e.time - begun)) % 2 - 1))
+        r_ = lambda a: e.m[e.cpu.reg(a)]  # noqa: E731
+        end, came, seen, passed, others = e.time + 5.0, None, 0, 0, 0
+        while end - e.time > 1e-5:
+            at = e.run(end - e.time, stop=(entry, KNOCK_BACK))
+            if e.bank != 3:
+                continue
+            if at == entry:
+                came = (r_(0xE0) >> 1, r_(0xF5), r_(0xF1), r_(0xFA), e.m[0xA4], e.m[0x88] & 1, e.m[0xD296])
+            elif at == KNOCK_BACK and came:
+                slot, level, limit, whole, a4, flag, cap = came
+                want = level > (y.hum_limit(slot, a4, flag, limit) if level > limit else limit) or whole > cap
+                if want != bool(r_(0xFC) >> 7):
+                    bad.append(f"{rpm:,} rpm: slot {slot}, level {level} over {limit}: decided {not want}")
+                if limit < level <= limit + (limit >> 2) and whole <= cap:
+                    if slot == y.HUM_SLOT:
+                        seen += 1
+                        passed += want
+                    else:
+                        others += want
+                came = None
+        if e.resets or bool(e.m[0x88] & 1) != (plate == OPEN):
+            bad.append(f"{rpm:,} rpm: resets {e.resets[:2]}, the full-load flag {e.m[0x88] & 1}")
+        if seen < 2 or others < 2 or passed != (0 if acts else seen):
+            bad.append(f"{rpm:,} rpm: {passed} of cylinder 2's {seen} within the quarter decided, {others} of the others")
+        said.append(f"{passed} of {seen} at {rpm:,} rpm and {'full' if plate == OPEN else 'half'} throttle")
+    return not bad, "; ".join(bad[:3]) if bad else (
+        f"of cylinder 2's levels up to a quarter over the ECU's own limit decided a knock: {', '.join(said)}; the other "
+        f"three's every one"), {}
 
 
 def pulsed(image, before, arg):
@@ -4224,6 +4393,9 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
              ("the camshaft's edge on its page", cam, None),
              ("a camshaft out of its place filed", moved, None),
              ("cylinder 3's spark at the top", top, None),
+             ("the dashpot's pace at a release", dashpot, None),
+             ("how far one cylinder alone is held back", room, None),
+             ("cylinder 2's sound at 2,000 to 3,000 rpm", hum, None),
              ("the crank's teeth on the fuel cut", teeth, None)]
           + [("each cylinder's own spark, a retard about the fall", pulsed, None),
              ("the lambda controller at full load", fullload, None)]
@@ -4239,7 +4411,7 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
           + [("the bus and the processor under their ceilings", budget, None)]
           + [(f"an upshift, the altitude factor {f}", upshift, f) for f in ("reset", "learnt")])
 #: the slowest first, so that four processors end together
-SLOW = (upshift, cells, order, richer, trimmed, fallen, pulsed, traced, law, lived, beside, warm, each, guarded,
+SLOW = (upshift, dashpot, cells, order, richer, trimmed, fallen, pulsed, traced, law, lived, beside, warm, each, guarded,
         damaged, tuning, fullload, in_time_held,
         in_time, bus)
 

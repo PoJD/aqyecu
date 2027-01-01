@@ -171,6 +171,24 @@ TEETH_CALL = 0x06                 # once a pass while the cut stands, from the t
 # 80 ms (0x1CF54), in the place of that
 BELT_CALL = 0x07
 BELT_HOOK, BELT_OLD = 0x1CF54, bytes.fromhex("A15600E0EFA666")   # LD E0,#0056; LCALL 03601
+# -- and, from version 11 (release 21; was C91), the dashpot's pace at a release of the pedal:
+# the share of what is left of the idle positioner's way that the ECU takes every 20 ms
+# (README, *The dashpot*), looked up at 0x206AB, and where the tuning's cell asks for it the
+# smaller of that and the factory's own curve cut by a third or a half. **Worked out, no table
+# of ours**: a read of data from 0xC000 up is the RAM's, whatever bank the latch names, so a
+# curve would want the common area, which has no room left
+PACE_CALL = 0x08
+PACE_HOOK, PACE_OLD = 0x206AB, bytes.fromhex("EF9975")           # LCALL 03C47
+PACE_LOOKUP, PACE_LOOKUP_AT = 0x3C47, 0x3C4D     # the ECU's: a curve by its slot; by its address (E0)
+PACE_STUB = 0x06C68               # the common area, behind the tuning's sets: 24 bytes
+PACE_CURVE = 0xB036               # the factory's, with the A/C off
+PACE_FADE, PACE_TO = 75, 100      # 3,000 rpm, to where the cut is whole, and 4,000, where it is gone
+PACE_AXIS = bytes((0xA4, 6, 13, 12, 25, 25, 25, 131))    # the factory curves' own: engine speed, 1,000 /
+#                                   1,520 / 2,000 / 3,000 / 4,000 / 5,000 rpm
+PACE_OWN = (12, 14, 16, 22, 28, 34)              # the factory's (0xB036, 0xB044), of 256 every 20 ms
+PACE_AC = (5, 8, 13, 22, 28, 34)                 # with the A/C on (0xB052, 0xB060)
+PACE_CUTS = (0, 85, 128)          # of 256, by the step: a third less is one and a half times as slow --
+#                                   8 / 9 / 11 / 15 to 3,000 rpm --, a half twice: 6 / 7 / 8 / 11
 FILE, HEAL = 0x33A0, 0x3601       # the ECU's own: a fault filed (E0 the entry, E5 its kind), taken back
 
 
@@ -521,7 +539,8 @@ def data_bytes():
 
 # ------------------------------------------------------------- the code
 F0, F1, F2, F4, F5, F6, F7 = 0xF0, 0xF1, 0xF2, 0xF4, 0xF5, 0xF6, 0xF7
-E0, E5 = 0xE0, 0xE5
+E0, E2, E4, E5 = 0xE0, 0xE2, 0xE4, 0xE5
+R1C = 0x1C                         # the lookup's answer in its high byte, 1D
 F8, F9, FB = 0xF8, 0xF9, 0xFB
 F3 = 0xF3
 RICH_TEXT = f"CMPB {F0:02X},{RICH_CELL - 0x6D00:04X}[{RICH_BASE:02X}]"
@@ -646,6 +665,21 @@ def build_inject():
     return a, a.finish()
 
 
+#: **Cylinder 2's sound** (version 11; the owner, 1/1/2027): every knock decided at 2,000 to 3,000 rpm on
+#: the drives from `120` to `168` was cylinder 2's, the plate at half or less where it was looked up, its
+#: level at the most 1.18 of what it was held to and no less for a spark 9 degCA later -- the exhaust's resonance,
+#: most likely. There, for that slot alone and with the full-load flag down, a knock has to pass a quarter more.
+HUM_SLOT, HUM_RPM = 3, (50, 75)      # slot 3 is cylinder 2; register A4, 40 rpm a count: 2,000 to 3,039 rpm
+HUM_SHIFT = 2                        # what it is held to and a quarter of it
+
+
+def hum_limit(slot, a4, full, limit):
+    """What the decision holds the window's level to, `limit` the ECU's own."""
+    if slot != HUM_SLOT or full or not HUM_RPM[0] <= a4 <= HUM_RPM[1]:
+        return limit
+    return min(limit + (limit >> HUM_SHIFT), 0xFF)
+
+
 def build_knock():
     """The knock control's decision with its counts (bank 3, entered by a
     jump from `KNOCK_HOOK` and left for `KNOCK_BACK`): the ECU's own
@@ -657,14 +691,38 @@ def build_knock():
     word (`K_JUDGED`); and from version 10 **how loud a decided one was**:
     F5, and F1 it was held to, into `m59tel.HEARD_AT`'s ring with its
     number and its slot. FD and F0 are the scratch: the ECU loads both
-    anew before it reads them (0x0F829, 0x0F844, 0x0F865). The counts turn over and are never set; nothing the
+    anew before it reads them (0x0F829, 0x0F844, 0x0F865). **From version 11
+    a level over F1 is held to `hum_limit` first**: one of cylinder 2's
+    that does not pass it is no knock and in no count, and goes on with
+    F5 for FA, as a decided one does, so that the slot's reference does
+    not learn it; the level outright counts as before. The counts turn over and are never set; nothing the
     ECU's own reads them."""
     E0, FA, FC, FD, F1, F5 = 0xE0, 0xFA, 0xFC, 0xFD, 0xF1, 0xF5
     a = Asm(m96dis.logical(KNOCK))
     a.cmpb(F5, F1)
+    a.jh("k_over")
+    a.cmpb_mem(FA, 0xD296)
+    a.jh("k_level")
+    a.sjmp("k_judged")
+    a.label("k_over")
+    a.cmpb_imm(E0, 2 * HUM_SLOT)
+    a.jne("k_ref")
+    a.jbs(*FULL_LOAD, "k_ref")
+    a.cmpb_imm(0xA4, HUM_RPM[0])
+    a.jnc("k_ref")
+    a.cmpb_imm(0xA4, HUM_RPM[1])
+    a.jh("k_ref")
+    a.ldb(F0, F1)
+    a.shrb(F0, HUM_SHIFT)
+    a.addb(F1, F0)
+    a.jnc("k_held")
+    a.ldb_imm(F1, 0xFF)
+    a.label("k_held")
+    a.cmpb(F5, F1)
     a.jh("k_ref")
     a.cmpb_mem(FA, 0xD296)
     a.jh("k_level")
+    a.ldb(FA, F5)
     a.sjmp("k_judged")
     a.label("k_level")
     a.ldb_idx(FD, t.K_COUNTS + 1, E0)
@@ -810,6 +868,57 @@ def build_rich():
     return a, a.finish()
 
 
+def pace_share(step, rpm, ac=False):
+    """The share, of 256 every 20 ms, the code takes of what is left of the
+    positioner's way at an engine speed (units of 40 rpm), by the pace's
+    step: under `PACE_TO` the smaller of the factory's own -- its curve of
+    the A/C with that on -- and its curve without the A/C cut by
+    `PACE_CUTS`, the cut whole to `PACE_FADE` and gone at `PACE_TO`. Each
+    lookup as the ECU does it: whole at its points, the way between them
+    cut towards the point before."""
+    at = (25, 38, 50, 75, 100, 125)
+
+    def look(curve):
+        if rpm <= at[0]:
+            return curve[0]
+        for k in range(1, len(at)):
+            if rpm < at[k]:
+                return curve[k - 1] + (curve[k] - curve[k - 1]) * (rpm - at[k - 1]) // (at[k] - at[k - 1])
+        return curve[-1]
+    own = look(PACE_AC if ac else PACE_OWN)
+    if not step or rpm >= PACE_TO:
+        return own
+    cut = look(PACE_OWN) * PACE_CUTS[min(step, len(PACE_CUTS) - 1)]
+    if rpm > PACE_FADE:
+        cut = cut * (PACE_TO - rpm) // (PACE_TO - PACE_FADE)
+    return min(own, look(PACE_OWN) * 256 - cut + 128 >> 8)
+
+
+def build_pace():
+    """The common area's part, called in the place of the dashpot's lookup
+    of its share (`PACE_HOOK`; 1A the slot, the answer in 1D): **that
+    lookup as it stood, and nothing more at 4,000 rpm and over or with the
+    tuning's cell at nought**; else on to bank 9's part through `TRAMP9`
+    with the cell in F5. Uses F5 to F7 beside the lookup's own registers:
+    no path behind the dashpot reads them before it writes them."""
+    import m59tune
+    byte, high = divmod(m59tune.PACE_CELL, 2)
+    assert not high
+    a = Asm(m96dis.logical(PACE_STUB))
+    a.extern("tramp9", m96dis.logical(TRAMP9))
+    a.lcall(PACE_LOOKUP)                 # the ECU's own
+    a.cmpb_imm(t.X_REG, PACE_TO)
+    a.jc("p_out")                        # no borrow: 4,000 rpm and over
+    a.ldb_mem(F5, m59tune.TUNE + m59tune.CELLS_AT + byte)
+    a.andb_imm(F5, 0x0F)
+    a.je("p_out")
+    a.ldb_imm(F7, PACE_CALL)
+    a.sjmp("tramp9")
+    a.label("p_out")
+    a.ret()
+    return a, a.finish()
+
+
 def build_tramp9():
     """The common area's way from bank 8 into bank 9 (`m59tel.build_tramp`'s
     shape): the latch read back and kept, bank 9 named, the call, the
@@ -861,6 +970,10 @@ def build_order():
     a.jne("o_boot2")
     a.jump("belt")                       # the camshaft's place against the crank
     a.label("o_boot2")
+    a.cmpb_imm(F7, PACE_CALL)
+    a.jne("o_boot3")
+    a.jump("pace")                       # the dashpot's pace
+    a.label("o_boot3")
     a.cmpb_imm(F7, 0)
     a.je("boot")
     a.cmpb_imm(F7, CYL_CALL + 1)
@@ -1527,6 +1640,40 @@ def build_order():
     a.label("r_own")
     a._emit(RICH_TEXT, *RICH_OLD)        # the ECU's own instruction
     a.ret()
+    # ---- the dashpot's pace (`pace_share`): 1D the factory's share, F5 the tuning's cell, not
+    #      nought. The smaller of the two stays in 1D. Uses the lookup's registers, F7
+    a.label("pace")
+    a.ldb_mem(F7, t.OURS)
+    a.cmpb_imm(F7, t.OURS_KEY)
+    a.jne("c_ret")                       # something foreign in the window: the factory's
+    a.push(R1C)
+    a.ld_imm(E0, PACE_CURVE)
+    a.lcall(PACE_LOOKUP_AT)
+    a.ldbze(E4, 0x1D)
+    a.ld_imm(E2, PACE_CUTS[1])
+    a.cmpb_imm(F5, 2)
+    a.jnc("c_cut")                       # a borrow: step 1
+    a.ld_imm(E2, PACE_CUTS[2])
+    a.label("c_cut")
+    a.mulu(E4, E2)
+    a.ld_imm(E2, PACE_TO)
+    a.ldbze(E0, t.X_REG)
+    a.sub(E2, E0)                        # over nought: the stub asks under `PACE_TO` alone
+    a.cmp_imm(E2, PACE_TO - PACE_FADE)
+    a.jc("c_whole")                      # no borrow: to 3,000 rpm
+    a.mulu(E4, E2)
+    a.ld_imm(E2, PACE_TO - PACE_FADE)
+    a.divu(E4, E2)
+    a.label("c_whole")
+    a.clrb(R1C)                          # 1C the share in 256ths
+    a.sub(R1C, E4)
+    a.add_imm(R1C, 128)                  # to the nearest, in 1D
+    a.pop(E0)                            # E1 the factory's own
+    a.cmpb(0x1D, E0 + 1)
+    a.jnc("c_ret")                       # a borrow: ours is the slower
+    a.ldb(0x1D, E0 + 1)                  # (with the A/C on the factory's may be)
+    a.label("c_ret")
+    a.ret()
     m59tune.emit_cyl(a)                  # `cyl`: the tuning's, in this bank's room
     return a, a.finish()
 
@@ -1557,6 +1704,8 @@ def placed():
     return [
         (DATA, data_bytes(), {}),
         (TRAMP9, build_tramp9()[1], {}),
+        (PACE_STUB, build_pace()[1], {
+            PACE_HOOK: _call(PACE_HOOK, m96dis.logical(PACE_STUB), PACE_OLD)}),
         (TOOTH, build_tooth()[1], {
             TOOTH_HOOK: _call(TOOTH_HOOK, m96dis.logical(TOOTH), TOOTH_OLD),
             RACE: (RACE_OLD, RACE_NEW)}),
@@ -1629,13 +1778,14 @@ def checks(img=None):
     flash = _parts()
     parts = {TOOTH: build_tooth(), INJECT: build_inject(), LAW: build_law(),
              TRAMP9: build_tramp9(), ORDER: build_order(), RICH_STUB: build_rich(),
-             FULL_STUB: build_full()}
+             FULL_STUB: build_full(), PACE_STUB: build_pace()}
     out.append(("the parts read back through m96dis.py as written: "
                 + ", ".join(f"{len(c)} bytes at {at:05X}" for at, (_, c) in parts.items())
                 + f"; {len(data_bytes())} of data at {DATA:05X}",
                 all(t._readback(flash, a, at, len(c)) for at, (a, c) in parts.items())
                 and len(data_bytes()) <= DATA_END - DATA
-                and LAW + len(parts[LAW][1]) <= t.SEL and m59tune.DATA_END == FULL_STUB
+                and LAW + len(parts[LAW][1]) <= t.SEL and m59tune.DATA_END == PACE_STUB
+                and PACE_STUB + len(parts[PACE_STUB][1]) <= FULL_STUB
                 and FULL_STUB + len(parts[FULL_STUB][1]) <= DATA
                 and TRAMP9 + len(parts[TRAMP9][1]) <= t.TEL6_DATA
                 and t.TRAMP + len(t.build_tramp()[1]) <= RICH_STUB
@@ -1786,7 +1936,7 @@ def checks(img=None):
                 f"as before -- and with the full-load flag set, whatever else the two bytes "
                 f"hold, from four banks; {most_n} instructions at most, nothing written, no "
                 f"register changed", good and most_n <= 4))
-    out += _order_checks(rnd)
+    out += _order_checks(rnd) + _hum_checks() + _pace_checks(img)
     if img is not None:
         out += _image_checks(img)
     return out
@@ -2262,6 +2412,113 @@ def _belt_checks():
                 f"{t.BELT_RPM[1] * 40:,} alone, not while starting, with neither sender at fault and "
                 f"the camshaft's level turning over; one look out of that and the count begins anew, "
                 f"and a fault filed is not taken back in one", good and fine[0]))
+    return out
+
+
+def _pace_run(f, step, rpm, slot=0x3AE, ours=None, far=None):
+    """The dashpot from its hook to the instruction behind it: the Cpu."""
+    import m59tune
+    rec = m59tune.record({m59tune.PACE_CELL: step}, m59tune.TEMP, 21)
+    cpu = t._Banked(t._data6(f, {t.LATCH + 1: 0x38, t.X_REG: rpm, t.OURS: t.OURS_KEY if ours is None else ours,
+                                 **{m59tune.TUNE + i: b for i, b in enumerate(rec)}, **(far or {})}), f)
+    cpu.ww(0x1A, slot), cpu.ww(0x2A, 0x855A)
+    for r in range(0xF0, 0x100, 2):
+        cpu.ww(r, 0x1111 * (r - 0xEF & 15))
+    cpu.was = bytes(cpu.m[0x20:0x100])
+    cpu.n = cpu.run(m96dis.logical(PACE_HOOK), {m96dis.logical(PACE_HOOK) + 3}, 400)
+    return cpu
+
+
+def _hum_checks():
+    """The knock control's decision from its hook, by slot, engine speed,
+    the full-load flag and the level, against the rule in words."""
+    import random
+    E0, FA, FC, FD, F1, F5, F0_ = 0xE0, 0xFA, 0xFC, 0xFD, 0xF1, 0xF5, 0xF0
+    rnd, f, good, held, most = random.Random(21), _parts(), True, 0, 0
+    at, back = m96dis.logical(KNOCK_HOOK), m96dis.logical(KNOCK_BACK)
+    for n in range(12000):
+        slot, flags = rnd.randrange(4), rnd.randrange(256)
+        rpm = rnd.choice((0, 49, 50, 51, 62, 74, 75, 76, 125, rnd.randrange(256)))
+        limit = rnd.choice((rnd.randrange(15, 60), rnd.randrange(256)))
+        level = max(0, min(255, rnd.choice((limit, limit + 1, limit + limit // 4, limit + limit // 4 + 1,
+                                           rnd.randrange(256)))))
+        whole, cap, fc, number = rnd.randrange(256), rnd.choice((179, rnd.randrange(256))), rnd.randrange(128), n & 0xFF
+        far = {FC: fc, 0x88: flags, 0xA4: rpm, 0xD296: cap, t.HEARD_N: number, FA: whole, F5: level, F1: limit, FD: 0x77}
+        was = {c: rnd.randrange(256) for c in range(t.K_COUNTS, t.K_COUNTS + 8)}
+        cpu, count = _run(f, 3, at, (back,), {**far, **was}, ((E0, 2 * slot),))
+        most = max(most, count)
+        to = hum_limit(slot, rpm, flags & 1, limit) if level > limit else limit
+        sound, by = limit < level <= to, None
+        if level > to:
+            by = 0
+        elif whole > cap:
+            by = 1
+        held += sound and by is None
+        want = dict(was)
+        if by is not None:
+            want[t.K_COUNTS + 2 * slot + by] = was[t.K_COUNTS + 2 * slot + by] + 1 & 0xFF
+            i = number + 1 & t.HEARD_ROOM - 1
+            good &= (cpu.rb(t.HEARD_N) == (number + 1 & 0xFF) and cpu.rb(t.HEARD_LOUD + i) == level
+                     and cpu.rb(t.HEARD_LIMIT + i) == to)
+        else:
+            good &= cpu.rb(t.HEARD_N) == number
+        good &= (all(cpu.rb(c) == v for c, v in want.items()) and cpu.rb(FC) == fc | (0x80 if by is not None else 0)
+                 and cpu.rb(FA) == (level if by is not None or sound else whole) and cpu.rb(F5) == level
+                 and cpu.rw(E0) == 2 * slot and cpu.sp == cpu.STACK)
+    return [(f"a knock decided: the ECU's own rule in every slot; cylinder 2's at {40 * HUM_RPM[0]:,} to "
+             f"{40 * HUM_RPM[1]:,} rpm with the full-load flag down has to pass a quarter more, one that does not "
+             f"({held} of 12,000) in no count and in no ring and its slot's reference led as by a knock, "
+             f"{most} instructions at most", good and held > 100)]
+
+
+def _pace_checks(img):
+    """The dashpot's pace from its hook: without the original on two stubs
+    in the place of the ECU's lookup, with it on the lookup itself."""
+    out = []
+    f = bytearray(_parts())
+    for at, cell in ((PACE_LOOKUP, 0xD700), (PACE_LOOKUP_AT, 0xD701)):
+        a = Asm(at)
+        if at == PACE_LOOKUP:            # (six bytes of room)
+            a.ldb_mem(0x1D, cell), a.ret()
+        else:
+            a.st_mem(E0, 0xD702), a.ldb_mem(0x1D, cell), a.ret()
+        c = a.finish()
+        f[at:at + len(c)] = c
+    f, good, most = bytes(f), True, 0
+    for step in range(8):
+        for rpm in (20, 25, 60, 75, 76, 88, 99, 100, 150):
+            for first, second in ((14, 9), (5, 16), (12, 12), (22, 22), (28, 28)):
+                for ours in (None, 0):
+                    cpu = _pace_run(f, step, rpm, ours=ours, far={0xD700: first, 0xD701: second, 0xD702: 0, 0xD703: 0})
+                    far = bool(step) and rpm < PACE_TO and ours is None
+                    cut = second * PACE_CUTS[min(step, 2)] * min(PACE_TO - rpm, 25) // 25
+                    now = bytes(cpu.m[0x20:0x100])
+                    changed = {0x20 + i for i, (x, y) in enumerate(zip(cpu.was, now)) if x != y}
+                    good &= (cpu.rb(0x1D) == (min(first, second * 256 - cut + 128 >> 8) if far else first)
+                             and cpu.sp == cpu.STACK and cpu.rw(0xD702) == (PACE_CURVE if far else 0)
+                             and cpu.rb(t.LATCH + 1) == 0x38 and changed <= set(range(E0, 0xF0)) | {F5, F6, F7})
+                    most = max(most, cpu.n)
+    out.append((f"the dashpot's pace: with the cell at nought, at {PACE_TO * 40:,} rpm and over or with "
+                f"something foreign in the window the ECU's own share; else the smaller of that and its "
+                f"curve without the A/C cut by the step's part, a step over 2 as 2; bank 8 named again, "
+                f"F5 to F7 alone changed beside the lookup's registers, {most} instructions at most "
+                f"beside the lookup's", good))
+    good = all(pace_share(s, 25, ac) <= pace_share(0, 25, ac) for s in (1, 2) for ac in (False, True)) and all(
+        0 < pace_share(s, r) <= pace_share(s - 1, r) for s in (1, 2) for r in range(15, 160))
+    out.append(("no step is ever quicker than the one before it, nor than the factory's", good))
+    if img is not None:
+        g, good, n = _parts(img), True, 0
+        good &= all(bytes(img[at:at + 14]) == PACE_AXIS + bytes(c)
+                    for at, c in ((0xB036, PACE_OWN), (0xB044, PACE_OWN), (0xB052, PACE_AC), (0xB060, PACE_AC)))
+        good &= img[PACE_HOOK:PACE_HOOK + 3] == PACE_OLD
+        for step in (0, 1, 2, 3, 7):
+            for rpm in range(10, 200):
+                for slot, ac in ((0x3AE, False), (0x3B0, True), (0x3B6, False), (0x3B8, True)):
+                    cpu = _pace_run(g, step, rpm, slot)
+                    good &= cpu.rb(0x1D) == pace_share(step, rpm, ac) and cpu.sp == cpu.STACK
+                    n += 1
+        out.append((f"the dashpot's pace on the ECU's own lookup, both of its curves and their copies, "
+                    f"{n} points: `pace_share()` to the unit", good))
     return out
 
 

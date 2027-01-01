@@ -25,8 +25,12 @@ full throttle from 4,000 rpm, 1/128 (0.78 %) a step, + richer, -4 to +7 at
 part throttle and 0 to +7 at full; **and from release 16 `cyl C`, cylinder
 C's own spark at full load** (0.75 degCA a step, + earlier, -8 to +7; whole
 from 4,000 rpm and a load of 138, nothing under 3,000 or 110; a step
-earlier taken back while the guard has fallen) -- on a release before it
-that cell is `fuel C low`, the fuel at full throttle to 3,000 rpm, never
+earlier taken back while the guard has fallen); **and from release 21 `pace`, how
+slowly the air is let go at a release of the pedal**: 0 as ever, 1 one and a
+half times as slow, 2 twice (`m59try.build_pace`), in the place of `fuel 1
+high`; the other three `fuel C high` are spare there, and act on nothing --
+on a release before 16
+the cell of `cyl C` is `fuel C low`, the fuel at full throttle to 3,000 rpm, never
 moved on the car. **The names are the release's**: `--release N`, else the
 code's as it stands, and a name the image heard calls otherwise is not
 sent. **A CELL
@@ -285,9 +289,13 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
         op, args = m59tune.OP_CELL, ask[1:]
         cell, step = args
         least, most = m59tune.limits(cell, before["release"])
+        if m59tune.paces(before["release"]) and cell == m59tune.PACE_CELL:
+            most = m59tune.PACE_MOST
         if names[cell] != m59tune.cell_names(release)[cell]:
             why = (f"on release {before['release']} that cell is {names[cell]}: say which image the name "
                    "is for, --release N")
+        elif m59tune.paces(before["release"]) and cell in m59tune.SPARE_CELLS:
+            why = f"{names[cell]} acts on nothing in release {before['release']}"
         elif not least <= step <= most:
             why = f"{names[cell]} goes from {least:+d} to {most:+d}"
         elif abs(step - cells[cell]) != 1:

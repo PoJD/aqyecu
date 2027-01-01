@@ -65,7 +65,7 @@ class TheCheckBeforeTheStart(unittest.TestCase):
     def test_the_requests_in_order(self):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tune_recipes.json")
         with open(path, encoding="utf-8") as f:
-            sets = u.sets_of(next(iter(json.load(f).values()))["sets"])
+            sets = u.sets_of(next(iter(json.load(f).values()))["sets"], 20)
         set_a, saved = (128, 136, 134, 130), (128, 136, 134, 128)    # the firing order
         with t.tel9():
             d = u.Desk(sets)
@@ -120,7 +120,7 @@ class TheRules(unittest.TestCase):
     def test_a_cylinders_own_cell_by_the_release(self):
         """From release 16 the cell between a cylinder's two of fuel is its own spark: its
         name, its limits; an image before it has the fuel's there, as it was built."""
-        new, old = u.cell_names(), u.cell_names(15)
+        new, old = u.cell_names(20), u.cell_names(15)
         self.assertEqual(u.cell_names(16), new)
         self.assertEqual([n for n in new if n not in old], ["cyl 1", "cyl 2", "cyl 3", "cyl 4"])
         self.assertEqual([n for n in old if n not in new], [f"fuel {c} low" for c in (1, 2, 3, 4)])
@@ -132,6 +132,25 @@ class TheRules(unittest.TestCase):
         r = u.read(u.record({u.cell_of("cyl", 4): 3, 1: -1}, u.TEMP, 16), 16)
         self.assertIn("full 4000 -1, cyl 4 +3", u.words(r))
         self.assertIn("fuel 4 low +3", u.words(r, 15))
+
+    def test_the_pace_and_the_spare_cells(self):
+        """From release 21 the fuel's four cells at full throttle are the dashpot's pace and three
+        that act on nothing."""
+        new, old = u.cell_names(), u.cell_names(20)
+        self.assertEqual(u.cell_names(21), new)
+        self.assertEqual([(a, b) for a, b in zip(old, new) if a != b],
+                         [("fuel 1 high", "pace"), ("fuel 2 high", "spare 2"), ("fuel 3 high", "spare 3"),
+                          ("fuel 4 high", "spare 4")])
+        self.assertEqual((new.index("pace"), u.cell_of("pace")), (u.PACE_CELL,) * 2)
+        self.assertEqual(u.sets_of([{"why": "x", "pace": 2}])[1][u.PACE_CELL], 2)
+        for bad in ({"pace": 3}, {"spare 2": 1}):
+            with self.assertRaises(ValueError, msg=bad):
+                u.sets_of([dict(bad, why="x")])
+        self.assertEqual((u.named_as(21, 11), u.named_as(21, 10), u.named_as(20, 11)), (21, 20, 20))
+        cells = [0] * u.CELLS
+        cells[u.PACE_CELL] = 2
+        self.assertEqual(u.fuel_word(128 << 8, cells, 1, 125, 150), 128 << 8)      # the pace is no fuel
+        self.assertNotEqual(u.fuel_word(128 << 8, cells, 1, 125, 150, 20), 128 << 8)
 
     def test_a_cylinders_own_spark(self):
         cells = [0] * u.CELLS
@@ -157,9 +176,11 @@ class TheRules(unittest.TestCase):
         self.assertEqual(at(6200, 124, 19), [0, -1, -1, 0])
         self.assertEqual(at(6200, 124), [0, -1, -3, 0])
         self.assertEqual(at(6200, 124, 20), at(6200, 124))
+        # from release 21 by the cell, not by what it rounds to at the load
+        self.assertEqual((at(6200, 112, 20), at(6200, 112, 21)), ([0] * 4, [0, 0, -2, 0]))
+        self.assertEqual((at(6200, 109, 21), at(5840, 112, 21)), ([0] * 4, [0] * 4))
         self.assertEqual(at(6200, 150), [0, -2, -4, 0])
         self.assertEqual((at(5840, 124), at(5880, 124)), ([0, -1, -1, 0], [0, -1, -3, 0]))
-        self.assertEqual(at(6200, 112), [0] * 4)    # no step given: none added
         self.assertEqual(u.cyl_step([0] * u.CELLS, 3, 155, 150), 0)     # set 0 is the maps alone
         cells[u.cell_of("cyl", 3)] = 2              # a step earlier: as it is
         self.assertEqual(at(6200, 150)[2], 2)
@@ -188,11 +209,12 @@ class TheRules(unittest.TestCase):
         cells[u.cell_of("fuel", 2, "part")] = 2
         cells[u.cell_of("fuel", 2, "high")] = 4
         w = 128 << 8
-        f = lambda c, rpm, load: u.fuel_word(w, cells, c, rpm // u.RPM, load) / 256  # noqa: E731
+        f = lambda c, rpm, load, rel=20: u.fuel_word(w, cells, c, rpm // u.RPM, load, rel) / 256  # noqa: E731
+        self.assertEqual((f(2, 2400, 60, 21), f(2, 4000, 130, 21)), (130, 128))
         self.assertEqual([f(c, 2400, 60) for c in (1, 2, 3, 4)], [128, 130, 128, 128])
         self.assertEqual((f(2, 1480, 60), f(2, 2000, 60)), (128, 130))
         self.assertEqual((f(2, 3000, 130), f(2, 4000, 130)), (128, 132))
-        self.assertEqual(u.fuel_word(139 << 8, cells, 2, 125, 130), 140 << 8)
+        self.assertEqual(u.fuel_word(139 << 8, cells, 2, 125, 130, 20), 140 << 8)
 
     def test_the_sets(self):
         d = u.data_bytes(((0,) * u.CELLS, u.unpack(u.pack({3: -1}))), 1)
@@ -324,7 +346,7 @@ class TheImage(unittest.TestCase):
         self.assertEqual(r15["tune"], dict(r14["tune"]))
 
     def test_the_sets_by_name(self):
-        n = u.cell_names()
+        n = u.cell_names(20)
         self.assertEqual((len(n), n[0], n[9], n[10], n[21]),
                          (u.CELLS, "full 3000", "part 5000", "fuel 1 part", "fuel 4 high"))
         s = u.sets_of([{"why": "x", "fuel 2 part": 2, "full 4000": -1}])
@@ -350,7 +372,7 @@ class TheImage(unittest.TestCase):
         self.assertEqual((r["tune"]["sets"], r["tune"]["default"]), ([(0,) * u.CELLS], 0))
         self.assertEqual({c: r["cylfuel"][c][0] for c in r["cylfuel"]},
                          {c: (v,) * 8 for c, v in {1: 131, 2: 127, 3: 136, 4: 134}.items()})
-        names = u.cell_names()
+        names = u.cell_names(20)
         cells = [0] * u.CELLS
         for k, v in (("fuel 1 part", 3), ("fuel 2 part", 2), ("fuel 3 part", -1),
                      ("fuel 4 part", -4), ("fuel 1 high", 4), ("fuel 2 high", 4)):

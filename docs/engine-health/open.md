@@ -52,7 +52,9 @@ its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+e
 **Its first drive found no fault, no P0016, and the idle as release 19's** (`167`: the grade 28, every
 predicted figure inside).
 The converter is on **10.0** since 31/12 (the knocks by cylinder, a soft tyre), the display in order and the tyres
-taught, Tire 0 (`plan.md`, *The converter's 10.0*). The write reset every adaptation. **The images of releases 15 to 18
+taught, Tire 0 (`plan.md`, *The converter's 10.0*). The write reset every adaptation.
+**Release 21 is built and not written** (1/1; `plan.md`, *Next*): the air let go more slowly at a release, its pace
+chosen over CAN (S33), cylinder 2's sound no knock, 4 richer at a light pedal. **The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
 (29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
 
@@ -117,7 +119,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   burning 4 and 3 lack a twentieth of what they lack under a light load: the compression is not what makes 3 weak or 4 misfire (H1).
 - **Cylinder 4 at a light pedal misfires by its fuel, and the lambda did not move when it got some back**: 2.0 counts a
   minute on releases 11 and 12, 0.46 since release 13, 0.27 on the fuel of releases 1 to 10 (`refuted.md` D21, *Cylinder 4 at
-  a light pedal*). Three steps more to it alone are a proposal (`../proposals.md` C90), no symptom.
+  a light pedal*). Three steps more to it alone are in release 21; no symptom.
 - **What the car takes to roll is measured**: four coast-downs, both ways over one stretch, 474 ± 5 N at 90
   km/h for the published shape's 471, and within some 15 N of it from 50 to 130. **The engine weighed by the road on the same
   stretch gives 148 to 150 Nm at 2,700 to 4,650 rpm in 3rd**, the learnt curve's 147 to 148 (`../../lab/README.md`, *The drag*).
@@ -139,8 +141,8 @@ in the one run of four decisions whose times are known its level stays within a 
 page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs the spark in a pull
 away, and more than the moment: the ECU keeps the value and puts it back at later presses, over 6° for 7.3 s of
 `166` and 2.4 s of `167`, on none of twelve drives beside them. No symptom (*the owner*, 29/12). **The
-resonance's source is not found, so what the ECU can do about it is laid before him for release 21** (*the
-owner*, 1/1; `../proposals.md` C87).
+resonance's source is not found, so release 21 leaves it out of the knocks** (*the owner*, 1/1): at 2,000 to 3,000 rpm, cylinder 2
+alone and not at full throttle, a knock has to be a quarter louder, and one cylinder alone is held back 6° at the most (`plan.md`, *Release 21*).
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
@@ -320,7 +322,7 @@ what the ECU adds to it, how hard the play is met.**
 with how fast the positioner lets the air go. Not the fuel's cut, which comes later and moves nothing.
 
 **Cause named, so no hypothesis**: the dashpot's pace (`../../ecu/README.md`, *The dashpot*).
-**Next**: `../proposals.md` C91, once he has confirmed it. **Closes** when that is driven and he keeps
+**Next**: release 21, built and not written: three paces chosen over CAN, one evening's three rounds (`plan.md`, *Next*). **Closes** when that is driven and he keeps
 a pace, or finds that none is worth its price in the changes of gear.
 **Evidence**: [S33](evidence.md#s33-the-engines-work-let-go-too-abruptly-at-a-release--the-ecus-part-of-the-jerk).
 

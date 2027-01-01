@@ -7020,7 +7020,7 @@ cylinder 3 alone.**
   hears at that engine speed would not. *The owner* the same evening: not in a pull, pulling away; perhaps the
   exhaust's resonance, which lies in that range (S17; D22's window of cylinder 2, its loudest by a fifth to two
   thirds from 2,500 rpm). **D22's own word of what would revive it — knocks booked to 2 alone again and again —
-  is met by it but for the cruise**; *the owner*, 30/12: not reopened, the likely link with the resonance written into D22. `../proposals.md` C87.
+  is met by it but for the cruise**; *the owner*, 30/12: not reopened, the likely link with the resonance written into D22. Left out of the knocks from release 21 (`plan.md`).
 - One of 1's at 1,702 rpm, `A6` 68, in a light pull; 4 none anywhere.
 - The ECU's own count 1 / 15 / 6 / 0 beside the retard's rises 1 / 12 / 6 / 0; stored retards put back 3 / 51 / 3 / 0
   beside 3 / 40 / 3 / 0; none by the level outright.
@@ -7123,7 +7123,7 @@ images before it as 0.88, the car 0.84). *Modelled*:
 - **1 is not to pay again**: it had 29 counts at the pedal's release in 201 min on nought and 20 in 447 since release 13.
 - *Not known*: the 3 % beyond what was driven; and whether 4 or 1 did it where the releases moved both at once — each
   cylinder's own fuel with one law for the four is what the network was shown, and the four were moved differently.
-- What it would be in an image: `../proposals.md` C90. **No symptom, no step** until the owner names one.
+- **In release 21, on his word of 1/1/2027**: +3 on 4 alone at the loads 36 and 43, +1 at 50 (`plan.md`). No symptom.
 
 **Cylinder 2 at part throttle, a knock or so a drive** (28/12 night, *asked before
 release 17*: two of the night's knocks on 2 fell at a standing touch of the accelerator —
@@ -7309,7 +7309,8 @@ retard of 12.75°, by four decisions within a quarter of a second that 12° less
 the one this sensor hears more in anyway. *Reasoned*: a sound of the body or the exhaust in that window, not a
 burn; **spoken for by `167`** (31/12, release 20's page 13): four decisions, some one to three cycles apart (an estimate, from the retard and the engine speed), at a loudness within a tenth
 while the spark went 9° later (D21, *Release 20's drive*). **The resonance is
-put right first** (*the owner*, 30/12); if 2 knocks on after it, that is looked at then (`../proposals.md` C87).
+put right first** (*the owner*, 30/12); **its source not found, the ECU leaves it out from release 21** (*the owner*, 1/1/2027;
+`plan.md`, *Release 21*): 2 alone, at 2,000 to 3,000 rpm, not at full throttle, a knock only a quarter over the limit.
 
 **S5 as it stood** (moved here whole; a symptom or a hypothesis named below
 without a file is `open.md`'s unless it has been settled since, in *Hypotheses
@@ -7731,8 +7732,8 @@ gearbox side (`refuted.md` D15). The crank pulley's damper fine by eye.
 **Closed at the owner's word, 27/12, with S30 (D27), as accepted**: by the recordings
 the same play taken up from the other side as the net torque goes through nought
 (*reasoned*), not the fuel's cut and not the spark's table. It is still felt; no
-change of the ECU is planned for it (a proposal since 1/1/2027, at his question:
-`../proposals.md` C91; *Read again 1/1/2027*, below). **What would revive it**: the
+change of the ECU is planned for it (the ECU's own part is in release 21 since 1/1/2027, at his
+question: `plan.md`; *Read again 1/1/2027*, below). **What would revive it**: the
 jerk grown. **The ECU's part of it, how hard the play is met, is a symptom of its own
 since 1/1/2027, S33 (`open.md`), at his word**; this one is the play and stays closed.
 
@@ -7864,7 +7865,7 @@ What is known beside it:
     but a model of this kind failed release 7's test (above), **and with the clutch open
     this one is poor**: run at today's pace it has the engine 327 rpm up at 0.2 s and 262
     at 0.4, where the car shows 9 up and 53 down, and a flare of 344 rpm for 45 measured.
-    **An estimate, to be measured on the car** — `../proposals.md` C91.
+    **An estimate, to be measured on the car** — release 21, `plan.md`.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
 whose two candidates are named in it (the ECU's own table, by the car

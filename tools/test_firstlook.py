@@ -192,6 +192,20 @@ class BeforeTheStart(unittest.TestCase):
                                          base=num), release=20)
         self.assertEqual((code, wrong), (1, [["heard_n", "3"]]), text)
 
+    def test_release_21_is_looked_at_as_20(self):
+        """The dashpot's pace stands at nought before the first start, and off it is NO GO."""
+        self.assertEqual(m59bus.last_page(21), 13)
+        own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(21)))
+        good = {**own, "scan": m59tel.SCAN_TABLE[0] + 12 & 0xFF, "trial_now": firstlook.m59img.own_setting(21)}
+        num, cells = firstlook.m59img.own_tune(21)
+        code, text, wrong = look(capture(cells=good, release=21, tune=list(cells), base=num), release=21)
+        self.assertEqual(code, 0, text)
+        paced = list(cells)
+        paced[12] = 1
+        code, text, wrong = look(capture(cells=good, release=21, tune=paced, base=num), release=21)
+        self.assertEqual(code, 1, text)
+        self.assertIn("pace +1", text)
+
     def test_release_19_wants_every_slot_and_both_pairs(self):
         """The audit's A035.5: a page that brings one thing a time has to have brought each."""
         own = dict(zip(("own1", "own3", "own4", "own2"), firstlook.m59img.own_idle(19)))

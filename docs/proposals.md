@@ -43,12 +43,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 ## C. The engine ECU
 
-| | what | needs |
-|---|---|---|
-| C89 | cylinder 3's two later steps at the top kept down to a load of 110, for warm air | a byte or two of the code; before the summer, with an image built for another reason |
-| C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | an image; with release 21, if he confirms it (1/1/2027: the resonance's source is not found) |
-| C90 | cylinder 4 three steps richer at a light load, from no other cylinder | an image; with the next one written for another reason |
-| C91 | the air let go more slowly at a release, its pace a cell of the tuning over CAN: today's, 1.5 times and twice as slow | an image with some twenty bytes of code; one drive of three rounds |
+Nothing open: what was went into release 21 on 1/1/2027 (`engine-health/plan.md`).
 
 ## D. A record of every drive
 
@@ -257,128 +252,6 @@ For a seat, a guide or a ring the software only moves the margin: the fuel, the 
 swing and the detection gate already have. If the cause is an exhaust valve that does not
 seat, a mask has a price: it stays hot where it leaks and can burn its seat (*general*).
 
-### C87. Cylinder 2 at 2,000 to 3,000 rpm: a knock, or the exhaust's resonance
-
-On `166` cylinder 2's retard went to 12.75° twice, in 2nd gear at 2,540–2,640 rpm and a middling
-to full load, the four decisions within a quarter of a second and the spark falling from some 24° to 12°
-without ending them: a real knock ends long before (*reasoned*). *The owner*: the exhaust resonates
-in that range (S17). Two ways, neither taken into release 20 at his word: the threshold of cylinder
-2's own at 2,040 rpm raised to the highest the factory gives any cylinder there, and the limit of
-the retard at 2,000 to 3,000 rpm lowered to 6°. **The first deafens it to a real knock by as much,
-the second leaves one 6° to end in.** What it costs as it is: some 12° less spark in a
-pull away, and the value put back at later presses (below). **The owner, 30/12: most likely never made, the
-exhaust's resonance put right first; 1/1/2027: before him again** (below). **Release 20's page 13 speaks for a
-sound, and does not name it** — four decisions as loud while the spark goes 9° later (`167`, `refuted.md` D21, *Release 20's drive*).
-
-**Read again 1/1/2027** (*the owner*: the source of the resonance is still not found, so it may go into
-release 21). Fourteen drives from `120` to `168`: **31 knocks at 2,000 to 3,000 rpm, every one cylinder 2's**,
-23 of them on `166` and `167`; its retard over 6° for 7.3 s on `166`, 2.4 s on `167` and never on the other twelve (*measured*).
-In the original's listing:
-- **the threshold**: at 2,040 rpm cylinder 2 has the highest of the four already (`0xA0B5` + 15, 174 in the first column for 171 / 171 /
-  169 on 1 / 3 / 4), so "the highest the factory gives any cylinder there" above is no step at all. The highest it gives
-  anywhere is 179 (cylinder 4 from 5,880 rpm), 6 % more: 5 of the 13 decisions `167` has with their level at 2,000 to 3,000 rpm lie under it. All of them
-  would want 188, a fifth more than today and over anything the factory has.
-- **the limit**: how far a cylinder's retard may stand from the four's mean, by engine speed, slot `0x01EA`, `0xA1ED`:
-  6 / 7 / 8 / 12 / 14 / 14 / 13 / 8 / 6 / 6 steps at 760 / 1,480 / 1,720 / 2,000 / 2,520 / 3,000 / 4,000 / 5,000 / 5,520 / 6,200 rpm. **12 and 14 at
-  2,000 and 2,520 to 6 hold one cylinder alone at 6°**, two bytes, for whichever of the four it is; the value it
-  remembers for the region is held with it, to 7.5°.
-
-### C89. Cylinder 3's later spark at the top, in warm air
-
-Release 20 gives cylinder 3 two steps more from 5,880 rpm **only where its own cell gives one
-at all**, and that fades in from a load of 110: rounded, from 117 (`m59tune.cyl_step`; three steps
-at 117, none at 116). In air at 10 °C the car stands over it: on `166` 121 in the middle over
-6,240 rpm, under 117 in 3 to 7 % of the seconds there. The charge falls with the intake air's
-warmth, some 4 to 7 % from 10 to 30 °C (*general*), so over some 6,200 rpm **a summer's day would
-leave cylinder 3 without the three steps where it knocked** (*reasoned*; no pull over 5,900 rpm in
-warm air is on file). Found by the first two images driven side by side (`lab/README.md`, *A new
-image beside the one before it*), the desk's load standing 6 to 8 under the car's there. The two
-steps given from a load of 110 whatever the cell rounds to would do. **Nothing asks for it in
-winter**, and a warm pull with a knock of 3's over 6,200 rpm would.
-
-### C90. Cylinder 4 richer at a light load
-
-*The owner*, 31/12/2026: as few misfires while driving as can be, and the lambda by cylinder may stand uneven for it.
-What it rests on is `engine-health/refuted.md` D21, *Cylinder 4 at a light pedal, by the fuel it is given*
-(`lab/light.py`).
-
-- **What**: in 4's fuel map the rows at 2,000, 3,000 and 4,000 rpm: **+3 at the loads 36 and 43, +1 at 50**, nothing from 60
-  up; 1, 2 and 3 untouched. Nine bytes, no code. 4 then stands at +4 at 2,000 rpm, as its row at 1,480 rpm
-  always has, at +3 at 3,000, and falls to today's at 60. 5th at 65–85 km/h (`A6` 40–75) loses a part of its level mixture under `A6` 60.
-  4 burns 2.4 % richer than 1 at `A6` 30–48 today (0.1 % on releases 11 and 12): 3.2 with +1, 4.0 with +2, 4.7 with +3.
-- **What to expect** (*modelled*): 4's misfires at a light pedal from 0.46 to 0.1–0.3 a minute, its weak strokes to a third, its
-  roughness 0.85 → 0.6–0.7; those at the pedal's release fewer too, the same cells (*reasoned*). The lambda controller there
-  −0.6 %. Not none: the car had 0.27 a minute on that fuel.
-- **Why not more**: +4 and up was never driven there, and buys a twentieth of a count a minute.
-- **How it would be read**: `light.py dose`, two or three drives; one drive's counts come in bunches.
-- **Against**: a write for some three small misfires fewer in ten minutes at a light pedal, which nobody feels; the converter does not mind them.
-  So with the next image, not for its own sake. It cannot be tried over CAN: since release 16 the tuning has no fuel cell
-  for a light load alone, and `fuel 4 part` reaches 5th.
-
-### C91. The air let go more slowly at a release
-
-*The owner*, 1/1/2027, after a drive in a new Škoda Superb: the whole car jerks far less there
-as the pedal is let go and in a change of gear; the engine's work should not fall away at once,
-the engine braking and the fuel's cut kept; the cut's wait may grow from 1.2 s to 2 s at the
-most if that were the only way. **His word takes C52 up again** (declined 27/12), and the
-ECU's part of the jerk is a symptom of its own since, **S33** (`engine-health/open.md`; the
-play, S31, stays closed). What it rests on: `engine-health/refuted.md` D28, *Read again
-1/1/2027*, and `ecu/README.md`, *The dashpot*.
-
-- **What the Superb has that no image gives** (*general*): a throttle the ECU moves itself,
-  so the torque is led through nought by a rule; a flywheel of two masses; softer mounts.
-  Here the plate is on a cable, the air behind it is let go by the idle positioner alone, and
-  the drive has 27 to 36° of crank of play. **The play stays. What an image can move is how
-  hard it is met.**
-- **What is felt is not the fuel's cut** (*measured*): the kick is over by 0.6 s, the cut
-  comes at 1.0 to 1.6 s and leaves nothing in the engine's speed against the road's. **The
-  cut's wait is left as it is**: longer, it would take 5 to 9 % of the cuts away and nothing
-  of the kick.
-- **What sets the kick** (*measured*): the torque the engine takes in the quarter second
-  behind its crossing of nought, to about the square root — and that is the dashpot's pace,
-  a curve of six bytes on the engine speed (0.32 s at 2,000 rpm, 0.23 at 3,000).
-- **What**: that curve slower from 1,000 to 3,000 rpm and as it is from 4,000, in both its
-  copies, and the A/C's own where it would be the quicker: **12 / 14 / 16 / 22 / 28 / 34 today,
-  8 / 9 / 11 / 15 / 28 / 34 for 1.5 times as slow, 6 / 7 / 8 / 11 / 28 / 34 for twice.** Not as
-  three images: **one image whose pace is a cell of the tuning over CAN** (`ecutune.py`, step
-  0 today's, 1 and 2 the slower two; 0 by itself and after a write; all 22 cells are taken, so one
-  that is no longer used gives up its name from that release on, as the fuel's `low` ones did), some twenty bytes of code
-  behind the curve's lookup at `0x206AB`, reached through the dispatch to bank 9 — bank 8 is
-  full. The three are then driven one after another on one evening, and the way back is a
-  request, not a write; a step between them, 1.25 times, costs nothing more. The target map, the spark, the cut and the idle are not touched.
-- **What to expect** (*modelled* on 149 releases; a model of this kind failed once, D28): in
-  gear the kick × 0.86–0.89 at 1.5 times and × 0.79–0.83 at twice, and the deceleration
-  there as slowly again — half of it at 0.45 and 0.6 s for 0.3, all of it in the end. **In a
-  change of gear more**: the clutch opens 0.53 s after the pedal at the median and the play
-  is met at 0.47–0.6 s today, behind the clutch's opening in about half the changes; at 1.5
-  times it would be met at some 0.65–0.7 s and at twice at 0.8 s, behind the opening in
-  more than four changes of five and in nineteen of twenty — the kick before the clutch
-  mostly not there. **Not the Superb's**: a tenth to a fifth in gear.
-- **The price, and it is certain**: with the clutch open the engine falls as much later. It
-  is 243 rpm down 0.8 s behind the pedal today and 503 at 1.0 s, and his upshifts already
-  close the clutch with the engine 351 rpm over the new gear's speed (`166`); that would
-  grow by some 340 rpm at 1.5 times and 670 at twice, 0.8 to 1.0 s behind the pedal (*modelled*, and poorly: D28), for the clutch to take up
-  or the change to wait for — the Superb's own habit. The flare as the clutch opens (45 rpm
-  today) grows with it. Over 4,000 rpm nothing changes: a change of gear out of a pull is
-  as today. With the brake pedal down the dashpot runs as without (*measured*): 0.3 s more
-  of some 10 Nm is under 0.1 m/s of the car's speed.
-- **How it would be read**: `tools/liftscan.py`, on one drive — three rounds of the same road, a round a
-  step, each some thirty releases in 3rd and 4th from a light pedal at 2,000–2,800 rpm and
-  ten upshifts: the kick in gear (95 ± 4 rpm in 3rd, 91 ± 6 in 4th, 90 ± 3 in 5th today), the kick before
-  the clutch, the engine over the new gear at the clutch's closing, the flare. **Kept**: the
-  kick a tenth down or more and the hang one he does not mind; his word decides, and the
-  kept step is then the next image's own curve.
-- **A second form, only if the first gains and the hang is what stops it**: the slow curve
-  only while the engine's speed stands on a gear's own at the road's speed, the factory's
-  once the clutch has let it leave — code that asks for a gear, some thirty bytes more.
-- **Looked at and not proposed**: *the released pedal's spark* — release 7 let it fall with
-  the load, which put its fall of 20° into the crossing, and the kick grew (19 ± 3 % at the
-  wheels, D28; 7 ± 4 % in the engine's speed in 5th); a table that lets it fall later still
-  feeds the hang with the clutch open and was declined as C30. *A hold before the air is let
-  go*: the engine flares under an open clutch. *A spark ramped late before the cut*: the cut
-  is not felt. *The fuel's cut later*: above.
-- **With it**, as the image is written anyway: C89 and C90.
-
 ## D. A record of every drive — why
 
 ### D1. A stub in the loom for the USBtin
@@ -507,7 +380,7 @@ that are not here were done or taken into the plan. The figures behind each:
   (`refuted.md` D21, *The heat of a long drive*). C38's kin. Back if a captured motorway drive
   shows a fixed four that is clean cold and over the limit hot.
 - **C52** the air let go more slowly at a release (27/12) — its model failed its one test; S31 is accepted.
-  **Taken up again at his word, 1/1/2027: C91** — its pace over CAN, read on the car and not on a model.
+  **Taken up again at his word, 1/1/2027** (C91): its pace over CAN is in release 21, read on the car and not on a model.
 - **C57** time back in a pass at speed (27/12) — not needed then; taken up as C75.
 - **C75** room in a pass (30/12) — tried in release 19: the status's CRC a half byte at a time, the trim's
   part out of a pass with nothing for it. It paid for the knock's counts and gave 0.1 ms at a light load;

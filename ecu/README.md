@@ -37,7 +37,7 @@ SHA-256; every image is checked against it before use.
 | `m59tune.py` | **the spark and the fuel off the idle moved over CAN** (`…-tel9`; *The correction, its cells and its limits*, below): the correction's record, the requests, the code beside the maps, the same rules in Python, the desk checks; **`recipe`** builds an image with it (`tune_recipes.json`), **`image`** runs the checks on that very image |
 | `m59try.py` | **the idle's settings, tried against each other** (`…-tel9` from release 12 on, written 25/12; its section below): the crank's last tooth in the idle's timed spark, the injection's end, the curves halved, the order of blocks, the coils' interrupt mended, **and from release 13 the front probe's threshold raised at the idle**; the same rules in Python and the desk's checks; holds no ECU code |
 | `m96cpu.py`, `m59ecu.py` | **the whole ECU at the desk** (*The whole ECU at the desk*, below; *the owner*, 23/12/2026): the processor, every instruction with its interrupts and their transfers by the PTS; and the board round it — the banks, the RAM, the timers and compare channels, the crank wheel, the sensors, the CAN controller, the watchdog. An image runs on it from its reset as it is |
-| `preflash.py` | **the gate before a write**: 77 checks of an image on that ECU at the car's pace (format 20), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
+| `preflash.py` | **the gate before a write**: 80 checks of an image on that ECU at the car's pace (format 21), its verdict kept by SHA-256 in `preflash.json` with what the image costs the ECU; `flash_m59.py write` refuses an image without a passed one |
 | `m59shift.py` | **an upshift at every moment** (*An upshift at every moment*, below; 28/12/2026): the gate's upshift begun at a hundred moments of a second, the original beside, the altitude factor the throttle model reads at its reset value and learnt — at which the ECU takes the model's load in the meter's place and for how long; the owner's images and side file, read only |
 | `m59replay.py` | **the ECU at the desk driven by a recording** (*The ECU at the desk driven by a recording*, below; 28/12/2026): a stretch of a `-tel9` capture put on the board every 10 ms — speed, air, plate, idle switch, both probes, intake air — and the desk's own frames set beside the car's: the load, the cap, the spark, the lambda controller; `--phases N` the stretch at N moments of the air mass meter's diagnosis; the owner's image and side file, read only |
 | `budgets.py` | **what an image costs the ECU**, beside the original: the table in the repository's README — flash, RAM, processor, bus — from the gate's verdicts; `--write` puts it there, and `test_budgets.py` is red until a new release's figures stand in it (*What an image costs*, below) |
@@ -1438,8 +1438,39 @@ the air regulator every 20 ms):
   in the first 1.5 s the same to a count (42 releases against 259).
 
 What a slower curve would do at a release, and what it would cost in a
-change of gear: `docs/engine-health/refuted.md` D28, *Read again 1/1/2027*,
-and `docs/proposals.md` C91.
+change of gear: `docs/engine-health/refuted.md` D28, *Read again 1/1/2027*.
+
+### The dashpot's pace over CAN — release 21, built 1/1/2027
+
+- **Where**: the curve's lookup at `0x206AB` leaves for 24 bytes of ours in the common area (`0x06C68`), those for bank 9
+  (`m59try.build_pace`, `build_order`'s `pace` part). The common area is full with them.
+- **The rule** (`m59try.pace_share`): under 4,000 rpm the smaller of the ECU's own byte — the A/C's curve with that on —
+  and the curve without the A/C cut by the step's part: 85 and 128 of 256, whole to 3,000 rpm and gone at 4,000. **12 / 14 /
+  16 / 22 / 28 / 34 at 0, 8 / 9 / 11 / 15 / 28 / 34 at 1, 6 / 7 / 8 / 11 / 28 / 34 at 2.** Reckoned and not a table: a read of data
+  from `0xC000` up is the RAM's whatever bank is named, and under it there was no room.
+- **The step is the tuning's cell 12**, `pace` (`m59tune.PACE_CELL`), to release 20 cylinder 1's fuel at full
+  throttle from 4,000 rpm; cells 15, 18 and 21 are spare. Over 2 is taken as 2, and `ecutune.py` sends none.
+- **The fuel's cut waits for the air** (read for it): the cut's last gate wants `D262` bit 3, set at `0x184D6` while `CF59`,
+  the dashpot's high byte, is under 5 — or the load under `D384`. Its count of 1.2 s runs as it did and the cut then waits:
+  **at the desk 1.2 s behind the pedal at 0 and at 1, 1.57 s at 2 from 2,500 rpm; 1.57, 1.49, 1.39 and 1.13 s at 2 from 1,950,
+  2,200, 2,900 and 3,500.**
+
+### Cylinder 2's sound at 2,000 to 3,000 rpm — release 21, built 1/1/2027
+
+*The owner*, 1/1/2027: the knocks the ECU books to 2 there spoil the record of every drive, and are most likely the exhaust's
+resonance; gone altogether if it can be, only there, and not at full throttle.
+
+- **The threshold table knows no throttle** (ten rows of engine speed by five of noise, a table a slot), so the condition is in the
+  decision's own code (`m59try.build_knock`, `hum_limit`): slot 3, `A4` 50 to 75 (2,000 to 3,039 rpm), the full-load
+  flag `88` bit 0 down — **a level over the ECU's own limit is then held to that and a quarter of it.** One that does not pass
+  is no knock: no retard, in no count, in no ring. It goes on with `F5` for `FA`, as a decided one does, so the slot's reference does not
+  learn the sound. The level outright (`D296`, 179) counts as before.
+- **Why a quarter**: the thirteen of `167` with their level stood at 1.03 to 1.18 of the limit. The table's own highest anywhere is 6 %
+  over cylinder 2's there, which would leave eight of the thirteen.
+- **The flag comes up** at a plate of 65 to 70°, at once from a hundred seconds behind the start; before that under 4,200 rpm
+  not for ten seconds (*above*, the lambda controller): there the quarter holds at any pedal.
+- **Behind it the retard's room** (`0xA1ED`, `m59img.RETARD_AT`; a recipe's `retard`): 12 and 14 at 2,000 and 2,520 rpm to 6. At the desk
+  one cylinder alone knocking is held at 11.25 and 13.5° at 2,200 and 2,700 rpm on release 20, 5.25° on 21.
 
 ## The lambda controller — read 16/12/2026
 
@@ -8782,6 +8813,20 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
 - **At the desk**: `m59tune.py`'s, `m59bus.py`'s and `m59try.py`'s checks on the image, **the gate, format 20, 77 of 77**,
   with `--changes maps` against release 19.
 
+### Release 21 — the dashpot's pace over CAN, cylinder 2's sound no knock, 4 richer at a light pedal; built 1/1/2027
+
+*The owner*, 1/1/2027 (`docs/engine-health/plan.md`, *Release 21*). **`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`**,
+**release 21**, SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; 11,169 bytes from the original. **The gate running, no verdict yet.**
+
+- **The pace and the sound**: *The dashpot's pace over CAN*, *Cylinder 2's sound at 2,000 to 3,000 rpm*, above.
+- **Cylinder 4's fuel**: 2,000 rpm 133 / 132 / 129 at the loads 36 / 43 / 50 for 130 / 129 / 128, 3,000 rpm 131 / 130 / 127 for 128 / 127 /
+  126, 4,000 rpm 133 / 130 / 127 for 130 / 127 / 126 (`docs/engine-health/refuted.md` D21, *Cylinder 4 at a light pedal*).
+- **Cylinder 3 at the top** (`m59tune.TOP_ANY`): the two steps later from 5,880 rpm wherever its cell is a step later and the load 110 and
+  over; to release 20 only where the cell rounded to one, from 117.
+- **The fuel's four cells at full throttle are gone** (none was ever used past release 11): one is the pace, three act on nothing, and the
+  wrapper of bank 7 is shorter by them.
+- The code is version 11; what the tuning, the idle and the learnt idle air begin on are release 20's.
+
 ## The whole ECU at the desk — `m96cpu.py`, `m59ecu.py`, built 23/12/2026
 
 **Asked by the owner** (23/12/2026: an emulator of the ECU, used beside the
@@ -9229,6 +9274,9 @@ nothing**: the desk then leaves injections and sparks out. With `M59_DESK_EXTRAS
 | the camshaft's edge on its page (the same images; format 16) | the camshaft's pin 0, +5, −5 and +10 half teeth from its place at the start, and jumped five more at an 820 rpm idle: page 11's byte by one a half tooth, no fault filed — from release 20 none but our own (format 19) —, no reset, the sparks on |
 | a camshaft out of its place filed (an image that files it; format 19, from release 20; what the bus says of it format 20) | the engine at the idle, at 2,600 and at 3,400 rpm, the camshaft's pin at the car's place and jumped there: +6, +5, −4 and −6 half teeth file P0016 once, of the right side, confirmed at once with the engine lamp on (its bulb test of 3.1 s waited out), within 2.4 s at the idle and 5.6 at 2,600 rpm, sporadic a second behind the way home; **the record read off 0x6B6's page 6, its three parts, is what the memory held as each part was sent, cell by cell, the count of the records with it** (bytes 3, 5 and 6 of a record never travel) — our code, the side, present or sporadic, filed once, the engine speed and the load of the filing, the same in all four readings — with the edge out, home again beside a page 11 in its place (one of the same round of pages), and after the ignition off and on with the memory kept from either (the audit's A036.2); +4 and −3 file nothing; over 3,000 rpm nothing until the engine is back under it; the belt out before the start: filed; the sender's level standing: the ECU's own P0341 alone; stopped and started with the belt right: nothing; no reset, the sparks on |
 | cylinder 3's spark at the top (format 19, from release 20) | full throttle at 5,600, 6,000, 6,200 and 6,400 rpm at the loads the car has there: the ECU's four bytes the rule's, cylinder 3's two steps later than its cell gives over 5,880 rpm and as before under it, the other three's unmoved, the ignition reading them |
+| the dashpot's pace at a release (format 21, from release 21) | the pedal let go in gear at 1,600, 2,500 and 4,400 rpm at the paces asked for over CAN, the throttle body's adaptation given as done: the cell falls every pass by the rule's share, to the count; at 0 as the original's, at 4,400 rpm at 2 as well; the fuel's cut comes, by 2 s |
+| how far one cylinder alone is held back (format 21) | full throttle at 2,200, 2,700 and 3,400 rpm, the knock sensor's level raised for one cylinder alone: its retard comes to the image's own room over the four's mean and no further, the others' stay at nought |
+| cylinder 2's sound at 2,000 to 3,000 rpm (format 21, from release 21) | the sensor's level led up and down over every cylinder's limit for five seconds at 2,500 rpm and half throttle, 2,500 rpm and full throttle, 3,400 rpm and half throttle: every decision the rule's by the registers it was entered with; within a quarter over the limit cylinder 2's none at the first and every one at the other two, the other three's every one |
 | the crank's teeth on the fuel cut (an image that reads them; format 17, from release 19) | an overrun at 2,000 rpm with the fuel cut for four seconds, the crank uneven by cylinder (cylinder 3 slower behind its dead centre, 2 faster); the pedal let go at speed and pressed again; the idle, 2,000 rpm with the pedal held, the cut at 3,000 rpm; **the cut again (format 18, A035.2): once on the whole ECU, and 384 times on the routine by itself, 30 to 768 passes behind the last, on three speeds of an even ring, the cut away or the engine out of the speeds** | each figure added is what the ECU's own four stamps of that segment give, to the count, none twice, 85 % and more of the segments in; by the page's names 3 less 2 and 1 less 4 as given; page 12 a pair after the other; the first segment 0.3 s behind the cut's coming and none behind its end; a pass no more than 0.3 ms over the original's; the sums at nought everywhere else; no fault, no reset; the wait begun anew at every cut and no segment put together of two |
 | the learnt idle air at its reset (format 14) | the 54 bytes at `0x0C40E` the factory's or a recipe's; a power on with the RAM all `00`, all `FF` and noise: the working word, where an idle began and the two kept cells of the A/C off on the image's word, the A/C's two on `8000`, the remainders nought, the original beside; half a minute of a warm idle: the word within one step of it, no fault the original does not file |
 | the bus and the processor under their ceilings (format 8) | the image and the original each for two seconds at the warm idle, the trim's conditions met, and at 6,150 rpm and full throttle, half a second of each instruction by instruction: **the frames that are not the factory's four take no more than 8 % of the bus's bits** — every bit on the wire, the stuffed ones too, each frame at its own period — and **the processor spends no more than 4 % of its time in the image's own bytes**; no reset (*What an image costs*, below) |

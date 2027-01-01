@@ -20,10 +20,10 @@ import m59tel
 import m59tune
 
 RELEASE = 10
-NAMES = m59tune.cell_names()
+NAMES = m59tune.cell_names(20)             # (from 21 on the pace and three spare cells: `test_the_pace`)
 FULL4000 = NAMES.index("full 4000")
 with open(ecutune.RECIPES, encoding="utf-8") as _f:
-    SETS = m59tune.sets_of(next(iter(json.load(_f).values()))["sets"])
+    SETS = m59tune.sets_of(next(iter(json.load(_f).values()))["sets"], 20)
 
 
 def status(release):
@@ -144,7 +144,23 @@ class TheRequests(unittest.TestCase):
         self.assertEqual((code, port.sent), (2, []))
         self.assertIn("full 4000 goes from -8 to +7", text)
         self.assertIn("NOT SENT: fuel 2 high goes from +0 to +7",
-                      run(Port(), ("cell", NAMES.index("fuel 2 high"), -1))[1])
+                      run(Port(), ("cell", NAMES.index("fuel 2 high"), -1), release=10)[1])
+
+    def test_the_pace(self):
+        """From release 21 the dashpot's pace, 0 to 2, and three cells that act on nothing."""
+        port = Port(release=21)
+        self.assertEqual(ecutune.parse_cells("pace=1", 21), {12: 1})
+        code, text = run(port, ("cell", 12, 1), release=21)
+        self.assertEqual((code, port.cells[12]), (0, 1))
+        self.assertIn("pace +0 -> +1", text)
+        code, text = run(port, ("cell", 12, 2), release=21)
+        self.assertEqual((code, port.cells[12], len(port.sent)), (0, 2, 2))
+        code, text = run(port, ("cell", 12, 3), release=21)
+        self.assertEqual((code, len(port.sent)), (2, 2))
+        self.assertIn("pace goes from +0 to +2", text)
+        code, text = run(port, ("cell", 15, 1), release=21)
+        self.assertEqual((code, len(port.sent)), (2, 2))
+        self.assertIn("spare 2 acts on nothing in release 21", text)
 
     def test_a_numbered_set_and_back_to_nought(self):
         port = Port()

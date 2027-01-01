@@ -120,6 +120,25 @@ below, and in `refuted.md` D21.
 
 # Part 1 — what to do
 
+## Next — release 21 written, then three rounds of one road
+
+1. **The write**, as *The protocol after every change* and *After every write* have it:
+   `cyli-…-pace-knock6-tel9`, SHA-256 `811ec009d4d0d31a7f4ffa85c5c368a47a1ed132795b51b80aac830b861cd6a6`; `python ecu/preflash.py --verdict` of it: *may be written*. The
+   converter stays 10.0.
+2. **Before the first start**: twenty seconds with the ignition on, the accelerator once to the floor as the
+   positioner is quiet: `python tools/firstlook.py CAPTURE --release 21`, GO; then `python tools/ecutune.py --expect own
+   --release 21`.
+3. Driven warm, the stand after the write at `standready.py`'s GO. On the way to it, or behind it, **once from low to the top of
+   3rd** at full throttle, as he would anyway.
+4. **Three rounds of the same road**, some ten minutes each, at the pace 0, then 1, then 2. In each: **some thirty
+   releases of a light pedal in 3rd and 4th at 2,000 to 2,800 rpm**, the clutch left alone, a second and a half each; **ten changes up as he always
+   makes them**; **five pull-aways in 2nd and 3rd through 2,000 to 3,000 rpm**, the pedal at half to three quarters.
+5. Between the rounds, standing at the idle, the capture stopped, **each on his word**:
+   `python tools/ecutune.py --cell "pace=1" --confirm --running --release 21`, then a new capture; for the third
+   `"pace=2"` the same way.
+6. **At the end the pace he liked best**: standing there, or back by `"pace=1"`, then `"pace=0"` (one step a request); and if it is not 0,
+   kept: `python tools/ecutune.py --keep --confirm --persistent --running --release 21`.
+
 ## The tyres' check — once, when he chooses
 
 The converter's 10.0 is in the car since 31/12/2026, the display in order, the tyres taught
@@ -248,8 +267,8 @@ the image's own and no byte past 124 to 140; 0x6B2 says which.
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
-  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 19 since 30/12:
-  releases 19 and 20 have passed it, **every earlier one, release 18 too, is run anew in the cloud
+  own recipe, `preflash.py --verdict` *may be written* (the gate's format is 21 since 1/1:
+  **every release before 21, 20 too, is run anew in the cloud
   first** and is refused until then; **release 19**, SHA-256
   `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`, the same spark and idle, nothing over CAN behind
   it; **release 18**, SHA-256
@@ -651,6 +670,46 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
+## Release 21 — why, and how it is read
+
+*The owner*, 1/1/2027: the jerk at a release of the pedal softened as far as the ECU can, the engine braking and the
+fuel's cut kept (S33), and with it every open proposal for the ECU; the same day, as it was being built: cylinder 2's sound at 2,000
+to 3,000 rpm to be got rid of altogether — only there, and not at full throttle. **Built 1/1/2027** (`../../ecu/README.md`, *Release 21*;
+`../../ecu/changelog.md`), the code version 11, **the gate running, no verdict yet: not to be written before it has passed**. Cylinders 1 / 2 / 3 / 4, a step 0.75 °CA.
+
+**The pace, and why it is tried over CAN** (was C91; what sets the kick: `refuted.md` D28, *Read again 1/1/2027*). The
+engine falls through the driveline's play as fast as the idle positioner lets the air go; slower, the play is met more
+softly and the engine hangs longer with the clutch open. Which of the two weighs more is his to feel, and a model of it
+failed once (D28). So one image, three paces, one evening.
+- **The fuel's cut comes later at the pace of 2, and that was not meant**: the factory cuts only once `CF59` is under 5, the air all
+  but run out (`D262` bit 3, `0x184C9`). At the desk, a release from 2,500 rpm in gear: 1.2 s behind the pedal at 0 and 1,
+  **1.57 s at 2**; 1.28 and 1.57 at 1,950 rpm; 1.12 and 1.13 at 3,500. Under his 2 s everywhere. In 4th and 5th, where the cut's own wait is 1.0 and 0.8 s, the pace
+  of 1 holds it to some 1.2 as well (*reasoned*).
+- **Predicted** (`liftscan.py`, its rows by the pace that stood; *modelled*): in gear the kick × 0.86–0.89 at 1 and × 0.79–0.83 at 2, from
+  95 / 91 / 90 rpm in 3rd / 4th / 5th; into the clutch the play met before its opening in some 135 of 146 today, in under half at 1
+  and in a few of a hundred at 2; the engine at the clutch's closing in a change up some 340 and 670 rpm higher than today's 150.
+- **It is kept** where the kick is a tenth down or more and he does not mind the hang; the pace he keeps is the next image's own,
+  and S33 closes. **None of them worth it**: 0, and S33 closes all the same, on that.
+
+**Cylinder 2's sound** (was C87). Every knock decided at 2,000 to 3,000 rpm on `120`–`168` was 2's; where the
+plate was looked up (`146`, `156`, `166`, `167`) never past 112 of its counts, 49°, where the full-load flag comes up at 65 to 70°; page 13's thirteen on
+`167` at 1.03 to 1.18 of the limit. **A quarter more there, for 2 alone, with the flag down**, is over all of them and leaves a real
+knock, which is louder or comes at full throttle, to be decided. Behind it one cylinder alone is held back no more than 6°.
+- **Predicted**: on the pull-aways of the three rounds **no knock of 2's at 2,000 to 3,000 rpm at part throttle** (`167` had thirteen), page 11
+  counting none; at full throttle and over 3,000 rpm as before.
+- **One or two still**: louder than any seen; page 13's level says by how much. **A knock he hears there**: told at once, and the quarter goes out again.
+- **What it costs if it is a knock after all**: a mild one of 2's at part throttle there is no longer answered.
+
+**Cylinder 4 at a light pedal** (was C90). **Predicted**: its counts at a light steady pedal (`closedflag.py`; `enginemap.py`'s `map_d14`)
+0.1 to 0.3 a minute for 0.46; the lambda controller there −0.6 %. Two or three drives' worth: one drive's counts come in bunches.
+
+**Cylinder 3 at the top** (was C89). Nothing to be seen in this air: 3 to 7 % of `166`'s seconds up there. It is for the summer.
+
+**The idle is release 20's**: `changecheck.py check NN --before 167 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda=
+--record release21`, where the drive holds a standing idle of four minutes; none is asked for.
+
+**The way back** is release 20 by a write, nothing over CAN behind it; the pace alone is a request.
+
 ## Release 20 — why, and how it is read
 
 *The owner*, 30/12/2026, behind release 19's first drive: the function that watches for the belt,
@@ -708,7 +767,7 @@ cylinders' own steps fade in from 110 to 138: its two steps later stood there as
 it now has two more.
 - **Where the load stands under 117 it has none of them**: the two more hang on its own cell's one, which
   rounds to nought there. On `166` that was 3 to 7 % of the seconds over 6,240 rpm, so a knock of 3's up
-  there is read with its load beside it; in warm air it would be more (`../proposals.md`, C89).
+  there is read with its load beside it; in warm air it would be more (release 21 gives them from 110 on).
 - **Predicted**, on forty seconds over 5,900 rpm in 4th in air under 15 °C: **cylinder 3 knocks twice
   at the most** (5 in 46 s before), 1 and 4 not at all, 2 no more than once.
 - At 3,800 to 5,900 rpm as on `166`: the four no more than 0.25 a 10 s, none of 1 and 4, one at most.
@@ -841,7 +900,7 @@ compression; `165`, its first idle):
   times in 46 s** — release 20's (above; `refuted.md` D21, *Release 19's drive*).
 - **Cylinder 2 at 12.75° of retard pulling away in 2nd**, twice, at 2,540 to 2,640 rpm: four decisions
   within a quarter of a second that 12° less spark did not end — by that the exhaust's resonance and no knock
-  (*reasoned*; S17, `../proposals.md` C87).
+  (*reasoned*; S17; *Release 21*, above).
 - **The counts against the tool's telling: right.** The ECU's own 1 / 15 / 6 / 0 beside the tool's 1 /
   12 / 6 / 0 (cylinder 2's three more lie most likely in those two bursts, one cycle after the next,
   where a frame every 40 ms shows two rises as one, *reasoned*), stored retards put back 3 / 51 / 3 / 0 beside 3 / 40 / 3 / 0.

@@ -185,12 +185,26 @@ class TheBelt(unittest.TestCase):
 
 
 class ThePlaces(unittest.TestCase):
+    def test_cylinder_2s_sound(self):
+        """The owner, 1/1/2027: a quarter more for cylinder 2 alone, at 2,000 to
+        3,000 rpm, and never at full throttle."""
+        f = y.hum_limit
+        self.assertEqual([f(s, 62, 0, 32) for s in range(4)], [32, 32, 32, 40])
+        self.assertEqual([f(3, a, 0, 32) for a in (49, 50, 75, 76)], [32, 40, 40, 32])
+        self.assertEqual((f(3, 62, 1, 32), f(3, 62, 0, 240)), (32, 255))
+        self.assertEqual(t.FIRING[y.HUM_SLOT], 2)
+
+    def test_the_dashpots_pace(self):
+        self.assertEqual([[y.pace_share(s, r) for r in (25, 38, 50, 75, 100, 125)] for s in (0, 1, 2, 7)],
+                         [[12, 14, 16, 22, 28, 34], [8, 9, 11, 15, 28, 34], [6, 7, 8, 11, 28, 34],
+                          [6, 7, 8, 11, 28, 34]])
+
     def test_no_part_meets_another(self):
         with t.tel9():
             spans = sorted((a, a + len(b)) for a, b, _ in y.placed())
         for (_, end), (start, _) in zip(spans, spans[1:]):
             self.assertLessEqual(end, start)
-        self.assertEqual(m59tune.DATA_END, y.FULL_STUB)     # the tuning's sets, the lambda
+        self.assertEqual(m59tune.DATA_END, y.PACE_STUB)     # the tuning's sets, the lambda
         self.assertLessEqual(next(b for a, b in spans if a == y.FULL_STUB), y.DATA)   # controller's
         #                                                     way round at full load, the tables
         end = next(b for a, b in spans if a == y.TRAMP9)

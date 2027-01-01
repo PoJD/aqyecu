@@ -1067,7 +1067,7 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 77)
+        self.assertEqual(len(p.CHECKS), 80)
         # format 19 (release 20; was docs/proposals.md C85): a camshaft out of its place filed, cylinder 3's spark
         # at the top, the camshaft's pin where the car has it
         for name, f in (("a camshaft out of its place filed", p.moved), ("cylinder 3's spark at the top", p.top)):

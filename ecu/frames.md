@@ -245,7 +245,9 @@ release 16 four of its 22 cells are each cylinder's own spark at full
 throttle** — cells 11, 14, 17 and 20, cylinders 1, 2, 3, 4, 0.75 °CA a step, −8
 to +7 (`cyl 1` to `cyl 4`; `README.md`, *Release 16*). To release 15 they were
 the fuel factor at full throttle to 3,000 rpm, which no recipe and no request
-ever moved: **on every capture before release 16 they are nought**, and a
+ever moved. **From release 21 cell 12 is the dashpot's pace** (`pace`, 0 to 2;
+`README.md`, *The dashpot's pace over CAN*), to release 20 the fuel at full throttle from 4,000 rpm of cylinder 1,
+and cells 15, 18 and 21 act on nothing. **On every capture before release 16 those four are nought**, and a
 reader that does not know them reads nought as before. The record's size, its
 pages and its CRC are as they were.
 

@@ -1118,7 +1118,9 @@ class State:
                "step": self._given(), "spark": None,
                "factor": [self.f1.get(f"factor{c}") for c in CYLS],
                "fuel_step": [None] * 4, "at_work": None, "band": False,
-               "cyl": bool(self.status and (self.status.get("release") or 0) >= m59tune.CYL_FROM)}
+               "cyl": bool(self.status and (self.status.get("release") or 0) >= m59tune.CYL_FROM),
+               # from release 21 the dashpot's pace at a release of the pedal stands in `fuel 1 high`'s cell
+               "paced": bool(self.status and (self.status.get("release") or 0) >= m59tune.PACE_FIRST)}
         if self.f1.get("spark_all") is not None:
             out["spark"] = round(m59tel.scaled2("spark_all", self.f1["spark_all"]), 2)
         load, speed = self.f0.get("load"), None if self.rpm is None else int(self.rpm / m59tune.RPM)
@@ -1129,7 +1131,7 @@ class State:
                     / (m59tune.FUEL_WHOLE - m59tune.FUEL_FROM))
             # how much of each cylinder's three cells is in its fuel now
             out["at_work"] = [round(fade * x, 2) for x in
-                              (1 - full, full * (1 - high), full * high)]
+                              (1 - full, full * (1 - high), 0 if out["paced"] else full * high)]
             if out["cyl"]:                      # the middle cell: the cylinder's spark, by its own window
                 only = [0] * m59tune.CELLS
                 only[m59tune.cell_of("cyl", 1)] = -m59tune.SPARK_MOST
@@ -1142,7 +1144,10 @@ class State:
                 "kind": r["kind"], "set": r["set"], "number": r["number"],
                 "refused": r["refused"], "fell": r["fell"], "full": r["cells"][:6],
                 "part": r["cells"][6:10],
-                "fuel": [r["cells"][10 + 3 * k:13 + 3 * k] for k in range(4)]}
+                "fuel": [r["cells"][10 + 3 * k:12 + 3 * k] + [0 if out["paced"] else r["cells"][12 + 3 * k]]
+                         for k in range(4)]}
+            if out["paced"]:
+                out["record"]["pace"] = r["cells"][m59tune.PACE_CELL]
             if out["cyl"]:
                 out["each"] = self._each(r, speed, load)
             # a tuning stands: a step, a set, a kept one or the guard's fall -- anything but the
@@ -1153,7 +1158,7 @@ class State:
                              or (r["set"], tuple(r["cells"])) != own)
             if out["at_work"]:
                 out["fuel_step"] = [
-                    round(m59tune.fuel_word(128 << 8, r["cells"], c, speed, load) / 256 - 128, 2)
+                    round(m59tune.fuel_word(128 << 8, r["cells"], c, speed, load, r["release"]) / 256 - 128, 2)
                     for c in CYLS]
         return out
 

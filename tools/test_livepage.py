@@ -330,7 +330,7 @@ class TheTuning(unittest.TestCase):
                                   m59bus.encode(can_id, 0, cells)), self.t)
 
     def record(self, release=10, halves=(7, 8), **more):
-        names = m59tune.cell_names()
+        names = m59tune.cell_names(20)
         rec = m59tune.record({names.index(n): v for n, v in self.STEPS.items()},
                              kind=1, release=release, number=6, base=1, **more)
         for page in halves:
@@ -370,6 +370,24 @@ class TheTuning(unittest.TestCase):
         got = self.shown()
         self.assertEqual(got["at_work"], [0.5, 0.26, 0.24])
         self.assertAlmostEqual(got["fuel_step"][1], 0.5 * 2 + 0.5 * 0.48 * 4, delta=0.1)
+
+    def test_from_release_21_the_dashpots_pace(self):
+        self.st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6(
+            (128, 138, 134, 128), m59tel.SRC_IMAGE, 21, 0, True))), self.t)
+        names = m59tune.cell_names(21)
+        rec = m59tune.record({names.index("pace"): 2, names.index("fuel 2 part"): 2}, kind=1, release=21, number=7, base=1)
+        for page in (7, 8):
+            self.put(m59bus.REST, page=page, **{f"tune{k}": rec[k] for k in range(14)})
+        self.engine(4300, 140)
+        got = self.shown()
+        self.assertEqual((got["paced"], got["record"]["pace"], got["on"]), (True, 2, True))
+        self.assertEqual(got["record"]["fuel"][0], [0, 0, 0])     # no fuel of cylinder 1's
+        self.assertEqual((got["at_work"][2], got["fuel_step"]), (0, [0, 0, 0, 0]))
+        self.engine(2400, 60)
+        self.assertEqual(self.shown()["fuel_step"], [0, 2, 0, 0])
+        with open(os.path.join(os.path.dirname(os.path.abspath(livepage.__file__)), "livepage.html"),
+                  encoding="utf-8") as f:
+            self.assertIn("r.pace", f.read())
 
     def test_from_release_16_the_middle_cell_is_the_cylinders_spark(self):
         self.record()

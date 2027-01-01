@@ -1396,7 +1396,7 @@ def tel9_code(version, path=None):
 
 
 MAP_FIELDS = ("spark", "air", "closed", "closed_load", "cut_load", "cap", "vent", "jump", "warm",
-              "idle_air", "fuel")
+              "retard", "idle_air", "fuel")
 
 
 def fuel_moved(maps, moved):
@@ -2080,6 +2080,37 @@ def jump_cells(pair):
     return {LAMBDA_JUMP_DATA + i: (JUMP_OLD, pair[1]) for i in range(2)}
 
 
+# ---- how far one cylinder's knock retard may leave the four's mean ------------
+# (README, *Knock control*, *How far one cylinder may be held back*). Ten bytes by
+# engine speed, 0.75 degCA each, read without interpolation at 0x11952 and made into
+# the mean plus and less that (`D2B7`, `D2B8`); two slots of the calibration's two
+# variants point to these same bytes. Each cylinder alone is then held at a third
+# more: 6 steps let one stand 8 over nought, 6 degCA. A recipe's `retard`:
+# {"2000": [12, 6], ...}, the original's and the new one, never over the original's.
+RETARD_AT = 0x0A1ED
+RETARD_RPM = (760, 1480, 1720, 2000, 2520, 3000, 4000, 5000, 5520, 6200)
+RETARD_OLD = (6, 7, 8, 12, 14, 14, 13, 8, 6, 6)
+RETARD_LEAST = 4                  # 4 degCA for one alone: under it a knock's own two steps
+#                                   and the next find no room
+
+
+def retard_cells(moved):
+    """{address: (the original's byte, the new one)} of a recipe's `retard`."""
+    if not isinstance(moved, dict) or not moved:
+        raise ValueError("`retard` is {rpm: [the original's, the new one]}")
+    out = {}
+    for rpm, pair in moved.items():
+        if int(rpm) not in RETARD_RPM:
+            raise ValueError(f"`retard` has no point at {rpm} rpm (they are: {', '.join(map(str, RETARD_RPM))})")
+        i = RETARD_RPM.index(int(rpm))
+        if (not isinstance(pair, list) or len(pair) != 2 or pair[0] != RETARD_OLD[i]
+                or isinstance(pair[1], bool) or not isinstance(pair[1], int)
+                or not RETARD_LEAST <= pair[1] <= RETARD_OLD[i]):
+            raise ValueError(f"`retard` at {rpm} rpm is [{RETARD_OLD[i]}, {RETARD_LEAST} to {RETARD_OLD[i]}]")
+        out[RETARD_AT + i] = tuple(pair)
+    return out
+
+
 def spark_recipe(entry, recipes):
     """RECIPES' form of one entry of spark_recipes.json."""
     base = entry.get("from")
@@ -2122,6 +2153,11 @@ def spark_recipe(entry, recipes):
         for i in range(1, len(WARM_SPARK_OLD)):
             cells.pop(WARM_SPARK_DATA + i, None)
         cells.update(warm_cells(entry["warm"]))
+    if "retard" in entry:
+        for a, (old, new) in retard_cells(entry["retard"]).items():
+            cells.pop(a, None)
+            if new != old:
+                cells[a] = (old, new)
     if "jump" in entry:
         for a, (old, new) in jump_cells(entry["jump"]).items():
             if a in cells and cells[a][0] != old:
