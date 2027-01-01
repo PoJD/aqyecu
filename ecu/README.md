@@ -1380,6 +1380,67 @@ rpm (was `docs/proposals.md`, C34; closed by the owner 24/12). (2) *A second rul
 that bit is not read, and every cut measured waited its 0.8 to 1.2 s, so
 none was by it.
 
+### The dashpot — how the air is let go at a release; read 1/1/2027
+
+**Asked by the owner** (1/1/2027, after a drive in a new Škoda Superb: the
+whole car jerks far less there at a release and in a change of gear — can
+the ECU let the engine's work go less abruptly, the engine braking and the
+fuel's cut kept?). The idle positioner is this ECU's dashpot (*The closed
+throttle's flag*, above), and its rule is a map and a curve
+(`python3 ecu/m96dis.py original.bin 0x2060B 0x206D0`; bank 8, run with
+the air regulator every 20 ms):
+
+- **The cell is `CF58`**, added to the idle's air demand at `0x053B0`
+  (`CE8E` + `CF58` = `CE90`, which the positioner's characteristic turns
+  into its outputs; *The altitude factor, the throttle model and the
+  cap*, below).
+- **Its target while the pedal is held** is a map of 8 × 8, slot `0x03AA`
+  (`0xAEE6`; with the A/C on, `C5` bit 0, slot `0x03AC`, `0xAF8E`, the
+  same bytes): by `D259` — 0 / 2 / 12 / 23 / 35 / 46 / 69 / 185 — and the
+  engine speed, 1,000 / 1,520 / 2,000 / 2,520 / 3,000 / 3,520 / 4,000 /
+  5,000 rpm. `D259` is made at `0x1828B`: the positioner's place in the
+  plate's counts (`D260`, made of `CE8A` at `0x1826C`) less the plate's own reading
+  (`0182`) — *reasoned*: how far the pedal holds the plate off the
+  positioner — **and nought with the closed throttle's flag set**
+  (`0x18281`). Its row at 0 is all nought, its row at 2 is 0 / 12 / 25 /
+  44 / 60 / 79 / 94 / 106, its last 34 … 200: the positioner follows the
+  plate up, further the faster the engine turns. While the target is at or
+  over the cell, and `D25C` (a speed of the plate, `0x18310`–`0x18341`,
+  not read to its end) is nought, the cell takes the target at once
+  (`0x20667`–`0x20678`).
+- **Once the pedal is let go the target is nought and the cell goes to it
+  by a share of what is left, every 20 ms** (`0x20687`–`0x206C6`; the step
+  `0x002C0`: the cell less the difference × the byte / 256; the period's
+  word, `0x72C6`, is nought: every pass of the routine). The byte is a
+  curve on the engine speed, **slot `0x03AE`, `0xB036`: 12 / 14 / 16 / 22 /
+  28 / 34 at 1,000 / 1,520 / 2,000 / 3,000 / 4,000 / 5,000 rpm** — a time
+  constant of 0.43 / 0.37 / 0.32 / 0.23 / 0.18 / 0.15 s. **With the A/C on
+  another, slot `0x03B0`, `0xB052`: 5 / 8 / 13 / 22 / 28 / 34** — 1.0 /
+  0.64 / 0.39 s to 2,000 rpm, the same above. (C52's note of 24/12 had this
+  second curve for the clutch: it is the A/C's, and this car's ECU has no
+  clutch switch — 0x280's clutch bit is never set.)
+- **Switched off** (the cell nought) with `D140` bit 5 or `C0FA` bit 1
+  set, a fault of the positioner (`C0EC` bit 0) or its adaptation not done
+  (`C4C4` bit 6 clear); what the first two are is not read. **The brake is
+  not among them**: on the car the plate falls alike with the brake pedal
+  down (below).
+- **A second set** of the four stands behind them — slots `0x03B2` to
+  `0x03B8`: `0xAF3A` and `0xAFE2`, the map some ten counts higher, and
+  `0xB044` and `0xB060`, the two curves byte for byte — reached by the
+  variant's offset `C5C2`; which set this car runs is not read, and **a
+  change of the curve is made in both copies**.
+- **On the car** (`117`–`168`, releases in gear with the pedal let go for
+  1.5 s and more; a scratch reading, as D28's): the plate falls from the
+  flag to 37 % of its way in **0.37 / 0.31 / 0.27 / 0.24 s at 1,500–2,000 /
+  2,000–2,500 / 2,500–3,200 / 3,200–4,200 rpm** (27, 82, 64 and 32
+  releases), the curve's 0.33 / 0.29 / 0.25 / 0.20; over 4,200 rpm 0.26 for
+  0.15, the positioner's own pace (*reasoned*). With the brake pedal down
+  in the first 1.5 s the same to a count (42 releases against 259).
+
+What a slower curve would do at a release, and what it would cost in a
+change of gear: `docs/engine-health/refuted.md` D28, *Read again 1/1/2027*,
+and `docs/proposals.md` C91.
+
 ## The lambda controller — read 16/12/2026
 
 Found by the independent audit's A006.2 and **read again here, every

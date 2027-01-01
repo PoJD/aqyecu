@@ -7731,7 +7731,9 @@ gearbox side (`refuted.md` D15). The crank pulley's damper fine by eye.
 **Closed at the owner's word, 27/12, with S30 (D27), as accepted**: by the recordings
 the same play taken up from the other side as the net torque goes through nought
 (*reasoned*), not the fuel's cut and not the spark's table. It is still felt; no
-change of the ECU is planned for it. **What would revive it**: the jerk grown.
+change of the ECU is planned for it (a proposal since 1/1/2027, at his question:
+`../proposals.md` C91; *Read again 1/1/2027*, below). **What would revive it**: the
+jerk grown.
 
 **S31 as it stood** (moved here whole; a symptom or a hypothesis named below
 without a file is `open.md`'s unless it has been settled since, in *Hypotheses
@@ -7810,6 +7812,54 @@ What is known beside it:
   of the driveline by the spark runs only at 960–2,200 rpm and does nothing that
   can be measured at a release. Untried: how fast the air is let go
   (it was `../proposals.md` C52, declined by the owner 27/12/2026), on the word of that same model.
+- **Read again 1/1/2027** (*the owner*, after a drive in a new Škoda Superb: far less
+  of a jerk of the whole car there at a release and in a change of gear; could the
+  ECU let the engine's work go less abruptly, the engine braking and the fuel's cut
+  kept, the cut's wait up to 2 s if it were the only way). **No new observation of
+  this car, and the symptom stays closed as accepted.** 1,411 releases with the car
+  moving on `94`–`168`, 465 of them in gear with the brake untouched and the pedal
+  let go 1.2 s and more; the engine's speed less the gear's own at the road's speed
+  ("the twist"), the ECU's torque as 0x280's b1 less b6 at `lab/road.py`'s 1.06 Nm a
+  count; *measured* unless marked; scratch scripts. How the air is let go is in
+  `../../ecu/README.md`, *The dashpot*.
+  - **The course of a release from a light pedal** (release 7 on, 2,000–2,600 rpm):
+    the flag at 0; the plate falls with the dashpot, 37 % of its way left at 0.3 s;
+    the load 45 → 26 at 0.3 s → 20 at 0.5 s → 14 at 1 s; the ECU's net torque through
+    nought at 0.29 s; **the engine falls 40 to 65 rpm under the gear's speed by
+    0.47–0.6 s and swings back** — the play crossed and met; the spark falls 20° from
+    0.4 to 0.8 s, as the load goes through 26 to 22; the fuel is cut at 1.0 to 1.6 s.
+    The car's deceleration is half there at 0.24–0.34 s and nine tenths at 0.62–0.78.
+  - **The kick's size** (the twist from its lowest to its swing back, 1,800–3,200 rpm,
+    release 7 on): **63 ± 6 rpm in 3rd, 80 ± 6 in 4th, 90 ± 2 in 5th** (32, 25 and 65
+    releases); before release 7 69 ± 7, 83 ± 7 and 84 ± 3 (16, 8, 16) — in the engine's
+    speed release 7's table is told in 5th alone, 7 ± 4 % more.
+  - **It goes with how much torque the engine takes in the quarter second behind the
+    crossing**: in 3rd a fall of 37 rpm under the gear's speed at 4.0 Nm, 56 at 6.8, 67
+    at 10.1 (thirds of 56 releases); over 257 releases in 3rd to 5th the fall as that
+    torque to the power 0.58 ± 0.05, 0.45 ± 0.06 with the engine speed held. A play of
+    one size crossed under a torque gives the square root (*general*): **half the
+    torque there is some 0.7 of the kick, and nothing takes the play out.**
+  - **The fuel's cut is not in it**: the twist's swing in the 0.35 s behind a cut is
+    32 / 33 / 22 rpm in 3rd / 4th / 5th (20, 44, 101 cuts), and 34 / 27 / 26 in the same
+    window just before it. Of 595 cuts from release 9 on, 28 would not come with the
+    wait 0.4 s longer and 52 with 0.8 s — the pedal back first. **A longer wait moves
+    nothing of the kick**, which is over a second before the cut.
+  - **In a change of gear the kick comes just before the clutch**: the clutch lets the
+    engine go 0.53 s after the flag at the median (0.44 to 0.61 the quartiles, 460
+    releases), where the play is met at 0.47–0.6 s. With the clutch open the engine
+    holds its speed for some 0.3 s (45 rpm up at the median, 60 and more in 38 % of
+    39), is 243 rpm down at 0.8 s and 503 at 1.0 s; **on `166` his upshifts close the
+    clutch with the engine 351 rpm over the new gear's speed** (`tools/revmatch.py`,
+    101 upshifts, 0.7 s a shift).
+  - **The ECU's torque stretched in time behind the flag** (*modelled*: the measured
+    course of each of 149 releases, the fall of the kick by the law above): 8.1 Nm in
+    that quarter second today, 6.2 with the air let go 1.5 times as slowly and 5.4
+    with twice — **the kick × 0.86–0.89 and × 0.79–0.83**, the crossing at 0.42 and
+    0.55 s for 0.29, behind the clutch's opening in most changes of gear; and the
+    engine that much later in falling with the clutch open. The ECU's figure is near
+    the free engine's own fall (−17 to −19 Nm at 0.8–1.1 s, where the fall is 20 Nm's),
+    but a model of this kind failed release 7's test (above): **an estimate, to be
+    measured on the car** — `../proposals.md` C91.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
 whose two candidates are named in it (the ECU's own table, by the car

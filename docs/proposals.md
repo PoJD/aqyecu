@@ -12,7 +12,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **A proposal, never the plan.** Nothing here is a step until the owner names it.
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
-- **A new number follows the highest ever used**: A8, C90, D3, E16, F31.
+- **A new number follows the highest ever used**: A8, C91, D3, E16, F32.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was
@@ -49,6 +49,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | C89 | cylinder 3's two later steps at the top kept down to a load of 110, for warm air | a byte or two of the code; before the summer, with an image built for another reason |
 | C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | **likely never**: the resonance is put right first; only if 2 knocks on after it; an image |
 | C90 | cylinder 4 three steps richer at a light load, from no other cylinder | an image; with the next one written for another reason |
+| C91 | the air let go more slowly at a release, its pace a cell of the tuning over CAN: today's, 1.5 times and twice as slow | an image with some twenty bytes of code; F32 first; one drive of three rounds |
 
 ## D. A record of every drive
 
@@ -67,6 +68,7 @@ None open: all closed 30/12/2026 (*the owner*). What was taken is
 | | what | needs |
 |---|---|---|
 | F15 | the learnt engine: the fourth round's verdicts on the captures behind `164`; the engine over 6,000 rpm and cold | an hour behind the drive, `lab/` |
+| F32 | `tools/liftscan.py`: every release of the pedal, in gear and into the clutch — the torque's course, the kick, the engine's fall | half a day; before C91 is driven |
 
 ## G. A new board
 
@@ -312,6 +314,68 @@ What it rests on is `engine-health/refuted.md` D21, *Cylinder 4 at a light pedal
   So with the next image, not for its own sake. It cannot be tried over CAN: since release 16 the tuning has no fuel cell
   for a light load alone, and `fuel 4 part` reaches 5th.
 
+### C91. The air let go more slowly at a release
+
+*The owner*, 1/1/2027, after a drive in a new Škoda Superb: the whole car jerks far less there
+as the pedal is let go and in a change of gear; the engine's work should not fall away at once,
+the engine braking and the fuel's cut kept; the cut's wait may grow from 1.2 s to 2 s at the
+most if that were the only way. **His word takes C52 up again** (declined 27/12). What it
+rests on: `engine-health/refuted.md` D28, *Read again 1/1/2027* (S31, closed as accepted, and
+it stays so), and `ecu/README.md`, *The dashpot*.
+
+- **What the Superb has that no image gives** (*general*): a throttle the ECU moves itself,
+  so the torque is led through nought by a rule; a flywheel of two masses; softer mounts.
+  Here the plate is on a cable, the air behind it is let go by the idle positioner alone, and
+  the drive has 27 to 36° of crank of play. **The play stays. What an image can move is how
+  hard it is met.**
+- **What is felt is not the fuel's cut** (*measured*): the kick is over by 0.6 s, the cut
+  comes at 1.0 to 1.6 s and leaves nothing in the engine's speed against the road's. **The
+  cut's wait is left as it is**: longer, it would take 5 to 9 % of the cuts away and nothing
+  of the kick.
+- **What sets the kick** (*measured*): the torque the engine takes in the quarter second
+  behind its crossing of nought, to about the square root — and that is the dashpot's pace,
+  a curve of six bytes on the engine speed (0.32 s at 2,000 rpm, 0.23 at 3,000).
+- **What**: that curve slower from 1,000 to 3,000 rpm and as it is from 4,000, in both its
+  copies, and the A/C's own where it would be the quicker: **12 / 14 / 16 / 22 / 28 / 34 today,
+  8 / 9 / 11 / 15 / 28 / 34 for 1.5 times as slow, 6 / 7 / 8 / 11 / 28 / 34 for twice.** Not as
+  three images: **one image whose pace is a cell of the tuning over CAN** (`ecutune.py`, step
+  0 today's, 1 and 2 the slower two; 0 by itself and after a write), some twenty bytes of code
+  behind the curve's lookup at `0x206AB`, reached through the dispatch to bank 9 — bank 8 is
+  full. The three are then driven one after another on one evening, and the way back is a
+  request, not a write; a step between them, 1.25 times, costs nothing more. The target map, the spark, the cut and the idle are not touched.
+- **What to expect** (*modelled* on 149 releases; a model of this kind failed once, D28): in
+  gear the kick × 0.86–0.89 at 1.5 times and × 0.79–0.83 at twice, and the deceleration
+  there as slowly again — half of it at 0.45 and 0.6 s for 0.3, all of it in the end. **In a
+  change of gear more**: the clutch opens 0.53 s after the pedal at the median and the play
+  is met at 0.47–0.6 s today, behind the clutch's opening in about half the changes; at 1.5
+  times it would be met at some 0.65–0.7 s and at twice at 0.8 s, behind the opening in
+  more than four changes of five and in nineteen of twenty — the kick before the clutch
+  mostly not there. **Not the Superb's**: a tenth to a fifth in gear.
+- **The price, and it is certain**: with the clutch open the engine falls as much later. It
+  is 243 rpm down 0.8 s behind the pedal today and 503 at 1.0 s, and his upshifts already
+  close the clutch with the engine 351 rpm over the new gear's speed (`166`); that would
+  grow by some 400 rpm at 1.5 times and 600 at twice (*modelled*), for the clutch to take up
+  or the change to wait for — the Superb's own habit. The flare as the clutch opens (45 rpm
+  today) grows with it. Over 4,000 rpm nothing changes: a change of gear out of a pull is
+  as today. With the brake pedal down the dashpot runs as without (*measured*): 0.3 s more
+  of some 10 Nm is under 0.1 m/s of the car's speed.
+- **How it would be read**: F32, on one drive — three rounds of the same road, a round a
+  step, each some thirty releases in 3rd and 4th from a light pedal at 2,000–2,800 rpm and
+  ten upshifts: the kick in gear (63 ± 6 rpm in 3rd, 80 ± 6 in 4th today), the kick before
+  the clutch, the engine over the new gear at the clutch's closing, the flare. **Kept**: the
+  kick a tenth down or more and the hang one he does not mind; his word decides, and the
+  kept step is then the next image's own curve.
+- **A second form, only if the first gains and the hang is what stops it**: the slow curve
+  only while the engine's speed stands on a gear's own at the road's speed, the factory's
+  once the clutch has let it leave — code that asks for a gear, some thirty bytes more.
+- **Looked at and not proposed**: *the released pedal's spark* — release 7 let it fall with
+  the load, which put its fall of 20° into the crossing, and the kick grew (19 ± 3 % at the
+  wheels, D28; 7 ± 4 % in the engine's speed in 5th); a table that lets it fall later still
+  feeds the hang with the clutch open and was declined as C30. *A hold before the air is let
+  go*: the engine flares under an open clutch. *A spark ramped late before the cut*: the cut
+  is not felt. *The fuel's cut later*: above.
+- **With it**, as the image is written anyway: C89 and C90.
+
 ## D. A record of every drive — why
 
 ### D1. A stub in the loom for the USBtin
@@ -358,6 +422,18 @@ other ways of teaching, the kept models on `147`–`164` and a larger network:
 It would not answer a rule never run better than the twin. It could give the engine off
 the idle without each mechanism reasoned, the falls' tail, and a second opinion. Nothing
 waits for it.
+
+### F32. `tools/liftscan.py` — every release of the pedal
+
+S31 was read twice by scratch scripts (24/12/2026, 1/1/2027), and the second reading had to
+be made anew. A tool from the ECU's frames and the bus alone: every turn of the closed
+throttle's flag with the car moving, **in gear** — the plate, the load, the spark and the
+ECU's net torque behind it, when the torque goes through nought, how far the engine falls
+under the gear's speed and swings back, the car's deceleration and when half of it is there,
+the cut — and **into the clutch** — when the clutch opens, the flare, the engine's fall, and
+with `revmatch.py` the engine over the new gear at the clutch's closing; by gear, by engine
+speed and by the tuning's step that stood (C91). `aftercapture.py` would run it. **Before
+C91 is driven**, so that what is expected is written in its terms first.
 
 ## G. A new board — what one would carry, if ever made for another reason
 
@@ -438,6 +514,7 @@ that are not here were done or taken into the plan. The figures behind each:
   (`refuted.md` D21, *The heat of a long drive*). C38's kin. Back if a captured motorway drive
   shows a fixed four that is clean cold and over the limit hot.
 - **C52** the air let go more slowly at a release (27/12) — its model failed its one test; S31 is accepted.
+  **Taken up again at his word, 1/1/2027: C91** — its pace over CAN, read on the car and not on a model.
 - **C57** time back in a pass at speed (27/12) — not needed then; taken up as C75.
 - **C75** room in a pass (30/12) — tried in release 19: the status's CRC a half byte at a time, the trim's
   part out of a pass with nothing for it. It paid for the knock's counts and gave 0.1 ms at a light load;
