@@ -354,9 +354,11 @@ def own_four(recipe):
     for _ in range(len(TUNE_RECIPES)):
         if recipe not in TUNE_RECIPES:
             break
-        moved = {**TUNE_RECIPES[recipe].get("maps", {}).get("fuel", {}), **moved}
+        for c, cells in TUNE_RECIPES[recipe].get("maps", {}).get("fuel", {}).items():
+            if "idle" in cells:       # one that moves the cylinder's map elsewhere alone leaves it (release 21's 4)
+                moved.setdefault(c, cells["idle"][1])
         recipe = TUNE_RECIPES[recipe].get("from")
-    return [moved.get(str(c), {}).get("idle", [0, own[c]])[1] for c in CYLS]
+    return [moved.get(str(c), own[c]) for c in CYLS]
 
 
 def trim_room(four, own, reach):
