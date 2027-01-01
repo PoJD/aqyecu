@@ -179,9 +179,11 @@ older response says of its symptoms and hypotheses is in `evidence.md` now.
 | A037.1b | accepted | 1/1/2027 | `ecu/preflash.py` (`sounded`, `room`, `hum`), `ecu/test_preflash.py`, `ecu/preflash.json`; `ecu/README.md`, *The gate before a write* |
 | A037.1c | accepted | 1/1/2027 | `ecu/changelog.md` |
 | A037.2a to A037.2d | accepted | 1/1/2027 | `tools/liftscan.py` (`planned`, `pace_at`, `releases`, `ratio`, `half`), `tools/test_liftscan.py`; `plan.md` Part 2 *Release 21* |
+| A037.2e | accepted | 1/1/2027 | `tools/liftscan.py` (`span`), `tools/test_liftscan.py` |
 | A037.3a, A037.3b | accepted | 1/1/2027 | `tools/ecutune.py` (`session`, `verdict`), `tools/test_ecutune.py` |
 | A037.3c | accepted | 1/1/2027 | `tools/livepage.py`, `tools/test_livepage.py` |
 | A037.3d | accepted | 1/1/2027 | `ecu/preflash.py` (`read_as`, `top`), `ecu/test_preflash.py` |
+| A037.3e | accepted | 1/1/2027 | `ecu/tel_releases.json` |
 
 ---
 
@@ -5031,3 +5033,5 @@ Everything but one is closed by him; his `pace2.py` reproduced, exit 0. Neither 
   bound goes through `liftscan.span()`, to the millisecond the capture's clock has — his three (the plan's 1.5 s, the cut's 2.2 s, the records' 4 s a side) and the reader's others with them (the pedal open before, the frames' gaps, the
   window's two ends). *Tested* at seven origins, both sides of each bound, a record at 4.001 s on either side refused, and 1,499 / 1,500 / 1,501 and 2,199 / 2,200 / 2,201 ms at every seventh millisecond from 1 to 9 s; the test fails on the code before.
   His script with the wanted answers in its table passes whole. `164`, `167` and `168` read word for word as before.
+
+**Round 3 (on `fd49f8f`): A037 closed by the auditor**, every ID ([`r21/round-3.md`](../audit/engine-health/r21/round-3.md)); no approval of a write, as he says himself: that is the owner's.
