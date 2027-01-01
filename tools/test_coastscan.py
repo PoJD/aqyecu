@@ -235,12 +235,15 @@ class AgainstTheFixtures(unittest.TestCase):
         (30/12, evening), the first drive on release 19, some ten minutes of
         it overrun for the compression -- 165, its first idle, has none; and 95 in
         tel9r20drive, 167, and 22 in tel9r20tyres, 168 (31/12, night), the
-        first drive on release 20 and the tyres' straight on from it.
+        first drive on release 20 and the tyres' straight on from it; and 84 in
+        tel9r21drive, 169, 43 in tel9r21pace1, 170, and 52 in tel9r21pace2, 171
+        (1/1/2027, night), the three rounds on release 21 at the dashpot's pace
+        of 0, 1 and 2, most of them releases made for it.
 
         Counted per log, so a change to the detector shows where it moved
         rather than only that the total did.
         """
-        self.assertEqual(self.total, 3812)
+        self.assertEqual(self.total, 3991)
         self.assertEqual(self.per_log, {"17_drive_property_z1.txt": 4,
                                         "19_postfix_drive_z1.txt": 72,
                                         "24_mafswap_drive_z1.txt": 33,
@@ -348,7 +351,10 @@ class AgainstTheFixtures(unittest.TestCase):
                                         "164_tel9r18spark3_z1.txt": 35,
                                         "166_tel9r19drive_z1.txt": 107,
                                         "167_tel9r20drive_z1.txt": 95,
-                                        "168_tel9r20tyres_z1.txt": 22})
+                                        "168_tel9r20tyres_z1.txt": 22,
+                                        "169_tel9r21pace0_z1.txt": 84,
+                                        "170_tel9r21pace1_z1.txt": 43,
+                                        "171_tel9r21pace2_z1.txt": 52})
 
     def test_the_cut_does_not_engage_the_moment_the_pedal_comes_up(self):
         """0.41-39.48 s after a real lift across the corpus, never at once.
