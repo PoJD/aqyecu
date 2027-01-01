@@ -431,8 +431,8 @@ ecu/              the engine ECU (M5.9.2): Stage Z's image tools; no image
                   (`refuted.md` D30); **every line at the car carries `--release 21`**; `ecu/README.md`,
                   *Release 21*, *The dashpot's pace over CAN*, *Cylinder 2's sound at
                   2,000 to 3,000 rpm*, `docs/engine-health/plan.md`, *Release 21*);
-                  **release 22, `…-belt-pace1-knock6-tel9`, built 2/1/2027, the
-                  gate not finished, not written** (*the maintainer*, 2/1/2027: the pace he kept the image's
+                  **release 22, `…-belt-pace1-knock6-tel9`, built 2/1/2027, through the
+                  gate, not written** (*the maintainer*, 2/1/2027: the pace he kept the image's
                   own, so that it outlives the battery): release 21 with `pace` at 1 in
                   its set 1 and default, three bytes; the code version 11, the gate's
                   format 22 (an image's own pace run with nothing asked); `ecu/README.md`,

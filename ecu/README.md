@@ -8845,7 +8845,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
 
 *The owner*, the night of 1–2/1/2027 (`docs/engine-health/plan.md`, *Release 22*): the pace he kept, so that it outlives a battery taken off. **`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9`**,
 **release 22**, SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; 11,176 bytes from the original, three from release 21: `0x6C63`, the pace's cell of set 1, 0 → 1; `0x6CCA`, the sets' check;
-`0xBDE0`, the balance of the image's sum. The gate, format 22, not finished: no verdict yet.
+`0xBDE0`, the balance of the image's sum. Through the gate, 83 of 83, format 22.
 
 - **Where it begins**: as cylinders 2 and 3's steps do, from the recipe's set 1 and its default; a KEEP over CAN still goes before it, and a battery off comes back to it.
 - **The gate asks the image's own pace with nothing sent**, from 2,500 rpm in 4th and 2,050 in 3rd, beside 0, 1 and 2 asked for: 12 and 11 of 256 a pass at the release's start, the cut at 1.48 and 1.54 s, 1.73 s the latest of all its runs.

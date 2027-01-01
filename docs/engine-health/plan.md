@@ -670,7 +670,7 @@ before a warm stop has always brought it first (`94` to `144`).
 
 *The owner*, 1–2/1/2027, behind release 21's three rounds: the pace of 1 kept, and made the image's own so that it outlives
 the battery; if nothing else in the evening's captures wanted mending, built at once. **Nothing did** (*Release 21*, *Read*, below). **Built
-2/1/2027** (`../../ecu/README.md`, *Release 22*; `../../ecu/changelog.md`): release 21 with `pace` at 1 in its numbered set 1, **one byte and its two sums**;
+2/1/2027** (`../../ecu/README.md`, *Release 22*; `../../ecu/changelog.md`): release 21 with `pace` at 1 in its numbered set 1, **one byte and its two sums**; through the gate, 83 of 83, format 22;
 the code version 11, every map, the idle, the trim and the spark release 21's.
 
 - **What the car does with it is what it does today**, release 21 with the pace kept over CAN. So it is written when he chooses, and not for its own sake alone.

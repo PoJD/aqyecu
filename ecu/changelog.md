@@ -104,8 +104,8 @@ for its write; until then everything new joins it.
 
 ## Release 22 — built 2/1/2027, not written
 
-SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; 11,176 bytes from the original, **three from release 21**; **the gate at its
-format 22 not finished, no verdict yet**, against release 21. *The owner*, the night of 1–2/1/2027, behind release 21's three rounds
+SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; 11,176 bytes from the original, **three from release 21**; **through the gate at its
+format 22**, 83 of 83, against release 21. *The owner*, the night of 1–2/1/2027, behind release 21's three rounds
 (`docs/engine-health/plan.md`, *Release 22*). **The converter stays 10.0.**
 
 - **The pace of 1 is the image's own**: at a release of the pedal the air is let go one and a half times as slowly as by the factory's rule, from the first start,
