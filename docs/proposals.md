@@ -47,7 +47,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 |---|---|---|
 | C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` to `168` read further (`plan.md`, *What `166` to `168` have left to give*); an image |
 | C89 | cylinder 3's two later steps at the top kept down to a load of 110, for warm air | a byte or two of the code; before the summer, with an image built for another reason |
-| C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | **likely never**: the resonance is put right first; only if 2 knocks on after it; an image |
+| C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | an image; with release 21, if he confirms it (1/1/2027: the resonance's source is not found) |
 | C90 | cylinder 4 three steps richer at a light load, from no other cylinder | an image; with the next one written for another reason |
 | C91 | the air let go more slowly at a release, its pace a cell of the tuning over CAN: today's, 1.5 times and twice as slow | an image with some twenty bytes of code; F32 first; one drive of three rounds |
 
@@ -277,10 +277,23 @@ without ending them: a real knock ends long before (*reasoned*). *The owner*: th
 in that range (S17). Two ways, neither taken into release 20 at his word: the threshold of cylinder
 2's own at 2,040 rpm raised to the highest the factory gives any cylinder there, and the limit of
 the retard at 2,000 to 3,000 rpm lowered to 6°. **The first deafens it to a real knock by as much,
-the second leaves one 6° to end in.** What it costs as it is: a second of some 12° less spark in a
-pull away. **The owner, 30/12: kept, most likely never made** — the cause is put right, the exhaust's
-resonance, and the knock looked at again only if 2 still knocks after it. **Release 20's page 13 speaks for a
+the second leaves one 6° to end in.** What it costs as it is: some 12° less spark in a
+pull away, and the value put back at later presses (below). **The owner, 30/12: most likely never made, the
+exhaust's resonance put right first; 1/1/2027: before him again** (below). **Release 20's page 13 speaks for a
 sound, and does not name it** — four decisions as loud while the spark goes 9° later (`167`, `refuted.md` D21, *Release 20's drive*).
+
+**Read again 1/1/2027** (*the owner*: the source of the resonance is still not found, so it may go into
+release 21). Fourteen drives from `120` to `168`: **31 knocks at 2,000 to 3,000 rpm, every one cylinder 2's**,
+23 of them on `166` and `167`; its retard over 6° for 7.3 s on `166`, 2.4 s on `167` and never on the other twelve (*measured*).
+In the original's listing:
+- **the threshold**: at 2,040 rpm cylinder 2 has the highest of the four already (`0xA0B5` + 15, 174 in the first column for 171 / 171 /
+  169 on 1 / 3 / 4), so "the highest the factory gives any cylinder there" above is no step at all. The highest it gives
+  anywhere is 179 (cylinder 4 from 5,880 rpm), 6 % more: 5 of the 13 decisions `167` has with their level at 2,000 to 3,000 rpm lie under it. All of them
+  would want 188, a fifth more than today and over anything the factory has.
+- **the limit**: how far a cylinder's retard may stand from the four's mean, by engine speed, slot `0x01EA`, `0xA1ED`:
+  6 / 7 / 8 / 12 / 14 / 14 / 13 / 8 / 6 / 6 steps at 760 / 1,480 / 1,720 / 2,000 / 2,520 / 3,000 / 4,000 / 5,000 / 5,520 / 6,200 rpm. **12 and 14 at
+  2,000 and 2,520 to 6 hold one cylinder alone at 6°**, two bytes, for whichever of the four it is; the value it
+  remembers for the region is held with it, to 7.5°.
 
 ### C89. Cylinder 3's later spark at the top, in warm air
 
@@ -319,9 +332,10 @@ What it rests on is `engine-health/refuted.md` D21, *Cylinder 4 at a light pedal
 *The owner*, 1/1/2027, after a drive in a new Škoda Superb: the whole car jerks far less there
 as the pedal is let go and in a change of gear; the engine's work should not fall away at once,
 the engine braking and the fuel's cut kept; the cut's wait may grow from 1.2 s to 2 s at the
-most if that were the only way. **His word takes C52 up again** (declined 27/12). What it
-rests on: `engine-health/refuted.md` D28, *Read again 1/1/2027* (S31, closed as accepted, and
-it stays so), and `ecu/README.md`, *The dashpot*.
+most if that were the only way. **His word takes C52 up again** (declined 27/12), and the
+ECU's part of the jerk is a symptom of its own since, **S33** (`engine-health/open.md`; the
+play, S31, stays closed). What it rests on: `engine-health/refuted.md` D28, *Read again
+1/1/2027*, and `ecu/README.md`, *The dashpot*.
 
 - **What the Superb has that no image gives** (*general*): a throttle the ECU moves itself,
   so the torque is led through nought by a rule; a flywheel of two masses; softer mounts.
@@ -339,7 +353,8 @@ it stays so), and `ecu/README.md`, *The dashpot*.
   copies, and the A/C's own where it would be the quicker: **12 / 14 / 16 / 22 / 28 / 34 today,
   8 / 9 / 11 / 15 / 28 / 34 for 1.5 times as slow, 6 / 7 / 8 / 11 / 28 / 34 for twice.** Not as
   three images: **one image whose pace is a cell of the tuning over CAN** (`ecutune.py`, step
-  0 today's, 1 and 2 the slower two; 0 by itself and after a write), some twenty bytes of code
+  0 today's, 1 and 2 the slower two; 0 by itself and after a write; all 22 cells are taken, so one
+  that is no longer used gives up its name from that release on, as the fuel's `low` ones did), some twenty bytes of code
   behind the curve's lookup at `0x206AB`, reached through the dispatch to bank 9 — bank 8 is
   full. The three are then driven one after another on one evening, and the way back is a
   request, not a write; a step between them, 1.25 times, costs nothing more. The target map, the spark, the cut and the idle are not touched.
@@ -354,7 +369,7 @@ it stays so), and `ecu/README.md`, *The dashpot*.
 - **The price, and it is certain**: with the clutch open the engine falls as much later. It
   is 243 rpm down 0.8 s behind the pedal today and 503 at 1.0 s, and his upshifts already
   close the clutch with the engine 351 rpm over the new gear's speed (`166`); that would
-  grow by some 400 rpm at 1.5 times and 600 at twice (*modelled*), for the clutch to take up
+  grow by some 340 rpm at 1.5 times and 670 at twice, 0.8 to 1.0 s behind the pedal (*modelled*, and poorly: D28), for the clutch to take up
   or the change to wait for — the Superb's own habit. The flare as the clutch opens (45 rpm
   today) grows with it. Over 4,000 rpm nothing changes: a change of gear out of a pull is
   as today. With the brake pedal down the dashpot runs as without (*measured*): 0.3 s more

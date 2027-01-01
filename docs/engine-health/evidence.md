@@ -11,7 +11,7 @@ beside it. It ends when the investigation does.
 | part | what is in it |
 |---|---|
 | [*Where it stands*, drive by drive](#where-it-stands-drive-by-drive--to-27-december-2026) | history, closed 27/12: each image and drive as it left the picture |
-| [The symptoms](#the-symptoms) | S1, S2, S3, S14, S17, S22, S26, S28 — **new readings go here** |
+| [The symptoms](#the-symptoms) | S1, S2, S3, S14, S17, S22, S26, S28, S33 — **new readings go here** |
 | [How the symptoms relate](#how-the-symptoms-relate--what-is-measured) | the links between them |
 | [The open hypotheses](#the-open-hypotheses) | H0, H1, H2, H4, H7, H13, H18 — **new evidence goes here** |
 | [Naming the cylinder](#naming-the-cylinder) | how a stroke gets its cylinder, at the idle and off it |
@@ -5746,6 +5746,24 @@ photograph when the car is next up. **The garage's view** (*the owner*,
 **Not to be done for now** (*the owner's decision*, 14/12 night, after
 an independent review put it first for its safety). Watched by the
 dipstick as before.
+
+### S33. The engine's work let go too abruptly at a release — the ECU's part of the jerk
+
+*Today: [`open.md`, S33](open.md#s33-the-engines-work-let-go-too-abruptly-at-a-release--the-ecus-part-of-the-jerk).*
+
+*Added 1/1/2027 at the owner's word*, out of S31: after a drive in a new Škoda Superb he
+asked what the ECU could do about the jerk at a release and in a change of gear, and split
+it in two — the driveline's play, accepted and closed (`refuted.md` D28), and the ECU's part,
+open until it is put right.
+
+- **What it rests on is D28's *Read again 1/1/2027*** (1,411 releases on `94`–`168`): the
+  kick's size by gear, its law by the torque in the quarter second behind nought, the cut
+  and its wait that have no part in it, where the clutch opens. Not repeated here; new
+  readings go here.
+- **The cause**: the idle positioner's dashpot, a share of what is left every 20 ms by a
+  curve on the engine speed (`../../ecu/README.md`, *The dashpot*).
+- **What was tried on it before**: release 7's spark, which did not soften it, and release
+  9's later cut (D28). The dashpot's pace never was.
 
 ## How the symptoms relate — what is measured
 

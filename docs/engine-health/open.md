@@ -38,7 +38,7 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ---
 
-## Where it stands — 31 December 2026
+## Where it stands — 1 January 2027
 
 **The car.** **Release 20 is in the ECU since 31/12, 00:41**,
 `cylh-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each5-idleair-belt-tel9`
@@ -136,9 +136,11 @@ The knock is accepted as it is and watched on the display (*the owner*, 27/12;
 `refuted.md` D21). **Cylinder 2's retard at a light to middling pull away in 2nd, 1,400 to 4,000 rpm, on every
 image since release 10, reached 12.75° on `166` and 10.5° on `167`: most likely a sound the sensor hears there and no knock** (*reasoned*) —
 in the one run of four decisions whose times are known its level stays within a tenth while the spark goes 9° later (`167`, release 20's
-page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs a second of spark in a pull
-away. No symptom (*the owner*, 29/12): **the exhaust's resonance is put right first**, and the
-knock looked at again only if 2 still knocks then (*the owner*, 30/12).
+page 13, as foretold); *the owner*: the exhaust's resonance lies in that range (S17). It costs the spark in a pull
+away, and more than the moment: the ECU keeps the value and puts it back at later presses, over 6° for 7.3 s of
+`166` and 2.4 s of `167`, on none of twelve drives beside them. No symptom (*the owner*, 29/12). **The
+resonance's source is not found, so what the ECU can do about it is laid before him for release 21** (*the
+owner*, 1/1; `../proposals.md` C87).
 
 **Ranked** (*The idle's candidates, ranked*, below): 1 H13 deposits, 2 H1 a valve of 3,
 3 H0 this engine's own margin, 4 H4 the injector's drive at 3, 5 H7 the rail's pressure,
@@ -174,8 +176,9 @@ settled at the owner's word and not by a measurement says so there.
 
 ## The symptoms
 
-Eight are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
-exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none.
+Nine are open. S1, S2, S3 and S14 are one cluster, the idle, with S17 beside it on the
+exhaust (`evidence.md`, *How the symptoms relate*); S26 is a sound that bears on none, and
+S33 is the ECU's, in driving.
 
 ### S1. Unsettled idle — engine speed fluctuates
 
@@ -305,6 +308,22 @@ useless as a measure of oil burnt** (H18). Not to be done for now (*the owner*, 
 watched by the dipstick (*Routine*).
 **Evidence**: [S28](evidence.md#s28-oil-leaking-from-a-hose-at-the-sump-under-an-old-makeshift-repair).
 
+### S33. The engine's work let go too abruptly at a release — the ECU's part of the jerk
+
+**What is seen.** The whole car jerks as the pedal is let go, and before the clutch in a
+change of gear; far less so in a new Superb (*owner*, 1/1/2027). **Split off S31 at his word
+the same day**: the driveline's play stays closed as accepted (`refuted.md` D28), **this is
+what the ECU adds to it, how hard the play is met.**
+
+**Now.** The engine falls 40 to 65 rpm under the gear's speed within 0.6 s and swings back,
+63 / 80 / 90 rpm in 3rd / 4th / 5th; it goes with the torque just behind nought, and that
+with how fast the positioner lets the air go. Not the fuel's cut, which comes later and moves nothing.
+
+**Cause named, so no hypothesis**: the dashpot's pace (`../../ecu/README.md`, *The dashpot*).
+**Next**: `../proposals.md` C91, once he has confirmed it. **Closes** when that is driven and he keeps
+a pace, or finds that none is worth its price in the changes of gear.
+**Evidence**: [S33](evidence.md#s33-the-engines-work-let-go-too-abruptly-at-a-release--the-ecus-part-of-the-jerk).
+
 ---
 
 ## The idle's candidates, ranked
@@ -329,7 +348,8 @@ cylinder. How the order came about, re-reading by re-reading:
 
 ✔ fits, ~ fits weakly, ✘ does not fit, — says nothing. S1s is S1's rough start of a warm
 stop after a hot drive, no symptom of its own; S28 is left out, since nothing here makes
-an outside leak, and S26, a sound of an accessory and not of the burn.
+an outside leak, S26, a sound of an accessory and not of the burn, and S33, a rule of the
+ECU's in driving.
 
 | | S1 | S1s | S2 | S3 | S14 | S17 | S22 |
 |---|---|---|---|---|---|---|---|

@@ -7733,7 +7733,8 @@ the same play taken up from the other side as the net torque goes through nought
 (*reasoned*), not the fuel's cut and not the spark's table. It is still felt; no
 change of the ECU is planned for it (a proposal since 1/1/2027, at his question:
 `../proposals.md` C91; *Read again 1/1/2027*, below). **What would revive it**: the
-jerk grown.
+jerk grown. **The ECU's part of it, how hard the play is met, is a symptom of its own
+since 1/1/2027, S33 (`open.md`), at his word**; this one is the play and stays closed.
 
 **S31 as it stood** (moved here whole; a symptom or a hypothesis named below
 without a file is `open.md`'s unless it has been settled since, in *Hypotheses
@@ -7815,8 +7816,8 @@ What is known beside it:
 - **Read again 1/1/2027** (*the owner*, after a drive in a new Škoda Superb: far less
   of a jerk of the whole car there at a release and in a change of gear; could the
   ECU let the engine's work go less abruptly, the engine braking and the fuel's cut
-  kept, the cut's wait up to 2 s if it were the only way). **No new observation of
-  this car, and the symptom stays closed as accepted.** 1,411 releases with the car
+  kept, the cut's wait up to 2 s if it were the only way). **The play stays closed as
+  accepted; what follows is S33's evidence.** 1,411 releases with the car
   moving on `94`–`168`, 465 of them in gear with the brake untouched and the pedal
   let go 1.2 s and more; the engine's speed less the gear's own at the road's speed
   ("the twist"), the ECU's torque as 0x280's b1 less b6 at `lab/road.py`'s 1.06 Nm a
@@ -7858,8 +7859,10 @@ What is known beside it:
     0.55 s for 0.29, behind the clutch's opening in most changes of gear; and the
     engine that much later in falling with the clutch open. The ECU's figure is near
     the free engine's own fall (−17 to −19 Nm at 0.8–1.1 s, where the fall is 20 Nm's),
-    but a model of this kind failed release 7's test (above): **an estimate, to be
-    measured on the car** — `../proposals.md` C91.
+    but a model of this kind failed release 7's test (above), **and with the clutch open
+    this one is poor**: run at today's pace it has the engine 327 rpm up at 0.2 s and 262
+    at 0.4, where the car shows 9 up and 53 down, and a flare of 344 rpm for 45 measured.
+    **An estimate, to be measured on the car** — `../proposals.md` C91.
 
 **In the hypotheses**: left out of the fit tables — a driving symptom
 whose two candidates are named in it (the ECU's own table, by the car
