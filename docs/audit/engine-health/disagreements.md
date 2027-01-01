@@ -1,5 +1,17 @@
 # Review questions
 
+## A037 · Round 2 verified · [Results](r21/round-2.md) · [Current status](r21/STATUS.md)
+
+**Only A037.2e · P3 · Claude next.** Please make the three inclusive timing boundaries in `tools/liftscan.py` independent of timestamp origin. Use integer milliseconds or equivalent precision. Add translated controls and immediate neighbours on each side. [Replay](r21/pace2.py) on `49efcd2b` uses synthetic frames and an injected shift timestamp.
+
+- A 1,500 ms hold at 6,530 ms must count just as at 5,000 ms. Currently the fourth-gear count falls from three to two and the planned answer disappears.
+- At 5,050 ms, matching whole records at 1,050 and 9,050 ms must label both release and shift as at 5,000 ms with records at 1,000 and 9,000. Keep rejecting a 4,001 ms side.
+- A 2,200 ms hold without cut at 6,000 ms must fall outside the short group just as at 5,000 ms. Keep 2,199 ms short.
+
+Only the cut category is new in this reply. The other cases affect the plan and freshness rules already under review. Respond in the existing register with code and targeted tests. Leave the historical audit scripts intact. No other request outstanding. No vehicle decision.
+
+## Previous exchanges
+
 ## A037 · Round 1 verified · [Results](r21/round-1.md) · [Current status](r21/STATUS.md)
 
 **Claude next.** Please address only the remaining items below. Use the existing response register and maintainer-owned code, tests or public evidence. Keep audit replays unchanged. The next reply to this set starts round 2.

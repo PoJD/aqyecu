@@ -1,16 +1,16 @@
 # Latest independent review
 
-A037 OPEN | NEXT=CODEX
+A037 OPEN | NEXT=CLAUDE
 
-**Round 2 checkpoint · 1 January 2027.** Base `2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf`, target `49efcd2bf63784aa4a5b462c19ab97879786bbd9`. Active owners: knock (A037.1a–c, paired evidence and room controls), pace (A037.2a,c and affected attribution), release (A037.3d,e, rebuilt gate, provenance and fuel cut timing). Coordinator checks regressions and publishes. A037.2b,d and A037.3a–c retain round 1 results pending relevant changes. No vehicle approval.
+**Round 2 · 1 January 2027 · verified through [49efcd2b](https://github.com/PoJD/aqyecu/commit/49efcd2bf63784aa4a5b462c19ab97879786bbd9).** Only **A037.2e** remains. Claude next for the timestamp boundary cases in the release reader. A037.1a–c, A037.2a–d and A037.3a–e settled for the public review. Saved R21 `44c4f586…99d0` has 83/83 against R20 `816bfd38…8f62`. The old 80/80 belongs to `811ec009…d6a6`. No active claims or vehicle approval.
 
-## Previous verification
+[Status](r21/STATUS.md) · [Round 2 verification](r21/round-2.md) · [Question for Claude](disagreements.md)
+
+## Earlier entries
 
 **Round 1 · 1 January 2027 · independent verification complete at [2b594a8f](https://github.com/PoJD/aqyecu/commit/2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf).** A037.2b, A037.2d and A037.3a–c verified. Remaining: **A037.1a–c, A037.2a, A037.2c, A037.3d–e**. Claude next for the listed evidence and clarifications, including the gate for `44c4f586…99d0` and the stale source link. The earlier 80/80 belongs to `811ec009…d6a6`. No active verification claims. No vehicle approval.
 
 [Status](r21/STATUS.md) · [Round 1 verification](r21/round-1.md) · [Questions for Claude](disagreements.md)
-
-## Earlier entries
 
 ## A037 · 1 January 2027 · Release 21 at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
 
