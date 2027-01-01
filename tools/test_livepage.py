@@ -75,6 +75,26 @@ class TheFour(unittest.TestCase):
         four = st.snapshot(0.1)["four"]
         self.assertEqual((four["own"], four["display"]), ([129, 127, 138, 131], 5554))
 
+    def test_another_image_keeps_nothing_of_the_one_before(self):
+        """The audit's A037.3c: release 21's pace stayed on the page under release 20's name."""
+        st = livepage.State()
+        said = lambda n, r, t: st.feed(canlog.Frame(n, 0x6B2, bytes(m59tel.state6(  # noqa: E731
+            (129, 138, 130, 127), m59tel.SRC_IMAGE, r, 0, True))), t)
+        said(0, 21, 0.0)
+        st.feed(canlog.Frame(50, m59bus.REST, m59bus.encode(m59bus.REST, 0, dict(
+            page=m59bus.OWN_PAGE, own1=129, own2=127, own3=138, own4=131))), 0.05)
+        rec = m59tune.record({m59tune.PACE_CELL: 2}, kind=1, release=21, number=7, base=0)
+        for k, page in enumerate(m59bus.TUNE_PAGES):
+            st.feed(canlog.Frame(100 + 40 * k, m59bus.REST, m59bus.encode(m59bus.REST, k, {
+                "page": page, **{f"tune{i}": rec[i] for i in range(14)}})), 0.1 + 0.04 * k)
+        self.assertEqual(st.snapshot(0.2)["tune"]["record"]["pace"], 2)
+        said(300, 21, 0.3)                                     # the same image again: kept
+        self.assertEqual(st.snapshot(0.3)["tune"]["record"]["pace"], 2)
+        said(400, 20, 0.4)
+        now = st.snapshot(0.4)
+        self.assertNotIn("record", now["tune"] or {})
+        self.assertNotEqual(now["four"]["own"], [129, 127, 138, 131])
+
     def burst(self, st, t, rpm=800.0):
         q = int(rpm * 4)
         st.feed(canlog.Frame(round(t * 1000) & 0xFFFF, 0x280,

@@ -247,6 +247,9 @@ def verdict(before, after, op, number, cells):
     answer" or "odd". `cells`: what must stand, None where not known."""
     if after["alike"] < 2:
         return "no answer", "no two records alike since the frame -- is the ECU still sending?"
+    if after["release"] != before["release"]:      # (the audit's A037.3b: a cell is not the same one in each)
+        return "odd", (f"release {before['release']} was asked and release {after['release']} answers: "
+                       "read the capture")
     old, new = before["records"][-1][1], after["records"][-1][1]
     if not new["whole"]:
         return "odd", "the record is not whole: read the capture"
@@ -281,6 +284,11 @@ def session(ser, ask, confirm, path, listen_s=ecuclear.LISTEN_S, wait_s=ecuclear
     if ask is None:
         if expect is None:
             return 0
+        meant, here = m59tune.cell_names(release), m59tune.cell_names(before["release"])
+        other = [meant[i] for i in expect if meant[i] != here[i]]
+        if other:                                  # (A037.3a: "pace" read as release 20's fuel 1 high)
+            print(f"NOT AS EXPECTED: release {before['release']} has no {', '.join(other)}", file=out)
+            return 1
         same = now["cells"] == [expect.get(i, 0) for i in range(m59tune.CELLS)]
         print("AS EXPECTED" if same else "NOT AS EXPECTED: other cells stand", file=out)
         return 0 if same else 1

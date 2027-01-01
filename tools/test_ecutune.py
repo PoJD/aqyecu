@@ -117,6 +117,32 @@ def run(port, ask=None, confirm=True, **kw):
 
 
 class TheRequests(unittest.TestCase):
+    def test_a_name_of_another_release_is_not_as_expected(self):
+        """The audit's A037.3a: cell 12 is "pace" on release 21 and "fuel 1 high" before it. Asked for
+        without --release, 20's fuel was answered AS EXPECTED to "pace=2"."""
+        pace = ecutune.parse_cells("pace=2")
+        self.assertEqual(list(pace), [m59tune.PACE_CELL])
+        code, text = run(Port({"fuel 1 high": 2}, release=20), None, confirm=False, expect=pace)
+        self.assertEqual(code, 1)
+        self.assertIn("NOT AS EXPECTED: release 20 has no pace", text)
+        code, text = run(Port({"fuel 1 high": 2}, release=20), None, confirm=False,
+                         expect=ecutune.parse_cells("fuel 1 high=2", 20), release=20)
+        self.assertEqual(code, 0, text)
+        code, text = run(Port({"fuel 1 high": 2}, release=21), None, confirm=False, expect=pace)
+        self.assertEqual(code, 0, text)
+        code, text = run(Port(release=20), None, confirm=False, expect={})      # nought names no cell
+        self.assertEqual(code, 0, text)
+
+    def test_the_answer_has_to_be_the_same_releases(self):
+        """A037.3b: another image's record of the same number and cells read ACCEPTED."""
+        class Turned(Port):
+            def write(self, data):
+                super().write(data)
+                self.release = 20
+        code, text = run(Turned(release=21), ("cell", m59tune.PACE_CELL, 1), release=21)
+        self.assertEqual(code, 1)
+        self.assertIn("release 21 was asked and release 20 answers", text)
+
     def test_a_cell_moves_by_one_step_and_one_frame_goes_out(self):
         port = Port()
         code, text = run(port, ("cell", FULL4000, -1), release=10)
@@ -216,8 +242,8 @@ class TheRequests(unittest.TestCase):
         code, text = run(Port(dies=True), ("cell", FULL4000, 1))
         self.assertEqual(code, 1)
         self.assertIn("NO ANSWER", text)
-        before = dict(records=[(0, m59tune.read(m59tune.record(release=10), 10))])
-        after = dict(alike=3, records=[(1, m59tune.read(
+        before = dict(release=10, records=[(0, m59tune.read(m59tune.record(release=10), 10))])
+        after = dict(release=10, alike=3, records=[(1, m59tune.read(
             m59tune.record(release=10, number=1, refused=True), 10))])
         self.assertEqual(ecutune.verdict(before, after, m59tune.OP_CELL, 1, None)[0], "refused")
         self.assertEqual(ecutune.verdict(before, after, m59tune.OP_CELL, 2, None)[0], "odd")

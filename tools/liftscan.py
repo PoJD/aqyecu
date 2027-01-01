@@ -28,7 +28,8 @@ and `LEAST_RPM` and over, and standing `HELD_S` and more. From the bus alone:
 
 **By the dashpot's pace where the image has one** (release 21 on, `docs/engine-health/plan.md`):
 each release under the step of `pace` that stood in the tuning's record then, so three rounds of
-one drive are read beside each other; a step's kick over step nought's with its error.
+one drive are read beside each other; a step's kick over step nought's with its error, **on the
+releases the plan asks for** (`PLAN_GEARS`, `PLAN_RPM`, `PLAN_S`), and on all at a light pedal beside it.
 It measures; it sends nothing. Reads a capture still being written. Standard library only.
 """
 
@@ -63,6 +64,11 @@ WHOLE_S = 0.12                # the longest step between two frames of a release
 HALF_OF = 10                  # releases of a gear before the deceleration is read
 PACE = "pace"
 GEARS = (3, 4, 5)
+PLAN_GEARS, PLAN_RPM, PLAN_S = (3, 4), (2000.0, 2800.0), 1.5     # the releases the three rounds are driven for
+#                               (docs/engine-health/plan.md, *Next*): **a pace is judged on these alone** (the audit's
+#                               A037.2a: three releases in 5th, off the plan, turned x 0.95 into x 0.64)
+SPEED_S = 1.5 + revmatch.LAG_S                  # the road speed and the brake (0x1A0) are read this far behind the flag
+FRESH_S = 4.0                 # a pace is known where a whole record (every half second) says it this near on both sides
 
 
 def read(path):
@@ -80,7 +86,7 @@ def read(path):
 
 
 def paces(path, frames):
-    """[(t, step)] of the dashpot's pace, each change once; [] on an image without one."""
+    """[(t, step)] of the dashpot's pace, **every whole record's**; [] on an image without one."""
     if not any(f.can_id == busframes.REST for f in frames):
         return []
     release = next((s["release"] for _, s in reversed(ecuframe.fuel_status(path, frames)) if s.get("whole")), None)
@@ -90,11 +96,20 @@ def paces(path, frames):
     if PACE not in names:
         return []
     k = names.index(PACE)
-    out = []
-    for t, r in busframes.tunings(ecuframe.read_both(path, frames)[2], release):
-        if r["whole"] and (not out or out[-1][1] != r["cells"][k]):
-            out.append((t, r["cells"][k]))
-    return out
+    return [(t, r["cells"][k]) for t, r in busframes.tuning_records(ecuframe.read_both(path, frames)[2], release)
+            if r["whole"]]
+
+
+def pace_at(pace, t):
+    """The step that stood at `t`: what the records before and behind it both
+    say, each within `FRESH_S`; None where one is missing, they part, or the
+    step is none of the image's (`m59tune.PACE_MOST`; the code takes it as
+    the most, and no tool asks for one). The audit's A037.2c."""
+    k = bisect.bisect_right(pace, (t, math.inf))
+    if not 0 < k < len(pace) or t - pace[k - 1][0] > FRESH_S or pace[k][0] - t > FRESH_S:
+        return None
+    step = pace[k][1]
+    return step if step == pace[k - 1][1] and 0 <= step <= busframes.m59tune.PACE_MOST else None
 
 
 def _smooth(v, n=5):
@@ -102,13 +117,15 @@ def _smooth(v, n=5):
     return [sum(v[max(0, i - h):i + h + 1]) / len(v[max(0, i - h):i + h + 1]) for i in range(len(v))]
 
 
-def releases(rows, loss, brake=(), pace=()):
+def releases(rows, loss, brake=None, pace=()):
     """Every release as a dict (the module's words for its figures); `gear` 0
     where the speed is no gear's, `kind` "gear", "clutch" or None. One with
-    frames missing in it is left out."""
+    frames missing in it is left out: 0x280's, **and 0x1A0's**, `brake`'s own
+    times, where the road speed or the brake would be the last ones heard (the
+    audit's A037.2b); `brake` None: the speed's frames not looked at."""
     t = [r[0] for r in rows]
     floor = closedflag.floor_of(rows) + closedflag.FLOOR_OVER
-    bt = [b[0] for b in brake]
+    bt = [b[0] for b in brake or ()]
     out, opened = [], None
     for i in range(1, len(rows)):
         shut, was = rows[i][2] <= floor, rows[i - 1][2] <= floor
@@ -124,6 +141,11 @@ def releases(rows, loss, brake=(), pace=()):
             continue
         if max(b - a for a, b in zip(t[lo:hi], t[lo + 1:hi])) > WHOLE_S:
             continue
+        if brake is not None:
+            a, b = bisect.bisect_left(bt, at - BACK_S), bisect.bisect_right(bt, at + SPEED_S)
+            edges = [at - BACK_S, *bt[a:b], at + SPEED_S]
+            if max(y - x for x, y in zip(edges, edges[1:])) > WHOLE_S:
+                continue
         again = next((t[k] for k in range(i, hi) if rows[k][2] > floor), at + ON_S)
         if again - at < HELD_S:
             continue
@@ -149,10 +171,9 @@ def releases(rows, loss, brake=(), pace=()):
         if abs(ratio / revmatch.RATIOS[gear] - 1.0) > NEAR:
             gear = 0
         off = _smooth([r - ratio * v for r, v in zip(rpm, kmh)])
-        braked = any(b for _, b in brake[bisect.bisect_left(bt, at - 0.1):bisect.bisect_right(bt, at + 1.5)])
-        k = bisect.bisect_right([p[0] for p in pace], at) - 1
+        braked = any(b for _, b in (brake or ())[bisect.bisect_left(bt, at - 0.1):bisect.bisect_right(bt, at + 1.5)])
         r = {"t": at, "rpm": rpm[n0], "kmh": kmh[n0], "gear": gear, "held": again - at, "brake": braked,
-             "before": sum(net[n0 - 30:n0 - 5]) / 25, "pace": pace[k][1] if k >= 0 else None, "kind": None}
+             "before": sum(net[n0 - 30:n0 - 5]) / 25, "pace": pace_at(pace, at), "kind": None}
         if gear and not braked:
             stays = all(abs(off[n0 + k]) <= (IN_GEAR if k < 120 else BACK) * ratio * max(kmh[n0 + k], 1.0)
                         for k in range(150))
@@ -188,6 +209,8 @@ def half(got):
     a = {k: (v[k + 10] - v[k - 10]) / (20 * STEP_S) for k in range(10, len(v) - 10)}
     a0 = sum(a[k] for k in range(n0 - 50, n0 - 10)) / 40
     a1 = sum(a[k] for k in range(n0 + 80, n0 + 110)) / 30
+    if abs(a1 - a0) < 1e-6:                        # no deceleration: no half of it (A037.2d)
+        return None, a1
     return next((((k - n0) * STEP_S) for k in range(n0, n0 + 110) if (a[k] - a0) / (a1 - a0) > 0.5), None), a1
 
 
@@ -195,6 +218,12 @@ def light(got, gear=None):
     """Those in gear at a light pedal, the ones that are compared."""
     return [r for r in got if r["kind"] == "gear" and r["before"] < LIGHT_NM
             and LIGHT_RPM[0] <= r["rpm"] < LIGHT_RPM[1] and (r["gear"] == gear if gear else r["gear"] in GEARS)]
+
+
+def planned(got):
+    """Those of them the plan's three rounds are driven for."""
+    return [r for r in light(got) if r["gear"] in PLAN_GEARS and PLAN_RPM[0] <= r["rpm"] <= PLAN_RPM[1]
+            and r["held"] >= PLAN_S]
 
 
 def mean(v):
@@ -207,7 +236,8 @@ def mean(v):
 
 def ratio(new, old):
     """A step's kick over today's, each gear against itself and the gears
-    weighed by their errors: (ratio, error, releases), or None."""
+    weighed by their errors: (ratio, error, releases), or None -- three of a
+    gear at each are wanted, and a scatter to weigh them by (A037.2d)."""
     num = den = 0.0
     n = 0
     for g in GEARS:
@@ -215,6 +245,8 @@ def ratio(new, old):
         if len(a) < 3 or len(b) < 3:
             continue
         (ma, ea), (mb, eb) = mean(a), mean(b)
+        if ma <= 0 or mb <= 0 or not ea + eb:
+            continue
         q = ma / mb
         e = q * math.hypot(ea / ma, eb / mb)
         num, den, n = num + q / e ** 2, den + 1 / e ** 2, n + len(a) + len(b)
@@ -266,13 +298,21 @@ def report(got, ups, out=sys.stdout):
         if u:
             print(f"    upshifts: {len(u)}, the engine {statistics.median(u):+.0f} rpm over the new gear as the clutch "
                   f"closes (the middle half {_quart(u)})", file=out)
-    base = light([r for r in got if r["pace"] == 0])
+    base = [r for r in got if r["pace"] == 0]
     for s in steps:
         if s and base:
-            q = ratio(light([r for r in got if r["pace"] == s]), base)
-            print(f"  step {s} against the factory's pace: " + (
-                f"the kick x {q[0]:.2f} +- {q[1]:.2f} ({q[2]} releases)" if q else
-                "not enough yet (three releases of a gear at each)"), file=out)
+            part = [r for r in got if r["pace"] == s]
+            by = lambda rows: " / ".join(str(sum(r["gear"] == g for r in rows)) for g in PLAN_GEARS)  # noqa: E731
+            new, old = planned(part), planned(base)
+            print(f"  step {s} against the factory's pace, **the plan's releases** ({PLAN_GEARS[0]}rd and "
+                  f"{PLAN_GEARS[1]}th, {PLAN_RPM[0]:,.0f} to {PLAN_RPM[1]:,.0f} rpm, {PLAN_S:g} s and more: {by(new)} at "
+                  f"{s}, {by(old)} at 0), what the pace is judged on: " + _times(ratio(new, old)), file=out)
+            print("    every release at a light pedal, for the record: " + _times(ratio(light(part), light(base))), file=out)
+
+
+def _times(q):
+    return (f"the kick x {q[0]:.2f} +- {q[1]:.2f} ({q[2]} releases)" if q else
+            "not enough yet (three releases of a gear at each, and a scatter to weigh them by)")
 
 
 def _quart(v):
@@ -285,11 +325,7 @@ def _quart(v):
 def scan(path):
     """(a capture's releases, its upshifts as [(the pace then, rpm)])."""
     rows, loss, brake, pace = read(path)
-    at, u = [p[0] for p in pace], []
-    for t, m in over(rows):
-        k = bisect.bisect_right(at, t) - 1
-        u.append((pace[k][1] if k >= 0 else None, m))
-    return releases(rows, loss, brake, pace), u
+    return releases(rows, loss, brake, pace), [(pace_at(pace, t), m) for t, m in over(rows)]
 
 
 def main(argv=None):

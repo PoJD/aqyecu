@@ -834,6 +834,9 @@ class State:
                 if (self.status and st.get("version") == 6 and self.status.get("version") == 6
                         and tuple(st["four"]) != tuple(self.status["four"])):
                     self.tw.reset("step")     # a step: the ECU began a new window
+                if self.status and self.status.get("release") != st.get("release"):
+                    # another image: what the one before said of itself is not read by this one's cells (A037.3c)
+                    self.own = self.tune = self.tune_half = self.tune_at = self.tune_seen = None
                 if st.get("version") == 6:
                     self.tw.of(st["release"])
                 self.status = st

@@ -62,12 +62,12 @@ class TheReleases(unittest.TestCase):
         self.assertEqual(liftscan.releases(*drive(kmh=15.0)), [])
         gone = [k for k, r in enumerate(rows) if not 2.2 < r[0] < 2.5]          # frames missing in it
         self.assertEqual(liftscan.releases([rows[k] for k in gone], [loss[k] for k in gone]), [])
-        r = liftscan.releases(rows, loss, brake=[(-3.0, False), (2.3, True), (2.6, False)])[0]
+        r = liftscan.releases(rows, loss, brake=[(k * 0.02, 115 <= k < 130) for k in range(-150, 300)])[0]
         self.assertEqual((r["brake"], r["kind"]), (True, None))
 
     def test_by_the_pace(self):
         rows, loss = drive()
-        r = liftscan.releases(rows, loss, pace=[(-3.0, 0), (1.0, 2)])[0]
+        r = liftscan.releases(rows, loss, pace=[(-3.0, 0), (1.0, 2), (3.0, 2)])[0]
         self.assertEqual(r["pace"], 2)
         new = [dict(r, kick=k, rpm=2200.0) for k in (40, 42, 44)]
         old = [dict(r, kick=k, rpm=2200.0, pace=0) for k in (50, 52, 54)]
@@ -77,7 +77,49 @@ class TheReleases(unittest.TestCase):
         self.assertIsNone(liftscan.ratio(new[:2], old))
         out = io.StringIO()
         liftscan.report(new + old, [(0, 350.0), (2, 600.0)], out)
-        self.assertIn("step 2 against the factory's pace: the kick x 0.81", out.getvalue())
+        self.assertIn("what the pace is judged on: the kick x 0.81", out.getvalue())
+
+    def test_the_plans_releases_alone_judge_the_pace(self):
+        """A037.2a: three releases in 5th, a gear the plan does not ask for, turned the answer over."""
+        r = liftscan.releases(*drive())[0]
+        made = lambda gear, rpm, kicks, pace: [dict(r, gear=gear, rpm=rpm, kick=k, pace=pace, held=3.0)  # noqa: E731
+                                               for k in kicks]
+        got = (made(4, 2200.0, (94, 95, 96), 2) + made(4, 2200.0, (99, 100, 101), 0)
+               + made(5, 2400.0, (24, 25, 26), 2) + made(5, 2400.0, (99, 100, 101), 0))
+        out = io.StringIO()
+        liftscan.report(got, [(0, 350.0), (2, 600.0)], out)
+        judged, broad = [line for line in out.getvalue().splitlines() if "kick x" in line]
+        self.assertIn("0 / 3 at 2, 0 / 3 at 0", judged)
+        self.assertIn("the kick x 0.95", judged)
+        self.assertNotIn("the kick x 0.95", broad)
+        self.assertEqual(len(liftscan.planned(got)), 6)
+        self.assertEqual(liftscan.planned([dict(got[0], held=1.0)]), [])
+
+    def test_a_pace_is_known_between_two_records_that_say_it(self):
+        """A037.2c: a step heard once stood for the rest of the capture, and a step of 5 was a pace."""
+        self.assertEqual(liftscan.pace_at([(0.0, 1), (0.5, 1)], 0.2), 1)
+        self.assertIsNone(liftscan.pace_at([(0.0, 1), (0.5, 2)], 0.2))           # asked between the two
+        self.assertIsNone(liftscan.pace_at([(0.0, 1)], 0.2))
+        self.assertIsNone(liftscan.pace_at([(0.0, 1), (60.0, 1)], 30.0))         # a minute unheard
+        self.assertIsNone(liftscan.pace_at([(0.0, 5), (0.5, 5)], 0.2))           # no step of the image's
+        self.assertIsNone(liftscan.pace_at([], 0.2))
+
+    def test_no_speed_frame_no_release(self):
+        """A037.2b: with 0x1A0 gone the last speed and brake heard were read for the release's."""
+        rows, loss = drive()
+        heard = [(k * 0.02, False) for k in range(-150, 300)]
+        self.assertEqual(len(liftscan.releases(rows, loss, heard)), 1)
+        self.assertEqual(liftscan.releases(rows, loss, [b for b in heard if not 2.1 < b[0] < 2.6]), [])
+        self.assertEqual(liftscan.releases(rows, loss, [b for b in heard if b[0] < 3.3]), [])
+
+    def test_nothing_is_divided_by_nought(self):
+        """A037.2d."""
+        r = liftscan.releases(*drive())[0]
+        flat = [dict(r, kick=0.0) for _ in range(3)]
+        some = [dict(r, kick=k) for k in (50, 52, 54)]
+        self.assertIsNone(liftscan.ratio(some, flat))
+        self.assertIsNone(liftscan.ratio(flat, some))
+        self.assertIsNone(liftscan.ratio([dict(r, kick=50.0)] * 3, [dict(r, kick=40.0)] * 3))
 
     def test_a_capture_reads(self):
         path = os.path.join(HERE, "..", "test", "fixtures", "168_tel9r20tyres_z1.txt")
