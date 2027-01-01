@@ -3276,6 +3276,7 @@ def dashpot(image, before, arg):
 
 
 ROOM = ((2200, 3), (2700, 4), (3030, 5), (3400, 5))    # rpm and the point of `m59img.RETARD_AT` it stands under
+SINCE = 0xCD56                      # the tenths of a second since the start, a word (`0x13813`)
 FIRST_S = 400                       # the tenths a start is old in a check's "early": under the hundred seconds before which the
 #                                     full-load flag waits for a pedal held down (`SINCE`)
 
@@ -3302,46 +3303,86 @@ def sounded(e, seconds):
     return out
 
 
+KNOCKS_SEEN = 8                     # knocks of the stroke sounded that a run of `room` wants, 1.5 s of it
+AGES = {"just started": FIRST_S, "established": 1100}
+
+
+def alone(img, rpm, place, age, hooked=True):
+    """One stroke alone over its limit at full throttle for 1.5 s: {the
+    knocks decided by slot, the most each slot was held back, `A4`, the
+    plate and the flag at the decisions, the resets}. Not `hooked`, an
+    image without our hook in the decision's place: the retards alone,
+    looked at every 5 ms."""
+    e = engine(img, 1000)
+    e.hold(SINCE, age & 0xFF), e.hold(SINCE + 1, age >> 8)
+    e.drive(rpm / 40)
+    e.analog[PLATE] = OPEN
+    for r in (1700, 2000, rpm):
+        e.load = full(r)
+        e.crank(centred(r))
+        e.run(0.3)
+    e.analog[KNOCK] = lambda e: 600 if e.m[y.PLACE] == place else QUIET
+    if not hooked:
+        most = [0] * 4
+        for _ in range(300):
+            e.run(0.005)
+            most = [max(a, e.m[c]) for a, c in zip(most, RETARD)]
+        return {"most": most, "resets": e.resets[:2]}
+    rows = sounded(e, 1.5)
+    span = lambda k: [min((r[k] for r in rows), default=None), max((r[k] for r in rows), default=None)]  # noqa: E731
+    return {"most": [max((r[9][k] for r in rows), default=0) for k in range(4)],
+            "knocks": [sum(r[8] and r[0] == k for r in rows) for k in range(4)],
+            "A4": span(4), "plate": span(5), "flag": sorted({r[6] for r in rows}), "resets": e.resets[:2]}
+
+
 def room(image, before, arg):
     """**How far one cylinder alone is held back** (format 21; was
     docs/proposals.md's C87): at full throttle the sensor's level raised
-    for one cylinder's stroke alone, a second and a half, **each of the
-    four in turn** (the audit's A037.1b: it was whichever answered, looked
-    at every 50 ms). At every decision but the first ones the knocks are
-    the one slot's; its retard never stands a third over the image's own
-    byte (`m59img.RETARD_AT`) and comes to within a step and a half of it;
-    the other three stand at nought at every one."""
-    bad, said, got = [], [], {}
-    for rpm, i in ROOM:
-        byte, each_ = image.img[m59img.RETARD_AT + i], {}
-        for place in range(4):
-            e = engine(image.img, 1000)
-            e.drive(rpm / 40)
-            e.analog[PLATE] = OPEN
-            for r in (1700, 2000, rpm):
-                e.load = full(r)
-                e.crank(centred(r))
-                e.run(0.3)
-            e.analog[KNOCK] = lambda e, place=place: 600 if e.m[y.PLACE] == place else QUIET
-            rows = sounded(e, 1.5)
-            knocked = {r[0] for r in rows if r[8]}
-            if len(knocked) != 1 or e.resets:
-                bad.append(f"{rpm:,} rpm: one stroke's sound decided in slots {sorted(knocked)}, resets {e.resets[:2]}")
-                continue
-            slot = knocked.pop()
-            most = [max(r[9][k] for r in rows) for k in range(4)]
-            if any(most[k] for k in range(4) if k != slot) or not 4 * byte / 3 - 1.5 <= most[slot] <= 4 * byte / 3:
-                bad.append(f"{rpm:,} rpm: slot {slot} alone, the four held {most} steps, the table's {byte}")
-            each_[slot] = most[slot]
-        if sorted(each_) != [0, 1, 2, 3]:
-            bad.append(f"{rpm:,} rpm: slots {sorted(each_)} answered of the four")
-            continue
-        now = [each_[t.FIRING.index(c)] for c in (1, 2, 3, 4)]
-        got[str(rpm)] = now
-        said.append(" / ".join(f"{0.75 * n:g}" for n in now) + f" deg at {rpm:,} rpm")
+    for one cylinder's stroke alone, a second and a half, each of the four
+    in turn, an engine just started and one a hundred seconds old, `arg`
+    (rpm, the point of `m59img.RETARD_AT` it stands under). **Which slot a
+    stroke is, the original says** (the audit's A037.1b, round 1): the one
+    its own program holds back for it. That slot has to decide
+    `KNOCKS_SEEN` knocks at the least and no other one; its retard never
+    stands a third over the image's own byte and comes to within a step
+    and a half of it; the other three stand at nought at every decision.
+    The image before the same way beside it, in the evidence alone, with
+    the `A4`, the plate and the flag of every run (A037.1a)."""
+    rpm, i = arg
+    hooked_ = lambda img: bytes(img[y.KNOCK_HOOK:y.KNOCK_HOOK + 3]) != y.KNOCK_OLD[:3]  # noqa: E731
+    byte, bad, got, slots = image.img[m59img.RETARD_AT + i], [], [], []
+    for place in range(4):
+        own = alone(image.orig, rpm, place, AGES["established"], False)
+        held = [k for k in range(4) if own["most"][k]]
+        if len(held) != 1 or own["resets"]:
+            raise OffThePoint(f"{rpm:,} rpm, stroke {place}: the original held slots {held} back, resets {own['resets']}")
+        slots += held
+    if sorted(slots) != [0, 1, 2, 3]:
+        raise OffThePoint(f"{rpm:,} rpm: the original's slots for the four strokes {slots}")
+    for name, img, judged in [("the image", image.img, True)] + (
+            [("the image before", before[0], False)] if before and hooked_(before[0]) else []):
+        for age, tenths in AGES.items():
+            each_ = [None] * 4
+            for place, slot in enumerate(slots):
+                r = alone(img, rpm, place, tenths)
+                each_[slot] = r
+                if not judged:
+                    continue
+                where, most = f"{rpm:,} rpm, {age}, stroke {place}", r["most"]
+                if [k for k in range(4) if r["knocks"][k]] != [slot] or r["knocks"][slot] < KNOCKS_SEEN or r["resets"]:
+                    bad.append(f"{where}: knocks by slot {r['knocks']}, slot {slot}'s wanted, resets {r['resets']}")
+                elif any(most[k] for k in range(4) if k != slot) or not 4 * byte / 3 - 1.5 <= most[slot] <= 4 * byte / 3:
+                    bad.append(f"{where}: slot {slot} alone, the four held {most} steps, the table's {byte}")
+            by = lambda f: [f(t.FIRING.index(c)) for c in (1, 2, 3, 4)]  # noqa: E731
+            got.append({"of": name, "start": age, "most": by(lambda k: each_[k]["most"][k]),
+                        "knocks": by(lambda k: each_[k]["knocks"][k]), "others": max(
+                            each_[k]["most"][j] for k in range(4) for j in range(4) if j != k),
+                        "stroke": by(slots.index), **{f: by(lambda k: each_[k][f]) for f in ("A4", "plate", "flag")}})
+    said = lambda g: " / ".join(f"{0.75 * n:g}" for n in g["most"])  # noqa: E731
     return not bad, "; ".join(bad[:3]) if bad else (
-        f"one cylinder alone knocking at full throttle, 1 / 2 / 3 / 4 in turn, is held back at the most "
-        f"{', '.join(said)}, the others not at all at any decision"), {"evidence": got}
+        f"one cylinder alone knocking at full throttle at {rpm:,} rpm, 1 / 2 / 3 / 4 in turn, is held back at the most "
+        + ", ".join(f"{said(g)} deg ({g['of']}, {g['start']})" for g in got)
+        + ", the others not at all at any decision"), {"evidence": got}
 
 
 def hums(image):
@@ -3350,7 +3391,6 @@ def hums(image):
     return counts(image) and bytes((0x99, 2 * y.HUM_SLOT, 0xE0)) in bytes(image.img[y.KNOCK:y.KNOCK + 0x20])
 
 
-SINCE = 0xCD56                      # the tenths of a second since the start, a word (`0x13813`)
 HUMS = (("half throttle", 2500, 60, HALF, 1100, True), ("half throttle", 3030, 60, HALF, 1100, True),
         ("full throttle", 2500, full(2500), OPEN, 1100, False), ("full throttle", 3030, full(3030), OPEN, 1100, False),
         ("full throttle, just started", 2500, full(2500), OPEN, FIRST_S, False),
@@ -4457,7 +4497,7 @@ CHECKS = ([("the image's own bytes in their places", places, None)]
              ("a camshaft out of its place filed", moved, None),
              ("cylinder 3's spark at the top", top, None),
              ("the dashpot's pace at a release", dashpot, None),
-             ("how far one cylinder alone is held back", room, None),
+             *((f"how far one cylinder alone is held back at {r:,} rpm", room, (r, k)) for r, k in ROOM),
              ("cylinder 2's sound at 2,000 to 3,000 rpm", hum, None),
              ("the crank's teeth on the fuel cut", teeth, None)]
           + [("each cylinder's own spark, a retard about the fall", pulsed, None),

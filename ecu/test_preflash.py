@@ -1067,7 +1067,7 @@ class TheImage(unittest.TestCase):
     def test_the_check_is_one_of_the_verdicts(self):
         self.assertEqual(p.CHECKS[0][:2], ("the image's own bytes in their places", p.places))
         self.assertIn(("the bus and the processor under their ceilings", p.budget, None), p.CHECKS)
-        self.assertEqual(len(p.CHECKS), 80)
+        self.assertEqual(len(p.CHECKS), 83)
         # format 19 (release 20; was docs/proposals.md C85): a camshaft out of its place filed, cylinder 3's spark
         # at the top, the camshaft's pin where the car has it
         for name, f in (("a camshaft out of its place filed", p.moved), ("cylinder 3's spark at the top", p.top)):
@@ -1130,15 +1130,25 @@ class TheImage(unittest.TestCase):
         time, was enough."""
         image = mock.Mock(img=bytearray(0x40000), release=21)
         image.img[p.m59img.RETARD_AT:p.m59img.RETARD_AT + 10] = bytes((6, 7, 8, 6, 6, 14, 13, 8, 6, 6))
+        image.orig = bytes(image.img)
         board = mock.Mock(resets=[], time=0.0, analog={}, m=bytearray(65536))
+        places = (1, 2, 3, 0)               # the slot of each stroke, as the original has it here
 
-        def alone(e):                       # slot 0 whatever stroke is sounded
-            k = 7 if board.crank.call_args[0][0] < 2990 else 18
-            return [(0, 40, 32, 0, 62, 187, 1, 179, True, (k, 0, 0, 0))]
-        with mock.patch.object(p, "engine", return_value=board), mock.patch.object(p, "sounded", side_effect=lambda e, s: alone(e)):
-            ok, words, _ = p.room(image, None, None)
-        self.assertFalse(ok)
-        self.assertIn("slots [0] answered of the four", words)
+        def run(slot, knocks):              # the image answers a stroke with slot(place), so many times
+            def one(img, rpm, place, age, hooked=True):
+                k = places[place] if not hooked else slot(place)
+                row = {"most": [7 * (j == k) for j in range(4)], "resets": []}
+                return row if not hooked else dict(row, knocks=[knocks * (j == k) for j in range(4)], A4=[55, 55],
+                                                   plate=[187, 187], flag=[1])
+            with mock.patch.object(p, "alone", side_effect=one):
+                return p.room(image, None, (2200, 3))
+        ok, words, more = run(lambda x: places[x], 20)
+        self.assertTrue(ok, words)
+        self.assertEqual(more["evidence"][0]["knocks"], [20] * 4)
+        self.assertEqual(more["evidence"][0]["stroke"], [3, 2, 0, 1])           # cylinders 1, 2, 3, 4
+        for slot, knocks in ((lambda x: 0, 20), (lambda x: (2, 1, 3, 0)[x], 20), (lambda x: places[x], 1),
+                             (lambda x: places[x], p.KNOCKS_SEEN - 1)):
+            self.assertFalse(run(slot, knocks)[0])
 
         def two(e):                         # slots 3 and 0 alone, every one decided as the rule has it
             b9 = 187 if board.analog[p.PLATE] == p.OPEN else 62
