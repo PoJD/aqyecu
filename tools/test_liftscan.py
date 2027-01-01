@@ -12,7 +12,7 @@ import revmatch  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def drive(dip=40.0, back=30.0, gear=4, kmh=60.0, cross=0.3, clutch=None, throttle=60):
+def drive(dip=40.0, back=30.0, gear=4, kmh=60.0, cross=0.3, clutch=None, throttle=60, ring=0.0):
     """Two seconds on the pedal, then the flag: the engine `dip` rpm under the gear at 0.5 s and `back` over it
     at 0.7, the net torque through nought `cross` behind the flag -- or the clutch open from `clutch` on."""
     rows, loss = [], []
@@ -25,6 +25,8 @@ def drive(dip=40.0, back=30.0, gear=4, kmh=60.0, cross=0.3, clutch=None, throttl
             off = -dip + (dip + back) * (x - 0.5) / 0.2
         elif 0.7 <= x < 0.9:
             off = back * (0.9 - x) / 0.2
+        elif x >= 0.9:
+            off = ring * (-1) ** int((x - 0.9) / 0.15)
         if clutch is not None and x >= clutch:
             off -= 900.0 * (x - clutch)
         net = 30 if x < 0 else 30 * (1 - x / cross) if x < 2 * cross else -30
@@ -49,6 +51,14 @@ class TheReleases(unittest.TestCase):
         self.assertAlmostEqual(r["cut"], 1.4, delta=0.02)
         self.assertGreater(r["push"], 5)
         self.assertLess(self.one(cross=0.6)["push"], 0.6 * r["push"])        # the air let go at half the pace
+
+    def test_a_hard_kick_still_ringing_is_in_gear(self):
+        """`169`, 3,023 and 3,135 s: 4 % under the gear's speed and 1.6 % either side of it 1.3 s on,
+        the clutch left alone -- called the clutch's until 2/1/2027, and only the hardest were."""
+        r = self.one(dip=100.0, back=70.0, ring=38.0)            # of some 2,260 rpm
+        self.assertEqual(r["kind"], "gear")
+        self.assertGreater(r["kick"], 140)
+        self.assertEqual(self.one(clutch=1.25)["kind"], "clutch")       # and one that opens late is the clutch's
 
     def test_into_the_clutch(self):
         r = self.one(clutch=0.45)
@@ -180,7 +190,7 @@ class TheReleases(unittest.TestCase):
         self.assertTrue(all(r["pace"] is None for r in got))          # release 20 has none
 
 
-COUNT = (29, 11, 15)
+COUNT = (29, 12, 15)
 
 if __name__ == "__main__":
     unittest.main()

@@ -56,7 +56,9 @@ CLEAR_S, HELD_S = 1.0, 0.8
 SLOW, LEAST_RPM = 20.0, 1300.0
 NEAR = 0.06                   # a gear is named within this of its ratio
 IN_GEAR, BACK = 0.07, 0.015   # and kept where the kick stays within the first and the speed is back within
-#                               the second 1.2 to 1.5 s on (a narrower band would leave the hardest kicks out)
+#                               the second 1.2 to 1.5 s on, **in the mean of those 0.3 s**, each moment within twice it:
+#                               a hard kick still rings by 1.6 % then, and with every moment held to the second the hardest
+#                               were called the clutch's (two of `169`, the clutch left alone by the owner's word; 2/1/2027)
 OPEN = 0.04                   # of the engine speed: the clutch has let it go
 LIGHT_NM, LIGHT_RPM = 60.0, (1800.0, 3200.0)
 LONG_S = 1.2                  # in gear: the pedal stays released this long
@@ -187,8 +189,9 @@ def releases(rows, loss, brake=None, pace=()):
         r = {"t": at, "rpm": rpm[n0], "kmh": kmh[n0], "gear": gear, "held": span(at, again), "brake": braked,
              "before": sum(net[n0 - 30:n0 - 5]) / 25, "pace": pace_at(pace, at), "kind": None}
         if gear and not braked:
-            stays = all(abs(off[n0 + k]) <= (IN_GEAR if k < 120 else BACK) * ratio * max(kmh[n0 + k], 1.0)
-                        for k in range(150))
+            away = [off[n0 + k] / (ratio * max(kmh[n0 + k], 1.0)) for k in range(150)]
+            stays = (max(map(abs, away[:120])) <= IN_GEAR and max(map(abs, away[120:])) <= 2 * BACK
+                     and abs(statistics.fmean(away[120:])) <= BACK)
             leaves = next((k for k in range(150) if abs(off[n0 + k]) > OPEN * rpm[n0]), None)
             if stays and r["held"] >= LONG_S:
                 _in_gear(r, n0, off, net, b1, kmh)
