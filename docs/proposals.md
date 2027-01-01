@@ -45,7 +45,6 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 
 | | what | needs |
 |---|---|---|
-| C86 | the compression's strokes lost singly: a sum of squares by cylinder beside release 19's sums | `166` to `168` read further (`plan.md`, *What `166` to `168` have left to give*); an image |
 | C89 | cylinder 3's two later steps at the top kept down to a load of 110, for warm air | a byte or two of the code; before the summer, with an image built for another reason |
 | C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | an image; with release 21, if he confirms it (1/1/2027: the resonance's source is not found) |
 | C90 | cylinder 4 three steps richer at a light load, from no other cylinder | an image; with the next one written for another reason |
@@ -258,16 +257,6 @@ B, a tester's hose with its valve core out and a compressor's air say where 3 hi
 For a seat, a guide or a ring the software only moves the margin: the fuel, the spark, the
 swing and the detection gate already have. If the cause is an exhaust valve that does not
 seat, a mask has a price: it stays hot where it leaks and can burn its seat (*general*).
-
-### C86. The compression's strokes lost singly
-
-*The owner*, 30/12/2026: a compression that is right most of the time and now and then not.
-Release 19 sends sums, some 13 strokes a second; a stroke lost now and then is read from
-their scatter, over some ten minutes of overrun (`plan.md`, *A compression that comes and
-goes*). The sum of the squares by cylinder beside the sum would tell the same from every
-stroke, several times sooner (*reasoned*), in bank 9 and on a page of its own, which makes
-every other page slower. **Only where release 19's captures leave it open**, and never on a
-compression already found even.
 
 ### C87. Cylinder 2 at 2,000 to 3,000 rpm: a knock, or the exhaust's resonance
 
@@ -513,6 +502,8 @@ that are not here were done or taken into the plan. The figures behind each:
 - **C82** the crank's teeth round each dead centre on the overrun's fuel cut (30/12) — done, in release 19:
   0x6B6's page 12, `tools/teethscan.py` (`ecu/README.md`, *The crank's teeth on the fuel cut*). Bank 8 is full with it.
 - **C85** a fault of our own for a moved camshaft (30/12) — done, in release 20 (`ecu/README.md`, *A fault for a moved camshaft*).
+- **C86** the compression's strokes lost singly, a sum of squares by cylinder (30/12) — closed at his word 1/1/2027:
+  on `166` to `168` the compression neither comes and goes nor loses strokes singly (`evidence.md` H1), and it would slow every page.
 - **C88** how loud each decided knock was (30/12) — done, in release 20, read on `167` (`ecu/README.md`, *How loud each decided knock was*).
 - **C26** the knock at part throttle (24/12) — no cell of the map knocks.
 - **C30** the closed-throttle spark's column at load 22, and a time on the switch (24/12) —

@@ -876,8 +876,7 @@ it by 1.9, one with no compression by 13):
 - **strokes lost singly** — by the scatter from frame to frame, which grows for the pair that has them
   while the other's stays: 2 % of 3's strokes lost whole in ten minutes stand at three errors, 5 % at
   seven. A steady leak moves the mean and leaves the scatter.
-**The other pair is the control**: what moves both is the road or the wheel. Strokes squared by the
-ECU itself are `../proposals.md` C86.
+**The other pair is the control**: what moves both is the road or the wheel.
 
 ## Release 18 — why, and how it is read
 
