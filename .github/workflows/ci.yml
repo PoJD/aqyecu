@@ -1,7 +1,12 @@
 name: ci
 
+# A push that touches the auditor's directory alone starts nothing: no test
+# reads it. Nor does one whose last commit says [skip ci], a step of a work
+# known to leave main red until it is finished (CLAUDE.md, Testing).
 on:
   push:
+    paths-ignore:
+      - 'docs/audit/**'
   pull_request:
   workflow_dispatch:
 

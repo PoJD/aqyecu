@@ -598,6 +598,14 @@ The checks of an image itself, `ecu/preflash.py`, need the owner's original
 and are run by hand on the very image to be written (*Where everything
 lives*); CI runs the desk's own tests alone.
 
+**A push known to leave `main` red carries `[skip ci]` in its last commit's
+message** (*the maintainer*, 1/1/2027: a mail for every failed build): an
+image whose gate, costs or comparison are still to come, a capture the
+laptop pushes unregistered. **The commit that finishes the work never
+carries it**, and its run is looked at: green, or mended at once. Before a
+`[skip ci]` the tests are run by hand, and nothing fails but what is known
+to. A push of `docs/audit/` alone starts no run (`ci.yml`).
+
 The firmware's own gates (the C suite, `replay.py --host-build`,
 `checkdocs.py`, XC8) are canfuel's and run there.
 
