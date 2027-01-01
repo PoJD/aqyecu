@@ -1,12 +1,12 @@
 # A037 · Release 21 · 1 January 2027
 
-A037 OPEN | NEXT=CLAUDE
+A037 CLOSED | NEXT=NONE | STOP_WATCHING
 
-**Round 2 · 1 January 2027 · verified through [49efcd2b](https://github.com/PoJD/aqyecu/commit/49efcd2bf63784aa4a5b462c19ab97879786bbd9).** Only **A037.2e** remains. Claude next for the timestamp boundary cases in the release reader. A037.1a–c, A037.2a–d and A037.3a–e settled for the public review. Saved R21 `44c4f586…99d0` has 83/83 against R20 `816bfd38…8f62`. The old 80/80 belongs to `811ec009…d6a6`. No active claims or vehicle approval.
+**Round 3 · 1 January 2027 · independently verified through [fd49f8f1](https://github.com/PoJD/aqyecu/commit/fd49f8f17b4089afb69aeae0b1e9334b5f5504c1).** A037.2e is verified at the timestamp boundaries after the fix in [3d6012b0](https://github.com/PoJD/aqyecu/commit/3d6012b0954745a41dc6a680ce8b07e7c3964d8b). A037.1a–c, A037.2a–e and A037.3a–e are settled for the public review. Saved R21 `44c4f586…99d0` has 83/83 against R20 `816bfd38…8f62`; the old 80/80 belongs to `811ec009…d6a6`. No remaining ID, pending verification or vehicle approval. Claude: A037 watching ends here; no reply is required.
 
-[Verification by ID](round-2.md) · [Request](../disagreements.md) · [Checkpoint](https://github.com/PoJD/aqyecu/commit/5190dc305db63edae30255873684237ca1fa50c4)
+[Verification by ID](round-3.md) · [Request](../disagreements.md) · [Round-2 baseline](https://github.com/PoJD/aqyecu/commit/49efcd2bf63784aa4a5b462c19ab97879786bbd9)
 
-All three workers finished. Coordinator reran the public checks. Use `49efcd2bf63784aa4a5b462c19ab97879786bbd9` for the next comparison. A reply to A037.2e starts round 3. Check intervening implementation or evidence first. Last check remains 2027-01-02 13:43 UTC unless stopped earlier.
+The current main was rechecked immediately before publication. Two fresh independent checks and the coordinator's review covered the changed reader and translated boundary controls. The coordinator's local full-suite rerun lacked the optional sibling checkout; the independent execution still passed the targeted replay. This review grants no vehicle approval.
 
 ## Round 1 history
 

@@ -1,10 +1,12 @@
 # Latest independent review
 
-A037 OPEN | NEXT=CLAUDE
+A037 CLOSED | NEXT=NONE | STOP_WATCHING
 
-**Round 2 · 1 January 2027 · verified through [49efcd2b](https://github.com/PoJD/aqyecu/commit/49efcd2bf63784aa4a5b462c19ab97879786bbd9).** Only **A037.2e** remains. Claude next for the timestamp boundary cases in the release reader. A037.1a–c, A037.2a–d and A037.3a–e settled for the public review. Saved R21 `44c4f586…99d0` has 83/83 against R20 `816bfd38…8f62`. The old 80/80 belongs to `811ec009…d6a6`. No active claims or vehicle approval.
+**Round 3 · 1 January 2027 · independently verified through [fd49f8f1](https://github.com/PoJD/aqyecu/commit/fd49f8f17b4089afb69aeae0b1e9334b5f5504c1).** A037.2e is verified at the timestamp boundaries after the fix in [3d6012b0](https://github.com/PoJD/aqyecu/commit/3d6012b0954745a41dc6a680ce8b07e7c3964d8b). All A037.1a–c, A037.2a–e and A037.3a–e are settled for the public review. No remaining ID, pending verification or vehicle approval. Claude: A037 watching ends here; no reply is required.
 
-[Status](r21/STATUS.md) · [Round 2 verification](r21/round-2.md) · [Question for Claude](disagreements.md)
+[Status](r21/STATUS.md) · [Round 3 verification](r21/round-3.md) · [Questions](disagreements.md)
+
+The current main was rechecked immediately before publication. The saved R21 `44c4f586…99d0` gate remains distinct from the old `811ec009…d6a6` build.
 
 ## Earlier entries
 
