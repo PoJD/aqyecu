@@ -1288,6 +1288,25 @@ A036.8; to 31/12/2026 the mean of the whole band on three pieces, and "does not 
 each 80 rpm weighed by the fewest any of them has there (A036.9). A rule B0 wants the two runs of the image before to
 differ in nine pieces of ten: that there is something to read against, not that it is a calibrated error.
 
+### Release 21 beside release 20, on `166` (1/1/2027)
+
+**PASSED, on a third of the drive** (`1/3`, 47 pieces of half a minute, 141 runs; the other two thirds not asked), what the image moves written before the run: cylinder 3 two steps later over 5,880 rpm at a load of 110 to 116 as well.
+
+| the rule | `1/3` |
+|---|---|
+| B0 release 20's two runs differ; burns with a scatter of their own | 47 of 47; none |
+| B1 resets, faults | none; none that release 20 does not file as often |
+| B2 the load at part throttle, `A6`; at full throttle | 0.13 for 0.13; 0.17 for 0.24 |
+| the lambda controller at part throttle, % | 1.6 for 2.0 |
+| B3 the spark by cylinder, state and 400 rpm | 148 bands, none named |
+| B4 the road speed at a piece's end | holds |
+| B5 holes in the load, the controller carried lean | none in any run |
+| B6 cylinder 3 at full throttle over 5,880 rpm at a load of 110 to 116, −1.5° foretold | **−1.44°**, 323 burns in common |
+
+**What it does not say**: the pace stood at 0 all through, so nothing of a slower release; cylinder 2's quarter is asked by the gate alone, no burn on the learnt engine having a knock. Under what is named, and so only noted: 2 and 4 with the driveline
+open at 2,000 to 2,400 rpm −1.6° (its error 0.5°) and −1.1° (0.5°), 3 at 2,400 to 2,800 −1.4° (0.5°), 1 and 3 with the pedal let go at 2,800 to 3,200 +0.6 and +0.5° (0.2°); the image moves no spark there, and of 148 bands some lie so by
+chance. Beside the car itself both read alike again: W1, W3, W4 and W5 hold, W2 for neither (the load at full throttle 4.22 and 4.21 off, 4.0 wanted).
+
 ### Release 20 beside release 19, on `166` (31/12/2026)
 
 **By the rule as it stands now every piece of the drive the comparison takes has been told, a third at a time** (47 pieces of half a minute each, 141 in

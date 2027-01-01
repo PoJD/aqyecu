@@ -140,7 +140,8 @@ tuning begins on are release 20's. **The converter stays 10.0.** Cylinders 1 / 2
 - **The gate's format 21, three checks more**: the dashpot's pace at a release, how far one cylinder alone is held back,
   cylinder 2's sound at 2,000 to 3,000 rpm; the tuning's and cylinder 3's checks go by the release.
 
-**Driven beside release 20 at the desk**: running.
+**Driven beside release 20 at the desk** (`lab/README.md`, *Release 21 beside release 20*; a third of `166`): **passed**; cylinder 3 is 1.44° later over 5,880 rpm at a load of 110 to 116, 1.5° foretold,
+and no other band named. The pace stood at 0 there.
 
 ## Release 20 — built 30/12/2026, written 31/12/2026, 00:41
 
