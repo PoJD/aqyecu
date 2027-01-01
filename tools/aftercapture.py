@@ -75,7 +75,8 @@ does not print itself. The steps, in CLAUDE.md's order:
                `revmatch.py` -- every change of gear, the engine speed as
                the clutch came back against what the new gear wanted
                (*the owner*, 30/12/2026: how well he shifts, with every
-               drive)
+               drive); and `liftscan.py` -- every release of the pedal,
+               how hard the driveline's play is met (S33)
     converter  `catscan.py`, on a capture with the ECU's own frame (both
                probes are on it): readiness as each test closed, the
                rear probe against the front at an idle and at a part
@@ -390,6 +391,7 @@ def step_knock(path, a, out):
     run("the reopenings after a lift", [tool("tipinscan.py"), path], out)
     run("the closed throttle's flag while moving", [tool("closedflag.py"), path], out)
     run("the shifts: the engine speed as the clutch came back", [tool("revmatch.py"), path], out)
+    run("the releases of the pedal: how hard the play is met", [tool("liftscan.py"), path], out)
 
 
 def step_converter(path, a, out):

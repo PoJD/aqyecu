@@ -316,7 +316,7 @@ the same day**: the driveline's play stays closed as accepted (`refuted.md` D28)
 what the ECU adds to it, how hard the play is met.**
 
 **Now.** The engine falls 40 to 65 rpm under the gear's speed within 0.6 s and swings back,
-63 / 80 / 90 rpm in 3rd / 4th / 5th; it goes with the torque just behind nought, and that
+95 / 91 / 90 rpm in 3rd / 4th / 5th; it goes with the torque just behind nought, and that
 with how fast the positioner lets the air go. Not the fuel's cut, which comes later and moves nothing.
 
 **Cause named, so no hypothesis**: the dashpot's pace (`../../ecu/README.md`, *The dashpot*).

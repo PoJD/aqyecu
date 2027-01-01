@@ -7831,8 +7831,10 @@ What is known beside it:
     0.4 to 0.8 s, as the load goes through 26 to 22; the fuel is cut at 1.0 to 1.6 s.
     The car's deceleration is half there at 0.24–0.34 s and nine tenths at 0.62–0.78.
   - **The kick's size** (the twist from its lowest to its swing back, 1,800–3,200 rpm,
-    release 7 on): **63 ± 6 rpm in 3rd, 80 ± 6 in 4th, 90 ± 2 in 5th** (32, 25 and 65
-    releases); before release 7 69 ± 7, 83 ± 7 and 84 ± 3 (16, 8, 16) — in the engine's
+    release 7 on): **95 ± 4 rpm in 3rd, 91 ± 6 in 4th, 90 ± 3 in 5th** (71, 32 and 66
+    releases of `116`–`168`; `tools/liftscan.py`, 1/1/2027 night — the scratch reading of the
+    same day had 63 ± 6, 80 ± 6 and 90 ± 2, its band for "in gear" narrower than the hardest
+    kicks in 3rd, which it left out); by that older band, before release 7 69 ± 7, 83 ± 7 and 84 ± 3 (16, 8, 16) — in the engine's
     speed release 7's table is told in 5th alone, 7 ± 4 % more.
   - **It goes with how much torque the engine takes in the quarter second behind the
     crossing**: in 3rd a fall of 37 rpm under the gear's speed at 4.0 Nm, 56 at 6.8, 67

@@ -48,7 +48,7 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 | C89 | cylinder 3's two later steps at the top kept down to a load of 110, for warm air | a byte or two of the code; before the summer, with an image built for another reason |
 | C87 | cylinder 2's knock threshold at 2,000–3,000 rpm where the exhaust's resonance is, and the knock control's limit there | an image; with release 21, if he confirms it (1/1/2027: the resonance's source is not found) |
 | C90 | cylinder 4 three steps richer at a light load, from no other cylinder | an image; with the next one written for another reason |
-| C91 | the air let go more slowly at a release, its pace a cell of the tuning over CAN: today's, 1.5 times and twice as slow | an image with some twenty bytes of code; F32 first; one drive of three rounds |
+| C91 | the air let go more slowly at a release, its pace a cell of the tuning over CAN: today's, 1.5 times and twice as slow | an image with some twenty bytes of code; one drive of three rounds |
 
 ## D. A record of every drive
 
@@ -67,7 +67,6 @@ None open: all closed 30/12/2026 (*the owner*). What was taken is
 | | what | needs |
 |---|---|---|
 | F15 | the learnt engine: the fourth round's verdicts on the captures behind `164`; the engine over 6,000 rpm and cold | an hour behind the drive, `lab/` |
-| F32 | `tools/liftscan.py`: every release of the pedal, in gear and into the clutch — the torque's course, the kick, the engine's fall | half a day; before C91 is driven |
 
 ## G. A new board
 
@@ -363,9 +362,9 @@ play, S31, stays closed). What it rests on: `engine-health/refuted.md` D28, *Rea
   today) grows with it. Over 4,000 rpm nothing changes: a change of gear out of a pull is
   as today. With the brake pedal down the dashpot runs as without (*measured*): 0.3 s more
   of some 10 Nm is under 0.1 m/s of the car's speed.
-- **How it would be read**: F32, on one drive — three rounds of the same road, a round a
+- **How it would be read**: `tools/liftscan.py`, on one drive — three rounds of the same road, a round a
   step, each some thirty releases in 3rd and 4th from a light pedal at 2,000–2,800 rpm and
-  ten upshifts: the kick in gear (63 ± 6 rpm in 3rd, 80 ± 6 in 4th today), the kick before
+  ten upshifts: the kick in gear (95 ± 4 rpm in 3rd, 91 ± 6 in 4th, 90 ± 3 in 5th today), the kick before
   the clutch, the engine over the new gear at the clutch's closing, the flare. **Kept**: the
   kick a tenth down or more and the hang one he does not mind; his word decides, and the
   kept step is then the next image's own curve.
@@ -426,18 +425,6 @@ other ways of teaching, the kept models on `147`–`164` and a larger network:
 It would not answer a rule never run better than the twin. It could give the engine off
 the idle without each mechanism reasoned, the falls' tail, and a second opinion. Nothing
 waits for it.
-
-### F32. `tools/liftscan.py` — every release of the pedal
-
-S31 was read twice by scratch scripts (24/12/2026, 1/1/2027), and the second reading had to
-be made anew. A tool from the ECU's frames and the bus alone: every turn of the closed
-throttle's flag with the car moving, **in gear** — the plate, the load, the spark and the
-ECU's net torque behind it, when the torque goes through nought, how far the engine falls
-under the gear's speed and swings back, the car's deceleration and when half of it is there,
-the cut — and **into the clutch** — when the clutch opens, the flare, the engine's fall, and
-with `revmatch.py` the engine over the new gear at the clutch's closing; by gear, by engine
-speed and by the tuning's step that stood (C91). `aftercapture.py` would run it. **Before
-C91 is driven**, so that what is expected is written in its terms first.
 
 ## G. A new board — what one would carry, if ever made for another reason
 
@@ -565,6 +552,7 @@ that are not here were done or taken into the plan. The figures behind each:
 
 ### The tools
 
+- **F32** every release of the pedal (1/1) — done: `tools/liftscan.py`, with every drive.
 - **F5** VCDS's fault texts from its installation (19/12) — `faultwords.py` has its own.
 - **F13** mfd15's `odss.py` checking values (25/12) — it sees the configuration alone; he looks at the pages.
 - **F28** the twin's engine at a start and in the cold (28/12) — of use only when a change of the cold idle is taken up.

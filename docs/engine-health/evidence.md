@@ -5759,7 +5759,11 @@ open until it is put right.
 - **What it rests on is D28's *Read again 1/1/2027*** (1,411 releases on `94`–`168`): the
   kick's size by gear, its law by the torque in the quarter second behind nought, the cut
   and its wait that have no part in it, where the clutch opens. Not repeated here; new
-  readings go here.
+  readings go here. **`tools/liftscan.py` reads it from every drive**: on the 53 captures `116`–`168`
+  the kick is 95 ± 4 / 91 ± 6 / 90 ± 3 rpm in 3rd / 4th / 5th at a light pedal and 1,800–3,200 rpm, the
+  torque behind nought 8.6 / 9.4 / 9.1 Nm; into the clutch, open 0.55 s behind the pedal, the play is met
+  before it in 135 of 146, 58 rpm at the median; the engine is 299 rpm down at 0.8 s, and 150 over
+  the new gear as the clutch closes in an upshift (689; 351 on `166`).
 - **The cause**: the idle positioner's dashpot, a share of what is left every 20 ms by a
   curve on the engine speed (`../../ecu/README.md`, *The dashpot*).
 - **What was tried on it before**: release 7's spark, which did not soften it, and release
