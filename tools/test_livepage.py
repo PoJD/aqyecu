@@ -63,6 +63,18 @@ class TheFour(unittest.TestCase):
         self.assertIsNone(livepage.own_four(None))
         self.assertIsNone(livepage.own_four("no-such-recipe"))
 
+    def test_the_ecus_own_word_of_its_four_comes_before_the_recipes(self):
+        """0x6B6's page 9 (release 11 on): what the page shows is counted from it once heard."""
+        st = livepage.State()
+        st.feed(canlog.Frame(0, 0x6B2, bytes(m59tel.state6((129, 138, 130, 127), m59tel.SRC_IMAGE, 21, 0, True))), 0.0)
+        four = st.snapshot(0.0)["four"]
+        self.assertEqual((four["own"], four["display"]), ([129, 127, 138, 130], 5555))
+        page = m59bus.encode(m59bus.REST, 0, dict(page=m59bus.OWN_PAGE, own1=129, own2=127, own3=138, own4=131))
+        self.assertEqual(livepage.busframes.fields_of(m59bus.REST, page)[1], livepage.busframes.PAGE + m59bus.OWN_PAGE)
+        st.feed(canlog.Frame(100, m59bus.REST, page), 0.1)
+        four = st.snapshot(0.1)["four"]
+        self.assertEqual((four["own"], four["display"]), ([129, 127, 138, 131], 5554))
+
     def burst(self, st, t, rpm=800.0):
         q = int(rpm * 4)
         st.feed(canlog.Frame(round(t * 1000) & 0xFFFF, 0x280,

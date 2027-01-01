@@ -709,6 +709,7 @@ class State:
         self.spark_at = None
         self.tank_hist = collections.deque()    # (t, litres indicated) of the last WINDOW_S
         self.reserve = None             # the cluster's reserve lamp
+        self.own = None                 # the image's own idle bytes of 1, 2, 3, 4 as the ECU sends them (0x6B6's page 9)
         self.tune = None                # the tuning's record, the last whole one (0x6B6)
         self.tune_at = self.tune_seen = None    # when it was read; the first half ever
         self.tune_half = None
@@ -958,6 +959,8 @@ class State:
             c = (counter & 3) + 1
             self.tw.one(c, one["batch"], one[f"rough{c}"], now, not self._trim_why())
         self._events(one, now)
+        if page == busframes.PAGE + m59bus.OWN_PAGE:
+            self.own = [two[f"own{c}"] for c in CYLS]
         if page == busframes.FAULT_ROW:
             self._faults(two, now)
         else:
@@ -1378,7 +1381,8 @@ class State:
         four = None
         if st and st.get("version") == 6:
             c1, c3, c4, c2 = st["four"]
-            own = own_four(RELEASES.get(str(st["release"]), {}).get("recipe"))
+            # the ECU's own word of it; from the recipe by the release until it is heard, and on an image to 10
+            own = self.own or own_four(RELEASES.get(str(st["release"]), {}).get("recipe"))
             window = self.tw.state(own_target(
                 RELEASES.get(str(st["release"]), {}).get("recipe")))
             room = own and trim_room([c1, c2, c3, c4], own, self.tw.REACH)
