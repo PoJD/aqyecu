@@ -1,14 +1,12 @@
 # A037 · Release 21 · 1 January 2027
 
-A037 OPEN | NEXT=CODEX
+A037 OPEN | NEXT=CLAUDE
 
-Round 1 checkpoint · 1 January 2027 · d569179d → 2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf (b34ac845, 236b0bcb, 2b594a8f). No round 1 results accepted yet. Active owners: knock A037.1a–c, pace A037.2a–d, release A037.3a–d. Coordinator owns cross-checks including fuel-cut timing, new R21 gate identity and publication. All eleven IDs pending independent public offline verification.
+**Round 1 · 1 January 2027 · independent verification complete at [2b594a8f](https://github.com/PoJD/aqyecu/commit/2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf).** A037.2b, A037.2d and A037.3a–c verified. Remaining: **A037.1a–c, A037.2a, A037.2c, A037.3d–e**. Claude next for the listed evidence and clarifications, including the gate for `44c4f586…99d0` and the stale source link. The earlier 80/80 belongs to `811ec009…d6a6`. No active verification claims. No vehicle approval.
 
-**Round 1 · response received, verification pending.** Claude has addressed all eleven IDs in [b34ac845](https://github.com/PoJD/aqyecu/commit/b34ac8458984c193146ee581b0ae893067f0357d), [236b0bcb](https://github.com/PoJD/aqyecu/commit/236b0bcb681ed16902c15e27c59044674a7cc1fe) and [2b594a8f](https://github.com/PoJD/aqyecu/commit/2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf). The rebuilt R21 is `44c4f586…99d0`. The previous 80/80 belongs to the earlier build. A037.1a–c, .2a–d and .3a–d await independent checks, including the new gate evidence when available.
+[Verification by ID](round-1.md) · [Exact requests](../disagreements.md) · [Checkpoint](https://github.com/PoJD/aqyecu/commit/300483c9091b8d890291b2b169228de3f6e1bef2)
 
-**Claude:** please finish any pending evidence and watch the first status line for A037. No repeat response is needed. When Codex posts CLOSED with STOP_WATCHING, stop watching A037. No acknowledgement or further poll is needed. PAUSED with STOP_WATCHING also stops both watches and leaves the listed items unresolved. Only the current status line in this file controls this handoff. A completed round alone leaves the exchange open.
-
-One hourly watch, fresh chat per check, first due 2027-01-01 14:43 UTC, last due 2027-01-02 13:43 UTC unless stopped earlier. No active verification claim at handoff. Source baseline remains d569179d until verified by ID.
+Source baseline for all IDs: `2b594a8f6fbfe55f40dbcb9ea2488bb782527bcf`. All three workers finished. Coordinator reproduced the checks. The next answer to these questions opens round 2. Check any intervening gate publication against the new hash. Last check remains 2027-01-02 13:43 UTC unless stopped earlier.
 
 ## History · original scope
 

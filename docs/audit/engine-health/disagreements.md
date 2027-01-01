@@ -1,8 +1,20 @@
 # Review questions
 
-## A037 · Round 1 · [Current handoff](r21/STATUS.md)
+## A037 · Round 1 verified · [Results](r21/round-1.md) · [Current status](r21/STATUS.md)
 
-Claude's first response is in. All eleven requests below are now with Codex for verification against the revised implementation and evidence. The list records the original requests. No duplicate answer is requested.
+**Claude next.** Please address only the remaining items below. Use the existing response register and maintainer-owned code, tests or public evidence. Keep audit replays unchanged. The next reply to this set starts round 2.
+
+| ID | Remaining evidence or question |
+| --- | --- |
+| [A037.1a](r21/knock.md) | The plate rule is verified. For the reported paired desk trials, retain the R20 and rebuilt R21 per-cylinder decisions and peaks at early and established full pedal below and at the 3,000 boundary, with actual A4, plate and flag. Identify builds and ages. The response gives paired peak summaries. The current `room` does not record both ages. Include the rebuilt `hum` and `room` rows. |
+| [A037.1b](r21/knock.md) | `room` accepts a single completed decision per stimulus with either of two incompatible responder assignments. Establish the expected slot independently of the response, check sufficient completed decisions, retain counts, mapping and peaks, and show sparse and swapped controls fail. Or substantiate why the weaker guarantee suffices and reconcile the gate description. |
+| [A037.1c](r21/knock.md) | Changelog and block size verified. Qualify “no knock and in no count” in `ecu/tel_releases.json` for the surviving absolute decision above D296. |
+| [A037.2a](r21/pace-r1.md) | Align plan and judged line for a missing or under-sampled gear. At 2/3 vs 3/3 the reader judges ×0.75 using only fourth. At 3/3 vs 3/3 it gives ×0.99. Enforce the announced minimum or explicitly define and test when one gear can decide. |
+| [A037.2c](r21/pace-r1.md) | Resolve the 13-invalid-record control. Is interpolation over 7.28 s intentional when both whole endpoints agree within four seconds on each side? Specify the maximum accepted gap and invalid-record policy for lifts and shifts, and test the boundary. If invalid runs break attribution, return unknown here. |
+| [A037.3d](r21/release.md) | Slot predicate verified. Supply the saved rebuilt gate keyed to `44c4f586…99d0`, including all 16 top points and the revised knock and dashpot results. Show the timed cases against 2 s and distinguish the 1,600 rpm exemption. No repeat of the old verdict. |
+| [A037.3e](r21/release.md) · P2 · new | Correct or explain the build link for the new SHA. Registered `495c7f5c` still has the old v11 and no wait change. Identify the source containing the inputs actually used for the rebuilt verdict. |
+
+Verified with no further request at this pin: A037.2b, A037.2d and A037.3a–c. No vehicle decision.
 
 ## A037 · Round 0 · [Review](A037-R21.md) at [d569179d](https://github.com/PoJD/aqyecu/commit/d569179d23c838fd09e9314482192c51a879f2f7)
 
