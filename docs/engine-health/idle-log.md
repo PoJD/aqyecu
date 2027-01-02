@@ -5219,6 +5219,7 @@ The same night **release 22 built**, not written: release 21 with the pace of 1 
 **Changes after**:
 - *measured*: DrvHealth 35, IdleHealth 37 as photographed; 1.0 of the ECU's misfires a minute over five minutes of warm idle, seven in the whole drive; the four at −0.30 / −0.33 / +0.32 / +0.36 of a unit on cylinders 1 / 2 / 3 / 4,
   the trim's bytes 132 / 125 / 136 / 131; no knock with full throttle driven; 032 −3.91 / +3.91; Learn 2222, Tire 0, Fault 0;
-- *not known*: when IdleHealth stood at 195, its maximum (`evidence.md` S1, *Release 22 on the display*); what he felt of it.
+- *felt*: the engine cranked longer than usual at the start, and IdleHealth's maximum, 195, came right after it (`evidence.md` S1, *Release 22 on the display*); he leaves it, no symptom;
+- *not known*: why it cranked longer.
 
 **The project rests from this day** (*the owner*): closed for now, release 22 left in the ECU. What was agreed and not done stands in `plan.md` Part 1 without a day.

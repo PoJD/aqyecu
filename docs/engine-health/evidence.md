@@ -2015,9 +2015,9 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   their ends. The idle is release 20's, as built. `171`'s rear probe begins to follow the front at 6.0 minutes, as in every long idle.
 
 - **Release 22 on the display** (2/1/2027, its first drive, no capture; `display.csv`): DrvHealth 35 and IdleHealth 37 as photographed, on release 20's drive of 31/12 both 34; DrvWeakCyl 4 by 0.20; the trim's four
-  at 132 / 125 / 136 / 131. **IdleHealth's maximum 195**, and Rough1–4's 8.60 / 12.61 / 5.86 / 5.01: one moment, no time beside it. On the captures `104`–`171` the figure's highest is 35 to 85
+  at 132 / 125 / 136 / 131. **IdleHealth's maximum 195**, and Rough1–4's 8.60 / 12.61 / 5.86 / 5.01: **right after the start, and the engine had cranked longer than usual before it** (*the owner*). On the captures `104`–`171` the figure's highest is 35 to 85
   but for two: `143`'s 200, cylinder 4's injector unplugged on purpose, and **`147`'s 151, 18 s into the first cold start behind release 16's write**. This was the first cold start behind a write too,
-  so most likely the same (*reasoned*; not captured, and the drive's own figures do not show it). No symptom; *the owner* is asked whether he noticed it.
+  so most likely the same (*reasoned*; not captured, and the drive's own figures do not show it). Why it cranked longer is not known. **No symptom** (*the owner*, 2/1/2027: he leaves it).
 
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed

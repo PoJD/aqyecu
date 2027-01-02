@@ -675,7 +675,7 @@ the code version 11, every map, the idle, the trim and the spark release 21's.
 - **The first drive, on the display** (2/1/2027, photographed 11:02 to 11:06, five minutes of warm idle in it, full throttle too; `display.csv`; *measured*):
   DrvHealth 35 and the ECU's misfires 1.0 a minute at the warm idle, for 34 and 2.1 on release 20's drive of 31/12; seven misfires in the whole drive, the fewest the display has shown; **no knock**;
   Fault 0, so no P0016; the tyres 0; everything learnt (2222); 032 −3.91 / +3.91. Nothing in it speaks against the image, and the display says nothing of the kick: that and the other figures below stay unread,
-  for a capture made for any other reason. IdleHealth's maximum of 195 is one moment of a minute's figure, not known when (`evidence.md` S1, *Release 22 on the display*).
+  for a capture made for any other reason. IdleHealth's maximum of 195 came right after a start that cranked longer than usual (*the owner*, who leaves it; `evidence.md` S1, *Release 22 on the display*).
 - **The look before the first start: as predicted**, GO, the pace at +1 from the image's own set 1, cylinders 2 and 3 at −2, nothing kept, the fault memory empty (*measured*, on `raw-captures`, `2027-01-02_tel9r22look_kept_z1`).
 - **Predicted**: `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
   the kick at `170`'s, 111 ± 10 and 72 ± 6 rpm, and under `169`'s 137 and 102; the fuel's cut 1.1 to 1.5 s behind the pedal, none over 2 s. The idle, the knock and 4 at a light pedal as on `169` to `171`.
