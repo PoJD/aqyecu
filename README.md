@@ -5,6 +5,9 @@ Bosch Motronic M5.9.2. It began as a hunt for an uneven idle and grew into a
 set of tools that read this ECU, change it, test the change at the desk and
 write it back over the diagnostic socket.
 
+**The project rests since 2 January 2027**: release 22 is in the car and no
+further step is planned.
+
 ## What it can do
 
 - **Record a drive and read it** (`tools/`): the CAN bus through a USBtin, and
@@ -29,22 +32,23 @@ write it back over the diagnostic socket.
 
 Every image since the original, with its reasons and which one is in the car
 now, is in [`ecu/changelog.md`](ecu/changelog.md); the list below is as of
-release 11 (24/12/2026).
+release 22 (2/1/2027).
 
 **Fixed**
 
 | what was wrong | what was done |
 |---|---|
 | jerking at a light held pedal | the spark no longer jumps by some 12° as the idle switch turns, and the fuel is cut only with the pedal let go |
-| a hesitation after an upshift | the throttle model fitted to the new throttle body; the load's cap no longer cuts the fuel in the next gear |
-| knock at full throttle about 5,000 rpm, mostly in warm intake air | the spark there set to where this engine does not knock, and less of it in warm air |
+| a jerk as the pedal is released | the air is let go one and a half times as slowly: the kick is about a fifth smaller, not gone |
+| a hesitation after an upshift | the throttle model fitted to the new throttle body; the load's cap no longer cuts the fuel in the next gear, and the lambda control is held at nought at full throttle |
+| knock at full throttle about 5,000 rpm, mostly in warm intake air | the spark there set to where this engine hardly knocks, later for the two cylinders that do, and less of it in warm air |
 
 **Tuned**
 
 - **Fuel for each cylinder** instead of one map for all four, at the idle and
   under way.
-- **The idle**: the spark 6° earlier, a smaller swing of the lambda loop, and
-  misfires counted at a warm idle too.
+- **The idle**: the spark 6° earlier and timed by the crank's last tooth, a
+  smaller swing of the lambda loop, and misfires counted at a warm idle too.
 - **Full throttle**: more spark where the engine takes it.
 
 **Added** (the factory's ECU has none of these)
@@ -55,19 +59,22 @@ release 11 (24/12/2026).
   roughness, misfires and knock, the fault memory too
   ([`ecu/frames.md`](ecu/frames.md)).
 - **Requests over CAN**: clear the faults, choose the idle's fuel, tune the
-  spark and the fuel without a write.
+  spark and the fuel without a write, set two idles against each other.
+- **Two things a newer car watches**: a fault where the toothed belt has jumped,
+  and a relative compression read as the fuel is cut.
 
 **What it gave at the idle**: on long warm stops the roughness figure fell from
-about 55 to 39 (lower is calmer), and cylinder 3's weak strokes from about 14 to
-3 in a thousand. *Medians of stops of eight minutes and more: `52`–`66` on the
+about 55 to 39 (lower is calmer) by release 11, and cylinder 3's weak strokes from about 14 to
+3 in a thousand; by release 21 the figure reads 24 to 26 (`169`, `171`). *Medians of stops of eight minutes and more: `52`–`66` on the
 factory's image, `97`–`132` on ours; `docs/engine-health/captures.csv`.*
 
 **What is still open**: the ECU makes up for a weak cylinder 3, it does not
-repair it. Its cause is not found; a jerk as the pedal is released is left too.
+repair it. Its cause is not found.
 [`open.md`](docs/engine-health/open.md) has every symptom and
 hypothesis still standing, [`evidence.md`](docs/engine-health/evidence.md) what each
 rests on,
-[`plan.md`](docs/engine-health/plan.md) what comes next.
+[`plan.md`](docs/engine-health/plan.md) what was agreed and is left for when it is
+taken up again.
 
 ## What it costs the ECU
 

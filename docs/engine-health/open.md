@@ -40,6 +40,10 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ## Where it stands — 2 January 2027
 
+**The project rests** (*the owner*, 2/1/2027: closed for now). The idle is held by the ECU,
+cylinder 3's cause is not found, and **nothing below is closed by it**: the symptoms and the hypotheses stay as they
+stand for the day he takes it up again. No step has a day.
+
 **The car.** **Release 22 is in the ECU since 2/1, 01:31**,
 `cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9`
 (`90c96af8…45ea`; what is in it and in those before it: `../../ecu/changelog.md`), nothing kept over CAN
@@ -51,7 +55,7 @@ the camshaft stands out of step with the crank (a jumped belt first of all), and
 teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-**The engine has not run on it yet** (`plan.md`, *Next*); the look before the first start was GO. **Release 21's evening found no fault, no P0016, and the idle as release 20's** (`169`, `171`: the grade 24 and 26, every
+**Its first drive is done, on the display** (2/1, no capture): DrvHealth 35, 1.0 of the ECU's misfires a minute over five minutes of warm idle, seven in the whole drive, no knock, Fault 0, everything learnt (`plan.md`, *Release 22*). **Release 21's evening found no fault, no P0016, and the idle as release 20's** (`169`, `171`: the grade 24 and 26, every
 predicted figure inside).
 The converter is on **10.0** since 31/12 (the knocks by cylinder, a soft tyre), the display in order and the tyres
 taught, Tire 0 (`plan.md`, *The converter's 10.0*). The write reset every adaptation.
@@ -76,7 +80,7 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   stops**: DrvMisfIdle 4.9 over a warm idle of five minutes and 2.4 over two, DrvHealth
   38 and 36, the weakest cylinder 4 by 0.22 and 0.28 — short idles straight off the
   road, where the trim has not come to rest. *The owner* noticed no worse idle on them
-  (29/12); watched (S3).
+  (29/12), and **release 22's first drive reads 1.0 over five minutes, DrvHealth 35** (S3).
 - **In cool air the trim's rest is not the image's centre**: cylinder 4 reads close
   to a unit rougher against 2 under 22 °C of intake than over 40 °C at the same
   bytes, on three images. The trim follows it: as the car stops in cool air its first
@@ -113,9 +117,9 @@ hold what their recipes say and nothing else, and the car fires what their maps 
   done in the ECU; the top is not a place to stay. *Not known*: warm intake air on it.
 - **The camshaft stands where it should against the crank**: its edge at 105 to 108 °CA at every engine speed
   through three hours of driving, the factory's own figure 108. No tooth of the belt is out, as H24 was settled (`refuted.md` C34).
-- **A relative compression, read on the fuel cut on six captures alike, band for band: 3 is not weaker than 2** — +0.031 ± 0.005 rpm,
-  if anything the other way —, **and 4 gives back a little less than 1**, −0.112 ± 0.006, the same on each
-  drive and in each third of one, but nothing under 1,600 rpm, where a leak would be plainest: a standing
+- **A relative compression, read on the fuel cut on six captures alike, band for band: 3 is not weaker than 2** — +0.010 ± 0.004 rpm
+  over the six —, **and 4 gives back a little less than 1**, −0.128 ± 0.005, the same way on each
+  drive, but nothing under 1,600 rpm, where a leak would be plainest: a standing
   trait of the wheel or the charge and no seal (*reasoned*). **Neither comes and goes from one overrun to the next**, and with nothing
   burning 4 and 3 lack a twentieth of what they lack under a light load: the compression is not what makes 3 weak or 4 misfire (H1).
 - **Cylinder 4 at a light pedal misfires by its fuel, and the lambda did not move when it got some back**: 2.0 counts a
@@ -159,17 +163,17 @@ the spark went later, 4.5°, put back at later presses for half a minute. Most l
 `162`, `164`, `166`, `167` and `168`; 1 had one on the display's drive of 31/12, 04:56, at 4.5° (six in all, 1 / 4 / 1 / 0, in some ten minutes of full throttle by his estimate: 0.10 a 10 s). The unease felt at the idle behind pulls stays S1's: the first
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
-**Next** (`plan.md` Part 1):
-1. **Release 22's first drive**, the MFD in, no capture (*the owner*, 2/1).
-2. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
-3. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
+**Next: nothing** (*the owner*, 2/1). What he had agreed to stands in `plan.md` Part 1 for
+when the project is taken up again:
+1. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
+2. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
    compression rules out in bar, and release 20 beside 19 and 18 on the road.
-4. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
+3. **At any warm standing idle, the ribbed belt's tensioner filmed** while the lights
    and the rear window's heating are switched (*the owner*, 24/12; the phone alone).
-5. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
+4. **In the spring, Step 3**: the cleaner soaked in 3's and 4's chambers and inlet
    ports, with an oil flush.
 
-Between sessions the MFD is in and its pages photographed after each drive (*Routine*,
+The MFD is in; pages he photographs are read as before (*Routine*,
 below); **any P0301–P0304 is said to the owner at once**, the lamp lit or not.
 
 **Symptoms closed** (`refuted.md` §D): S4 (D21), S5 (D22), S6 (D1), S7 (D2), S8 (D3), S9
@@ -198,7 +202,8 @@ alone; lower is calmer; `tools/idledips.py --roughness` reads it from a capture.
 
 **Now.** Grades of 21 to 23 at warm stops on release 13's one captured evening, 35 on
 the drive after it by the display, 27 on release 14's first, 23 and 24 on release 15's
-three (36 and 38 by the display on its two daylight drives);
+three (36 and 38 by the display on its two daylight drives), 24 and 26 on release 21's two,
+35 by the display on release 22's first drive;
 about 61 through the autumn's repairs on the factory's fuel. Two things lie on top of each other:
 - **the part common to all four**, moved by no repair, a little by the spark, and by a
   third of its variance by any electrical load, within two seconds;
@@ -242,7 +247,7 @@ fuel from 3 to 2 for it. **Release 15's three warm stops, 90 minutes: 1.22 a min
 / 16 / 27 / 44** — 2's down by more than half, 3's and 4's up, the sum where it was: the
 target is met and brings no fewer counts (*The trim's target by the counts*). The
 display's two daylight drives on it read 4.9 and 2.4 a minute over warm idles of five
-and two minutes, the highest since the count is the ECU's: short idles, watched.
+and two minutes, the highest since the count is the ECU's; release 22's first drive 1.0 over five.
 Under the last tooth's law a deep stroke is read over the ECU's line about twice as
 readily, so **the counts on either side of release 12 are not one yardstick**. Nothing
 found in the ECU would take what is left without touching the detection, which is no

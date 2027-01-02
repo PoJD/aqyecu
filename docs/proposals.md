@@ -13,6 +13,8 @@ proposed twice. Never mixed (*the owner*, 29/12/2026: the rule of
 - **An item leaves both parts** when it is done (for the document that describes it),
   taken into `plan.md`, or declined (to Part 3, with the reason in a line or two).
 - **A new number follows the highest ever used**: A8, C91, D3, E16, F32.
+- **The project rests since 2/1/2027** (*the owner*: closed for now). What is below stays for the day he takes
+  it up again; none of it is offered to him until then.
 - **No history here**: what each release and drive brought is in
   [`plan.md`](engine-health/plan.md), [`evidence.md`](engine-health/evidence.md) and
   [`ecu/changelog.md`](../ecu/changelog.md); this file in full, as it stood before it was

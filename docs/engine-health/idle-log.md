@@ -5210,4 +5210,15 @@ The same night **release 22 built**, not written: release 21 with the pace of 1 
 **Tests**: the look before the first start, GO, the pace at +1 and nothing kept, the fault memory empty. The engine not started.
 
 **Changes after**:
-- *not known*: the first drive is still to come, with the MFD in.
+- *not known*: nothing of it until its first drive, below.
+
+## 2 January 2027 — release 22's first drive, and the project put to rest
+
+**Tests**: the first drive on release 22, the MFD in, no capture; eight photographs at 11:02–11:06, the engine warm (oil 100 °C, 108 at most, intake 18 °C) and standing (`display.csv`).
+
+**Changes after**:
+- *measured*: DrvHealth 35, IdleHealth 37 as photographed; 1.0 of the ECU's misfires a minute over five minutes of warm idle, seven in the whole drive; the four at −0.30 / −0.33 / +0.32 / +0.36 of a unit on cylinders 1 / 2 / 3 / 4,
+  the trim's bytes 132 / 125 / 136 / 131; no knock with full throttle driven; 032 −3.91 / +3.91; Learn 2222, Tire 0, Fault 0;
+- *not known*: when IdleHealth stood at 195, its maximum (`evidence.md` S1, *Release 22 on the display*); what he felt of it.
+
+**The project rests from this day** (*the owner*): closed for now, release 22 left in the ECU. What was agreed and not done stands in `plan.md` Part 1 without a day.

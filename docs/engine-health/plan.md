@@ -120,12 +120,13 @@ below, and in `refuted.md` D21.
 
 # Part 1 — what to do
 
-## Next — release 22's first drive, the MFD in, no capture
+## Nothing is next — the project rests
 
-Release 22 is in the ECU since 2/1/2027, 01:31, the look before the first start GO; **the engine has not run on it yet**.
-1. **Twenty minutes of ordinary driving**, no long idle before them: everything is learnt anew.
-2. Then **about five minutes at the idle** in the everyday state, the A/C off; the accelerator to about 1,700 rpm once, twice at the most, and only while the converter's Learn shows the idle's air not learnt.
-3. At the end the MFD's pages photographed.
+*The owner*, 2/1/2027, behind release 22's first drive: **he holds the project closed for
+now.** Release 22 stays in the ECU, the MFD in, nothing kept over CAN. No step below is asked for and
+none has a day. **They stand for the day he takes it up again**: the tests and the repair he had
+agreed to, and the rules of a write, a drive and a stand.
+**What he is still told at once, whenever photographs or a capture come**: a fault, the lamp, P0016, P0301–P0304, a soft tyre.
 
 ## The tyres' check — once, when he chooses
 
@@ -226,7 +227,7 @@ tools/ecufuel.py --release 22 --fix --confirm --persistent --out
 ## Between the sessions — the image in the ECU
 
 `cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9`,
-**release 22** (written 2/1/2027, 01:14–01:31, SHA-256 `90c96af8…45ea`; no capture of it running yet): release 21 with the pace of 1 its own. So, over release 20,
+**release 22** (written 2/1/2027, 01:14–01:31, SHA-256 `90c96af8…45ea`; first driven that day, on the display; no capture of it running): release 21 with the pace of 1 its own. So, over release 20,
 the air let go one and a half times as slowly at a release of the pedal, a cell of the tuning, cylinder 2's sound at 2,000 to 3,000 rpm no knock, 4 three steps
 richer at a light pedal. The spark is release 19's: **cylinders
 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, 3 two more from 5,880 rpm, set 1 and the default; the
@@ -660,7 +661,7 @@ ECU's steps of the learnt air wait as long. **Outside a write or a clearing** th
 test runs once a trip all the same, and the protocol's drive of twenty minutes
 before a warm stop has always brought it first (`94` to `144`).
 
-## Release 22 — why, and how it is read
+## Release 22 — why, and how it was read
 
 *The owner*, 1–2/1/2027, behind release 21's three rounds: the pace of 1 kept, and made the image's own so that it outlives
 the battery; if nothing else in the evening's captures wanted mending, built at once. **Nothing did** (*Release 21*, *Read*, below). **Built
@@ -669,8 +670,12 @@ the code version 11, every map, the idle, the trim and the spark release 21's.
 
 - **What the car does with it is what it did before**, on release 21 with the pace kept over CAN.
 - **Written 2/1/2027, 01:14–01:31, and its first drive not captured** (*the owner*, 2/1/2027): it only makes the pace lasting in the image. An exception to *a captured drive after every change*: the gate and the drive beside release 21 found nothing else moved, and `170` was driven on
-  this very pace. **The look before the first start stays**, twenty seconds with the USBtin: it is what tells that the image in the ECU is the one meant. The display's figures are set beside those of release 21 (`displaylog.py compare`); **what is predicted below is read on the next
+  this very pace. **The look before the first start stays**, twenty seconds with the USBtin: it is what tells that the image in the ECU is the one meant. No drive on release 21 was photographed, so the display's figures are set beside release 20's (`displaylog.py compare`); **what is predicted below is read on the next
   drive captured for any other reason**, `--release 22` in every line from the write on.
+- **The first drive, on the display** (2/1/2027, photographed 11:02 to 11:06, five minutes of warm idle in it, full throttle too; `display.csv`; *measured*):
+  DrvHealth 35 and the ECU's misfires 1.0 a minute at the warm idle, for 34 and 2.1 on release 20's drive of 31/12; seven misfires in the whole drive, the fewest the display has shown; **no knock**;
+  Fault 0, so no P0016; the tyres 0; everything learnt (2222); 032 −3.91 / +3.91. Nothing in it speaks against the image, and the display says nothing of the kick: that and the other figures below stay unread,
+  for a capture made for any other reason. IdleHealth's maximum of 195 is one moment of a minute's figure, not known when (`evidence.md` S1, *Release 22 on the display*).
 - **The look before the first start: as predicted**, GO, the pace at +1 from the image's own set 1, cylinders 2 and 3 at −2, nothing kept, the fault memory empty (*measured*, on `raw-captures`, `2027-01-02_tel9r22look_kept_z1`).
 - **Predicted**: `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
   the kick at `170`'s, 111 ± 10 and 72 ± 6 rpm, and under `169`'s 137 and 102; the fuel's cut 1.1 to 1.5 s behind the pedal, none over 2 s. The idle, the knock and 4 at a light pedal as on `169` to `171`.

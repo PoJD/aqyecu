@@ -14,6 +14,13 @@ out of on 17/12/2026; its history before the split is there (up to
 [`9eff23b`](https://github.com/PoJD/canfuel/commit/9eff23b)). A path of canfuel's named here (`docs/firmware/…`, `src/…`) is a
 link into it in a document and "canfuel's …" in a comment; keep new ones so.
 
+**The project rests since 2/1/2027** (*the maintainer*: "I consider it closed for
+now"), release 22 in the ECU, read on the display that day. **No step is
+waiting and a session proposes none**: nothing of `plan.md` Part 1 or of
+`docs/proposals.md` is brought up or asked for until he takes it up again. What he
+brings by himself — photographs of the display, a capture, a question — is
+read by the rules below as ever.
+
 ## The sibling checkout — canfuel beside this repository, always pulled
 
 **The tools this repository shares with the firmware exist once, in canfuel**
@@ -550,7 +557,7 @@ else.**
 22/12/2026: he asks for it himself, after larger changes or when he wants
 something in them edited; until then, from 19/12, they were kept current
 unasked) — the ECU document (*Beetle AQY ECU — what we changed*) and
-the presentation (*One cylinder, 167 recordings, 10,842 bytes*; find both
+the presentation (*One cylinder, 170 recordings, 11,176 bytes*; find both
 with `list_artifacts`). **A session that changes a fact one of them
 states leaves the artifact as it is**: no update, no offer of one.
 **When he asks for an update**, everything already there is brought up to

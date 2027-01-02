@@ -2014,6 +2014,11 @@ the first minute behind a pull and to cool intake air, and neither lasts.**
   predicted figures inside on both; 1.1 and 1.2 of the ECU's counts a minute; the trim's four at 131 / 126 / 136 / 131 and 131 / 129 / 135 / 129 at
   their ends. The idle is release 20's, as built. `171`'s rear probe begins to follow the front at 6.0 minutes, as in every long idle.
 
+- **Release 22 on the display** (2/1/2027, its first drive, no capture; `display.csv`): DrvHealth 35 and IdleHealth 37 as photographed, on release 20's drive of 31/12 both 34; DrvWeakCyl 4 by 0.20; the trim's four
+  at 132 / 125 / 136 / 131. **IdleHealth's maximum 195**, and Rough1–4's 8.60 / 12.61 / 5.86 / 5.01: one moment, no time beside it. On the captures `104`–`171` the figure's highest is 35 to 85
+  but for two: `143`'s 200, cylinder 4's injector unplugged on purpose, and **`147`'s 151, 18 s into the first cold start behind release 16's write**. This was the first cold start behind a write too,
+  so most likely the same (*reasoned*; not captured, and the drive's own figures do not show it). No symptom; *the owner* is asked whether he noticed it.
+
 **The learnt idle air behind release 18's write** (`159`; `idleair.py`): −1.11 g/s from the
 first key on, the regulator **−0.64 at the first judged second** (foretold within 0.5: missed
 by a little; every write before it 1.0 to 1.6), learnt behind the one touch, 100 s into the first
@@ -4757,7 +4762,8 @@ replay `lab/target.py`; cylinders 1 / 2 / 3 /
   on the drives before. 2 minutes and 5 are some 5 and 25 counts — short stands off the
   road, where the trim's rest is not reached and 4 is the one short of fuel (`154`'s
   end) (*reasoned*); a stop of release 15 has not read over 1.3. *The owner* noticed no worse idle on
-  them (29/12). Watched on the next photographs.
+  them (29/12). **Not seen again**: 2.0 and 2.1 over short idles on releases 18 and 20, and 1.0 over five minutes on
+  release 22's first drive (2/1/2027), seven misfires in the whole of it.
 
 **The misfires counted while driving** (25/12, *the owner's* question: could the
 last tooth in the spark help in driving too — the misfires, the knock; every capture
@@ -6048,7 +6054,9 @@ spring; the lifter only removes the gap.
   **A second and a third capture say the same** (31/12, release 20, some 510 and 110 s of the cut; `167` / `168`): 3 less 2
   +0.043 ± 0.009 / −0.005 ± 0.018, 1 less 4 −0.114 ± 0.010 / −0.125 ± 0.020; the three together +0.031 ± 0.005 and
   −0.112 ± 0.006, and by engine speed the shape of `166`: 1 less 4 +0.019 ± 0.016, −0.125 ± 0.008, −0.158 ± 0.009, 3 less 2
-  +0.115, +0.062, −0.050. **4's small lack stands still and is not there at the low speeds: a trait of the wheel or the charge,
+  +0.115, +0.062, −0.050. **All six to `171`** (2/1/2027; `169` to `171` some 310, 130 and 170 s of the cut, more of it over
+  2,000 rpm): 3 less 2 +0.010 ± 0.004, 1 less 4 −0.128 ± 0.005, and by engine speed as before, +0.114 / +0.060 / −0.059 and
+  +0.016 / −0.133 / −0.155. **4's small lack stands still and is not there at the low speeds: a trait of the wheel or the charge,
   no seal** (*reasoned*). **Nor does either pair's figure come and go** (31/12, *the owner*'s question; `teethscan.py`'s
   *overrun by overrun*, the engine speed's part taken out): 3 less 2 differs between 64, 43 and 18 overruns by no more than the segments' own
   scatter (χ² 69, 30 and 12), 1 less 4 between 62, 42 and 18 (43, 28 and 20); the first 1.5 s behind the cut read as the rest;
