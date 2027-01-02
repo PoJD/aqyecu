@@ -1288,6 +1288,13 @@ A036.8; to 31/12/2026 the mean of the whole band on three pieces, and "does not 
 each 80 rpm weighed by the fewest any of them has there (A036.9). A rule B0 wants the two runs of the image before to
 differ in nine pieces of ten: that there is something to read against, not that it is a calibrated error.
 
+### Release 22 beside release 21, on `169` (2/1/2027)
+
+**PASSED, on a third of the drive** (`1/3`, 25 pieces of half a minute, 75 runs; the other two thirds not asked), foretold before the run: nothing named, in any state. **The two read alike to the last figure**:
+the load, its cap, the lambda controller, the front probe and the spark of every cylinder differ by nought in all 120 bands, where release 21's own two draws differ in 25 pieces of 25. That is what three bytes of data, one of them the pace, should do.
+**What it does not say**: anything of a slower release. The desk takes the throttle body's way from the recording, so the pace has nothing to let go more slowly here; that it acts is the gate's to show (*the dashpot's pace at a release*) and the car's (`169` to `171`).
+Faults 29 and 39 in the desk's numbers were filed in one piece by both images alike; the car filed none. Beside the car W1, W3 and W4 hold, W2 for neither.
+
 ### Release 21 beside release 20, on `166` (1/1/2027)
 
 **PASSED, on a third of the drive** (`1/3`, 47 pieces of half a minute, 141 runs; the other two thirds not asked), what the image moves written before the run: cylinder 3 two steps later over 5,880 rpm at a load of 110 to 116 as well.

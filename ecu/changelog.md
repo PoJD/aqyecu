@@ -113,6 +113,7 @@ format 22**, 83 of 83, against release 21. *The owner*, the night of 1–2/1/202
   and 3 at −2: byte `0x6C63`, 1 for 0, the set's check and the image's sum.
 - **Nothing else**: every map, the code (version 11), the idle, the trim, the spark, the frames and the learnt idle air are release 21's.
 - **Over CAN as before**: `ecutune.py --cell "pace=0"` is the factory's, 2 twice as slow; `--load 0`, the maps alone, takes the pace to 0 too, `--load 1` brings it back.
+- **Driven beside release 21 at the desk** (`lab/README.md`, *Release 22 beside release 21*; a third of `169`): **passed**, no difference in any figure. It says that nothing else moved, and nothing of the pace.
 - **The gate's format 22**: the dashpot's check runs an image's own pace with nothing asked besides the three asked for; to 21 it refused an image that began on one.
 
 ---

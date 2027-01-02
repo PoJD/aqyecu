@@ -676,7 +676,7 @@ the code version 11, every map, the idle, the trim and the spark release 21's.
 - **What the car does with it is what it does today**, release 21 with the pace kept over CAN. So it is written when he chooses, and not for its own sake alone.
 - **Predicted**: `firstlook.py --release 22` GO with the pace at +1 and nothing kept; `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
   the kick at `170`'s, 111 ± 10 and 72 ± 6 rpm, and under `169`'s 137 and 102; the fuel's cut 1.1 to 1.5 s behind the pedal, none over 2 s. The idle, the knock and 4 at a light pedal as on `169` to `171`.
-- **Driven beside release 21 at the desk on `169`, foretold before the run: nothing named, in any state.** The desk takes the throttle body's way at a release from the recording, so the slower pace has only the ECU's own
+- **Driven beside release 21 at the desk on `169`, foretold before the run: nothing named, in any state. Passed, as foretold, no figure apart.** The desk takes the throttle body's way at a release from the recording, so the slower pace has only the ECU's own
   count of it to act on, and the fuel's cut waits for the load and not for that; the spark, the cap and the controller have no part in it.
 - **After the battery is off**: the pace stays at 1. `--load 0` (the maps alone) takes it to 0, `--load 1` brings it back.
 - **Only if the drive holds a standing idle of four minutes**: `changecheck.py check NN --before 169,171 --expect grade= common_all= rpm= fuel_lh= air= advance= lambda= --record release22`; none is asked for.
