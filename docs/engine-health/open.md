@@ -161,7 +161,7 @@ the spark went later, 4.5°, put back at later presses for half a minute. Most l
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **Release 22 written**, when he chooses: nothing presses while the battery stays on.
+1. **Release 22 written today**, 2/1, and driven with the MFD in, no capture (*the owner*).
 2. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
 3. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
    compression rules out in bar, and release 20 beside 19 and 18 on the road.

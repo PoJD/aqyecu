@@ -120,18 +120,17 @@ below, and in `refuted.md` D21.
 
 # Part 1 — what to do
 
-## Next — release 22 written, when he chooses, and one ordinary drive
+## Next — release 22 written today, 2/1/2027, and driven with the MFD in
 
-The pace of 1 is kept over CAN in release 21 until the battery is off or the ECU is written: nothing presses.
-1. **The write**, as *The protocol after every change* and *After every write* have it:
-   `cyli-…-pace1-knock6-tel9`, SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; `python ecu/preflash.py --verdict` of it has to say *may be written*. The
-   converter stays 10.0.
-2. **Before the first start**: twenty seconds with the ignition on, the accelerator once to the floor as the
-   positioner is quiet: `python tools/firstlook.py CAPTURE --release 22`, GO; then `python tools/ecutune.py --expect own
-   --release 22`. **No pace is asked for and nothing is kept.**
-3. Driven warm, the stand after the write at `standready.py`'s GO.
-4. On the way, as the road gives them, **ten releases of a light pedal in each of 3rd and 4th at 2,000 to 2,800 rpm**, the clutch left alone, two seconds
-   and a little over each. No pulls and no warm stop: it can move neither.
+**No captured drive** (*the owner*, 2/1/2027). The USBtin is in for the look before the first start alone.
+1. **The write**: `cyli-…-pace1-knock6-tel9`, SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; the fault memory read first; `python ecu/preflash.py
+   --verdict` of it has to say *may be written*; then `flash_m59.py write … --recipe NAME --slow`. The ignition off, the cable out at once, off for a minute. The converter stays 10.0.
+2. **Before the first start**, the USBtin in: the ignition on, nothing touched until the positioner is quiet, some 20 s, then the accelerator once to the floor:
+   `python tools/firstlook.py CAPTURE --release 22`, GO; then `python tools/ecutune.py --expect own --release 22`, which has to show the pace at +1. **No pace is asked for and nothing is kept.**
+3. The codes the write left cleared, over CAN on his word or by VCDS. The USBtin out, **the MFD in**.
+4. **Twenty minutes of ordinary driving**, no long idle before them: everything is learnt anew.
+5. Then **about five minutes at the idle** in the everyday state, the A/C off; the accelerator to about 1,700 rpm once, twice at the most, and only while the converter's Learn shows the idle's air not learnt.
+6. At the end the MFD's pages photographed.
 
 ## The tyres' check — once, when he chooses
 
@@ -674,6 +673,9 @@ the battery; if nothing else in the evening's captures wanted mending, built at 
 the code version 11, every map, the idle, the trim and the spark release 21's.
 
 - **What the car does with it is what it does today**, release 21 with the pace kept over CAN. So it is written when he chooses, and not for its own sake alone.
+- **Written today and not captured** (*the owner*, 2/1/2027): it only makes the pace lasting in the image. An exception to *a captured drive after every change*: the gate and the drive beside release 21 found nothing else moved, and `170` was driven on
+  this very pace. **The look before the first start stays**, twenty seconds with the USBtin: it is what tells that the image in the ECU is the one meant. The display's figures are set beside those of release 21 (`displaylog.py compare`); **what is predicted below is read on the next
+  drive captured for any other reason**, `--release 22` in every line from the write on.
 - **Predicted**: `firstlook.py --release 22` GO with the pace at +1 and nothing kept; `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
   the kick at `170`'s, 111 ± 10 and 72 ± 6 rpm, and under `169`'s 137 and 102; the fuel's cut 1.1 to 1.5 s behind the pedal, none over 2 s. The idle, the knock and 4 at a light pedal as on `169` to `171`.
 - **Driven beside release 21 at the desk on `169`, foretold before the run: nothing named, in any state. Passed, as foretold, no figure apart.** The desk takes the throttle body's way at a release from the recording, so the slower pace has only the ECU's own
