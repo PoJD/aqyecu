@@ -97,12 +97,12 @@ about 0.8 % of fuel.
 
 ## Next — not cut yet
 
-**Release 21 is the image in the car** since 1/1/2027, 22:01, **the pace of 1 kept over CAN beside it** since 23:51. Release 22 waits
-for its write; until then everything new joins it.
+**Release 22 is the image in the car** since 2/1/2027, 01:31, nothing kept over CAN beside it. Nothing is
+waiting for the next one.
 
 ---
 
-## Release 22 — built 2/1/2027, not written
+## Release 22 — built 2/1/2027, written 2/1/2027, 01:31
 
 SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; 11,176 bytes from the original, **three from release 21**; **through the gate at its
 format 22**, 83 of 83, against release 21. *The owner*, the night of 1–2/1/2027, behind release 21's three rounds

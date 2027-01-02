@@ -5202,3 +5202,12 @@ at its end); 3 °C and rain.
 - *not known*: why more strokes are lost; whether cylinder 1's event comes again; why the engine's air read 4 % under on `169`.
 
 The same night **release 22 built**, not written: release 21 with the pace of 1 its own.
+
+## 2 January 2027, night — release 22 written
+
+**Repairs**: release 22 written, 01:14–01:31 (`90c96af8…45ea`): release 21 with the dashpot's pace of 1 its own, so that it outlives the battery. Every adaptation reset by the write.
+
+**Tests**: the look before the first start, GO, the pace at +1 and nothing kept, the fault memory empty. The engine not started.
+
+**Changes after**:
+- *not known*: the first drive is still to come, with the MFD in.

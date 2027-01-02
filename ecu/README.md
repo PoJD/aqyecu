@@ -8841,7 +8841,7 @@ python3 ecu/m59tune.py recipe NEW ORIG --from RELEASE_19 --release 20 --code 10
   wrapper of bank 7 is shorter by them.
 - The code is version 11; what the tuning, the idle and the learnt idle air begin on are release 20's.
 
-### Release 22 — release 21 with the pace of 1 its own; built 2/1/2027
+### Release 22 — release 21 with the pace of 1 its own; built and written 2/1/2027
 
 *The owner*, the night of 1–2/1/2027 (`docs/engine-health/plan.md`, *Release 22*): the pace he kept, so that it outlives a battery taken off. **`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9`**,
 **release 22**, SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; 11,176 bytes from the original, three from release 21: `0x6C63`, the pace's cell of set 1, 0 → 1; `0x6CCA`, the sets' check;

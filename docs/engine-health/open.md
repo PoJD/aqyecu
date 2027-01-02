@@ -40,10 +40,10 @@ a bold line of `evidence.md`'s** (S1, *The electrical load*).
 
 ## Where it stands — 2 January 2027
 
-**The car.** **Release 21 is in the ECU since 1/1, 22:01**,
-`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`
-(`44c4f586…99d0`; what is in it and in those before it: `../../ecu/changelog.md`), **and one thing kept over CAN
-beside it, the dashpot's pace at 1**: the air is let go one and a half times as slowly at a release of the pedal (S33, closed: `refuted.md` D30). The
+**The car.** **Release 22 is in the ECU since 2/1, 01:31**,
+`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9`
+(`90c96af8…45ea`; what is in it and in those before it: `../../ecu/changelog.md`), nothing kept over CAN
+beside it. It is release 21 with **the dashpot's pace of 1 its own**: the air is let go one and a half times as slowly at a release of the pedal (S33, closed: `refuted.md` D30). The
 full-throttle spark is release 15's with 2 and 3 later, **cylinders 1 / 2 / 3 / 4
 at 0 / −2 / −2 / 0 steps of 0.75°**, cylinder 3 two more from 5,880 rpm; 4 has three steps of fuel more at a light pedal; cylinder 2's
 sound at 2,000 to 3,000 rpm is no knock to it; it files a fault of our own, P0016, where
@@ -51,12 +51,11 @@ the camshaft stands out of step with the crank (a jumped belt first of all), and
 teeth on the fuel cut. The idle is release 15's: its own four 129 / 127 / 138 / 130 on
 cylinders 1 / 2 / 3 / 4, **the ECU's trim running** from them, six steps either way,
 its target −0.4 / −0.2 / −0.1 / 0 of a unit, the idle's setting `tooth48+early30`.
-**Its first evening found no fault, no P0016, and the idle as release 20's** (`169`, `171`: the grade 24 and 26, every
+**The engine has not run on it yet** (`plan.md`, *Next*); the look before the first start was GO. **Release 21's evening found no fault, no P0016, and the idle as release 20's** (`169`, `171`: the grade 24 and 26, every
 predicted figure inside).
 The converter is on **10.0** since 31/12 (the knocks by cylinder, a soft tyre), the display in order and the tyres
 taught, Tire 0 (`plan.md`, *The converter's 10.0*). The write reset every adaptation.
-**Release 22 is built and not written** (2/1, `90c96af8…45ea`; `plan.md`, *Next*): release 21 with the pace of 1 its own, so that it outlives
-the battery. **The images of releases 15 to 18
+**The images of releases 15 to 18
 hold what their recipes say and nothing else, and the car fires what their maps say**
 (29/12, at *the owner's* order; `refuted.md` D21, *What the spark of each cylinder's own bought*).
 
@@ -161,7 +160,7 @@ the spark went later, 4.5°, put back at later presses for half a minute. Most l
 minutes of a stop in cool air (S1, *The idle behind the pulls*).
 
 **Next** (`plan.md` Part 1):
-1. **Release 22 written today**, 2/1, and driven with the MFD in, no capture (*the owner*).
+1. **Release 22's first drive**, the MFD in, no capture (*the owner*, 2/1).
 2. **The tyres' check**, once, when he chooses: Tire has to name the one wheel let down.
 3. **At the desk, what the three captures with the teeth have left to give** (`plan.md`): what a null of the
    compression rules out in bar, and release 20 beside 19 and 18 on the road.

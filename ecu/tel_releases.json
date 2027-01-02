@@ -154,6 +154,6 @@
     "commit": "c3e869228a310c6914e7630f3a9a51eae2c1acda",
     "sha256": "90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea",
     "built": "2/1/2027",
-    "why": "Release 21 with the dashpot's pace of 1 its own (the owner, 1-2/1/2027, behind release 21's three rounds, docs/engine-health/plan.md, Release 22): pace 1 in the numbered set 1, which is the default, so that it outlives a write and the battery off, where until now it was kept over CAN. Three bytes from release 21: 0x6C63, the set's check at 0x6CCA and the image's balance at 0xBDE0; every map and the code, version 11, are release 21's. Through the gate (format 22) 83 of 83. The converter stays 10.0. Rollback: release 21 (44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0), its gate run anew first."
+    "why": "Release 21 with the dashpot's pace of 1 its own (the owner, 1-2/1/2027, behind release 21's three rounds, docs/engine-health/plan.md, Release 22): pace 1 in the numbered set 1, which is the default, so that it outlives a write and the battery off, where until now it was kept over CAN. Three bytes from release 21: 0x6C63, the set's check at 0x6CCA and the image's balance at 0xBDE0; every map and the code, version 11, are release 21's. Through the gate (format 22) 83 of 83, written 2/1/2027, 01:14-01:31. The converter stays 10.0. Rollback: release 21 (44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0), its gate run anew first."
   }
 }

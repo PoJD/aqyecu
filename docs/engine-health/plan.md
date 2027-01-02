@@ -120,17 +120,12 @@ below, and in `refuted.md` D21.
 
 # Part 1 — what to do
 
-## Next — release 22 written today, 2/1/2027, and driven with the MFD in
+## Next — release 22's first drive, the MFD in, no capture
 
-**No captured drive** (*the owner*, 2/1/2027). The USBtin is in for the look before the first start alone.
-1. **The write**: `cyli-…-pace1-knock6-tel9`, SHA-256 `90c96af827740506cf385dac4c290ea988c71e491dcd6901c10c1714532545ea`; the fault memory read first; `python ecu/preflash.py
-   --verdict` of it has to say *may be written*; then `flash_m59.py write … --recipe NAME --slow`. The ignition off, the cable out at once, off for a minute. The converter stays 10.0.
-2. **Before the first start**, the USBtin in: the ignition on, nothing touched until the positioner is quiet, some 20 s, then the accelerator once to the floor:
-   `python tools/firstlook.py CAPTURE --release 22`, GO; then `python tools/ecutune.py --expect own --release 22`, which has to show the pace at +1. **No pace is asked for and nothing is kept.**
-3. The codes the write left cleared, over CAN on his word or by VCDS. The USBtin out, **the MFD in**.
-4. **Twenty minutes of ordinary driving**, no long idle before them: everything is learnt anew.
-5. Then **about five minutes at the idle** in the everyday state, the A/C off; the accelerator to about 1,700 rpm once, twice at the most, and only while the converter's Learn shows the idle's air not learnt.
-6. At the end the MFD's pages photographed.
+Release 22 is in the ECU since 2/1/2027, 01:31, the look before the first start GO; **the engine has not run on it yet**.
+1. **Twenty minutes of ordinary driving**, no long idle before them: everything is learnt anew.
+2. Then **about five minutes at the idle** in the everyday state, the A/C off; the accelerator to about 1,700 rpm once, twice at the most, and only while the converter's Learn shows the idle's air not learnt.
+3. At the end the MFD's pages photographed.
 
 ## The tyres' check — once, when he chooses
 
@@ -225,45 +220,45 @@ within seven seconds**, released between; **Learn goes from 222 to 212** (from t
 converter's 9.0 on from 2222 to 2212) and
 CylConfig reads 5555. The same again is the way back to the trim (both
 tried in the car, 22/12). By the laptop, on his word: `python
-tools/ecufuel.py --release 21 --fix --confirm --persistent --out
+tools/ecufuel.py --release 22 --fix --confirm --persistent --out
 <downloads>/ecufuel-fix.txt`; the way back `--restore`.
 
 ## Between the sessions — the image in the ECU
 
-`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace-knock6-tel9`,
-**release 21** (written 1/1/2027, 21:44–22:01, SHA-256 `44c4f586…99d0`; `169` to `171`): release 20
-with the dashpot's pace at a release of the pedal a cell of the tuning, cylinder 2's sound at 2,000 to 3,000 rpm no knock, 4 three steps
+`cyli-adv8-swing6-jump8-throttle-gate-wot9-air2-target2-closed-cut-cap-tooth-early-vent-warm-light-hold-each6-idleair-belt-pace1-knock6-tel9`,
+**release 22** (written 2/1/2027, 01:14–01:31, SHA-256 `90c96af8…45ea`; no capture of it running yet): release 21 with the pace of 1 its own. So, over release 20,
+the air let go one and a half times as slowly at a release of the pedal, a cell of the tuning, cylinder 2's sound at 2,000 to 3,000 rpm no knock, 4 three steps
 richer at a light pedal. The spark is release 19's: **cylinders
 1 / 2 / 3 / 4 at 0 / −2 / −2 / 0** steps of 0.75 °CA at full load, 3 two more from 5,880 rpm, set 1 and the default; the
 knock control's decisions and the camshaft's edge on page 11, the crank's teeth on the fuel cut
 on page 12, how loud each knock was on page 13. The idle is release 15's: the trim's target by the ECU's counts — cylinder 1 at −0.4
 of a unit, 2 at −0.2, 3 at −0.1, 4 at nought —, its centre at 1=129 2=127 3=138 4=130,
 **`tooth48+early30`** by itself.
-**One thing is kept over CAN, the pace at 1** (1/1, 23:51): `python tools/ecutune.py --expect "cyl 2=-2, cyl 3=-2, pace=1" --release 21`. The battery
-off, or a write, and it is 0 again: then `--cell "pace=1"` and `--keep`, on his word, or release 22. `--load 0` is
+**Nothing is kept over CAN**: `python tools/ecutune.py --expect own --release 22` (the pace +1, cylinders 2 and 3 at −2). The battery off changes nothing of it. `--load 0` is
 the maps without the cylinders' four and the pace of 0 — on his word.
 **No setting of the idle kept**: the image's own is in force. The front probe's
 threshold (`rich500`, `rich550`) is off and not kept.
 **The trim running**: every warm standing idle moves the four, at most six steps from
 the image's own and no byte past 124 to 140; 0x6B2 says which.
-**Every line at the car carries `--release 21`.**
+**Every line at the car carries `--release 22`.**
 **The way back**:
 - **Release 12's idle at once, without a write** (each request on the owner's word):
-  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 21`, with the
+  `python tools/ecutry.py --stand tooth48 --confirm --persistent --release 22`, with the
   engine running `--running` besides; **release 11's idle**: `--stand 0` the same way;
   kept for every later start until another STAND, a RESTORE, a write or the battery off.
   **The image's own again**: `python tools/ecutry.py --restore --confirm --persistent
-  --release 21`. **Without a laptop, on the converter's 10.0** (flashed 31/12; its
+  --release 22`. **Without a laptop, on the converter's 10.0** (flashed 31/12; its
   gestures tried in the car 27/12, *the owner*: in order) **the parking brake's gesture is "off" and
   "the image's own"**.
   **If a kept setting is lost by itself, the image's own is back by itself**, and the bus
-  says so (`ecutry.py --expect tooth48+early30 --release 21`). **Before any work on the
+  says so (`ecutry.py --expect tooth48+early30 --release 22`). **Before any work on the
   crank's sensor or its sender wheel the idle goes to 0** by a STAND, and `python
   tools/abtest.py CAPTURE --wheel` says RIGHT on a warm idle after it before the RESTORE.
 - **An earlier release by a write**, the converter as it is (9.1 is right on each): its
   own recipe, `preflash.py --verdict` *may be written* (the gate's format is 22 since 2/1:
   **every release before 22, 21 too, is run anew in the cloud
-  first** and is refused until then; **release 20**, SHA-256
+  first** and is refused until then; **release 21**, SHA-256
+  `44c4f586305c08a7fb5f5160d6fac9b9ecf9e2523eccff0bd6b0f306057499d0`, the pace at 0 until asked for over CAN; **release 20**, SHA-256
   `816bfd3832a9dbfb6d5cd7fe93a76c42de80d37296b7d178a4985c78973f8f62`, the factory's pace, 2's sound a knock again; **release 19**, SHA-256
   `7396aec8c4ac9746b6887a511041fb5e298db0e9f843e34c4ccac6bbf7ef5987`, the same spark and idle, nothing over CAN behind
   it; **release 18**, SHA-256
@@ -672,11 +667,12 @@ the battery; if nothing else in the evening's captures wanted mending, built at 
 2/1/2027** (`../../ecu/README.md`, *Release 22*; `../../ecu/changelog.md`): release 21 with `pace` at 1 in its numbered set 1, **one byte and its two sums**; through the gate, 83 of 83, format 22;
 the code version 11, every map, the idle, the trim and the spark release 21's.
 
-- **What the car does with it is what it does today**, release 21 with the pace kept over CAN. So it is written when he chooses, and not for its own sake alone.
-- **Written today and not captured** (*the owner*, 2/1/2027): it only makes the pace lasting in the image. An exception to *a captured drive after every change*: the gate and the drive beside release 21 found nothing else moved, and `170` was driven on
+- **What the car does with it is what it did before**, on release 21 with the pace kept over CAN.
+- **Written 2/1/2027, 01:14–01:31, and its first drive not captured** (*the owner*, 2/1/2027): it only makes the pace lasting in the image. An exception to *a captured drive after every change*: the gate and the drive beside release 21 found nothing else moved, and `170` was driven on
   this very pace. **The look before the first start stays**, twenty seconds with the USBtin: it is what tells that the image in the ECU is the one meant. The display's figures are set beside those of release 21 (`displaylog.py compare`); **what is predicted below is read on the next
   drive captured for any other reason**, `--release 22` in every line from the write on.
-- **Predicted**: `firstlook.py --release 22` GO with the pace at +1 and nothing kept; `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
+- **The look before the first start: as predicted**, GO, the pace at +1 from the image's own set 1, cylinders 2 and 3 at −2, nothing kept, the fault memory empty (*measured*, on `raw-captures`, `2027-01-02_tel9r22look_kept_z1`).
+- **Predicted**: `liftscan.py` on the plan's releases in 3rd and 4th (2,000 to 2,800 rpm, a second and a half)
   the kick at `170`'s, 111 ± 10 and 72 ± 6 rpm, and under `169`'s 137 and 102; the fuel's cut 1.1 to 1.5 s behind the pedal, none over 2 s. The idle, the knock and 4 at a light pedal as on `169` to `171`.
 - **Driven beside release 21 at the desk on `169`, foretold before the run: nothing named, in any state. Passed, as foretold, no figure apart.** The desk takes the throttle body's way at a release from the recording, so the slower pace has only the ECU's own
   count of it to act on, and the fuel's cut waits for the load and not for that; the spark, the cap and the controller have no part in it.
